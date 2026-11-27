@@ -16,7 +16,12 @@ from pydantic import Field
 
 from app.core.tracing import current_span
 from app.modules.chatbot.providers.crm_api import CrmApiError
-from app.modules.chatbot.reporting.raw.hints import LOOKUP_TABLES, TABLE_GROUPS, TABLE_NOTES
+from app.modules.chatbot.reporting.raw.hints import (
+    LOOKUP_TABLES,
+    PERSON_COLUMNS_WITHOUT_FK,
+    TABLE_GROUPS,
+    TABLE_NOTES,
+)
 from app.modules.chatbot.reporting.raw.policy import QUERYABLE_TABLES, column_blocked, table_blocked
 from app.modules.chatbot.reporting.raw.schema import (
     DATE_TYPES,
@@ -127,6 +132,15 @@ def _person_filter(columns: list[str]) -> str:
     )
 
 
+def _person_filter_without_fk(columns: list[str]) -> str:
+    listed = ", ".join(columns)
+    return (
+        f"{listed}: UUID tài khoản nhưng KHÔNG có khoá ngoại: không viết .username (bị chặn). Lấy user_id "
+        "ở user_profiles (user_id.username eq, hoặc first_name contains khi chỉ có tên) trước, rồi lọc cột này "
+        "bằng eq UUID đó."
+    )
+
+
 class SchemaOutput(ToolOutput):
     tables: list[TableDescription] = Field(default_factory=list)
 
@@ -184,6 +198,14 @@ def describe_table(
         column for column, target in live.relations.items()
         if target == PEOPLE_TABLE and not column_blocked(name, column)
     ]
+    people_without_fk = [
+        column for column in PERSON_COLUMNS_WITHOUT_FK.get(name, ())
+        if column in live.columns and column not in live.relations and not column_blocked(name, column)
+    ]
+    person_filter = " ".join(filter(None, (
+        _person_filter(people) if people else "",
+        _person_filter_without_fk(people_without_fk) if people_without_fk else "",
+    ))) or None
     children = _live_referenced_by(name, live) if live.referenced_by else REFERENCED_BY.get(name, [])
     referenced_by = children[:MAX_REFERENCED_BY]
     if len(children) > MAX_REFERENCED_BY:
@@ -198,7 +220,7 @@ def describe_table(
         relations=relations, referenced_by=referenced_by, hidden_columns=hidden,
         known_values=known_values,
         deleted_at=DELETED_AT_NOTES.get(live.deleted_at_meaning) if "deleted_at" in live.columns else None,
-        person_filter=_person_filter(people) if people else None,
+        person_filter=person_filter,
         note=TABLE_NOTES.get(name),
     )
 

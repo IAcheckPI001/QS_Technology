@@ -59,7 +59,7 @@ trong `TABLE_GROUPS`.
 - Chấp nhận khi: test trên đạt; `pytest tests\chatbot` không thêm lỗi; thử lại 2–3 câu qua bảng lệch trên CRM thật.
 - Rủi ro: thêm một vòng gọi CRM ở lượt đầu; giảm bằng gọi song song và bỏ qua lỗi.
 
-### SCH-2 · Hint "bảng đích" cho cột không có khóa ngoại
+### SCH-2 · Hint "bảng đích" cho cột không có khóa ngoại (đã làm 2026-11-27 cho 11 cột, xem LOG; đã đo `customer_id` = tài khoản)
 - Mục tiêu: LLM biết cột `*_id` không khóa ngoại trỏ đâu và dùng thế nào.
 - Việc: thêm vào `TABLE_NOTES` (`reporting/raw/hints.py`) các câu ngắn cho: `support_waiting_messages`
   (`customer_id`, `created_by`, `handled_by`, `assigned_by`: kiểu của UUID, lọc bằng UUID lấy từ `user_profiles`),

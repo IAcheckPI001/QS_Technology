@@ -14,7 +14,12 @@ from app.core.tracing import Trace, activate
 from app.modules.chatbot.reporting.dates import stated_years
 from app.modules.chatbot.reporting.raw.audit import AUDIT_LOGGER, QueryAudit
 from app.modules.chatbot.reporting.raw.compile import RawQueryError, compile_raw
-from app.modules.chatbot.reporting.raw.hints import LOOKUP_TABLES, TABLE_GROUPS, TABLE_NOTES
+from app.modules.chatbot.reporting.raw.hints import (
+    LOOKUP_TABLES,
+    PERSON_COLUMNS_WITHOUT_FK,
+    TABLE_GROUPS,
+    TABLE_NOTES,
+)
 from app.modules.chatbot.reporting.raw.policy import QUERYABLE_TABLES, PathError, check_path, column_blocked
 from app.modules.chatbot.reporting.raw.schema import CrmSchemaCache, LiveTable
 from app.modules.chatbot.reporting.raw.schema_index import TABLES
@@ -698,6 +703,56 @@ def test_long_column_descriptions_are_kept_whole_up_to_the_limit():
     code, notes = described.columns
     assert code.endswith(" — " + "x" * 285)            # mô tả dài nhất của CRM không bị cắt
     assert notes.endswith("…") and len(notes.split(" — ", 1)[1]) == 300
+
+
+def test_person_columns_without_fk_are_real_uuid_columns_without_relation():
+    for table, columns in PERSON_COLUMNS_WITHOUT_FK.items():
+        assert table in QUERYABLE_TABLES
+        for column in columns:
+            assert TABLES[table].columns.get(column) == "uuid", f"{table}.{column}"
+            assert column not in TABLES[table].relations, f"{table}.{column} đã có khoá ngoại"
+
+
+def _waiting_messages_live(*, handled_by_fk: bool = False) -> LiveTable:
+    columns = {name: "uuid" for name in
+               ("created_by", "handled_by", "assigned_to", "assigned_by", "escalated_by", "customer_id")}
+    relations = {"escalated_by": "auth_users"}
+    if handled_by_fk:
+        relations["handled_by"] = "auth_users"
+    return LiveTable(columns=columns, relations=relations)
+
+
+def test_person_filter_separates_fk_columns_from_uuid_only_columns():
+    person_filter = describe_table("support_waiting_messages", _waiting_messages_live()).person_filter
+
+    assert person_filter.startswith("escalated_by: UUID tài khoản") and "thêm .username vào cột" in person_filter
+    assert ("created_by, handled_by, assigned_to, assigned_by: UUID tài khoản nhưng KHÔNG có khoá ngoại"
+            in person_filter)
+    assert "không viết .username" in person_filter and "eq UUID" in person_filter
+    assert "customer_id" not in person_filter          # chưa trong danh sách: chỉ nêu ở ghi chú bảng
+
+
+def test_person_filter_follows_crm_when_it_adds_the_foreign_key():
+    person_filter = describe_table(
+        "support_waiting_messages", _waiting_messages_live(handled_by_fk=True),
+    ).person_filter
+
+    assert person_filter.startswith("escalated_by, handled_by: UUID tài khoản")      # nhóm có khoá ngoại
+    assert "created_by, assigned_to, assigned_by: UUID tài khoản nhưng KHÔNG có khoá ngoại" in person_filter
+
+
+def test_table_without_configured_columns_keeps_its_person_filter():
+    live = LiveTable(columns={"created_by": "uuid"}, relations={"created_by": "auth_users"})
+    person_filter = describe_table("customers", live).person_filter
+
+    assert person_filter.startswith("created_by: UUID tài khoản") and "KHÔNG có khoá ngoại" not in person_filter
+
+
+def test_waiting_message_note_keeps_evidence_apart_from_unchecked_path():
+    note = TABLE_NOTES["support_waiting_messages"]
+    assert "customer_id khớp auth_users.id và KHÔNG khớp customers.id" in note       # đã đối chiếu
+    assert "ĐANG giữ máy" in note and "chuyển chủ" in note                          # nghĩa của product_item_id.customer_id
+    assert "Chưa kiểm trên dữ liệu thật" in note and "auth_users.ref_id" in note    # đường tra chưa kiểm
 
 
 def test_schema_rejects_blocked_tables_and_bad_paths():

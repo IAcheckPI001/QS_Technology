@@ -43,7 +43,7 @@ Cập nhật: 2026-11-27 (thêm đo schema sống CRM; kết quả kiểm thử 
 |---|---|---|
 | LC-8 | Lượt liệt kê không chọn cột tên/tiêu đề thì facts không có nhãn; gọi bản ghi bằng nội dung không khớp | Chờ Toma: guide bắt chọn cột nhãn, hoặc nhãn từ đoạn đầu `content` |
 | LC-6 | "Hộp tin nhắn chờ": 18 tin (mọi tin) hay 7 (`staff_deleted_at` null) | Chờ Toma/CRM chốt |
-| LC-5 | Khách của tin nhắn: `customer_id` không khoá ngoại; đường đúng `product_item_id.customer_id` | Hint bảng |
+| LC-5 | Khách của tin nhắn: `customer_id` là ID tài khoản; `product_item_id.customer_id` là khách đang giữ máy | Ghi chú bảng đã có (SCH-2); chưa kiểm lượt thật |
 | LC-7 | Trần token lượt và chỉ dẫn bước chốt | Code đã merge; Toma đặt 30000, chỉnh theo kiểm thử |
 | LC-2 | gpt-4.1-mini đôi khi treo 19–20 s phía OpenAI | Thử lại đã cứu được; theo dõi tần suất |
 | LC-1 | Tra tên ra nhiều người → dừng hỏi lại | Đo bằng eval |
@@ -56,7 +56,7 @@ Cập nhật: 2026-11-27 (thêm đo schema sống CRM; kết quả kiểm thử 
 | – | `update_agent_conversation_state` không ghi `language`; `Prune` đếm token theo model chung | Lệch nhỏ |
 | – | `CRM_REPORT_ENABLED` đặt tên theo phương án A; `CRM_CHAT_FLOW` mặc định `agent` (D-006) | Xem lại trước production |
 | SCH-1 | Index tĩnh lệch 21 bảng; khoá ngoại mới bị báo thiếu | Code + test fake; kiểm CRM dev 2026-11-27: `purchase_orders.org_id` qua được (code cũ chặn nhầm), query trả 0 dòng nên chưa thấy giá trị |
-| SCH-2 | Cột `*_id`/`*_by` không khóa ngoại thiếu hint bảng đích; không vào `person_filter` | Chờ Toma/CRM: `customer_id` của `support_waiting_messages` trỏ đâu |
+| SCH-2 | 11 cột người không khóa ngoại (5 bảng) đã vào `person_filter`, `customer_id` của tin nhắn chờ là ID tài khoản (mẫu 5/5, kiểm CRM dev 2026-11-27); code + test fake, chưa kiểm lượt agent thật | Còn: 4 cột `product_item_recall_requests`, `support_messages.recalled_by` (bảng trống); đường `auth_users.ref_id` chưa kiểm; `support_cases.document_id` hỏi CRM |
 | – | CRM: `is_current`, `date_range` theo ngày UTC, token không làm mới | Chờ CRM |
 
 ## Kết quả kiểm gần nhất
@@ -69,7 +69,7 @@ Cập nhật: 2026-11-27 (thêm đo schema sống CRM; kết quả kiểm thử 
 ## Bước tiếp theo
 
 1. Toma: bật lại tunnel CRM; agent chạy lại 7 câu với trần 30000, kiểm câu 5, 6 (LC-7).
-2. Toma quyết LC-8 và LC-6; agent làm LC-8, LC-5.
+2. Toma quyết LC-8 và LC-6; agent làm LC-8; kiểm SCH-2 bằng câu "nhân viên X đã xử lý bao nhiêu tin chờ".
 3. Toma chạy `run_crm_agent_eval.py` (G1) và `run_retrieval_eval.py`.
-4. Toma duyệt SCH-2, SCH-3 (SCH-2 sau khi có câu trả lời về `customer_id`).
+4. Hỏi CRM: `support_cases.document_id` trỏ bảng nào; khi `product_item_recall_requests` có dữ liệu thì kiểm 4 cột còn lại.
 5. Sau đó: gói B, C4; CMP-1, CMP-2 rồi chốt D-014. Gửi CRM: `timezone`, mô tả `is_current`, dump schema mới (21 bảng lệch).

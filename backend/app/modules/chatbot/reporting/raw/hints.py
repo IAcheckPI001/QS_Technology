@@ -64,6 +64,18 @@ DROP_WITH_DATE_RANGE: dict[str, tuple[str, ...]] = {
     "support_assignments": ("is_current",),
 }
 
+# Cột UUID tài khoản (auth_users.id) mà CRM KHÔNG khai báo khoá ngoại: không join được, không dùng `.username`;
+# phải lấy user_id trước rồi lọc eq UUID (SCH-2, Toma duyệt 2026-11-27). Chỉ liệt kê cột đã đối chiếu trên CRM dev:
+# giá trị khớp auth_users.id (mẫu nhỏ, 1–12 giá trị mỗi cột). Chưa đưa vào: product_item_recall_requests
+# (requested_by, confirmed_by, cancelled_by) và support_messages.recalled_by vì bảng/cột chưa có dữ liệu để kiểm.
+PERSON_COLUMNS_WITHOUT_FK: dict[str, tuple[str, ...]] = {
+    "support_waiting_messages": ("created_by", "handled_by", "assigned_to", "assigned_by"),
+    "support_waiting_message_replies": ("author_id", "recalled_by"),
+    "support_waiting_message_events": ("actor_id", "target_id"),
+    "manualhub_activities": ("actor_id",),
+    "manualhub_documents": ("author_id", "submitted_by_id"),
+}
+
 TABLE_GROUPS: dict[str, tuple[str, ...]] = {
     "Khách hàng, sale, marketing": (
         "customers", "customer_statuses", "customer_status_groups", "customer_groups",
@@ -144,6 +156,16 @@ TABLE_NOTES: dict[str, str] = {
         "'Nhân viên X hỗ trợ bao nhiêu "
         "khách' = metric count_distinct:case_id.product_item_id.customer_id. X là username: "
         "assigned_to.username; X là tên người: lấy user_id ở user_profiles trước."
+    ),
+    "support_waiting_messages": (
+        "Tin nhắn chờ: luồng chat khách-nhân viên ngoài phiếu. Người dùng ở created_by, handled_by, assigned_to, "
+        "assigned_by, customer_id là UUID tài khoản (auth_users.id), không có khoá ngoại (xem person_filter). "
+        "Đã đối chiếu trên CRM dev (mẫu nhỏ, 2026-11-27): customer_id khớp auth_users.id và KHÔNG khớp customers.id, "
+        "nên là tài khoản của khách, không phải khách trong bảng customers. Khách theo máy: product_item_id (có thể "
+        "trống) rồi product_item_id.customer_id là khách ĐANG giữ máy; máy đã chuyển chủ thì có thể khác khách gắn "
+        "với tin lúc phát sinh (nói rõ khi trả lời về tin cũ). Chưa kiểm trên dữ liệu thật: nối tài khoản tới khách "
+        "thật qua auth_users.ref_id (CRM mô tả là tham chiếu logic, thường là customers.id); dùng thì nói rõ đây là "
+        "suy ra chưa xác nhận."
     ),
     "product_ownerships": (
         "Thiết bị giao cho khách (không có bảng đơn bán hàng: 'bán được' = bản ghi ở đây, created_at "
