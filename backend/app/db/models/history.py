@@ -74,6 +74,8 @@ class ChatHistory(Base):
         ARRAY(Text), nullable=False, default=list, server_default="{}",
     )
     ticket_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Nguồn của lượt (D-016, sql/chat_origin.sql): "live" (chat thật) | "test" (lượt thử của Quản lý luồng).
+    origin: Mapped[str] = mapped_column(Text, nullable=False, default="live", server_default="live")
     # Header Idempotency-Key của client; hiện chỉ lưu, chưa chống xử lý trùng.
     idempotency_key: Mapped[UUID | None] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -112,4 +114,6 @@ class ChatConversation(Base):
     has_tool_errors: Mapped[bool] = mapped_column(Boolean, nullable=False)
     product_models: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     ticket_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # "test" nếu phiên có lượt thử (trigger chat_conversations_apply); danh sách, số liệu mặc định chỉ "live".
+    origin: Mapped[str] = mapped_column(Text, nullable=False, server_default="live")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

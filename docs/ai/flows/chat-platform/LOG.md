@@ -7,6 +7,86 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-11-29 · Event SSE `span` cho sơ đồ thời gian thực, chỉ trên route lượt thử (B4 của D-016) · loại: thay đổi, kiểm chứng
+
+- Thay đổi: `services/span_events.py` (mới, `SpanEmitter`: mốc mở/đóng span → event, bỏ span rời). `routers/sse.py`:
+  `stream_chat(span_events=False)`; nhánh không có status/span giữ nguyên code cũ; khi bật, một bộ nghe gộp
+  `StatusEmitter` và/hoặc `SpanEmitter` qua `listen()` (theo từng request); `_events` phát `span` như `status`.
+  `routers/chat.py`: `_chat`/`_chat_traced` nhận `span_events` mặc định `False` truyền xuống (route thật không truyền).
+  `routers/flow_tests.py` bật `span_events=True`. Duyệt: Toma 2026-11-29.
+- Test: `test_flow_tests.py` +3 (lượt thử phát `span` đủ cặp mở/đóng, có status/duration ở `end`, không chứa câu hỏi/trả
+  lời, trước `done`; `/chat/website` không phát `span`, chỉ `status|delta|sources|done`, ghi `origin='live'`; `SpanEmitter`).
+- Kiểm chứng: `pytest tests --ignore=tests\doc_ingest` → 936 passed, 7 failed (đúng 7 lỗi có sẵn). Chạy lại 7 test đó cùng
+  `test_flow_tests.py` với `CHAT_STATUS_EVENTS_ENABLED`, `CHAT_SOURCES_ENABLED`, `WORKSPACE_DOCUMENTS_API_ENABLED`,
+  `CHAT_TRACE_PERSIST`, `CRM_REPORT_ENABLED` = false → 65 passed, 1 failed (`test_asset_signer_is_off_unless_flag_and_
+  credentials_are_set`, phụ thuộc credential kho ảnh trong `.env`): các test SSE của route thật đạt với code mới.
+- Ảnh hưởng contract: event SSE mới `span` chỉ trên route lượt thử (api_guidelines.md); route thật không đổi.
+- Mở: chưa chạy lượt thử thật (cần bật `FLOW_TEST_ENABLED` trên backend dev); giai đoạn C (màn Quản lý luồng).
+
+## 2026-11-29 · Route lượt thử `/workspace/flow-tests/{website,crm}` sau cờ, giới hạn 2 lượt (B3, B5 của D-016) · loại: thay đổi, kiểm chứng
+
+- Thay đổi: `routers/flow_tests.py` (mới): body như route thật, principal `workspace_flow_test`
+  (`AuthnMethod` thêm `workspace_flow_test`), `RequestContext.origin="test"`, gọi đúng `chat._chat` (phiên, lease, trace,
+  SSE, `ChatbotService`); CRM `acting_for(user_id, crm_access_token)` từ body. `services/flow_test_slots.py` (mới): không
+  chờ, tổng `FLOW_TEST_MAX_CONCURRENT` (2), mỗi người `FLOW_TEST_MAX_PER_TESTER` (1) theo header `X-Flow-Tester` (thiếu
+  thì IP), nhả chỗ trong `finally` của body stream, thu hồi chỗ bỏ quá 10 phút; vượt → `429 flow_test_busy`.
+  `core/config.py` thêm 3 cờ; `api/v1/router.py` chỉ mount khi `FLOW_TEST_ENABLED`. `routers/chat.py` không sửa.
+- Test: `tests/chatbot/test_flow_tests.py` (6): chỉ mount khi bật cờ (route thật luôn có), lượt thử website ghi
+  `origin='test'` và nhả chỗ, CRM nhận user/token từ body (token không lộ trong repr), 429 không chạy lượt, lỗi trước stream
+  nhả chỗ, giới hạn tổng/mỗi người/hết hạn.
+- Kiểm chứng: `pytest tests --ignore=tests\doc_ingest` → 933 passed, 7 failed (đúng 7 lỗi có sẵn); backend dev :8000
+  (cờ tắt): `openapi.json` không có `/workspace/flow-tests/*`, vẫn có `/chat/website`, `/chat/crm`. Chưa chạy lượt thử thật.
+- Ảnh hưởng contract/cấu hình: route mới + mã lỗi `flow_test_busy` (api_guidelines.md), cờ mới (deploy-rules.md); không
+  đổi route chat thật. `backend/.env.example` chưa thêm 3 cờ (agent không được đọc file này).
+- Mở: B4 (event SSE `span`, sửa `stream_sse` dùng chung) chờ Toma duyệt; giai đoạn C (màn Quản lý luồng).
+
+## 2026-11-29 · Lượt ghi `origin`, danh sách và số liệu Workspace mặc định bỏ lượt thử (B2 của D-016) · loại: thay đổi, kiểm chứng
+
+- Thay đổi: `ChatHistory.origin`, `ChatConversation.origin` (model); `RequestContext.origin: TurnOrigin = "live"`
+  (route chat thật không đặt → luôn `live`); `ChatbotService` đưa `origin` vào `turn_ids` nên cả 5 lần ghi (completed,
+  error, blocked, human mode, cancelled) mang cùng nguồn; `HistoryRepository.create/create_blocked/create_audit` nhận
+  `origin`; `ConversationFilters.origin` + tham số `origin=live|test|all` (mặc định `live`) cho `GET /chatbot/conversations`
+  và `/metrics`; dòng trả thêm `origin`; đường `/legacy` chỉ đọc lượt `live`. Dấu cursor chỉ đổi khi `origin` khác `live`
+  (cursor cũ vẫn hợp lệ). Bước xử lý của `/chat/website`, `/chat/crm` không đổi.
+- Test: `test_chat_history.py` (+2: lượt thật `live`, request `test` giữ `test` ở lượt xong và lượt lỗi; mặc định model),
+  `test_conversation_api.py` (+3, sửa dữ liệu giả có `origin`; metrics mặc định `live`).
+- Kiểm chứng: `pytest tests --ignore=tests\doc_ingest` → 927 passed, 7 failed — đúng 7 lỗi có sẵn ghi ở mục 2026-11-27
+  (cờ trong `.env` máy: status events, sources, documents), không lỗi mới. Backend dev :8000 (đã nạp code mới) trên Supabase
+  thật: `/chatbot/conversations?limit=3` trả `origin='live'`; `?origin=test` → 0 phiên; `/metrics` mặc định = `origin=all`
+  (12 phiên, 191 câu hỏi) vì chưa có lượt thử.
+- Ảnh hưởng contract: thêm tham số `origin` và trường `origin` (api_guidelines.md); không đổi route chat, SSE hay mã lỗi.
+- Mở: chưa có route ghi lượt `test` (B3); chưa kiểm một lượt website mới sau khi đổi code.
+
+## 2026-11-29 · `chat_origin.sql` đã áp trên Supabase, chat CRM vẫn ghi đúng (B1 của D-016) · loại: triển khai, kiểm chứng
+
+- Triển khai: Toma áp `sql/chat_origin.sql` trên Supabase (2026-11-29, tối) rồi nhắn thử trên kênh CRM.
+- Kiểm chứng (chỉ đọc, giao dịch read only): `chat_history` 191 lượt đều `origin='live'`; `chat_conversations` 12 phiên
+  đều `'live'`; `chat_history_origin_check` đã validate; cột `origin` ở hai bảng `NOT NULL DEFAULT 'live'`; hàm
+  `chat_conversations_apply` có `h.origin`; có `chat_conversations_origin_idx`. 3 lượt CRM mới (14:57–14:59 UTC) ghi
+  `completed`, `origin='live'`, dòng tóm tắt trỏ đúng lượt mới nhất. `scripts/check_conversation_summary.py` → 12 phiên,
+  thiếu 0, thừa 0, lệch 0, "Khớp".
+- Mở: code chưa dùng cột (B2 chưa làm); chưa kiểm một lượt kênh website sau khi áp.
+
+## 2026-11-29 · SQL cột `origin` cho lượt thử của Quản lý luồng, chưa áp (B1 của D-016) · loại: thay đổi, đánh giá
+
+- Vấn đề: lượt thử từ màn Quản lý luồng (D-016) sẽ ghi vào `chat_history` như lượt thật; cần phân biệt để Lịch sử
+  và số liệu Workspace mặc định bỏ lượt thử. Learning đọc `history_support_chat`, không đọc `chat_history`.
+- File: `sql/chat_origin.sql` (mới, thứ tự 8): `chat_history.origin` và `chat_conversations.origin` text mặc định
+  `'live'`; `CHECK (origin in ('live','test'))` dạng `NOT VALID` rồi `VALIDATE`; thay `chat_conversations_apply`
+  (phiên thành `'test'` nếu có lượt thử, không đổi ngược); index một phần trên `chat_conversations` (`origin <> 'live'`),
+  không index `chat_history`; `set lock_timeout = '3s'` để lệnh đổi bảng không xếp hàng chặn lượt chat (quá 3 giây
+  thì báo lỗi, chạy lại sau). `sql/chat_conversations.sql`: thêm cột và cùng bản hàm cho môi trường mới.
+  `tests/chatbot/test_sql_origin.py` (4 test tĩnh: hai bản hàm giống hệt, số cột khớp giá trị, lệnh idempotent,
+  không index `chat_history`).
+- Đánh giá ảnh hưởng chat thật: thêm cột mặc định hằng số chỉ sửa metadata (khoá `chat_history` chốc lát); trigger
+  `chat_history_summary_trigger` đã bắt mọi lỗi của hàm cộng dồn nên hàm sai cũng không làm hỏng việc ghi lượt (chỉ
+  thiếu dòng tóm tắt + warning); lượt cũ và code hiện tại nhận `'live'` từ mặc định, không cần backfill.
+- Kiểm chứng: `pytest tests\chatbot\test_sql_origin.py` → 4 passed. **Chưa chạy SQL trên Postgres nào** (máy không có
+  Postgres/Docker; không thử trên Supabase để tránh khoá bảng thật).
+- Ảnh hưởng contract/cấu hình: SQL áp tay mới (`deploy-rules.md` thứ tự 8); chưa đổi code, model hay API.
+- Mở: Toma duyệt rồi áp lên Supabase lúc vắng, chạy 3 câu kiểm trong đầu file; B2 (model, repository, `ChatService`
+  ghi/đọc `origin`) chỉ làm sau khi SQL đã áp.
+
 ## 2026-11-27 · Dọn code thừa và trùng ở backend (kiểm duyệt toàn backend) · loại: thay đổi, đánh giá
 
 - Vấn đề: kiểm duyệt `backend/` thấy file không ai gọi, import và setting chết, cấu hình và code trùng giữa các tool crm-agent, repository và tính phí ước tính.

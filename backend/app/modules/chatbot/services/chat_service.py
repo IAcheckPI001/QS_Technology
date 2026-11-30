@@ -112,6 +112,8 @@ class ChatbotService:
         turn_ids = {
             "history_id": UUID(inbound.message.message_id),
             "idempotency_key": inbound.message.idempotency_key,
+            # "live" cho /chat/website, /chat/crm; "test" chỉ từ route gửi thử (D-016).
+            "origin": request_context.origin,
         }
         with span("stage.security", "stage") as security_span:
             security_decision = self._security_stage.inspect(message)

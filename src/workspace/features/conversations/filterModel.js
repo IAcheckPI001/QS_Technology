@@ -3,13 +3,17 @@
 import { S } from '../../strings.vi.js';
 import { DEFAULT_TIME, activeRange, formatIsoDate } from './timeRange.js';
 
-export const FILTER_DEFAULTS = { q: '', channel: '', status: '', model: '', time: DEFAULT_TIME, from: '', to: '' };
+// tests=1: hiện cả phiên lượt thử của Quản lý luồng (D-016); mặc định máy chủ chỉ trả chat thật (origin=live).
+export const FILTER_DEFAULTS = { q: '', channel: '', status: '', model: '', time: DEFAULT_TIME, from: '', to: '', tests: '' };
 
 /** Bộ lọc trên URL → tham số API. Kênh CRM không có trạng thái "Chuyển nhân viên" (Q14). */
 export function toApiFilters(filters, today) {
   const range = activeRange(filters, today);
   const status = filters.channel === 'crm' && filters.status === 'handoff' ? '' : filters.status;
-  return { q: filters.q.trim(), status, channel: filters.channel, productModel: filters.model, from: range.from, to: range.to };
+  return {
+    q: filters.q.trim(), status, channel: filters.channel, productModel: filters.model, from: range.from, to: range.to,
+    origin: filters.tests === '1' ? 'all' : '',
+  };
 }
 
 /** Đổi kênh sang CRM thì bỏ luôn trạng thái handoff trên URL (không để bộ lọc ẩn bật lại). */

@@ -72,6 +72,8 @@ class ConversationRepository:
     def _conditions(self, filters: ConversationFilters) -> list:
         c = ChatConversation
         conditions = []
+        if filters.origin != "all":
+            conditions.append(c.origin == filters.origin)
         if filters.channel:
             conditions.append(c.channel == filters.channel)
         if filters.status == "handoff":

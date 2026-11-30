@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiError } from '../../api/errors.js';
@@ -69,7 +69,7 @@ describe('Lịch sử hội thoại', () => {
     expect(screen.getByText('Đang hiển thị 2 / 3 hội thoại')).toBeTruthy();
     // Mặc định lọc 7 ngày qua theo giờ Việt Nam (Q19).
     expect(conversationsApi.listPage).toHaveBeenCalledWith(
-      { q: '', status: '', channel: '', productModel: '', from: '2026-11-12', to: '2026-11-18' },
+      { q: '', status: '', channel: '', productModel: '', origin: '', from: '2026-11-12', to: '2026-11-18' },
       expect.objectContaining({ cursor: null }),
     );
 
@@ -464,19 +464,41 @@ describe('Diễn biến xử lý', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('lượt lỗi: hộp lỗi, bước lỗi được chọn sẵn, lọc chỉ bước lỗi', async () => {
-    conversationsApi.trace.mockResolvedValue({
-      session_id: 's1', history_id: 'h1', channel: 'website', outcome: 'analysis_error', duration_ms: 500, created_at: '2026-11-18T01:00:00Z',
-      summary: { llm_calls: 1, error_spans: 2, root_error_spans: 1 },
-      spans: [
-        { span_id: '1', parent_id: null, name: 'chat.request', kind: 'server', start_ms: 0, duration_ms: 500, status: 'error', attributes: { flow: 'pipeline' } },
-        { span_id: '2', parent_id: '1', name: 'stage.security', kind: 'stage', start_ms: 5, duration_ms: 1, status: 'ok', attributes: {} },
-        { span_id: '3', parent_id: '1', name: 'stage.analysis', kind: 'stage', start_ms: 10, duration_ms: 480, status: 'error', attributes: { error_type: 'Timeout' } },
-      ],
-    });
+  const errorTrace = () => ({
+    session_id: 's1', history_id: 'h1', channel: 'website', outcome: 'analysis_error', duration_ms: 500, created_at: '2026-11-18T01:00:00Z',
+    summary: { llm_calls: 1, error_spans: 2, root_error_spans: 1 },
+    spans: [
+      { span_id: '1', parent_id: null, name: 'chat.request', kind: 'server', start_ms: 0, duration_ms: 500, status: 'error', attributes: { flow: 'pipeline' } },
+      { span_id: '2', parent_id: '1', name: 'stage.security', kind: 'stage', start_ms: 5, duration_ms: 1, status: 'ok', attributes: {} },
+      { span_id: '3', parent_id: '1', name: 'stage.analysis', kind: 'stage', start_ms: 10, duration_ms: 480, status: 'error', attributes: { error_type: 'Timeout', routes: ['retrieve'] } },
+    ],
+  });
+
+  it('mặc định là dạng sơ đồ: chi tiết 3 cột của bước lỗi gốc chọn sẵn, đổi Bảng/JSON', async () => {
+    conversationsApi.trace.mockResolvedValue(errorTrace());
     renderAt('/conversations/s1/turns/h1/trace');
 
     expect((await screen.findByRole('alert')).textContent).toContain('Lượt này thất bại ở bước “Phân tích câu hỏi”.');
+    expect(screen.getByRole('button', { name: /Sơ đồ/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(await screen.findByRole('heading', { name: 'Sơ đồ các bước' }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Phân tích câu hỏi', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Đầu vào' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Đầu ra' })).toBeTruthy();
+    expect(screen.getByText('Hướng xử lý')).toBeTruthy();
+    // error_type chỉ nằm ở thông tin kỹ thuật, không lẫn vào đầu ra.
+    const outputPane = screen.getByRole('heading', { name: 'Đầu ra' }).parentElement.parentElement;
+    expect(outputPane.textContent).toContain('retrieve');
+    expect(outputPane.textContent).not.toContain('Timeout');
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }));
+    expect(screen.getByText(/"routes": \[/)).toBeTruthy();
+  });
+
+  it('dạng danh sách: hộp lỗi, bước lỗi được chọn sẵn, lọc chỉ bước lỗi', async () => {
+    conversationsApi.trace.mockResolvedValue(errorTrace());
+    renderAt('/conversations/s1/turns/h1/trace');
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Lượt này thất bại ở bước “Phân tích câu hỏi”.');
+    fireEvent.click(screen.getByRole('button', { name: /Danh sách/ }));
     expect(screen.getByRole('heading', { name: 'Diễn biến xử lý · lượt lỗi' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Phân tích câu hỏi · Lỗi' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Kiểm tra an toàn nội dung/ })).toBeTruthy();

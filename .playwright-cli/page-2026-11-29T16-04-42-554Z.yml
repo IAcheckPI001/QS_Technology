@@ -1,0 +1,140 @@
+- generic [ref=e12]:
+  - complementary "Thanh bên" [ref=e13]:
+    - generic [ref=e14]:
+      - img "QS Technology" [ref=e15]
+      - button "Mở rộng menu" [ref=e16] [cursor=pointer]
+    - navigation "Điều hướng chính" [ref=e20]:
+      - list [ref=e21]:
+        - listitem [ref=e22]:
+          - link "Lịch sử hội thoại" [ref=e23] [cursor=pointer]:
+            - /url: /conversations
+        - listitem [ref=e27]:
+          - link "Tài liệu & chunk" [ref=e28] [cursor=pointer]:
+            - /url: /documents
+        - listitem [ref=e34]:
+          - link "Quản lý luồng" [ref=e35] [cursor=pointer]:
+            - /url: /flows
+        - listitem [ref=e41]:
+          - link "Khóa dịch vụ AI" [ref=e42] [cursor=pointer]:
+            - /url: /keys
+        - listitem [ref=e47]:
+          - link "Tài khoản" [ref=e48] [cursor=pointer]:
+            - /url: /users
+    - generic [ref=e55]:
+      - generic [aria-hidden] [ref=e56]: QV
+      - button "Đăng xuất" [ref=e57] [cursor=pointer]
+  - main [ref=e62]:
+    - generic [ref=e63]:
+      - button "Quay lại" [ref=e64] [cursor=pointer]
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - heading "Quản lý luồng" [level=1] [ref=e69]
+          - generic [ref=e70]: Website · kiểm tra an toàn → phân tích → tra cứu tài liệu → soạn câu trả lời
+        - generic [ref=e71]:
+          - group "Luồng kiểm thử" [ref=e72]:
+            - button "Website" [pressed] [ref=e73] [cursor=pointer]
+            - button "CRM" [ref=e77] [cursor=pointer]
+          - generic [ref=e81]: Sẵn sàng
+      - region "Tiến trình" [ref=e83]:
+        - generic [ref=e84]:
+          - generic [ref=e85]:
+            - heading "Tiến trình" [level=2] [ref=e86]
+            - generic [ref=e87]: Kéo nền để di chuyển khung · kéo bước để đổi chỗ · bấm để xem chi tiết
+          - generic [ref=e88]:
+            - generic [ref=e89] [cursor=pointer]:
+              - checkbox "Theo bước đang chạy" [checked] [ref=e90]
+              - text: Theo bước đang chạy
+            - button "Thu nhỏ" [ref=e92] [cursor=pointer]
+            - generic [ref=e94]: 80%
+            - button "Phóng to" [ref=e95] [cursor=pointer]
+            - button "Vừa khung" [ref=e97] [cursor=pointer]
+        - application [ref=e104]:
+          - generic [ref=e106]:
+            - generic:
+              - generic:
+                - img:
+                  - img "Edge from root to ghost:stage.security"
+                - img:
+                  - img "Edge from ghost:stage.security to ghost:stage.context_load"
+                - img:
+                  - img "Edge from ghost:stage.context_load to ghost:stage.prune"
+                - img:
+                  - img "Edge from ghost:stage.prune to ghost:stage.clarification"
+                - img:
+                  - img "Edge from ghost:stage.clarification to ghost:stage.analysis"
+                - img:
+                  - img "Edge from ghost:stage.analysis to ghost:stage.execution"
+                - img:
+                  - img "Edge from ghost:stage.execution to ghost:stage.compose"
+                - img:
+                  - img "Edge from ghost:stage.compose to ghost:history.write"
+              - generic:
+                - group "Yêu cầu đến · Website, Chưa xong, —" [ref=e107]:
+                  - generic [ref=e112]:
+                    - generic [ref=e113]: Yêu cầu đến · Website
+                    - generic [ref=e114]: Chờ
+                - group "Kiểm tra an toàn nội dung, Chưa chạy" [ref=e115]:
+                  - generic [ref=e122]:
+                    - generic [ref=e123]: Kiểm tra an toàn nội dung
+                    - generic [ref=e124]: Chờ
+                - group "Đọc lịch sử, Chưa chạy" [ref=e125]:
+                  - generic [ref=e132]:
+                    - generic [ref=e133]: Đọc lịch sử
+                    - generic [ref=e134]: Chờ
+                - group "Rút gọn lịch sử, Chưa chạy" [ref=e135]:
+                  - generic [ref=e142]:
+                    - generic [ref=e143]: Rút gọn lịch sử
+                    - generic [ref=e144]: Chờ
+                - group "Kiểm tra câu hỏi làm rõ đang chờ, Chưa chạy" [ref=e145]:
+                  - generic [ref=e152]:
+                    - generic [ref=e153]: Kiểm tra câu hỏi làm rõ đang chờ
+                    - generic [ref=e154]: Chờ
+                - group "Phân tích câu hỏi, Chưa chạy" [ref=e155]:
+                  - generic [ref=e162]:
+                    - generic [ref=e163]: Phân tích câu hỏi
+                    - generic [ref=e164]: Chờ
+                - group "Tra cứu tài liệu, Chưa chạy" [ref=e165]:
+                  - generic [ref=e172]:
+                    - generic [ref=e173]: Tra cứu tài liệu
+                    - generic [ref=e174]: Chờ
+                - group "Soạn câu trả lời, Chưa chạy" [ref=e175]:
+                  - generic [ref=e182]:
+                    - generic [ref=e183]: Soạn câu trả lời
+                    - generic [ref=e184]: Chờ
+                - group "Lưu lịch sử, Chưa chạy" [ref=e185]:
+                  - generic [ref=e192]:
+                    - generic [ref=e193]: Lưu lịch sử
+                    - generic [ref=e194]: Chờ
+          - link "React Flow attribution" [ref=e196] [cursor=pointer]:
+            - /url: https://reactflow.dev/attribution
+            - text: React Flow
+      - generic [ref=e198]:
+        - region "Hội thoại thử" [ref=e199]:
+          - generic [ref=e200]:
+            - generic [ref=e201]:
+              - heading "Hội thoại thử" [level=2] [ref=e202]
+              - generic [ref=e203]: Kênh website · phiên mới
+            - button "Phiên mới" [ref=e204] [cursor=pointer]
+          - generic [ref=e207]:
+            - generic [ref=e208]: Gửi một câu hỏi thử để chạy luồng “Website”.
+            - generic [ref=e209]:
+              - button "F86 điều khiển được tối đa bao nhiêu trục?" [active] [ref=e210] [cursor=pointer]
+              - button "Hướng dẫn cài đặt F54 lần đầu" [ref=e211] [cursor=pointer]
+          - generic [ref=e212]:
+            - generic [ref=e213]: Câu hỏi thử
+            - textbox "Câu hỏi thử" [ref=e214]:
+              - /placeholder: Nhập câu hỏi thử…
+              - text: F86 điều khiển được tối đa bao nhiêu trục?
+            - button "Gửi" [ref=e215] [cursor=pointer]
+        - region "Chi tiết bước" [ref=e218]:
+          - generic [ref=e219]:
+            - tablist "Bảng dưới" [ref=e220]:
+              - tab "Nhật ký (0)" [selected] [ref=e221] [cursor=pointer]
+              - tab "Chi tiết bước" [ref=e222] [cursor=pointer]
+            - generic [ref=e223] [cursor=pointer]:
+              - checkbox "Chỉ cảnh báo, lỗi" [ref=e224]
+              - text: Chỉ cảnh báo, lỗi
+          - log [ref=e225]:
+            - paragraph [ref=e226]: Chưa có sự kiện. Nhật ký hiện mốc bắt đầu, kết thúc và số liệu của từng bước khi luồng chạy.
+      - paragraph [ref=e227]: Chỉ hiện thông tin vận hành (mã, số đếm, thời gian). Lượt thử được lưu như lượt thường, gắn nhãn Kiểm thử.
+  - navigation "Điều hướng chính"

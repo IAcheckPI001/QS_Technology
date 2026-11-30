@@ -19,6 +19,7 @@ from app.modules.chatbot.repositories.trace_repository import TraceRepository
 from app.modules.chatbot.schemas.inbound import InboundRequest
 from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
 from app.modules.chatbot.services import ChatbotService
+from app.modules.chatbot.services.span_events import SpanEmitter
 from app.modules.chatbot.services.status_events import StatusEmitter
 from app.modules.chatbot.stages.answer_composer import AnswerCompositionError
 from app.modules.chatbot.stages.context_loader import ContextBudgetError, ContextConfigurationError
@@ -91,6 +92,7 @@ def stream_chat(
     trace: Trace | None = None,
     trace_store: TraceRepository | None = None,
     status_enabled: bool | None = None,
+    span_events: bool = False,
 ) -> StreamingResponse:
     """on_finish chạy khi stream kết thúc vì bất kỳ lý do gì (xong, lỗi, client ngắt).
 
@@ -139,8 +141,9 @@ def stream_chat(
             logger.exception("failed to save chat trace trace_id=%s", finished.trace_id)
 
     async def _replies() -> AsyncIterator[tuple[str, object]]:
-        """("delta", chunk) từ stream_reply; cờ CHAT_STATUS_EVENTS_ENABLED bật thì xen ("status", event)."""
-        if not status_events:
+        """("delta", chunk) từ stream_reply; cờ CHAT_STATUS_EVENTS_ENABLED bật thì xen ("status", event);
+        span_events (chỉ route lượt thử, D-016) thì xen ("span", event)."""
+        if not status_events and not span_events:
             # aclosing: khi client ngắt và generator này bị đóng, stream_reply cũng
             # được đóng ngay (không chờ GC) để kịp ghi lượt status='cancelled'.
             async with aclosing(service.stream_reply(inbound, principal, request_context)) as replies:
@@ -162,7 +165,17 @@ def stream_chat(
             except BaseException as error:   # chuyển lỗi về luồng SSE để ánh xạ mã lỗi như cũ
                 queue.put_nowait(("raise", error))
 
-        with listen(StatusEmitter(lambda event: queue.put_nowait(("status", event)))):
+        listeners: list[Callable[[str, object], None]] = []
+        if status_events:
+            listeners.append(StatusEmitter(lambda event: queue.put_nowait(("status", event))))
+        if span_events:
+            listeners.append(SpanEmitter(lambda event: queue.put_nowait(("span", event))))
+
+        def listener(phase, current) -> None:
+            for each in listeners:
+                each(phase, current)
+
+        with listen(listener):
             task = asyncio.create_task(pump())
         try:
             while True:
@@ -183,8 +196,8 @@ def stream_chat(
             deltas = 0
             async with aclosing(_replies()) as replies:
                 async for kind, payload in replies:
-                    if kind == "status":
-                        yield sse_event("status", payload)  # type: ignore[arg-type]
+                    if kind in ("status", "span"):
+                        yield sse_event(kind, payload)  # type: ignore[arg-type]
                         continue
                     deltas += 1
                     if trace is not None:

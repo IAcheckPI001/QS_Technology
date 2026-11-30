@@ -37,6 +37,8 @@ Luồng này **không** gồm:
 | Đăng nhập | `auth/` | `AuthProvider` (`/me`, 401 → `/login?next=`), `RequireAuth` (kể cả bắt đổi mật khẩu), `RequirePermission`, `can()`, `safeNext()` |
 | Màn đăng nhập | `features/auth/` | `/login` (M1), `/change-password`, `/reset-password?token=`; luật mật khẩu và câu báo lỗi ở `authMessages.js` |
 | Màn hội thoại | `features/conversations/` | `/conversations` (danh sách), `/conversations/:sessionId` (chi tiết, 2 khung tự cuộn), `…/turns/:historyId/trace` (diễn biến); `traceModel.js` đọc trace (cây span, nhãn tiếng Việt, bước lỗi gốc, chặn/ngắt/lỗi công cụ) |
+| Diễn biến dạng sơ đồ | `features/conversations/traceGraphModel.js`, `TraceGraph.jsx`, `StepDetail.jsx`, `stepKinds.js` | Mock 4e/M4e, mặc định Sơ đồ (nút Sơ đồ \| Danh sách). Model thuần dựng node/cạnh/khung từ trace: dòng chính = con trực tiếp của gốc, bước phiên ẩn mặc định, bước chuẩn của quy trình (`FLOW_STEPS`, theo thuộc tính `flow` của span gốc) thiếu → node "Chưa chạy" + đường vòng, vòng trợ lý CRM theo `step`; chia thuộc tính thành đầu vào/đầu ra theo tên khoá. `TraceGraph.jsx` dùng `@xyflow/react`, tải lười (chunk riêng); máy tính kéo nền/kéo bước/thu phóng, điện thoại sơ đồ dọc chỉ bấm (sheet chi tiết). Thêm span mới ở backend: thêm nhãn ở `strings.vi.js` (`trace.spans`, `trace.attr`), thêm bước chuẩn ở `FLOW_STEPS` nếu là bước bắt buộc |
+| Quản lý luồng | `features/flows/FlowStudioPage.jsx`, `flowRunModel.js`, `flows.module.css`; `api/flowTests.js` | Mock 8/M8, D-016. Route `/flows` (tải lười, quyền `flows:test`, chỉ có khi `FLOW_TEST_UI`). Chọn Website \| CRM, gửi lượt thử qua `POST /workspace/flow-tests/{website,crm}` (SSE `span`/`delta`/`done`/`error`); `flowRunModel.js` dựng trace tạm từ event `span` rồi vẽ bằng chính `TraceGraph` (node Chờ → đang chạy → xong/lỗi, gói dữ liệu chạy trên cạnh, theo bước đang chạy, xong thì vừa khung). Nhật ký sự kiện, Chi tiết bước, Dừng (huỷ request), Phiên mới. Ở màn này `AppShell` thu gọn thanh bên (không ghi `localStorage`), ẩn nút chat thử; điện thoại ẩn thanh trên và thanh dưới, tab Chat \| Sơ đồ \| Nhật ký. Lịch sử hội thoại có ô "Hiện lượt kiểm thử" (`origin=all`) và nhãn "Kiểm thử" |
 | Tiện ích | `utils/format.js` | Ngày giờ theo giờ Việt Nam, thời lượng, số; `askedAt` = `created_at − latency_ms` (19.2 W3) |
 | Hook | `hooks/` | `useResource`, `useCursorList` (Q26), `useUrlFilters`, `useLocalStorage` |
 | Component | `components/` | `ui.jsx` (Button, IconButton, Badge, Card, TextField, PasswordField, SelectField, EmptyState, Skeleton, ErrorBanner, LoadMore, PageHeader), `Modal`, `ConfirmDialog`, `toast/` |
@@ -68,6 +70,7 @@ API backend: [api_guidelines.md](../../api_guidelines.md).
 ## Bất biến của luồng
 
 - Màn hình không gọi `fetch`/`axios` trực tiếp, chỉ qua `api/<tài nguyên>.js`. Không dùng `axios` trong Workspace (gói có cảnh báo bảo mật, 2026-11-18).
+- Dependency runtime của Workspace: `react-router-dom`, `lucide-react`, `react-markdown`/`remark-gfm`, `@xyflow/react` (chỉ màn Diễn biến và Quản lý luồng, tải lười; D-016). Thêm gói mới phải hỏi (TR-08).
 - Kiểm **quyền** bằng `can(user, permission)`, không kiểm tên vai trò.
 - Tìm và lọc chạy ở server trên toàn bộ dữ liệu; danh sách dài phân trang con trỏ (Q26).
 - Lớp phủ (cửa sổ, sheet, dropdown) bắt phím trên chính nó, giữ focus bên trong, trả focus khi đóng.
@@ -81,6 +84,8 @@ API backend: [api_guidelines.md](../../api_guidelines.md).
 |---|---|---|
 | `VITE_WORKSPACE_API_URL` | rỗng (cùng origin) | Gốc URL dịch vụ AI; để trống để cookie đi cùng domain |
 | `VITE_WORKSPACE_FIXTURES` | tắt | Chỉ khi chạy dev. `1`: mọi vùng dùng dữ liệu giả; danh sách vùng như `auth` hoặc `auth,conversations`: chỉ các vùng đó (vd `auth` để đăng nhập giả mà hội thoại đọc backend :8000 thật). Kịch bản đăng nhập ghi ở `api/fixtures/auth.js` và hiện dưới màn đăng nhập. Chọn nguồn phải viết `import.meta.env.DEV && fixturesFor(…)` để bản production bỏ hẳn dữ liệu giả |
+| `VITE_FLOW_TEST_ENABLED` | tắt (dev luôn bật) | `true`: bản build có mục và route Quản lý luồng (`FLOW_TEST_UI`). Backend cũng phải bật `FLOW_TEST_ENABLED` |
+| `VITE_CRM_TEST_TOKEN`, `VITE_CRM_TEST_USER_ID` | rỗng, `employee_test_001` | Token đăng nhập CRM và mã nhân viên cho lượt thử CRM. Token đổi mỗi lần đăng xuất/đăng nhập CRM, cập nhật tay. Biến `VITE_*` nằm trong bundle trình duyệt: **chỉ đặt ở `.env` máy kiểm thử**, không đặt khi build bản phục vụ |
 | `localStorage['ws.sidebarCollapsed']` | `false` | Sidebar thu gọn (Q22) |
 
 ## Test và eval

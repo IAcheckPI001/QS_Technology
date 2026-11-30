@@ -37,6 +37,7 @@ def conversation_summary(row: ConversationListRow, usd_to_vnd_rate: float) -> Co
         match=ConversationMatch(
             history_id=row.match.history_id, turn_number=row.match.turn_number, query=row.match.query,
         ) if row.match else None,
+        origin=summary.origin,
     )
 
 

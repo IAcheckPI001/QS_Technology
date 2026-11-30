@@ -8,6 +8,8 @@ export const PERMISSIONS = {
   versionsActivate: 'versions:activate',
   serviceKeysManage: 'service_keys:manage',
   usersManage: 'users:manage',
+  // Quản lý luồng (D-016): hiện mọi tài khoản đăng nhập đều có; phân quyền lại khi có B1.
+  flowsTest: 'flows:test',
 };
 
 export function can(user, permission) {

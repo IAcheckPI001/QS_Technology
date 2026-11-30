@@ -27,6 +27,7 @@ from app.modules.chatbot.schemas.history import (
     ConversationDetail,
     ConversationListResponse,
     ConversationMetricsResponse,
+    ConversationOriginFilter,
     ConversationStatusFilter,
     ConversationSummary,
     RetrievalSnapshotResponse,
@@ -130,9 +131,11 @@ def _filters(
     product_model: list[str] | None,
     from_date: date | None,
     to_date: date | None,
+    origin: str = "live",
 ) -> ConversationFilters:
     return build_filters(
         q=q, status=status, channel=channel, product_models=product_model, from_date=from_date, to_date=to_date,
+        origin=origin,
     )
 
 
@@ -148,20 +151,22 @@ async def list_conversations(
     to_date: date | None = Query(default=None, alias="to"),
     limit: int | None = Query(default=None, ge=1, le=100),
     cursor: str | None = Query(default=None, max_length=300),
+    origin: ConversationOriginFilter = "live",
     repository: HistoryRepository = Depends(get_history_repository),
     conversations: ConversationRepository = Depends(get_conversation_repository),
 ) -> ConversationListResponse | JSONResponse:
-    """Có tham số B2 (q, channel, product_model, from/to, limit, cursor, status=handoff): đọc bảng
-    tóm tắt (19.4). Không có: hành vi cũ cho /legacy (search/status trên lượt cuối, trả hết)."""
+    """Có tham số B2 (q, channel, product_model, from/to, limit, cursor, status=handoff, origin khác live): đọc
+    bảng tóm tắt (19.4). Không có: hành vi cũ cho /legacy (search/status trên lượt cuối, trả hết, bỏ lượt thử)."""
     b2 = (
         limit is not None or cursor is not None or q is not None or channel is not None
         or bool(product_model) or from_date is not None or to_date is not None or status == "handoff"
+        or origin != "live"
     )
     if b2:
         try:
             filters = _filters(
                 q=q if q is not None else search, status=status, channel=channel,
-                product_model=product_model, from_date=from_date, to_date=to_date,
+                product_model=product_model, from_date=from_date, to_date=to_date, origin=origin,
             )
             after = decode_cursor(cursor, filters) if cursor else None
         except ConversationQueryError as error:
@@ -231,12 +236,14 @@ async def conversation_metrics_view(
     product_model: list[str] | None = Query(default=None, max_length=20),
     from_date: date | None = Query(default=None, alias="from"),
     to_date: date | None = Query(default=None, alias="to"),
+    origin: ConversationOriginFilter = "live",
     conversations: ConversationRepository = Depends(get_conversation_repository),
 ) -> ConversationMetricsResponse | JSONResponse:
     """19.5: số liệu của đúng tập hội thoại khớp bộ lọc (cùng tham số với danh sách)."""
     try:
         filters = _filters(
             q=q, status=status, channel=channel, product_model=product_model, from_date=from_date, to_date=to_date,
+            origin=origin,
         )
     except ConversationQueryError as error:
         return _invalid_query(request, error)

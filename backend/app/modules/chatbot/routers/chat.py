@@ -119,7 +119,9 @@ async def _chat(
     request_context: RequestContext,
     requested_session_id: UUID | None,
     to_inbound: Callable[[UUID, str], InboundRequest],
+    span_events: bool = False,
 ) -> StreamingResponse | JSONResponse:
+    """span_events: chỉ route lượt thử (D-016) bật; /chat/website, /chat/crm giữ mặc định False."""
     request_id = request_context.request_id
     # Trace tính từ lúc middleware nhận request: khoảng trống trước span đầu tiên là
     # thời gian xác thực service key và parse body. Lỗi trước khi stream không lưu trace.
@@ -146,6 +148,7 @@ async def _chat(
             request_context,
             requested_session_id,
             to_inbound,
+            span_events,
         )
 
 
@@ -160,6 +163,7 @@ async def _chat_traced(
     request_context: RequestContext,
     requested_session_id: UUID | None,
     to_inbound: Callable[[UUID, str], InboundRequest],
+    span_events: bool = False,
 ) -> StreamingResponse | JSONResponse:
     request_id = request_context.request_id
     if service is None:
@@ -254,4 +258,5 @@ async def _chat_traced(
         on_finish=release_lease if leased else None,
         trace=trace,
         trace_store=trace_store,
+        span_events=span_events,
     )

@@ -88,6 +88,46 @@ def test_completed_history_is_saved_with_server_message_id():
     assert repository.created[0]["history_id"] is not None
 
 
+def test_live_turn_is_saved_with_origin_live_and_test_turn_with_origin_test():
+    """D-016: route chat thật không đặt origin → "live"; route gửi thử đặt "test" và giữ qua mọi lần ghi."""
+    import asyncio
+
+    from tests.chatbot.builders import make_inbound, make_request_context
+
+    repository = FakeHistoryRepository()
+    service = ChatbotService(FakeProvider(["Hello"]), repository)
+    collect_stream(service, "Hi", uuid4())
+    assert repository.created[-1]["origin"] == "live"
+
+    inbound = make_inbound("Hi", session_id=uuid4())
+    context = make_request_context(inbound.channel.type).model_copy(update={"origin": "test"})
+
+    async def collect():
+        return [chunk async for chunk in service.stream_reply(inbound, make_principal(), context)]
+
+    asyncio.run(collect())
+    assert repository.created[-1]["origin"] == "test"
+    assert repository.created[-1]["status"] == "completed"
+
+    # Lượt lỗi cũng giữ origin của request.
+    failing = ChatbotService(FakeProvider(["partial"], RuntimeError("provider failed")), repository)
+    try:
+        asyncio.run((lambda: _drain(failing, inbound, context))())
+    except RuntimeError:
+        pass
+    assert repository.created[-1]["status"] == "error"
+    assert repository.created[-1]["origin"] == "test"
+
+
+async def _drain(service, inbound, context):
+    return [chunk async for chunk in service.stream_reply(inbound, make_principal(), context)]
+
+
+def test_history_model_defaults_origin_to_live():
+    column = ChatHistory.__table__.c.origin
+    assert column.default.arg == "live" and column.server_default.arg == "live" and not column.nullable
+
+
 def test_provider_error_saves_error_history():
     repository = FakeHistoryRepository()
     service = ChatbotService(

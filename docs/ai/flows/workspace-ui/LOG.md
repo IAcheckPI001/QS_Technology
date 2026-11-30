@@ -6,6 +6,50 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-11-29 · Màn Quản lý luồng (mock 8/M8), kiểm với lượt thử thật Website và CRM (WU-19) · loại: thay đổi, kiểm chứng
+
+- Thay đổi: `features/flows/` (`FlowStudioPage.jsx` tải lười, `flowRunModel.js`, `flows.module.css`, `flows.test.js`),
+  `api/flowTests.js` (`streamFlowTest`, `parseSse`); `config.js` (`FLOW_TEST_UI`, `CRM_TEST_USER_ID`, `CRM_TEST_TOKEN`);
+  quyền `flows:test`; mục "Quản lý luồng" ở thanh bên và thanh dưới; `AppShell` thu gọn thanh bên ở màn này mà không ghi
+  `localStorage`, ẩn nút chat thử, điện thoại ẩn thanh trên/dưới; Lịch sử hội thoại có ô "Hiện lượt kiểm thử" (gửi
+  `origin=all`) và nhãn "Kiểm thử". `TraceGraph.jsx`: khi lượt kết thúc và đang "Theo bước đang chạy" thì vừa khung
+  (trước đó khung đứng ở bước cuối, đầu sơ đồ và công cụ dưới vòng trợ lý bị cắt).
+- Kiểm playwright-cli (dev 5173 + backend 8000, `FLOW_TEST_ENABLED=true`), 1440×900 và 390×844: lượt Website (10,4 s,
+  9/9 bước, nhật ký 32 dòng) và CRM (6–8 s, 3 vòng AI, `crm_schema` + `crm_query`) chạy thật; bước Chờ → đang chạy (cam,
+  gói chạy trên cạnh) → xong; tiến độ "6/8 bước" → "9/9"; "Xem diễn biến" mở trace đã lưu; kéo bước (88, 35) hiện "Sắp
+  xếp lại"; bấm bước mở Chi tiết bước 3 cột; điện thoại tab Chat | Sơ đồ | Nhật ký, sơ đồ dọc. Danh sách mặc định 12 phiên
+  (không có lượt thử), `origin=test` 1, `origin=all` 13; hai lượt cùng người thử → lượt sau `429 flow_test_busy`.
+- Kiểm chứng: `npm test` 130/130; `npx eslint src/workspace` sạch (`npm run lint` toàn repo 1204 lỗi có sẵn, WU-1);
+  `npm run build` đạt (chunk `FlowStudioPage` 18 kB, `TraceGraph` 196 kB, bundle chính 662 kB).
+- Ảnh hưởng contract/API: dùng route và event của chat-platform (D-016 B), không đổi contract.
+- Mở: tiến độ trước khi chạy đếm theo `FLOW_STEPS` nên mẫu số đổi khi có bước ngoài danh sách (`sources.build`: 8 → 9);
+  danh sách mặc định đi đường cũ nên không trả `origin` (giao diện chỉ gắn nhãn khi `test`, không ảnh hưởng). Chưa commit.
+
+## 2026-11-29 · Diễn biến xử lý có dạng sơ đồ node kiểu n8n (4e, M4e), mặc định là Sơ đồ (WU-18) · loại: quyết định, thay đổi, kiểm chứng
+
+- Quyết định: vẽ sơ đồ từ trace sẵn có, không làm workflow engine; trace giữ chỉ metadata (giai đoạn 1); thêm
+  `@xyflow/react` 12.12.1 (bản 12 hợp React 18). Mặc định Sơ đồ, chi tiết bước nằm dưới sơ đồ, kéo nền và kéo bước,
+  bước xử lý phiên ẩn mặc định, có bản điện thoại (duyệt: Toma 2026-11-29; mock 4e, M4e; D-016).
+- Thay đổi: `traceGraphModel.js` (dựng node/cạnh/khung từ trace; bước chuẩn của quy trình `FLOW_STEPS` → node "Chưa
+  chạy" + đường vòng; vòng trợ lý theo `step`, công cụ thiếu `step` thì theo vòng trước nó; chia đầu vào/đầu ra theo
+  khoá; bố cục máy tính ngang và điện thoại dọc), `TraceGraph.jsx` (tải lười, chunk riêng 194 kB), `StepDetail.jsx`
+  (3 cột Đầu vào | Bước | Đầu ra, Bảng/JSON; điện thoại mở sheet), `stepKinds.js`, `traceGraph.module.css`;
+  `TracePage.jsx` thêm nút Sơ đồ | Danh sách; `strings.vi.js` (nhãn thuộc tính, nhãn ngắn vòng trợ lý); `test/setup.js`
+  thêm ResizeObserver giả cho jsdom. Danh sách cũ giữ nguyên.
+- Kiểm Playwright MCP (dev 5173 + backend 8000, 1440×900 và 390×844): lượt CRM thật 28/11 (`a73bed23…`) và lượt lỗi
+  website 17/11 dựng lại bằng chặn API trace trong trình duyệt (dữ liệu thật hiện không có lượt lỗi có trace). Node
+  176×76 / 160×64 ở 80% như mock; kéo bước (đổi chỗ, cạnh bám theo, "Sắp xếp lại" trả vị trí), kéo nền dịch khung
+  (−250, −50), bấm bước đổi chi tiết, "Tới lỗi gốc", "Chỉ bước lỗi" làm mờ 9 bước, "Bước xử lý phiên" thêm 3 bước,
+  "Vừa khung"; điện thoại không tràn ngang, sheet chi tiết, vuốt dọc trên sơ đồ cuộn trang.
+- Sửa sau kiểm: nhãn vòng "AI chọn bước · vòng N" (nhãn dài bị cắt); hình dạng truy vấn `crm_query` (select, filters…)
+  vào cột Đầu vào; nền sơ đồ điện thoại `touch-action: pan-y`; giữ dòng ghi công React Flow (chỉ ẩn khi có gói Pro).
+- Kiểm chứng: `npm test` 123/124 đạt — 1 lỗi `src/chatbot/Chatbot.test.jsx` do `.env` máy đang chọn kênh CRM
+  (`VITE_CHATBOT_CHANNEL=website` thì 2/2 đạt; file widget không sửa); `vitest src/workspace/features/conversations`
+  47 đạt (thêm 9 test model, 1 test sơ đồ); `npx eslint src/workspace` sạch (`npm run lint` toàn repo 1204 lỗi có sẵn,
+  chủ yếu `.claude/worktrees`, `.claude/skills`, WU-1); `npm run build` đạt.
+- Ảnh hưởng contract/API: không (chỉ đọc `GET /chatbot/sessions/{id}/trace`). Dependency mới: `@xyflow/react`.
+- Mở: chưa commit; bundle chính 655 kB (WU-8); mục "Quản lý luồng" ở thanh bên làm cùng giai đoạn C.
+
 ## 2026-11-26 · Tài liệu & chunk: cửa sổ xem hình, bố cục theo thiết bị · loại: thay đổi, kiểm chứng
 
 - Thay đổi: `ImageViewer.jsx` (mock 5b/5 v4): bấm ảnh của đoạn mở cửa sổ, ‹ › và phím ← → chuyển hình trong đoạn, Esc

@@ -124,6 +124,8 @@ class ChatHistoryItem(BaseModel):
 
 # Bộ lọc trạng thái hội thoại: trạng thái lượt mới nhất, hoặc `handoff` = phiên có chuyển nhân viên.
 ConversationStatusFilter = Literal["completed", "handoff", "blocked", "error", "cancelled"]
+# D-016: live = chat thật (mặc định), test = lượt thử của Quản lý luồng, all = cả hai.
+ConversationOriginFilter = Literal["live", "test", "all"]
 
 
 class ConversationMatch(BaseModel):
@@ -156,6 +158,8 @@ class ConversationSummary(BaseModel):
     has_tool_errors: bool | None = None
     cost_vnd: float | None = None
     match: ConversationMatch | None = None
+    # B2 (D-016): "live" | "test" (phiên có lượt thử); null ở đường legacy.
+    origin: Literal["live", "test"] | None = None
 
 
 class ConversationDetail(ConversationSummary):

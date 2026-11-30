@@ -50,6 +50,7 @@ def _summary(**overrides) -> SimpleNamespace:
         session_id=uuid4(), channel="crm", started_at=T0 - timedelta(hours=1), last_message_at=T0,
         last_history_id=uuid4(), last_query="Máy F86 báo lỗi", last_status="completed", question_count=3,
         cost_usd=0.002, has_handoff=False, has_tool_errors=True, product_models=["F86"], ticket_id=None,
+        origin="live",
     )
     values.update(overrides)
     return SimpleNamespace(**values)
@@ -190,6 +191,36 @@ def test_list_rejects_invalid_date_range():
     assert response.json()["detail"]["code"] == "invalid_date_range"
 
 
+def test_origin_defaults_to_live_and_filters_summary_table():
+    """D-016: danh sách và số liệu mặc định bỏ phiên thử; all thì không lọc."""
+    def sql(filters):
+        query = select(ChatConversation).where(*ConversationRepository(None)._conditions(filters))
+        compiled = str(query.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
+        return compiled.partition("WHERE")[2]
+
+    assert "chat_conversations.origin = 'live'" in sql(build_filters())
+    assert "chat_conversations.origin = 'test'" in sql(build_filters(origin="test"))
+    assert "origin" not in sql(build_filters(origin="all"))
+
+
+def test_cursor_issued_before_origin_filter_stays_valid():
+    """Dấu bộ lọc không đổi với origin mặc định: cursor đang dùng lúc deploy không bị từ chối."""
+    filters = build_filters(q="F86", channel="crm")
+    assert filters.fingerprint() == build_filters(q="F86", channel="crm", origin="live").fingerprint()
+    assert filters.fingerprint() != build_filters(q="F86", channel="crm", origin="test").fingerprint()
+
+
+def test_origin_param_reaches_filters_and_response():
+    conversations = _Conversations([ConversationListRow(summary=_summary(origin="test"))])
+    body = _client(conversations=conversations).get("/chatbot/conversations", params={"origin": "test"}).json()
+    assert conversations.calls[0][0].origin == "test"  # origin khác live dùng đường B2
+    assert body["conversations"][0]["origin"] == "test"
+    response = _client(conversations=conversations).get("/chatbot/conversations", params={"origin": "x", "limit": 5})
+    assert response.status_code == 422
+    _client(conversations=conversations).get("/chatbot/conversations", params={"limit": 5})
+    assert conversations.calls[-1][0].origin == "live"
+
+
 def test_status_handoff_uses_b2_path():
     conversations = _Conversations([])
     response = _client(conversations=conversations).get("/chatbot/conversations", params={"status": "handoff"})
@@ -214,6 +245,9 @@ def test_metrics_uses_same_filters():
         "conversation_count": 4, "handoff_count": 1, "question_count": 9, "cost_usd": 0.01, "cost_vnd": 260.0,
     }
     assert seen[0].status == "error" and seen[0].channel == "website"
+    assert seen[0].origin == "live"  # số liệu mặc định bỏ lượt thử (D-016)
+    _client(conversations=SimpleNamespace(totals=totals)).get("/chatbot/conversations/metrics", params={"origin": "all"})
+    assert seen[1].origin == "all"
 
 
 def test_conversation_detail_and_404():

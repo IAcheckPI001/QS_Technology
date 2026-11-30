@@ -129,6 +129,10 @@
 
   /* Nút chat thử (widget cũ, cố định góc dưới; z-index gốc 1200 xem rule ngoài media) nằm trên thanh dưới, không đè lên nó. */
   .chatSlot > div:first-child { bottom: calc(var(--ws-tabbar) + 12px); }
+
+  /* Màn toàn màn hình (Quản lý luồng, M8): có thanh trên và nút quay lại riêng, không thanh dưới. */
+  .focusPage .topbar, .focusPage .tabbar { display: none; }
+  .focusPage .main { padding-bottom: 0; }
 }
 
 /* Widget chat cũ đặt z-index 1200 (src/chatbot, dùng chung với /legacy): trong Workspace hạ xuống dưới

@@ -1,20 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthContext } from '../auth/AuthContext.js';
 import AppShell from './AppShell.jsx';
 
 // Widget chat cũ có i18n và gọi widget-backend; không thuộc phạm vi test khung app.
-vi.mock('../../components/ChatbotWidget.jsx', () => ({ default: () => null }));
+vi.mock('../../components/ChatbotWidget.jsx', () => ({ default: () => <p>nút chat thử</p> }));
 
-function renderShell(permissions) {
+function renderShell(permissions, path = '/conversations') {
   const user = { display_name: 'Quản trị viên', email: 'admin@qstcnc.com', role: 'admin', permissions };
   return render(
     <AuthContext.Provider value={{ status: 'authenticated', user, logout: vi.fn() }}>
-      <MemoryRouter initialEntries={['/conversations']}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route element={<AppShell />}>
             <Route path="/conversations" element={<p>trang hội thoại</p>} />
+            <Route path="/flows" element={<p>quản lý luồng</p>} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -49,5 +50,22 @@ describe('AppShell', () => {
     expect(within(sidebar).getByText('Quản trị viên')).toBeTruthy();
     expect(within(sidebar).getByText(/admin@qstcnc.com/)).toBeTruthy();
     expect(within(sidebar).getByRole('button', { name: 'Đăng xuất' })).toBeTruthy();
+  });
+
+  it('Quản lý luồng (D-016): có mục khi đủ quyền; ở trang này thanh bên thu gọn sẵn và ẩn nút chat thử', () => {
+    const { unmount } = renderShell(['conversations:read', 'flows:test']);
+    const links = within(screen.getByLabelText('Thanh bên')).getAllByRole('link').map((a) => a.textContent);
+    expect(links).toEqual(['Lịch sử hội thoại', 'Quản lý luồng']);
+    expect(screen.getByText('nút chat thử')).toBeTruthy();
+    expect(screen.getByLabelText('Thu gọn menu')).toBeTruthy();
+    unmount();
+
+    renderShell(['conversations:read', 'flows:test'], '/flows');
+    expect(screen.queryByText('nút chat thử')).toBeNull();
+    expect(screen.getByLabelText('Mở rộng menu')).toBeTruthy();
+    // Mở rộng ở trang này không ghi đè lựa chọn thu gọn đã lưu của các trang khác.
+    fireEvent.click(screen.getByLabelText('Mở rộng menu'));
+    expect(screen.getByLabelText('Thu gọn menu')).toBeTruthy();
+    expect(localStorage.getItem('ws.sidebarCollapsed')).toBeNull();
   });
 });

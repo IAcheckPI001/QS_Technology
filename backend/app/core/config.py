@@ -119,6 +119,12 @@ class Settings(BaseSettings):
     workspace_conversation_api_enabled: bool = Field(default=False, alias="WORKSPACE_CONVERSATION_API_ENABLED")
     # B6 phần đọc (2026-11-26): /workspace/documents (cây tài liệu CRM, mục lục, đoạn, link PDF). Chưa xác thực → tắt.
     workspace_documents_api_enabled: bool = Field(default=False, alias="WORKSPACE_DOCUMENTS_API_ENABLED")
+    # D-016 Quản lý luồng: POST /workspace/flow-tests/{website,crm} chạy lượt thử (origin='test') bằng đúng
+    # ChatbotService của chat thật, chung tiến trình. Chưa có xác thực Workspace (B1) → chỉ bật ở môi trường kiểm thử.
+    flow_test_enabled: bool = Field(default=False, alias="FLOW_TEST_ENABLED")
+    # Lượt thử chạy cùng lúc trong một tiến trình (tổng) và của một người thử; vượt → 429 flow_test_busy.
+    flow_test_max_concurrent: int = Field(default=2, ge=1, le=8, alias="FLOW_TEST_MAX_CONCURRENT")
+    flow_test_max_per_tester: int = Field(default=1, ge=1, le=4, alias="FLOW_TEST_MAX_PER_TESTER")
     # Cây tài liệu công khai của CRM (không có "/" cuối) để xin link xem/tải PDF mới khi bấm; cache theo giây.
     crm_docs_tree_url: str = Field(
         default="https://erp.qstcnc.com/api/v1/public/company-docs/website-tree", alias="CRM_DOCS_TREE_URL")

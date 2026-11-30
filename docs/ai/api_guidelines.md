@@ -136,7 +136,7 @@ WU-17 đợt 2 (2026-11-25), mỗi lượt thêm (chỉ thêm khoá, client cũ 
 ### `GET /chatbot/conversations`
 
 **Đường B2** (2026-11-18, FRONTEND_REQUIREMENTS 19.4): dùng khi gửi một trong `limit`, `cursor`,
-`q`, `channel`, `product_model`, `from`/`to` hoặc `status=handoff`. Đọc bảng tóm tắt
+`q`, `channel`, `product_model`, `from`/`to`, `status=handoff` hoặc `origin` khác `live`. Đọc bảng tóm tắt
 `chat_conversations` (`sql/chat_conversations.sql`), lọc trên toàn bộ dữ liệu, sắp
 `(updated_date desc, session_id desc)`, phân trang keyset.
 
@@ -149,10 +149,12 @@ WU-17 đợt 2 (2026-11-25), mỗi lượt thêm (chỉ thêm khoá, client cũ 
 | `from`, `to` | `YYYY-MM-DD` giờ Việt Nam, tính cả hai đầu; có ít nhất một lượt trong khoảng. Thiếu một đầu, `from > to`, `to` sau hôm nay, quá 366 ngày → `422 invalid_date_range` |
 | `limit` | 1–100; không gửi thì trả hết |
 | `cursor` | `next_cursor` của trang trước; sai hoặc của bộ lọc khác → `422 invalid_cursor` |
+| `origin` | (2026-11-29, D-016) `live` (mặc định: bỏ phiên có lượt thử của Quản lý luồng) \| `test` (chỉ phiên thử) \| `all`; giá trị khác → `422`. Cursor phát trước khi có tham số này vẫn hợp lệ với `origin=live` |
 
 Response: `{conversations, next_cursor}`; các khoá tổng (`total`, `conversation_count`,
 `handoff_count`, `total_tokens`, `total_cost_vnd`) là `null` (lấy ở `/metrics`). Mỗi dòng có các
-trường cũ cùng `question_count`, `has_handoff`, `has_tool_errors`, `cost_vnd` và `match`
+trường cũ cùng `question_count`, `has_handoff`, `has_tool_errors`, `cost_vnd`, `origin` (`live` |
+`test`; `null` ở đường legacy) và `match`
 (`{history_id, turn_number, query}` của lượt khớp mới nhất khi `q` khớp câu hỏi hoặc mã lượt;
 `null` nếu không). `product_models` là model của lượt gần nhất có model, `ticket_id` là ticket gần
 nhất, `model` là model AI của lượt cuối.
@@ -161,7 +163,7 @@ nhất, `model` là model AI của lượt cuối.
 
 Chỉ mount khi `WORKSPACE_CONVERSATION_API_ENABLED=true` (mặc định tắt, chưa có xác thực).
 
-- `/metrics`: cùng tham số lọc với danh sách (trừ `limit`, `cursor`, `search`). Trả
+- `/metrics`: cùng tham số lọc với danh sách (trừ `limit`, `cursor`, `search`), kể cả `origin` (mặc định `live`). Trả
   `{conversation_count, handoff_count, question_count, cost_usd, cost_vnd}`; có `from`/`to` thì
   `question_count` và chi phí chỉ tính lượt trong khoảng. Không trả token (Q12).
 - `/{session_id}`: một dòng như danh sách B2 (không có `match`) cùng `acting_user_id` (từ
@@ -172,7 +174,7 @@ Database lỗi → `503 database_unavailable`.
 **Đường legacy** (không gửi tham số B2, dùng cho `/legacy`):
 Query: `search` (tối đa 200 ký tự, khớp `query_origin` hoặc `model` của lượt
 mới nhất) và `status` (`completed` | `blocked` | `error` | `cancelled`; giá trị khác trả
-`422`). Mỗi session một dòng, mới nhất trước:
+`422`). Mỗi session một dòng, mới nhất trước; chỉ lượt `origin='live'` (từ 2026-11-29):
 
 ```json
 {
@@ -585,6 +587,23 @@ Lỗi trước khi mở stream trả JSON `{"detail": {"code", "message", "reque
 Áp dụng `backend/sql/chat_sessions.sql` trên Supabase trước khi deploy (gồm cột
 `turn_lease_until` cho lease theo phiên).
 
+## `POST /workspace/flow-tests/website` và `POST /workspace/flow-tests/crm`
+
+Lượt thử của màn Quản lý luồng (D-016, 2026-11-29). **Chỉ mount khi `FLOW_TEST_ENABLED=true`** (mặc định tắt;
+chưa có xác thực Workspace, TR-16; chỉ bật ở môi trường kiểm thử). Không cần service key.
+
+- Body giống hệt `POST /chat/website` / `POST /chat/crm` (`WebsiteChatIn`, `CRMChatIn`; CRM gửi `user_id` và
+  `crm_access_token` của tài khoản kiểm thử). Response, SSE event và mã lỗi giống route thật vì đi đúng cùng đường
+  (`ChatbotService`, phiên, lease, trace).
+- Khác route thật: lượt ghi `chat_history.origin = 'test'` (Lịch sử và số liệu Workspace mặc định bỏ qua); phiên
+  thuộc principal riêng `workspace_flow_test` (`authn_method = workspace_flow_test`), không lẫn phiên của website
+  backend hay CRM backend.
+- Header tuỳ chọn `X-Flow-Tester`: định danh người thử (Workspace gửi tài khoản đang đăng nhập; thiếu thì dùng địa
+  chỉ client). Chỉ để giới hạn, không phải xác thực.
+- Giới hạn trong một tiến trình: `FLOW_TEST_MAX_CONCURRENT` (2) lượt thử cùng lúc, `FLOW_TEST_MAX_PER_TESTER` (1) lượt
+  mỗi người; vượt → **`429 flow_test_busy`**, không chạy lượt. Chỗ được nhả khi stream kết thúc (kể cả lỗi, client
+  ngắt); chỗ bị bỏ quá 10 phút được thu hồi. Route thật không đi qua giới hạn này.
+
 ## Response và SSE contract
 
 Route trả `StreamingResponse` với:
@@ -636,6 +655,14 @@ ngược; widget-backend chuyển tiếp nguyên văn.
 - Nguồn: `services/status_events.py` ánh xạ mốc mở/đóng span của tracing (`core.tracing.listen`); bước lồng trong
   tool (pipeline của `product_docs_ask`) gộp vào dòng của tool. Client cũ bỏ qua event lạ; widget-backend chuyển
   tiếp nguyên văn.
+
+`span` (D-016 B4, 2026-11-29): **chỉ phát trên `/workspace/flow-tests/*`** (`stream_chat(span_events=True)`); `/chat/website`,
+`/chat/crm` không bao giờ phát. Mỗi mốc mở/đóng của một span trong trace của lượt (sau khi stream bắt đầu; không có span gốc
+`chat.request` và các span mở phiên, giữ/nhả phiên):
+`{"phase": "start"|"end", "span_id", "parent_id", "name", "kind", "start_ms", "attributes"}`; `end` thêm `duration_ms`, `status`
+(cùng nghĩa với `GET /trace`). Chỉ metadata (thuộc tính đã cắt ngắn như trace), không có câu hỏi, câu trả lời hay dữ liệu CRM.
+Xen giữa `status`/`delta`, luôn trước `done`; client đọc trace đầy đủ bằng `history_id` của `done`. Nguồn:
+`services/span_events.py` qua `core.tracing.listen`, gắn theo từng request.
 
 `done.history_id` (WU-17 đợt 2, 2026-11-25): mã lượt vừa ghi (= `message.message_id` của request, = `id` của lượt
 trong `/history`), để client mở đúng lượt ở Workspace (`/conversations/{session_id}?turn={history_id}`). Chỉ thêm

@@ -14,6 +14,7 @@ import { useCursorList } from '../../hooks/useCursorList.js';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useResource } from '../../hooks/useResource.js';
 import { useUrlFilters } from '../../hooks/useUrlFilters.js';
+import { FLOW_TEST_UI } from '../../config.js';
 import { S } from '../../strings.vi.js';
 import { formatDayTime, formatNumber, formatVnd } from '../../utils/format.js';
 import { DesktopFilters, MobileFilters, RangeChip } from './ConversationFilters.jsx';
@@ -65,7 +66,16 @@ export default function ConversationsPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title={S.conv.title} description={S.conv.description} />
+      <PageHeader
+        title={S.conv.title}
+        description={S.conv.description}
+        actions={FLOW_TEST_UI && (
+          <label className={styles.testsToggle}>
+            <input type="checkbox" checked={filters.tests === '1'} onChange={(event) => setFilters({ tests: event.target.checked ? '1' : '' })} />
+            {S.conv.showTests}
+          </label>
+        )}
+      />
 
       {phone ? (
         <MobileFilters filters={filters} setFilters={setFilters} query={query} setQuery={setQuery} range={range} today={today} />
@@ -166,9 +176,11 @@ function detailLink(item, query) {
 
 function Tags({ item }) {
   const models = item.product_models || [];
-  if (!models.length && !item.ticket_id) return null;
+  const test = item.origin === 'test';
+  if (!models.length && !item.ticket_id && !test) return null;
   return (
     <span className={styles.tags}>
+      {test && <Badge tone="info">{S.flows.testBadge}</Badge>}
       {models.map((model) => <Badge key={model}>{model}</Badge>)}
       {item.ticket_id && <Badge tone="brand">#{item.ticket_id}</Badge>}
     </span>

@@ -47,7 +47,9 @@ alter table public.chat_history
   add column if not exists has_tool_errors boolean not null default false,
   add column if not exists is_handoff boolean not null default false,
   add column if not exists product_models text[] not null default '{}',
-  add column if not exists ticket_id text;
+  add column if not exists ticket_id text,
+  -- Nguồn của lượt (D-016): 'live' | 'test'; ràng buộc CHECK và chi tiết ở chat_origin.sql.
+  add column if not exists origin text not null default 'live';
 
 -- 3. Bảng tóm tắt: một dòng mỗi phiên ------------------------------------------------------------
 create table if not exists public.chat_conversations (
@@ -64,13 +66,18 @@ create table if not exists public.chat_conversations (
   has_tool_errors  boolean not null default false,
   product_models   text[] not null default '{}',
   ticket_id        text,
+  origin           text not null default 'live',
   updated_at       timestamptz not null default now()
 );
+-- Bảng tạo trước D-016 chưa có cột origin.
+alter table public.chat_conversations
+  add column if not exists origin text not null default 'live';
 
 -- Chặn đọc qua PostgREST (anon/authenticated) như service_keys.sql; backend dùng role sở hữu bảng.
 alter table public.chat_conversations enable row level security;
 
 -- 4. Cộng dồn một lượt vào bảng tóm tắt (dùng chung cho trigger và dựng lại: một bản logic, R3) ---
+-- GIỮ GIỐNG HỆT bản trong chat_origin.sql (tests/chatbot/test_sql_origin.py kiểm).
 create or replace function public.chat_conversations_apply(h public.chat_history)
 returns void
 language plpgsql
@@ -78,10 +85,10 @@ as $$
 begin
   insert into public.chat_conversations as c (
     session_id, channel, started_at, last_message_at, last_history_id, last_query, last_status,
-    question_count, cost_usd, has_handoff, has_tool_errors, product_models, ticket_id, updated_at
+    question_count, cost_usd, has_handoff, has_tool_errors, product_models, ticket_id, origin, updated_at
   ) values (
     h.session_id, h.channel, h.created_at, h.created_at, h.id, h.query_origin, h.status,
-    1, coalesce(h.cost_usd, 0), h.is_handoff, h.has_tool_errors, h.product_models, h.ticket_id, now()
+    1, coalesce(h.cost_usd, 0), h.is_handoff, h.has_tool_errors, h.product_models, h.ticket_id, h.origin, now()
   )
   on conflict (session_id) do update set
     question_count  = c.question_count + 1,
@@ -101,6 +108,7 @@ begin
     -- Model/ticket: chỉ thay khi lượt mới có giá trị (Python chỉ đặt ở lượt completed).
     product_models  = case when cardinality(excluded.product_models) > 0 then excluded.product_models else c.product_models end,
     ticket_id       = coalesce(excluded.ticket_id, c.ticket_id),
+    origin          = case when c.origin = 'test' or excluded.origin = 'test' then 'test' else 'live' end,
     updated_at      = now();
 end;
 $$;

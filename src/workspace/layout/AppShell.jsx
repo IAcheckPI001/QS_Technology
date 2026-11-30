@@ -1,6 +1,7 @@
 // Khung app (Q22, mục 17): sidebar desktop + thanh trên/thanh dưới điện thoại + nút chat thử.
 
-import { NavLink, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';
 import { ChevronsLeft, ChevronsRight, LogOut } from 'lucide-react';
 import ChatbotWidget from '../../components/ChatbotWidget.jsx';
 import logo from '../assets/qs-logo.png';
@@ -9,7 +10,7 @@ import { useAuth } from '../auth/useAuth.js';
 import { can, initials } from '../auth/permissions.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { Button, IconButton } from '../components/ui.jsx';
-import { NAV_ITEMS } from './navItems.js';
+import { FLOWS_PATH, NAV_ITEMS } from './navItems.js';
 import styles from './AppShell.module.css';
 
 const navClass = ({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`;
@@ -17,13 +18,20 @@ const tabClass = ({ isActive }) => `${styles.tabLink} ${isActive ? styles.tabAct
 
 export default function AppShell() {
   const { user, logout } = useAuth();
-  const [collapsed, setCollapsed] = useLocalStorage('ws.sidebarCollapsed', false);
+  const { pathname } = useLocation();
+  const [storedCollapsed, setCollapsed] = useLocalStorage('ws.sidebarCollapsed', false);
+  // Quản lý luồng (mock 8/M8): thanh bên thu gọn sẵn (không ghi đè lựa chọn đã lưu), ẩn nút chat-widget để không
+  // đè khung chat thử và không nhầm với chat thật; điện thoại bỏ thanh trên/dưới vì màn có thanh và nút quay lại riêng.
+  const onFlows = Boolean(matchPath(`${FLOWS_PATH}/*`, pathname));
+  const [flowsExpanded, setFlowsExpanded] = useState(false);
+  const collapsed = onFlows ? !flowsExpanded : storedCollapsed;
+  const toggleCollapsed = () => (onFlows ? setFlowsExpanded((value) => !value) : setCollapsed((value) => !value));
   const items = NAV_ITEMS.filter((item) => can(user, item.permission));
   const name = user?.display_name || user?.email || '';
   const accountTitle = `${name} · ${user?.email || ''}`;
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${onFlows ? styles.focusPage : ''}`}>
       <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''}`} aria-label="Thanh bên">
         <div className={styles.brand}>
           <img src={logo} alt={S.company} className={styles.logo} width="51" height="28" />
@@ -32,7 +40,7 @@ export default function AppShell() {
             icon={collapsed ? ChevronsRight : ChevronsLeft}
             label={collapsed ? S.nav.expand : S.nav.collapse}
             aria-expanded={!collapsed}
-            onClick={() => setCollapsed((value) => !value)}
+            onClick={toggleCollapsed}
           />
         </div>
         <nav className={styles.navArea} aria-label={S.nav.label}>
@@ -88,9 +96,11 @@ export default function AppShell() {
         </ul>
       </nav>
 
-      <div className={styles.chatSlot}>
-        <ChatbotWidget />
-      </div>
+      {!onFlows && (
+        <div className={styles.chatSlot}>
+          <ChatbotWidget />
+        </div>
+      )}
     </div>
   );
 }

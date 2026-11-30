@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.health import router as health_router
 from app.core.config import Settings, settings
 from app.modules.chatbot.routers import router as chatbot_router
+from app.modules.chatbot.routers.flow_tests import router as flow_test_router
 from app.modules.chatbot.routers.workspace import conversation_router
 from app.modules.documents.router import router as documents_router
 from app.modules.learning_ai.router import router as learning_router
@@ -19,6 +20,9 @@ def build_api_router(config: Settings) -> APIRouter:
         router.include_router(conversation_router)
     if config.workspace_documents_api_enabled:
         router.include_router(documents_router)
+    # D-016 Quản lý luồng: lượt thử chạy ChatbotService thật, tốn token và gọi CRM → chỉ môi trường kiểm thử.
+    if config.flow_test_enabled:
+        router.include_router(flow_test_router)
     return router
 
 

@@ -85,10 +85,12 @@ RequestContextMiddleware (request_id) → dependency: RequestContext, ServiceAut
 | `DATABASE_POOL_MODE`, `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`, `DATABASE_POOL_RECYCLE` | `session`, 5, 5, 1800 | Cân với số lượt agent × tool song song × task retrieve |
 | `CHAT_TURN_LEASE_S` | 120 | |
 | `CHAT_TRACE_PERSIST`, `CHAT_TRACE_MAX_SPANS` | `false`, 500 | Bật cần `backend/sql/chat_traces.sql` |
+| `FLOW_TEST_ENABLED`, `FLOW_TEST_MAX_CONCURRENT`, `FLOW_TEST_MAX_PER_TESTER` | `false`, 2, 1 | Route lượt thử Quản lý luồng (`routers/flow_tests.py`, D-016): dùng lại `chat._chat`, đặt `RequestContext.origin="test"`, principal `workspace_flow_test`; giới hạn ở `services/flow_test_slots.py`. Chỉ môi trường kiểm thử |
 | `CORS_ORIGINS`, `CORS_ALLOW_CREDENTIALS`, `TRUST_PROXY_REQUEST_ID`, `LOG_LEVEL` | localhost, `false`, `false`, `INFO` | Xem [deploy-rules.md](../../rules/deploy-rules.md) |
 
 SQL áp tay (`backend/sql/`): `chat_sessions.sql`, `service_keys.sql`,
-`chat_history_workspace.sql`, `chat_traces.sql`; thứ tự ở deploy-rules.md.
+`chat_history_workspace.sql`, `chat_traces.sql`, `chat_conversations.sql`, `chat_origin.sql` (nguồn lượt
+`live`/`test`, D-016); thứ tự ở deploy-rules.md.
 
 ## Test
 

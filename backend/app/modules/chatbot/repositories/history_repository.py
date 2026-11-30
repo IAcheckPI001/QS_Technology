@@ -167,6 +167,7 @@ class HistoryRepository:
         is_handoff: bool = False,
         product_models: list[str] | None = None,
         ticket_id: str | None = None,
+        origin: str = "live",
     ) -> ChatHistory:
         history = ChatHistory(
             **_id_kwargs(history_id),
@@ -189,6 +190,7 @@ class HistoryRepository:
             is_handoff=is_handoff,
             product_models=list(product_models or []),
             ticket_id=ticket_id,
+            origin=origin,
         )
         self.db.add(history)
         await self.db.flush()
@@ -204,6 +206,7 @@ class HistoryRepository:
         channel: str = "website",
         history_id: UUID | None = None,
         idempotency_key: UUID | None = None,
+        origin: str = "live",
     ) -> ChatHistory:
         """Persist a policy block outside the provider request transaction."""
         return await self.create_audit(
@@ -216,6 +219,7 @@ class HistoryRepository:
             channel=channel,
             history_id=history_id,
             idempotency_key=idempotency_key,
+            origin=origin,
         )
 
     async def create_audit(
@@ -239,6 +243,7 @@ class HistoryRepository:
         is_handoff: bool = False,
         product_models: list[str] | None = None,
         ticket_id: str | None = None,
+        origin: str = "live",
     ) -> ChatHistory:
         """Ghi và commit ngay bằng session riêng: dùng khi transaction của request
         sẽ không commit (lượt bị chặn, client ngắt kết nối)."""
@@ -264,6 +269,7 @@ class HistoryRepository:
                 is_handoff=is_handoff,
                 product_models=list(product_models or []),
                 ticket_id=ticket_id,
+                origin=origin,
             )
             audit_session.add(history)
             await audit_session.commit()
@@ -292,7 +298,7 @@ class HistoryRepository:
             func.sum(func.coalesce(ChatHistory.cost_usd, 0))
             .over(partition_by=session)
             .label("session_cost"),
-        ).subquery()
+        ).where(ChatHistory.origin == "live").subquery()  # /legacy không hiện lượt thử (D-016)
         latest = aliased(ChatHistory, ranked)
         query = select(
             latest,
@@ -325,13 +331,14 @@ class HistoryRepository:
                 func.count(func.distinct(ChatHistory.session_id)),
                 func.coalesce(func.sum(ChatHistory.total_tokens), 0),
                 func.coalesce(func.sum(ChatHistory.cost_usd), 0),
-            )
+            ).where(ChatHistory.origin == "live")
         )
         conversations, tokens, cost = totals.one()
         # Một session được tính một lần dù handoff kéo dài nhiều lượt.
         handoffs = await self.db.execute(
             select(func.count(func.distinct(ChatHistory.session_id))).where(
-                ChatHistory.conversation_state["mode"].as_string() != "bot"
+                ChatHistory.conversation_state["mode"].as_string() != "bot",
+                ChatHistory.origin == "live",
             )
         )
         return ConversationMetrics(

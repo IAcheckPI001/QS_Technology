@@ -32,10 +32,10 @@ const source = Object.fromEntries(Object.keys(real).map((name) => [name, pick(na
 
 /**
  * Bộ lọc của màn → tham số query của máy chủ (bỏ giá trị rỗng).
- * filters: { q, status, channel, productModel, from, to }
+ * filters: { q, status, channel, productModel, from, to, origin }; origin rỗng = máy chủ mặc định chỉ chat thật (D-016).
  */
-export function conversationParams({ q, status, channel, productModel, from, to } = {}) {
-  const params = { q: q?.trim() || undefined, status, channel, product_model: productModel, from, to };
+export function conversationParams({ q, status, channel, productModel, from, to, origin } = {}) {
+  const params = { q: q?.trim() || undefined, status, channel, product_model: productModel, from, to, origin };
   return Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ''));
 }
 

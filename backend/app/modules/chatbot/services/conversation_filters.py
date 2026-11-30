@@ -79,6 +79,8 @@ class ConversationFilters:
     end: datetime | None = None
     from_date: date | None = field(default=None, compare=False)
     to_date: date | None = field(default=None, compare=False)
+    # Nguồn phiên (D-016): "live" (mặc định, bỏ lượt thử) | "test" (chỉ lượt thử) | "all".
+    origin: str = "live"
 
     @property
     def has_range(self) -> bool:
@@ -86,15 +88,18 @@ class ConversationFilters:
 
     def fingerprint(self) -> str:
         """Dấu của bộ lọc, gắn vào cursor để phát hiện cursor của bộ lọc khác."""
-        payload = json.dumps([
+        parts: list = [
             self.terms.raw if self.terms else None,
             self.status,
             self.channel,
             sorted(self.product_models),
             self.start.isoformat() if self.start else None,
             self.end.isoformat() if self.end else None,
-        ])
-        return hashlib.sha256(payload.encode()).hexdigest()[:16]
+        ]
+        if self.origin != "live":
+            # Chỉ thêm khi khác mặc định: cursor đã phát trước D-016 vẫn hợp lệ.
+            parts.append(self.origin)
+        return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:16]
 
 
 def date_range(from_date: date | None, to_date: date | None, *, today: date | None = None) -> tuple[datetime, datetime] | None:
@@ -124,6 +129,7 @@ def build_filters(
     from_date: date | None = None,
     to_date: date | None = None,
     today: date | None = None,
+    origin: str = "live",
 ) -> ConversationFilters:
     window = date_range(from_date, to_date, today=today)
     models = tuple(dict.fromkeys(model.strip() for model in product_models or [] if model.strip()))
@@ -136,6 +142,7 @@ def build_filters(
         end=window[1] if window else None,
         from_date=from_date,
         to_date=to_date,
+        origin=origin,
     )
 
 

@@ -18,6 +18,13 @@ export function fixturesFor(area) {
 /** Có ít nhất một vùng chạy dữ liệu giả (để hiện ghi chú "dữ liệu giả" cho người thử). */
 export const USE_FIXTURES = FIXTURE_AREAS.size > 0;
 
+// Quản lý luồng (D-016): hiện mục và route khi chạy dev hoặc VITE_FLOW_TEST_ENABLED=true. Backend cần FLOW_TEST_ENABLED.
+export const FLOW_TEST_UI = import.meta.env.DEV || String(import.meta.env.VITE_FLOW_TEST_ENABLED || '') === 'true';
+// Tài khoản CRM dùng cho lượt thử kênh CRM (D-016: token đăng nhập CRM đặt trong .env frontend, chỉ máy kiểm thử;
+// biến VITE_* nằm trong bundle trình duyệt). Chỉ đọc khi màn Quản lý luồng được bật.
+export const CRM_TEST_USER_ID = FLOW_TEST_UI ? String(import.meta.env.VITE_CRM_TEST_USER_ID || 'employee_test_001') : '';
+export const CRM_TEST_TOKEN = FLOW_TEST_UI ? String(import.meta.env.VITE_CRM_TEST_TOKEN || '') : '';
+
 // Tên cookie chứa CSRF token do backend đặt khi đăng nhập (mục 14.2). Giả định chờ B1 chốt.
 export const CSRF_COOKIE = 'ws_csrf';
 export const CSRF_HEADER = 'X-CSRF-Token';

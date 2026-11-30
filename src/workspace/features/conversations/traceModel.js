@@ -5,7 +5,8 @@
 import { S } from '../../strings.vi.js';
 import { toolErrorInfo, toolLabel } from './toolErrors.js';
 
-const NEUTRAL = new Set(['deduplicated', 'cancelled', 'unfinished']);
+// running: chỉ có ở sơ đồ chạy thời gian thực của Quản lý luồng (span đã mở, chưa đóng); trace đã lưu không có.
+const NEUTRAL = new Set(['deduplicated', 'cancelled', 'unfinished', 'running']);
 
 /** Bước lỗi: khác ok và khác các trạng thái trung tính (gọi trùng, đã ngắt, chưa xong). */
 export function isFailed(status) {
