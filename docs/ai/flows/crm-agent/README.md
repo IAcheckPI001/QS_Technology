@@ -56,7 +56,7 @@ là enum trong JSON schema; tên lạ trả `tool_invalid_args` kèm gợi ý. T
 runner áp 6 lần thử; `run()` từ chối lần gửi CRM thứ 5 bằng `tool_call_limit`; lần bị compile chặn
 không tốn lượt CRM. Call bị `tool_call_limit` không trừ trần chung `AGENT_MAX_TOOL_CALLS`.
 
-`ToolSpec.progress` (Đợt 1 gói C): `product_docs_ask` `needs_clarification`/`no_docs` → `ambiguous`/`empty`; `crm_query` 0 dòng → `empty`, tra `user_profiles` theo tên (`contains`) ra > 1 người còn hoạt động → `ambiguous`. `final_reason`: `ambiguous`; `plateau` (một tool rỗng/lỗi 2 bước liên tiếp); `budget` (nửa `AGENT_MAX_TOOL_CALLS` chưa có kết quả `ok`, hoặc token vào của vòng lặp > `AGENT_TURN_INPUT_BUDGET`); `limit`; `answered`; `no_answer`.
+`ToolSpec.progress` (Đợt 1 gói C): `product_docs_ask` `needs_clarification`/`no_docs` → `ambiguous`/`empty`; `crm_query` 0 dòng → `empty`, tra `user_profiles` theo tên (`contains`) ra > 1 người còn hoạt động → `ambiguous`. `final_reason`: `ambiguous`; `plateau` (một tool rỗng/lỗi 2 bước liên tiếp); `budget` (nửa `AGENT_MAX_TOOL_CALLS` chưa có kết quả `ok`, hoặc token vào của vòng lặp > `AGENT_TURN_INPUT_BUDGET`); `limit`; `answered`; `no_answer`. LC-9 (2026-11-28): khi sắp `plateau` mà lỗi vừa rồi là lỗi argument sửa được (`ToolSpec.repairable_errors`), runner cho thêm đúng một lần sửa (`tool_choice=required` + `REPAIR_NOTE`, root span `repair_at=plateau`), dùng chung cờ với ép sửa sau câu trả lời bỏ qua lỗi (mỗi lượt tối đa một lần) và chỉ khi còn bước (`step < max_steps - 1`), token và thời gian. Bước chốt của `limit`/`plateau`/`budget` có luật "chỉ dùng kết quả áp đủ điều kiện câu hỏi (`applied`)".
 
 Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô tả `crm_query` cho LLM nằm ở
 `CRM_QUERY_DESCRIPTION`; nhóm bảng theo nghiệp vụ ở `reporting/raw/hints.py`.
@@ -74,7 +74,7 @@ Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô
 | Registry, runner | `tool_not_found`, `tool_not_allowed`, `tool_invalid_args`, `tool_timeout`, `tool_failed`, `tool_invalid_output`, `tool_output_too_large`, `tool_budget_exhausted`, `tool_call_limit` |
 | Agent (→ SSE `agent_error`) | `agent_context_missing`, `agent_timeout`, `agent_empty_answer` |
 | Nghiệp vụ tool | `model_not_evidenced`, `crm_user_missing` |
-| CRM (`providers/crm_api.py`) | `crm_auth_failed` (401), `crm_forbidden` (403), `crm_query_invalid` (400 của query do LLM dựng, LLM sửa và gọi lại), `crm_report_contract_error` (400 của query do code dựng, vd `known_values`: lỗi phía dịch vụ AI), `crm_unavailable` |
+| CRM (`providers/crm_api.py`) | `crm_auth_failed` (401), `crm_forbidden` (403), `crm_query_invalid` (400 của query do LLM dựng, LLM sửa và gọi lại), `crm_report_contract_error` (400 của query do code dựng, vd `known_values`: lỗi phía dịch vụ AI), `crm_unavailable`, `crm_identifier_unverified` (P4, chỉ `enforce`: định danh trong filter không có nguồn hoặc sai loại; sửa được) |
 
 ## Bất biến của luồng
 
@@ -83,7 +83,7 @@ Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô
 - Thêm tool: input `extra="forbid"`, output kế thừa `ToolOutput` (tự cắt bằng `to_llm`),
   khai báo `read_only`/`concurrency_safe`/`deduplicate`/`max_calls_per_turn`/`required_scope`,
   đăng ký ở `agent/setup.py`. Tool gọi CRM chỉ qua `providers/crm_api.py`.
-- `conversation_state.facts` (gói A, L2): chỉ code ghi qua `ToolSpec.remember` (id, mã, username, nhãn ≤ 80 ký tự từ cột cho phép; không số liệu, SĐT, email khách, nội dung); `merge_facts` ở `clarification/state_update.py`; prompt `<session_state>` ≤ 500 token.
+- `conversation_state.facts` (gói A, L2): chỉ code ghi qua `ToolSpec.remember` (id, mã, username, nhãn ≤ 80 ký tự từ cột cho phép; không số liệu, SĐT, email khách, nội dung); `merge_facts` ở `clarification/state_update.py`; prompt `<session_state>` ≤ 500 token; giữ tối đa 5 lần tra, in 2 lần gần nhất. (LC-10 ghi `shape` của query vào lookup đã thử và gỡ ngày 2026-11-28 vì làm câu 1.3 bỏ tool, xem LOG.)
 - Mỗi `tool_call_id` có đúng một `ToolOutcome`; `CancelledError` không bao giờ bị bắt; tầng
   agent không tạo task chạy ngầm.
 - Backend kiểm soát dữ liệu: model trong câu hỏi agent phải có bằng chứng (tin nhắn, history,
@@ -112,9 +112,9 @@ Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô
 | `CRM_CHAT_FLOW` | `agent` | `pipeline`: CRM chạy luồng website-qa (rollback) |
 | `CRM_REPORT_ENABLED` | `false` | Bật `crm_schema` + `crm_query`; bắt buộc `CRM_API_BASE_URL`, múi giờ IANA. `CRM_TOOLS`, `CRM_REPORT_MAX_ITEMS` đã bỏ (D-010), còn sót thì bị bỏ qua |
 | `CRM_SCHEMA_CACHE_S` | 600 | Cache schema sống của bảng CRM (dùng chung giữa người dùng) |
-| `CRM_QUERY_AUDIT_LOG` | `false` | Audit `crm_query` có giá trị filter và body gửi CRM (có thể là PII) vào logger `app.crm_query.audit`; chỉ bật có thời hạn |
-| `CRM_API_TIMEOUT_S`, `CRM_REPORT_TIMEZONE` | 10, `Asia/Ho_Chi_Minh` | |
-| `AGENT_MAX_STEPS`, `AGENT_MAX_TOOL_CALLS` | 6, 8 | |
+| `CRM_IDENTIFIER_GUARD` | `log` | P4 (2026-11-28): kiểm filter `eq`/`in` trên cột uuid và `username` của `crm_query` (`reporting/raw/provenance.py`). Giá trị phải có nguồn ở trường định danh có cấu trúc của output `crm_query` trong lượt, `facts`, hoặc UUID/username người dùng gõ trong tin nhắn của lượt này, và loại nguồn (bảng mà id trỏ tới) phải khớp loại của cột đích (`support_cases.id` không dùng cho `customers.id`; `user_profiles.user_id` dùng được cho cột trỏ `auth_users`); loại chưa biết chỉ cần có nguồn. `off` = không kiểm; `log` = ghi `identifier_check` (cột, vị trí, lý do; không giá trị) vào audit và `crm_identifier_violations` vào root span, không chặn; `enforce` = chặn bằng `crm_identifier_unverified`. Chưa đặt `enforce` mặc định (Toma, 2026-11-28); `ToolSpec.final_note` nhắc LLM "chưa xác định được, không diễn giải thành không có dữ liệu" nếu còn query bị chặn chưa tra lại |
+| `CRM_QUERY_AUDIT_LOG` | `false` | Audit `crm_query` có giá trị filter và body gửi CRM (có thể là PII) vào logger `app.crm_query.audit` và file JSONL `CRM_QUERY_AUDIT_FILE` (mặc định `data/crm_audit/query_audit.jsonl` từ gốc repo, rỗng = chỉ console; `data/` chưa trong `.gitignore`); chỉ bật có thời hạn |
+| `CRM_API_TIMEOUT_S`, `CRM_REPORT_TIMEZONE`; `AGENT_MAX_STEPS`, `AGENT_MAX_TOOL_CALLS` | 10, `Asia/Ho_Chi_Minh`; 6, 8 | |
 | `AGENT_TURN_INPUT_BUDGET` | 40000 | Trần token vào cộng dồn của các bước LLM trong vòng lặp; vượt thì dừng, `final_reason=budget`. 0 = tắt. 15k cũ quá thấp: lượt CRM 3 bước ~20k (LC-7) |
 | `AGENT_MODEL`, `AGENT_REASONING_EFFORT`, `AGENT_MAX_COMPLETION_TOKENS` | rỗng (= `OPENAI_MODEL`), rỗng, 1200 | Model riêng cho vòng lặp agent; model suy luận (`gpt-5…`, `o3…`) gửi `max_completion_tokens` và không gửi `temperature` |
 | `AGENT_TURN_TIMEOUT_S`, `AGENT_LLM_TIMEOUT_S`, `AGENT_TOOL_TIMEOUT_S`, `AGENT_FINAL_RESERVE_S` | 60, 20, 20, 10 | Mọi timeout lấy từ deadline chung |

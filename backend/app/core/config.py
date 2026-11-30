@@ -94,7 +94,12 @@ class Settings(BaseSettings):
     # Audit crm_query có cả giá trị filter và body gửi CRM (có thể là PII) vào logger
     # app.crm_query.audit. Chỉ bật có thời hạn để đánh giá chất lượng query.
     crm_query_audit_log: bool = Field(default=False, alias="CRM_QUERY_AUDIT_LOG")
+    # File JSONL của audit (chỉ khi CRM_QUERY_AUDIT_LOG bật); đường dẫn tương đối tính từ gốc repo; rỗng = chỉ ra console.
+    crm_query_audit_file: str = Field(default="data/crm_audit/query_audit.jsonl", alias="CRM_QUERY_AUDIT_FILE")
     crm_api_base_url: str = Field(default="", alias="CRM_API_BASE_URL")
+    # P4: kiểm nguồn gốc và loại định danh trong filter crm_query. off = không kiểm; log = ghi vào audit/trace, không
+    # chặn (đo dương tính giả); enforce = chặn (crm_identifier_unverified). Chưa bật enforce mặc định (Toma, 2026-11-28).
+    crm_identifier_guard: Literal["off", "log", "enforce"] = Field(default="log", alias="CRM_IDENTIFIER_GUARD")
     crm_api_timeout_s: float = Field(default=10.0, alias="CRM_API_TIMEOUT_S")
     crm_report_timezone: str = Field(default="Asia/Ho_Chi_Minh", alias="CRM_REPORT_TIMEZONE")
     # Lease chống hai lượt chạy song song trên cùng phiên; hết hạn tự giải phóng nếu tiến trình chết.

@@ -77,6 +77,10 @@
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fieldLabel { font-size: 13px; font-weight: 500; color: var(--ws-text-2); }
+
+.control::placeholder {
+  font-size: 14px;
+}
 .control {
   width: 100%;
   min-width: 0;

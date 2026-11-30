@@ -9,7 +9,7 @@ import openai
 import pytest
 
 from app.core.tracing import Trace, activate, span
-from app.modules.chatbot.agent.prompts import REPAIR_NOTE
+from app.modules.chatbot.agent.prompts import REPAIR_NOTE, final_step_note
 from app.modules.chatbot.providers.base import ProviderTransientError
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.reporting.raw.compile import unknown_column
@@ -200,6 +200,66 @@ def test_repair_is_forced_only_once():
     # Lần sửa vẫn lỗi: hai bước lỗi liên tiếp → dừng (plateau), bước chốt không gọi tool, không ép lần nữa.
     assert [call.tool_choice for call in provider.calls] == ["auto", "auto", "required", "none"]
     assert state.agent.final_reason == "plateau"
+
+
+# ---------------------------------------------------------------- LC-9: một lần sửa bổ sung khi sắp plateau
+
+
+def test_plateau_after_repairable_errors_gets_one_forced_repair():
+    provider = ScriptedToolProvider([
+        calls(_q("c1", "name")),
+        calls(_q("c2", "title")),          # lỗi sửa được lần hai: trước đây dừng plateau ở đây
+        calls(_q("c3", "full_name")),      # lần sửa bổ sung
+        answer("5 khách mới nhất: ..."),
+    ])
+    state = crm_state()
+    trace = Trace("req-lc9-0001")
+
+    async def collect():
+        return [chunk async for chunk in agent_runner(provider, ToolRegistry([_column_tool()])).run(state)]
+
+    with activate(trace):
+        assert asyncio.run(collect()) == ["5 khách mới nhất: ..."]
+
+    assert [call.tool_choice for call in provider.calls] == ["auto", "auto", "required", "auto"]
+    assert [m["content"] for m in provider.calls[2].messages if m["role"] == "system"][1:] == [
+        REPAIR_NOTE.format(tools="query")
+    ]
+    assert state.agent.final_reason == "answered"
+    assert trace.root.attributes["repair_at"] == "plateau"
+    assert trace.root.attributes["forced_repair"] == ["tool_invalid_args"]
+
+
+def test_repair_deferral_that_still_fails_ends_in_plateau():
+    provider = ScriptedToolProvider([
+        calls(_q("c1", "name")), calls(_q("c2", "title")), calls(_q("c3", "code")), answer("Chưa lấy được"),
+    ])
+    state = crm_state()
+
+    _run(agent_runner(provider, ToolRegistry([_column_tool()])), state)
+
+    assert state.agent.final_reason == "plateau"
+    assert [call.tool_choice for call in provider.calls] == ["auto", "auto", "required", "none"]
+
+
+@pytest.mark.parametrize("limits", [
+    {"max_steps": 3},                 # bước 2 đã sát trần: không còn chỗ cho lần sửa và bước chốt
+    {"turn_input_budget": 15},        # đã hết ngân sách token: dừng budget/plateau như cũ, không ép thêm
+])
+def test_repair_deferral_needs_steps_and_tokens(limits):
+    provider = ScriptedToolProvider([calls(_q("c1", "name")), calls(_q("c2", "title")), answer("Chưa lấy được")])
+    state = crm_state()
+
+    _run(agent_runner(provider, ToolRegistry([_column_tool()]), **limits), state)
+
+    assert "required" not in [call.tool_choice for call in provider.calls]
+    assert state.agent.final_reason in {"plateau", "budget", "limit"}
+
+
+def test_final_notes_of_early_stops_require_the_question_conditions_to_be_applied():
+    for reason in ("limit", "plateau", "budget"):
+        assert "`applied`" in final_step_note(reason)
+    assert "`applied`" not in final_step_note("ambiguous")
 
 
 def test_non_repairable_errors_and_repaired_tools_are_not_forced():

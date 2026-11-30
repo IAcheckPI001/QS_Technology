@@ -122,6 +122,10 @@ data/gold_candidates/
 data/checkpoints/
 # Sao lưu DB cục bộ (dump doc_chunks_v2, nặng, không commit)
 data/db_backup/
+# Audit crm_query và kết quả kiểm lượt CRM (chứa PII: không commit)
+data/crm_audit/
+# Tệp audit sinh nhầm ở gốc repo khi CRM_QUERY_AUDIT_FILE=true (chứa PII)
+/true
 .venv-ingest/
 
 # Playwright

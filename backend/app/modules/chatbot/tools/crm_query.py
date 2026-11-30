@@ -29,6 +29,7 @@ from app.modules.chatbot.reporting.raw.compile import (
     map_rows,
     map_totals,
 )
+from app.modules.chatbot.reporting.raw import provenance
 from app.modules.chatbot.reporting.raw.policy import (
     column_blocked,
     static_column_type,
@@ -54,8 +55,16 @@ from .base import (
 from .crm_common import crm_credential, query_all
 
 CRM_QUERY_TOOL_NAME = "crm_query"
+IDENTIFIER_UNVERIFIED = "crm_identifier_unverified"   # P4: filter định danh không có nguồn hoặc sai loại (enforce)
 
 logger = logging.getLogger(__name__)
+
+# Chỉ dẫn bước chốt khi còn query bị P4 chặn mà chưa tra lại được: kết quả bị chặn không phải "không có dữ liệu".
+IDENTITY_BLOCKED_NOTE = (
+    "Một truy vấn bị chặn vì định danh khách/tài khoản/bản ghi chưa xác minh được và chưa được tra lại thành công. "
+    "KHÔNG diễn giải thành \"không có dữ liệu\" hay \"bằng 0\". Nói rõ chưa xác định được đúng khách, tài khoản hoặc bản ghi "
+    "đang nói tới và hỏi người dùng cho biết thêm (mã, tên đầy đủ); phần đã xác minh vẫn trả lời bình thường."
+)
 
 # Trần mỗi lượt (2026-11-12): 4 lần gửi CRM; lần bị compile/validate chặn không tốn lượt CRM nên
 # chỉ chịu trần thử tổng (runner áp qua max_calls_per_turn).
@@ -77,7 +86,8 @@ CRM_QUERY_GUIDE = """Chọn bảng gốc (dataset) theo nghĩa câu hỏi:
 - "bán được", thiết bị giao cho khách → product_ownerships (không có bảng đơn bán hàng); máy cụ thể → product_items; model → products.
 - mua hàng → purchase_orders/purchase_requisitions; tồn kho → stock; nhập/xuất kho → goods_receipts/goods_issues/stock_movements.
 - nhân viên: họ tên → user_profiles (first_name = tên gọi, last_name = họ và tên đệm); tài khoản (username, email, đang hoạt động) → auth_users. Nhân viên theo vai trò (sales, kho, kế toán...) → user_roles: filter role_id.code, metric count_distinct:user_id; hệ thống tự lọc user_id.is_active (tài khoản còn dùng). auth_users gồm cả tài khoản khách và đại lý: không đếm auth_users để trả lời "bao nhiêu nhân viên".
-- lịch sử chăm sóc khách của sale → activities; nhật ký sửa khách → customer_logs.
+- khách liên hệ về vấn đề gì, hỏi/nhu cầu/dịch vụ quan tâm → contact_messages (filter customer_id eq id khách từ <session_state>/kết quả; select message, services, business_field, created_at; order_by created_at desc) và customers.notes (nội dung form web cũng chép vào đây). KHÔNG kết luận "không có dữ liệu" nếu chưa tra hai nguồn này.
+- lịch sử chăm sóc khách của sale (cuộc gọi, ghi chú) → activities; nhật ký sửa khách → customer_logs: không phải nội dung khách liên hệ.
 
 Quy trình:
 - Mỗi lượt gọi crm_schema MỘT lần cho mọi bảng cần (bảng gốc + bảng đích của join), kể cả lượt hỏi tiếp (history không giữ schema), rồi crm_query. Không đoán tên cột/quan hệ.
@@ -154,6 +164,17 @@ class QueryTurnState(ToolTurnState):
     attempts: int = 0
     crm_queries: int = 0        # lần thật sự gửi CRM (không tính lần bị compile/validate chặn)
     outcomes: list[str] = Field(default_factory=list)
+    # P4: bằng chứng định danh từ output crm_query của lượt này (giá trị chữ thường → loại), username, và
+    # (dataset:cột) đang bị chặn mà chưa có lần tra lại thành công. Chỉ metadata định danh, không dòng dữ liệu.
+    identifier_ids: dict[str, list[str]] = Field(default_factory=dict)
+    identifier_usernames: list[str] = Field(default_factory=list)
+    identity_blocked: list[str] = Field(default_factory=list)
+
+
+def identity_final_note(state: RunState) -> str | None:
+    """`ToolSpec.final_note`: nhắc khi còn query bị P4 chặn mà chưa tra lại thành công."""
+    turn = state.agent.tool_state(QueryTurnState) if state.agent is not None else None
+    return IDENTITY_BLOCKED_NOTE if turn is not None and turn.identity_blocked else None
 
 
 def _begin_attempt(context: ToolContext) -> int:
@@ -273,8 +294,11 @@ def build_crm_query_tool(
     tz: tzinfo,
     timeout_s: float = 20.0,
     audit: QueryAudit | None = None,
+    identifier_guard: Literal["off", "log", "enforce"] = "off",
 ) -> ToolSpec:
-    """audit: ghi cả giá trị query (sau cờ CRM_QUERY_AUDIT_LOG); None = tắt."""
+    """audit: ghi cả giá trị query (sau cờ CRM_QUERY_AUDIT_LOG); None = tắt.
+
+    identifier_guard (P4): off = không kiểm; log = ghi vi phạm vào audit/trace, không chặn; enforce = chặn."""
     audit = audit or QueryAudit(enabled=False)
 
     def relation_target(table: str, column: str) -> str | None:
@@ -295,6 +319,19 @@ def build_crm_query_tool(
         """Chỉ schema sống đã cache: index tĩnh có thể lệch CRM (13 bảng), dùng nó sẽ chặn nhầm cột thật."""
         live = cache.cached(table)
         return live.columns.keys() if live is not None else None
+
+    def identifier_evidence(state: RunState, turn: QueryTurnState) -> provenance.Evidence:
+        """Bằng chứng định danh: output crm_query của lượt này, facts của phiên, tin nhắn của lượt này."""
+        evidence = provenance.Evidence(
+            ids={value: set(kinds) for value, kinds in turn.identifier_ids.items()},
+            usernames=set(turn.identifier_usernames),
+        )
+        conversation = state.context.conversation.state if state.context is not None else None
+        evidence.merge(provenance.facts_evidence(
+            conversation.facts if conversation is not None else None, state.principal.acting_user_id,
+        ))
+        evidence.merge(provenance.text_evidence(state.input.message.text or ""))
+        return evidence
 
     async def load_path_schemas(arguments: RawQuery, token: str) -> list[str]:
         """Tải schema sống của các bảng dọc đường dẫn chưa có trong cache; trả tên bảng đã tải.
@@ -389,6 +426,29 @@ def build_crm_query_tool(
                 error_code="tool_invalid_args", error_detail=str(error),
             )
             raise ToolArgumentError(str(error)) from None
+        turn = context.turn_state(QueryTurnState)
+        guard_checks: list[str] = []
+        violated: set[str] = set()
+        if identifier_guard != "off":
+            violations = provenance.check_filters(
+                arguments.filters, arguments.dataset, identifier_evidence(state, turn), relation_target, column_type,
+            )
+            guard_checks = [item.label() for item in violations]
+            violated = {f"{arguments.dataset}:{item.field}" for item in violations}
+            if violations:
+                # Chỉ tên cột, vị trí và lý do: không có giá trị filter.
+                current_span().set(identifier_violations=guard_checks, identifier_mode=identifier_guard)
+                set_root(crm_identifier_violations=[*guard_checks][:10], crm_identifier_mode=identifier_guard)
+            if violations and identifier_guard == "enforce":
+                detail = provenance.describe(violations)
+                turn.identity_blocked = [*dict.fromkeys([*turn.identity_blocked, *violated])]
+                _finish_attempt(context, "rejected")
+                logger.info("crm_query identifier blocked attempt=%d dataset=%s checks=%s", attempt, arguments.dataset, guard_checks)
+                audit.record(
+                    **common, phase="rejected", outcome="rejected", error_code=IDENTIFIER_UNVERIFIED,
+                    error_detail=detail, identifier_check=guard_checks,
+                )
+                raise ToolRejected(IDENTIFIER_UNVERIFIED, detail)
         date_from = compiled.date_range["from"] if compiled.date_range else None
         date_to = compiled.date_range["to"] if compiled.date_range else None
         # Ngày đã đổi ra và phần bị bỏ qua không phải PII: luôn vào span để thấy LLM hiểu sai contract.
@@ -401,8 +461,8 @@ def build_crm_query_tool(
             "ignored": list(compiled.ignored),
             "date_from": date_from,
             "date_to": date_to,
+            "identifier_check": guard_checks or None,
         }
-        turn = context.turn_state(QueryTurnState)
         if turn.crm_queries >= MAX_CRM_QUERIES_PER_TURN:
             detail = f"crm_query allows at most {MAX_CRM_QUERIES_PER_TURN} CRM queries per turn"
             _finish_attempt(context, "rejected")
@@ -426,6 +486,13 @@ def build_crm_query_tool(
         output = _output(compiled, arguments.dataset, tz, pages[0].rows, pages[0].totals,
                          pages[1].rows if len(pages) > 1 else None)
         outcome: QueryOutcome = "ok" if output.returned else "empty"
+        if identifier_guard != "off":
+            _remember_identifiers(turn, provenance.rows_evidence(
+                arguments.dataset, compiled.columns, output.rows, relation_target, column_type,
+            ))
+            # Truy vấn đã gửi mà không còn vi phạm ở các cột này: điều đã chặn trước đó coi như được tra lại.
+            sent_keys = {f"{arguments.dataset}:{item.field}" for item in arguments.filters}
+            turn.identity_blocked = [key for key in turn.identity_blocked if key not in sent_keys or key in violated]
         _finish_attempt(context, outcome)
         current_span().set(returned=output.returned, total=output.total, has_more=output.has_more)
         logger.info(
@@ -454,9 +521,23 @@ def build_crm_query_tool(
         on_invalid_args=on_invalid_args,
         progress=query_progress,
         remember=query_memory,
-        # 400 của query do LLM dựng (cột/quan hệ sai): sửa được như tool_invalid_args.
-        repairable_errors=frozenset({"tool_invalid_args", "crm_query_invalid"}),
+        final_note=identity_final_note,
+        # 400 của query do LLM dựng (cột/quan hệ sai): sửa được như tool_invalid_args. Định danh bị P4 chặn
+        # cũng sửa được bằng cách tra lại định danh đúng.
+        repairable_errors=frozenset({"tool_invalid_args", "crm_query_invalid", IDENTIFIER_UNVERIFIED}),
     )
+
+
+def _remember_identifiers(turn: QueryTurnState, evidence: provenance.Evidence) -> None:
+    """Gộp bằng chứng định danh của một output vào state của lượt (có trần)."""
+    for value, kinds in evidence.ids.items():
+        if value not in turn.identifier_ids and len(turn.identifier_ids) >= provenance.MAX_EVIDENCE:
+            continue
+        turn.identifier_ids[value] = sorted({*turn.identifier_ids.get(value, []), *kinds})
+    known = set(turn.identifier_usernames)
+    for name in sorted(evidence.usernames - known):
+        if len(turn.identifier_usernames) < provenance.MAX_EVIDENCE:
+            turn.identifier_usernames.append(name)
 
 
 def query_paths(query: RawQuery) -> list[str]:

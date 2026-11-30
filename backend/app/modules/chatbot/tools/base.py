@@ -111,6 +111,9 @@ class ToolSpec:
     repairable_errors: frozenset[str] = frozenset({"tool_invalid_args"})
     # Định danh output để lại cho phiên (Đợt 1 gói A, facts L2); None = tool không ghi gì.
     remember: Callable[[Any], ToolMemory | None] | None = None
+    # Chỉ dẫn thêm cho LLM khi tool còn điều chưa giải quyết của lượt (vd định danh bị chặn mà chưa tra lại được):
+    # runner chèn trước bước chốt, và nhắc một lần nếu LLM trả lời khi còn điều đó. None/"" = không có.
+    final_note: Callable[[Any], str | None] | None = None
 
     def progress_of(self, output: ToolOutput) -> Progress:
         return self.progress(output) if self.progress is not None else "ok"

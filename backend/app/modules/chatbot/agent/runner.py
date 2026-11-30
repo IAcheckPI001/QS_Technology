@@ -199,6 +199,7 @@ class AgentRunner:
         tool_choice: ToolChoice = "auto"
         forced = False
         repair_forced = False
+        note_sent = False                        # đã nhắc điều chưa giải quyết của tool (ToolSpec.final_note) một lần
         unrepaired: dict[str, str] = {}          # tool -> mã lỗi argument sửa được, chưa gọi lại thành công
         while step < limits.max_steps:
             step += 1
@@ -228,6 +229,14 @@ class AgentRunner:
                             "content": REPAIR_NOTE.format(tools=", ".join(sorted(unrepaired))),
                         })
                         tool_choice = "required"
+                        continue
+                    notes = [] if note_sent else self._tool_notes(state, specs)
+                    if notes and step < limits.max_steps:
+                        # Tool còn điều chưa giải quyết (vd định danh bị P4 chặn, chưa tra lại): nhắc một lần trước khi
+                        # nhận câu trả lời; LLM tự chọn tra lại hoặc nói chưa xác định (không bị ép gọi tool).
+                        note_sent = True
+                        state.agent.invalid_citations = []
+                        messages.extend({"role": "system", "content": note} for note in notes)
                         continue
                     if not forced and step < limits.max_steps and self._needs_sources(state, specs):
                         # Câu nghiệp vụ trả lời không qua tool (từ trí nhớ/lịch sử): bỏ câu trả lời,
@@ -286,6 +295,24 @@ class AgentRunner:
                 stop = "budget"          # đã dùng nửa số lần gọi mà chưa có kết quả dùng được
             if stop is None and 0 < limits.turn_input_budget < input_tokens:
                 stop = "budget"
+            if (
+                stop == "plateau" and unrepaired and not repair_forced
+                and step < limits.max_steps - 1      # còn bước cho lần sửa và bước chốt
+                and not 0 < limits.turn_input_budget <= input_tokens
+                and deadline.budget(limits.llm_timeout_s, limits.final_reserve_s) >= MIN_CALL_BUDGET_S
+            ):
+                # Sắp dừng vì plateau nhưng lỗi vừa rồi là lỗi argument sửa được (LC-9, 2026-11-28: thông báo lỗi
+                # lần hai đã nêu đúng cách sửa mà vòng lặp vẫn dừng): cho đúng một lần sửa, dùng chung cờ với
+                # nhánh trả-lời-sau-lỗi nên mỗi lượt chỉ ép sửa một lần. Lần sửa vẫn lỗi thì plateau như cũ.
+                repair_forced = True
+                set_root(forced_repair=sorted(unrepaired.values()), repair_at="plateau")
+                logger.info("agent plateau deferred for one repair step=%d tools=%s", step, ",".join(sorted(unrepaired)))
+                messages.append({
+                    "role": "system",
+                    "content": REPAIR_NOTE.format(tools=", ".join(sorted(unrepaired))),
+                })
+                tool_choice = "required"
+                continue
             if stop is not None:
                 reason = stop
                 logger.info("agent loop stopped early step=%d reason=%s", step, stop)
@@ -294,6 +321,7 @@ class AgentRunner:
         self._finish(state, reason)
         if (note := final_step_note(reason)) is not None:
             messages.append({"role": "system", "content": note})
+        messages.extend({"role": "system", "content": item} for item in self._tool_notes(state, specs))
         try:
             final = await self._complete_retrying(state, messages, tools, "none", step + 1, deadline, 0.0)
         except TimeoutError:
@@ -622,6 +650,22 @@ class AgentRunner:
         assert state.agent is not None
         state.agent.final_reason = reason
         set_root(final_reason=reason)
+
+    @staticmethod
+    def _tool_notes(state: RunState, specs: Sequence[ToolSpec]) -> list[str]:
+        """Điều chưa giải quyết của từng tool (`ToolSpec.final_note`); lỗi của hook không làm hỏng lượt."""
+        notes: list[str] = []
+        for spec in specs:
+            if spec.final_note is None:
+                continue
+            try:
+                note = spec.final_note(state)
+            except Exception:                   # noqa: BLE001
+                logger.exception("agent tool final_note failed tool=%s", spec.name)
+                continue
+            if note:
+                notes.append(note)
+        return notes
 
     def _needs_sources(self, state: RunState, specs: Sequence[ToolSpec]) -> bool:
         """Lượt chưa gọi tool nào mà câu trả lời cần nguồn: LLM trích nguồn không có trong lượt,

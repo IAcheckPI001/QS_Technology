@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from app.core.config import Settings
 from app.modules.chatbot.providers.base import ToolCallingProvider
 from app.modules.chatbot.providers.crm_api import CrmReportClient
-from app.modules.chatbot.reporting.raw.audit import QueryAudit
+from app.modules.chatbot.reporting.raw.audit import QueryAudit, audit_file_path
 from app.modules.chatbot.reporting.raw.schema import CrmSchemaCache
 from app.modules.chatbot.extraction.product_catalog import RegistryProductCatalog
 from app.modules.chatbot.retrieval import Retriever
@@ -65,7 +65,8 @@ def build_agent_runner(
         tools.append(build_crm_query_tool(
             report_client, cache, tz=tz,
             timeout_s=settings.agent_tool_timeout_s,
-            audit=QueryAudit(settings.crm_query_audit_log),
+            audit=QueryAudit(settings.crm_query_audit_log, file=audit_file_path(settings.crm_query_audit_file)),
+            identifier_guard=settings.crm_identifier_guard,
         ))
 
     registry = ToolRegistry(tools)

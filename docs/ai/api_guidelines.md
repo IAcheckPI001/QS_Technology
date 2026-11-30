@@ -663,7 +663,11 @@ công khi nhận `done`, và xử lý `error` theo `code`. Các mã lỗi chính
   quyền với dataset, vd thiếu `auth.manage_roles`), `crm_report_contract_error`
   (Reporting API trả 400 cho query do code dựng, vd lấy `known_values`; chi tiết chỉ ghi
   log ERROR), `crm_unavailable` (timeout, 5xx, body lạ), `tool_invalid_args` (argument
-  sai kiểu, tên bảng lạ kèm gợi ý, đường dẫn bị policy/compile chặn kèm lý do).
+  sai kiểu, tên bảng lạ kèm gợi ý, đường dẫn bị policy/compile chặn kèm lý do),
+  `crm_identifier_unverified` (chỉ `crm_query` khi `CRM_IDENTIFIER_GUARD=enforce`: filter `eq`/`in` trên cột uuid hoặc
+  `username` có giá trị không có nguồn trong output tool của lượt, `facts` hay tin nhắn của lượt, hoặc có nguồn nhưng
+  sai loại định danh của cột đích; chặn trước khi gọi CRM, LLM tra lại định danh rồi gọi lại; chi tiết nêu cột và vị trí,
+  không nêu giá trị).
 - SSE `provider_error`: lỗi trong phần xử lý provider/stream câu trả lời, hoặc
   lỗi không phân loại.
 

@@ -8,6 +8,152 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-11-28 · P4: kiểm nguồn gốc và loại định danh trong filter `crm_query`, chế độ `log` mặc định; `enforce` chặn đúng 2/2 lỗi định danh đo được (P4) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: bịa UUID khách (1.3), username tự suy từ họ tên (1.5), id phiếu dùng làm id khách (3.3) cho kết quả rỗng rồi bị diễn giải thành "không có dữ liệu".
+- Quyết định (Toma, 2026-11-28): P4 nằm trong `crm_query`, chỉ `eq`/`in` trên cột uuid và `username`; nguồn phải ở trường định danh có cấu trúc và khớp loại cột đích; đo ở `log` trước, chưa đặt `enforce` mặc định. LC-14 (tool riêng `crm_model_sales`)
+  đã duyệt hướng nhưng chờ Toma chốt khách nội bộ và cách trả đồng hạng khi vượt trần output; chưa làm trong lần này.
+- Thay đổi: `reporting/raw/provenance.py` (loại định danh của cột, thu bằng chứng từ output/facts/tin nhắn, kiểm filter, thông báo không có giá trị); `tools/crm_query.py` (gắn kiểm sau compile, trước khi gọi CRM; `QueryTurnState` giữ bằng chứng và
+  điều đang bị chặn theo `dataset:cột`; lỗi `crm_identifier_unverified` sửa được); `ToolSpec.final_note` + `AgentRunner._tool_notes` (nhắc một lần trước khi nhận câu trả lời và ở bước chốt, theo dõi riêng không dùng `unrepaired` nên query khác thành công
+  không xoá dấu hiệu); `core/config.py` `CRM_IDENTIFIER_GUARD` (`off`/`log`/`enforce`, mặc định `log`), `agent/setup.py`, `audit.py` (`identifier_check`).
+- Kiểm chứng: `tests/chatbot/test_identifier_guard.py` 21 test (loại cột, nguồn từ output/facts/tin nhắn, `in` từng phần tử, `log`/`off`, chặn rồi tra lại, nhắc ở runner); `pytest tests\chatbot` → 780 passed, 6 failed có sẵn (psycopg/ProactorEventLoop).
+  Chạy thật (harness ngoài repo): `log` 76 query/1 đánh dấu (`customers.id` nhận id phiếu, 3.3, đúng); `enforce` 48 query/2 chặn (1.3 bịa UUID, 3.3), 0 chặn nhầm. Lượt bị chặn trả "chưa xác định được" thay vì "không có"; 1.3 chưa phục hồi hết vì
+  hết 30000 token/5 bước sau lần tra lại. Dữ liệu CRM đổi trong ngày (34 → 37 máy bán tháng 11): đáp án vàng cần chạy lại trước khi so.
+- Ảnh hưởng contract/cấu hình: mã lỗi tool mới `crm_identifier_unverified` (`api_guidelines.md`, README), biến mới `CRM_IDENTIFIER_GUARD` (README, `deploy-rules.md`); chưa có dòng trong `.env.example` (file bị chặn đọc).
+- Chưa kiểm / mở tiếp: ca khách thứ N, đổi nhân viên giữa phiên, username qua join, UUID người dùng gõ, cột uuid chưa biết đích (có test giả, chưa có lượt thật); 1.5 và 1.3 phiên liên tục không tái hiện lỗi gốc ở lần chạy `log`; chưa chặn trường hợp query song song phụ thuộc nhau ở cùng bước (query phụ thuộc bị chặn, LLM tra lại ở bước sau).
+
+## 2026-11-28 · Đo danh mục 116 bảng có mô tả và khối quy tắc role: danh mục chọn đúng bảng hơn nhưng +32–41% token và dừng `budget`; khối role tra tên đúng, đếm nhân viên sai (LC-11, LC-12, LC-15, LC-16) · loại: kiểm chứng, đánh giá
+
+- Vấn đề: LLM chọn bảng chỉ từ tên bảng và vài dòng guide; mô tả CRM chỉ hiện sau `crm_schema`. Cần biết danh mục có mô tả có chọn đúng hơn không và quy tắc phân biệt nhân viên/khách/đại lý có áp dụng nhất quán không.
+- Quyết định (Toma, 2026-11-28): giữ 30000 token và 5 bước; chỉ đo, không sửa code; lặp 1 lần, ca chênh lệch mở rộng 3 lần. Nghiệp vụ chốt: role `customer` = khách portal, `agent_admin` = đại lý bán hàng (không phải khách, không phải
+  nhân viên), nhân viên = có role trong danh sách nội bộ duyệt (đề xuất 10 mã, chờ Toma duyệt), một predicate cho đếm và tra tên; "nhân viên sales" = role sales, người phụ trách khách/người hỗ trợ = mọi role; khách = `customers`.
+- Kiểm chứng (CRM dev, `AgentRunner` thật, ~210 lượt kể cả ~20 lượt loại do lỗi harness, ước ~1,3 USD): xem [báo cáo](../../reports/crm_agent_catalog_roles_2026-11-28.md). Chọn bảng: V0 19/24 chạm bảng đích, V1 (danh mục) 24/24,
+  V2 (danh mục, bỏ định tuyến tay) 18/24 (C1 0/3, C10 0/3); token V1 +32–41%, `budget` 6/24 so với 0/24; hồi quy 23 câu V0 và V1 đều 14/2/7 (V1 `budget` 7/23). Role: V3 đúng 3/3 tra tên (R3, R4, R11, R12) và số tài khoản portal (R9a),
+  sai đếm nhân viên (R1 50 so với 10, 3/3) và chỉ số portal 2, 3 (R9b, R9c).
+- Phát hiện: mô tả CRM đủ nghĩa nhưng không thay được guide tay; phần lớn sai không do chọn bảng (khách của phiếu C2 0/9, C4 mất đồng hạng, số khách portal, tin nhắn chờ do LC-6). 1.3 đúng ở lịch sử đóng băng, sai khi phát lại cả phiên.
+  `builder` không có trong `business_fields` (là giá trị chữ của `contact_messages.business_field`). Số bảng dùng được là 116; CRM có 16 bảng mới chưa có trong index tĩnh. Đáp án của LLM gần như tất định (cùng token khi lặp).
+- File: chỉ tài liệu (báo cáo mới, STATE, LOG, current-state); không đổi code. Harness, CRM giả, danh mục và dữ liệu thô ở scratchpad ngoài repo.
+- Chưa kiểm / mở tiếp: danh mục rút gọn hoặc tìm bảng phía server; trần token riêng (không thử 40000/6 bước theo quyết định); ca 2.6→2.7 phát lại và hồi quy LC-13 chưa chạy; quy tắc đếm nhân viên cần cơ chế chắc hơn khối guide
+  (ghi chú `user_roles` hoặc lọc mặc định phía code, cần Toma duyệt); tệp audit `true` (PII) chưa xử lý; token CRM coi là đã lộ.
+
+## 2026-11-28 · Gỡ `shape` (LC-10) khỏi thay đổi, giữ LC-9; guide `crm_query` định tuyến "khách liên hệ về vấn đề gì" tới `contact_messages` (LC-11) · loại: quyết định, thay đổi, kiểm chứng
+
+- Quyết định (Toma, 2026-11-28): bỏ phần `shape` khỏi commit LC-9 và đưa cấu hình facts về mức trước LC-10: giữ tối đa 5 lookup, in 2, ngân sách `<session_state>`
+  500 token (800 chỉ để chứa `shape`; giữ sẽ thêm một khác biệt prompt khi kiểm lại LC-9). Căn cứ: A/B ngay dưới (1.3 bỏ tool 5/5 khi bật `shape`, không lợi ở 2.4).
+- Thay đổi: gỡ `SessionLookup.shape`, `lookup_shape`, `_SHAPE_RULE`, `LOOKUP_LINES`, `_PENDING_NOTE` bản mới và các test LC-10; `MAX_LOOKUPS` 5, `SESSION_STATE_TOKENS` 500.
+  `facts`, `schemas/system/facts.py`, `tools/crm_query.py` (ngoài guide) và `test_agent_session_facts.py` về đúng bản HEAD. LC-9 (`runner.py`, luật bước chốt `applied`, câu sửa lỗi ở `prompts.py`) giữ nguyên.
+  LC-11: thêm vào `CRM_QUERY_GUIDE` dòng định tuyến: nội dung/vấn đề khách liên hệ → `contact_messages` (filter `customer_id`, select `message`, `services`, `business_field`, `created_at`)
+  và `customers.notes`, không kết luận "không có dữ liệu" khi chưa tra; `activities`/`customer_logs` tách riêng. Chưa thêm cơ chế bắt buộc tra CRM: `requires_call` chỉ xét lượt chưa có tool call
+  nên một lần `crm_schema` đủ để bỏ qua; nếu thêm, tiêu chí đạt phải là đã chạy truy vấn dữ liệu phù hợp, không phải đã gọi tool bất kỳ.
+- Kiểm chứng: `pytest` các file `test_crm_query_tool`, `test_agent_lc_fixes`, `test_agent_loop_control`, `test_agent_session_facts` → 146 passed; `pytest tests\chatbot` → 759 passed, 6 failed có sẵn
+  (cùng 6 lỗi psycopg/ProactorEventLoop). Chạy thật ca 1.3 (lịch sử đóng băng từ lần chạy sau LC-9/10, trước khi gỡ `shape` ghi trong lookup, 5 lần): 5/5 gọi `crm_query` tới
+  `contact_messages` (một số lần kèm `customers.notes`) và nêu đúng nội dung (bộ CNC retrofit); trước đó 0/15 lượt tra đúng nguồn.
+- Chưa kiểm / mở tiếp: mới 1 lịch sử và 5 lần, chưa chạy lại 23 câu để xem guide mới có hồi quy ở câu khác; ca 2.4 sau khi gỡ `shape` chưa đo lại; LC-14 (đồng hạng/bán 0), 2.6→2.7, LC-12, LC-13.
+  Tệp audit `true` (gốc repo, chứa PII, chưa trong `.gitignore`) phải loại khỏi stage và xử lý riêng sau khi xác định nơi lưu audit. Tệp audit 26 bản ghi/19 request_id server và tệp thứ hai
+  (50 request_id) không trùng ID nào, nên chưa đủ để kiểm lượt server tương ứng.
+
+## 2026-11-28 · A/B giai đoạn 1: `shape` (LC-10) làm ca 1.3 bỏ tool 5/5, không có lợi ở 2.4; thêm LC-14 · loại: kiểm chứng, đánh giá
+
+- Vấn đề: sau LC-9/10, 1.3 trả "không có dữ liệu" mà không gọi tool ở cả hai lần chạy; chưa biết do `shape`. 2.4 đúng đường 2/2 nhưng bỏ sót đồng hạng.
+- Kiểm chứng (CRM dev, lịch sử đóng băng từ lần chạy sau LC-9/10 thứ nhất, 30000 token, 5 bước, 5 lần mỗi điều kiện, 25 lượt, ~0,13 USD):
+  1.3 bỏ tool 5/5 khi bật `shape`, 3/5 khi chỉ còn dòng hình dạng (chẩn đoán), 0/5 khi tắt; không điều kiện nào tra `contact_messages` hay
+  `customers.notes` (0/15; tắt thì chỉ `activities` rỗng, 4/5 `plateau`). 2.4: đúng đường 5/5 cả hai điều kiện, 10/10 chỉ nêu 6AH (`limit=1`,
+  `asc`), không đạt đáp án đã chốt. 0/25 lượt kích hoạt `repair_at=plateau`. Tệp audit `true` (173 bản ghi/109 request_id) ghép được 90 `eval-`; 19 UUID là của server.
+  Chi tiết: [báo cáo](../../reports/crm_agent_shape_ab_2026-11-28.md).
+- Phát hiện mới: LC-14 (mất đồng hạng do `limit=1`; model bán 0 chưa đối chiếu danh mục). Chưa quy kết cơ chế `shape` gây bỏ tool (chỉ dẫn và dòng hình dạng cùng góp phần).
+- File: chỉ tài liệu (báo cáo, STATE, LOG, `current-state.md`). Harness và dữ liệu thô giữ ngoài repo; không đổi code.
+- Chưa kiểm / mở tiếp: Toma quyết định phần prompt/`shape` của LC-10 (đề nghị bỏ khỏi commit); giai đoạn 2 (phát lại, ca B 2.6→2.7, hồi quy LC-13) sau LC-11–LC-13;
+  tệp `true` chứa PII chưa xoá, chờ Toma.
+
+## 2026-11-28 · Ghép xác nhận ca 1.3 bỏ tool sau LC-9/10, chưa có kết quả A/B · loại: kiểm chứng
+
+- Kiểm chứng: ghép 147 bản ghi audit trên 92 lượt bằng `request_id` và đối chiếu `trace_id`, `tool_call_id`.
+  Ca 1.3 có hai tool call mỗi lượt trước thay đổi và không gọi tool ở cả hai lượt sau. 0/46 lượt sau thay đổi
+  có `repair_at=plateau`. Hai điều kiện A/B có cùng băm lịch sử đóng băng và chỉ dẫn `shape` hiện đúng.
+  `python -X utf8 scripts/check_ai_docs.py` đạt từ `backend`.
+- File: [báo cáo kiểm chuẩn bị A/B](../../reports/crm_agent_shape_ab_2026-11-28.md), STATE. Script và dữ liệu thô giữ ngoài repo.
+- Chưa kiểm / mở tiếp: 120 lượt A/B và 5 lượt lấy đường cơ sở LC-13 chờ `CRM_EVAL_ACCESS_TOKEN` trong tiến trình.
+  Chưa quy nguyên nhân bỏ tool ở 1.3 cho `shape`.
+
+## 2026-11-28 · Một lần sửa bổ sung khi sắp plateau (LC-9) và `facts` ghi hình dạng query đã chạy được (LC-10) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: báo cáo [crm_agent_run_2026-11-28](../../reports/crm_agent_run_2026-11-28.md): câu 2.4 dừng `plateau` sau 2 lỗi argument sửa
+  được dù thông báo lỗi đã nêu cách sửa; câu 2.7 dừng `budget`, bước chốt dùng danh sách chưa lọc làm câu trả lời; câu nối tiếp không
+  dùng lại đường query đã chạy ở lượt trước (`SessionLookup.summary` không có cột chọn/nhóm/đo).
+- Quyết định (Toma, 2026-11-28, theo kế hoạch): giữ trần 30000 (tổng token vào) và 5 bước để đo LC-9 trên cùng cấu hình, so 40000/6 bước
+  chỉ khi cần; cho đúng một cơ hội sửa khi sắp plateau, dùng chung cờ `repair_forced` với nhánh ép sửa sau câu trả lời bỏ qua lỗi.
+- LC-9: `runner.py` hoãn `plateau` một lần khi `unrepaired` không rỗng, chưa ép sửa trong lượt, còn bước (`step < max_steps - 1`), token và
+  thời gian (`tool_choice=required` + `REPAIR_NOTE`, root span `repair_at=plateau`). `prompts.py`: bước chốt `limit`/`plateau`/`budget` thêm luật
+  "chỉ dùng kết quả áp đủ điều kiện câu hỏi (`applied`)"; sửa câu "không thử lại quá một lần".
+- LC-10: `SessionLookup.shape` (≤300 ký tự: bảng, cột chọn/nhóm/đo, cột lọc + toán tử, cột kỳ; không giá trị, `in` chỉ ghi số lượng) do
+  `lookup_shape` trong `tools/crm_query.py` dựng; `MAX_LOOKUPS` 5→6; `render_session_state` in 4 lần tra kèm luật dùng lại đường cột,
+  tính vào ngân sách `SESSION_STATE_TOKENS` 500→800; `_PENDING_NOTE` nêu cả trường hợp thử lại phần chưa lấy được.
+- File: `agent/runner.py`, `agent/prompts.py`, `schemas/system/facts.py`, `tools/crm_query.py`; test: `test_agent_lc_fixes.py` (+5),
+  `test_agent_session_facts.py` (+6, sửa `test_lookups_are_capped`); README luồng.
+- Kiểm chứng: `pytest tests` → 1343 passed, 14 skipped, 7 failed có sẵn (6 trong tests/chatbot cũng fail khi tạm bỏ thay đổi: psycopg trên
+  ProactorEventLoop; 1 ở tests/documents). Chạy thật 23 câu 2 lần (CRM dev, harness ngoài repo): 16/4/3 và 13/4/6 (chấm tay); câu 2.4 có
+  dữ liệu 2/2 lần (trước 0/1); nhánh sửa mới của LC-9 không gặp lần nào trong 69 lượt (chỉ test fake); 2.7 chưa giải (LLM bỏ qua `shape`);
+  token vào 24,0k và 23,5k/lượt (trước 25,2k), LLM 3,35 và 3,22 lần/lượt (trước 3,43), prompt hệ thống +~4% ký tự. Bản trước thay đổi chạy lại
+  cũng sai ở 2.6 (36), 2.7, 3.3, 3.7: độ lệch giữa các lần lớn, chưa kết luận LC-9/10 hơn kém tổng thể.
+- Ảnh hưởng contract/cấu hình: không đổi route, SSE, mã lỗi, biến cấu hình; `conversation_state.facts` thêm trường `shape` (mặc định rỗng, facts cũ
+  đọc được).
+- Chưa kiểm / mở tiếp: câu 1.3 trả lời không gọi tool 2/2 lần sau thay đổi (trước: gọi tool nhưng tra sai bảng) — theo dõi, chưa rõ do `shape`;
+  `crm_schema` 4 bảng → `tool_output_too_large` không detail (3.3, gộp vào LC-13); chưa chạy `run_crm_agent_eval.py` (G1); chưa commit.
+
+## 2026-11-28 · 23 câu CRM qua agent thật: 14 đúng, 5 đúng nhưng lệch, 4 sai; nghẽn ở plateau/budget và câu nối tiếp (LC-9–LC-13) · loại: kiểm chứng, đánh giá
+
+- Vấn đề: chưa có lần kiểm nào đối chiếu từng bước agent (tool, body gửi CRM, dữ liệu trả về, câu trả lời) với số liệu CRM gọi
+  thẳng; lần kiểm gần nhất là 7 câu ngày 2026-11-20 (trước SCH-1/2/3).
+- Kiểm chứng: 3 nhóm câu của Toma (7 + 8 + 8), mỗi nhóm một phiên liên tục, `AgentRunner` như `main.py` (`gpt-4.1-mini`, 5 bước,
+  8 tool, trần vào 30000, 3 lượt lịch sử), CRM dev, token nhân viên qua biến môi trường. Số thật lấy bằng `POST /reports/query`
+  trực tiếp cùng ngày. Kết quả: 14/23 đúng; 5 đúng nhưng lệch hoặc may (1.6, 2.3, 3.2, 3.5, 3.8); 4 sai (1.3, 2.4, 2.7, 3.3).
+  21 lượt `answered`, 1 `plateau`, 1 `budget`; 37 query (6 bị từ chối, 3 tự sửa được); trung vị 7,2 s/lượt; ~25k token vào
+  (75% cached) mỗi lượt, ước ~0,005 USD/lượt. Audit `returned`/`total` khớp số gọi trực tiếp ở mọi lượt kiểm được.
+  Chi tiết từng lượt, luồng xử lý và danh sách việc: [báo cáo](../../reports/crm_agent_run_2026-11-28.md).
+- Phát hiện mới (ID vào STATE): LC-9 plateau cắt sau 2 lỗi argument sửa được dù thông báo đã nêu cách sửa, trần 30000 cắt trước bước
+  join rồi bước chốt trả lời bằng dữ liệu lệch câu hỏi (2.4, 2.7); LC-10 câu nối tiếp mất dữ liệu/đường query lượt trước; LC-11 chọn sai
+  nguồn/khoá rồi coi rỗng là "không có" (1.3, 3.3, 3.5); LC-12 danh tính nhân viên không lọc role `customer`, in username/email
+  thay họ tên, "bán" tính cả khách nội bộ; LC-13 21/23 lượt tốn bước đầu cho `crm_schema`, LLM chép tay danh sách UUID (7,5–13 s).
+  Thêm bằng chứng cho LC-6 (3 tin `waiting`, cả 3 đã bị nhân viên ẩn). SCH-2: `customer_id` của tin nhắn chờ chưa được agent hỏi lại.
+- File: chỉ tài liệu (báo cáo mới, LOG, STATE, `current-state.md`); không sửa code. Harness chạy ở scratchpad, ngoài repo; file
+  thô có tên khách và username nhân viên, không đưa vào repo.
+- Chưa kiểm / mở tiếp: chưa chạy qua HTTP/SSE thật nên chưa có `chat_traces`; chưa sửa gì cho LC-9–LC-13 (chờ Toma chọn thứ tự,
+  LC-9 và LC-10 ảnh hưởng nhiều lượt nhất); eval G1 vẫn chưa chạy lại; 1 lần chạy mỗi nhóm, kết quả LLM không tất định.
+
+## 2026-11-27 · Audit `crm_query` ghi thêm file JSONL để tầng 2 đọc được (`CRM_QUERY_AUDIT_FILE`) · loại: thay đổi
+
+- Vấn đề: audit chỉ ra console của server, `audit_crm_turns` (tầng 2) cần file; không có file nào trong repo sau khi Toma bật
+  `CRM_QUERY_AUDIT_LOG`.
+- Thay đổi (Toma chọn cách 2, 2026-11-27): khi `CRM_QUERY_AUDIT_LOG` bật, `QueryAudit` thêm `FileHandler` ghi mỗi bản ghi một
+  dòng JSON vào `CRM_QUERY_AUDIT_FILE` (mặc định `data/crm_audit/query_audit.jsonl`, tính từ gốc repo; rỗng = chỉ console).
+  Cùng file không thêm handler thứ hai; không ghi được file thì cảnh báo và vẫn ra console, không chặn khởi động. Console giữ
+  nguyên. `audit_crm_turns.py` tự đọc file này khi không có `--audit-log`. Nội dung bản ghi không đổi (không rows, câu hỏi,
+  câu trả lời). Eval bật audit trong tiến trình cũng ghi vào cùng file.
+- File: `reporting/raw/audit.py`, `agent/setup.py`, `core/config.py`, `scripts/audit_crm_turns.py`; test +3 trong
+  `test_audit_crm_turns.py`; README luồng, `deploy-rules.md`.
+- Kiểm chứng: `pytest tests` → 1332 passed, 14 skipped, 7 failed có sẵn (cùng 7 lỗi như các mục trước).
+- Ảnh hưởng cấu hình: biến mới `CRM_QUERY_AUDIT_FILE` (chỉ có tác dụng khi `CRM_QUERY_AUDIT_LOG` bật). File chứa giá trị filter
+  có thể là PII; `data/` chưa trong `.gitignore`: không commit, xoá sau khi kiểm.
+- Chưa kiểm / mở tiếp: cần khởi động lại backend để nhận code mới, đặt câu CRM rồi chạy tầng 2 với token; chưa chạy tầng 2 thật.
+
+## 2026-11-27 · Script `audit_crm_turns` kiểm lượt CRM theo tầng 1 (quy trình) và tầng 2 (trung thực) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: không có cách lặp lại được để biết lượt CRM có đi đúng hướng, xử lý lỗi xong có chạy được không, và dữ liệu SQL
+  có khớp câu trả lời không; các lần kiểm trước làm tay (mục 2026-11-20).
+- Thay đổi: `scripts/audit_crm_turns.py` (chỉ đọc). Tầng 1 từ `chat_history` + `chat_traces` kênh `crm`: `final_reason`,
+  chuỗi outcome `crm_query`, lỗi nào có lần chạy được sau đó, kết thúc ở lỗi, ép sửa/ép gọi tool, trả lời không qua tool,
+  đường dẫn bảng/cột theo schema (sống nếu có token, không thì index tĩnh). Tầng 2 cần audit log (`CRM_QUERY_AUDIT_LOG`) và
+  token: chạy lại đúng body đã gửi, so `returned`/`total`, so số trong câu trả lời với dữ liệu chạy lại. Báo cáo chỉ có mã
+  lượt, tên bảng, số đếm, cờ; không có câu hỏi, câu trả lời, giá trị dòng. Tầng 3 (query có trả lời đúng câu hỏi) cố ý
+  chưa có: lượt rủi ro chỉ được gắn `can_nguoi_xem`.
+- Kiểm chứng: `tests/chatbot/test_audit_crm_turns.py` 15 passed (dữ liệu giả). Chạy thật tầng 1 (không token, không audit
+  log) trên 50 lượt CRM từ 2026-11-15: 18 lượt cần người xem; cờ: lỗi tool 12, query rỗng 11, dừng `budget` 5, dừng
+  `plateau` 4, trả lời không qua tool 3, kết thúc ở lỗi query 3, ép sửa 1, `ambiguous` 1, LLM lỗi 1. Tầng 2 chưa chạy.
+- File mới: `scripts/audit_crm_turns.py`, `tests/chatbot/test_audit_crm_turns.py`. Báo cáo ra `data/crm_audit/` (`data/` chưa
+  trong `.gitignore`: không commit).
+- Chưa kiểm / mở tiếp: tầng 2 cần bật `CRM_QUERY_AUDIT_LOG` trên môi trường kiểm và có file log; so số trong câu trả lời là
+  heuristic (có thể báo nhầm số trong định dạng lạ); chưa xem từng lượt gắn cờ để biết cờ nào là lỗi thật; tầng 3 cần bộ câu vàng.
+
 ## 2026-11-27 · Cột người không khoá ngoại có hướng dẫn lọc riêng; `customer_id` tin nhắn chờ là ID tài khoản (SCH-2) · loại: kiểm chứng, thay đổi
 
 - Vấn đề: `person_filter` chỉ liệt kê cột có quan hệ sống tới `auth_users`, nên `handled_by` v.v. của tin nhắn chờ không
