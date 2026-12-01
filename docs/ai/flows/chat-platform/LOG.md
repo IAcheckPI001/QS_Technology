@@ -7,6 +7,10 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-11-30 · Cấu hình riêng cho lượt Website có `origin=test` (D-016) · loại: thay đổi
+
+- Dependency cung cấp stage thử cho `ChatbotService`. Service phân biệt `website`/`test` bằng `RequestContext`, tiếp tục dùng route, phiên và SSE theo contract hiện có. Kiểm tách luồng bằng HTTP mô phỏng. Cấu hình và phần chưa kiểm thật ở [website-qa](../website-qa/LOG.md).
+
 ## 2026-11-29 · Event SSE `span` cho sơ đồ thời gian thực, chỉ trên route lượt thử (B4 của D-016) · loại: thay đổi, kiểm chứng
 
 - Thay đổi: `services/span_events.py` (mới, `SpanEmitter`: mốc mở/đóng span → event, bỏ span rời). `routers/sse.py`:

@@ -125,6 +125,15 @@ class Settings(BaseSettings):
     # D-016 Quản lý luồng: POST /workspace/flow-tests/{website,crm} chạy lượt thử (origin='test') bằng đúng
     # ChatbotService của chat thật, chung tiến trình. Chưa có xác thực Workspace (B1) → chỉ bật ở môi trường kiểm thử.
     flow_test_enabled: bool = Field(default=False, alias="FLOW_TEST_ENABLED")
+    flow_test_website_analysis_effort: Literal["baseline", "none", "low", "medium"] = Field(
+        default="baseline", alias="FLOW_TEST_WEBSITE_ANALYSIS_EFFORT",
+    )
+    flow_test_website_answer_effort: Literal["baseline", "none", "low", "medium"] = Field(
+        default="baseline", alias="FLOW_TEST_WEBSITE_ANSWER_EFFORT",
+    )
+    flow_test_website_answer_prompt: Literal["baseline", "v1"] = Field(
+        default="baseline", alias="FLOW_TEST_WEBSITE_ANSWER_PROMPT",
+    )
     # Lượt thử chạy cùng lúc trong một tiến trình (tổng) và của một người thử; vượt → 429 flow_test_busy.
     flow_test_max_concurrent: int = Field(default=2, ge=1, le=8, alias="FLOW_TEST_MAX_CONCURRENT")
     flow_test_max_per_tester: int = Field(default=1, ge=1, le=4, alias="FLOW_TEST_MAX_PER_TESTER")

@@ -176,7 +176,9 @@ def render_report(meta: dict[str, Any], cases: list[rre.Case], records: list[dic
              f"- Thời điểm: {meta['at']} · {len(cases)} câu · phần: {meta['split']} · chế độ: {', '.join(meta['modes'])}"
              f" · số lần: {meta['repeat']} · file: `{meta['cases']}`",
              f"- Model phân tích và sinh: `{meta['model']}` (như production: một provider cho cả hai); "
-             f"prompt `{meta['prompt_version']}`, luật định tuyến `{meta['routing']}`",
+             f"API `{meta.get('api', 'chat_completions')}`, reasoning `{meta.get('reasoning_effort') or 'mặc định'}`, "
+             f"prompt phân tích `{meta['prompt_version']}`, prompt sinh `{meta.get('answer_prompt_version', 'baseline')}`, "
+             f"luật định tuyến `{meta['routing']}`",
              "- Không có LLM-judge: các số dưới đây chỉ là **kiểm tự động**; độ đúng do người chấm trong `grading.csv`.", "",
              "| Chế độ | n | lỗi chạy | fact recall | cần xem | thiếu fact | [S#] sai | không trích | số/mã lạ | câu trích sai chỗ | abstain lệch | chunk/lượt | chunk đúng/lượt |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -212,7 +214,6 @@ async def main_async(args: argparse.Namespace) -> Path:
     from app.core.config import settings
     from app.db.engine import engine
     from app.modules.chatbot.extraction.registry import ROUTING_VERSION, routing_rules
-    from app.modules.chatbot.prompts.answer import SYSTEM_PROMPT  # noqa: F401  (đảm bảo prompt production nạp được)
     from app.modules.chatbot.providers.openai import OpenAIProvider
     from app.modules.chatbot.repositories.doc_chunk_v2_repository import DocChunkV2Repository, MatchV2Options
     from app.modules.chatbot.retrieval import Retriever, RetrieverConfig
@@ -225,7 +226,11 @@ async def main_async(args: argparse.Namespace) -> Path:
     if not cases:
         raise SystemExit("không có câu hỏi nào khớp (kiểm --split và danh sách id)")
     model = args.model or settings.openai_model
-    provider = OpenAIProvider(api_key=settings.openai_api_key, model=model, embedding_model=settings.embedding_model)
+    api = "responses" if args.reasoning_effort is not None else "chat_completions"
+    provider = OpenAIProvider(
+        api_key=settings.openai_api_key, model=model, embedding_model=settings.embedding_model,
+        chat_api=api, tool_api=api, reasoning_effort=args.reasoning_effort,
+    )
     embedder = rre.CachedEmbedder(provider)
     try:
         index, models = await rre.load_index()
@@ -235,7 +240,7 @@ async def main_async(args: argparse.Namespace) -> Path:
                                        intent_desc_version=args.intent_desc_version, routing_version=args.routing_version)
         env = {"index": index, "repository": repository, "analysis_stage": analysis_stage,
                "routing_version": args.routing_version, "answer_provider": provider,
-               "composer": AnswerComposer(provider),
+               "composer": AnswerComposer(provider, prompt_version=args.answer_prompt_version),
                "retriever": Retriever(embedder, repository, RetrieverConfig.from_settings(settings))}
         records: list[dict[str, Any]] = []
         for case in cases:
@@ -256,7 +261,9 @@ async def main_async(args: argparse.Namespace) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     meta = {"at": datetime.now().strftime("%Y-%m-%d %H:%M"), "cases": str(args.cases.relative_to(ROOT)),
             "split": args.split, "modes": list(args.modes), "repeat": args.repeat, "model": model,
-            "prompt_version": args.prompt_version or "production", "label": args.label,
+            "api": api, "reasoning_effort": args.reasoning_effort,
+            "prompt_version": args.prompt_version or "production", "answer_prompt_version": args.answer_prompt_version,
+            "label": args.label,
             "routing": args.routing_version or ROUTING_VERSION, "routing_rules": sorted(routing_rules(args.routing_version)),
             "sample_rate": args.sample_rate, "approved_only": False, "audience": "public"}
     by_id = {c.id: c for c in cases}
@@ -269,6 +276,8 @@ async def main_async(args: argparse.Namespace) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from app.modules.chatbot.prompts.answer import ANSWER_PROMPTS
+
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     parser = argparse.ArgumentParser(description="Đánh giá bước sinh câu trả lời của luồng web (oracle/real)")
     parser.add_argument("--cases", type=Path, default=EVALS / "retrieval_cases" / "gold_v1.yaml")
@@ -276,8 +285,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--modes", default="oracle,real", help="oracle, real hoặc cả hai (cách nhau bằng dấu phẩy)")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--model", default=None, help="model phân tích + sinh (mặc định OPENAI_MODEL như production)")
+    parser.add_argument("--reasoning-effort", choices=("none", "low", "medium"),
+                        help="dùng Responses API với mức suy luận này cho cả hai bước (ví dụ với gpt-6-luna)")
     parser.add_argument("--label", default="")
-    parser.add_argument("--prompt-version", default=None)
+    parser.add_argument("--prompt-version", default=None, help="phiên bản khung prompt phân tích")
+    parser.add_argument("--answer-prompt-version", choices=tuple(ANSWER_PROMPTS), default="baseline",
+                        help="phiên bản prompt sinh câu trả lời")
     parser.add_argument("--intent-desc-version", default=None)
     parser.add_argument("--routing-version", default=None)
     parser.add_argument("--analysis-timeout-s", type=float, default=120.0)

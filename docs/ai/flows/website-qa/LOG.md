@@ -8,6 +8,15 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-01 · Hồi quy route Website thử và chọn prompt sinh trong eval · loại: kiểm chứng, thay đổi
+
+- `test_flow_tests.py` dùng SDK OpenAI với HTTP mô phỏng để kiểm Luna Responses ở từng bước, JSON strict, stream, model đã lưu và tách cấu hình với route Website thật và route CRM thử.
+- `run_generation_eval.py` nhận `--answer-prompt-version` riêng với prompt phân tích. `--reasoning-effort` cho phép chạy eval qua Responses API, và báo cáo ghi API, mức suy luận, phiên bản prompt sinh.
+- Trace `llm.chat_tools` ghi API và mức suy luận thực gửi để đối chiếu với lượt CRM.
+- Kiểm bước phân tích bằng Luna `low`: Astro 10i → `10iV`, Astro 6A → làm rõ bốn phiên bản, Astro 10i VE → `10iVE`.
+- So hai câu F54 trên Luna `medium`, giữ nguyên nguồn mẫu: cả hai prompt trả đúng kích thước có [S1] và báo thiếu khi điện áp chỉ có ở chunk F86. V1 thêm 350 token đầu vào mỗi lượt. Chưa đo bộ vàng với kho tài liệu thật.
+- Validation: backend 1416 đạt, 14 bỏ qua; doc-ingest 454 đạt; frontend 130 đạt và build thành công. Lint còn 1198 lỗi và 6 cảnh báo đã có.
+
 ## 2026-12-01 · Khung phân tích v2 nhận 6AHE là mã cụ thể · loại: thay đổi
 
 - Quy tắc model của khung v2 phân biệt alias chỉ đúng một model, tên dòng mơ hồ và tên lạ. Astro 6AHE được nhận là mã cụ thể. Khung v1 giữ nguyên dấu nội dung để đối chiếu.
@@ -28,6 +37,14 @@ tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 - Kiểm chứng: `pytest tests` đạt 1393, bỏ qua 14; hồi quy kiểm định tuyến kỹ thuật `10iV`, bộ lọc catalog cũ và hai lựa chọn làm rõ của tool CRM. `npm test` đạt 130, build và `check_ai_docs.py` đạt. Lint còn 1198 lỗi và 6 cảnh báo sẵn có.
 - Ảnh hưởng: enum model của schema trích xuất LLM đổi theo registry; HTTP, SSE và schema DB giữ nguyên.
 - Chưa kiểm / mở tiếp: chưa triển khai backend hoặc chạy lại G108/G118 bằng LLM thật; lỗi OCR I-55 của tài liệu 10iV còn mở.
+
+## 2026-11-30 · Luna và prompt sinh v1 có cấu hình riêng cho Quản lý luồng → Website · loại: thay đổi
+
+- `ChatbotService` chọn cấu hình thử trên lượt `website` có `origin=test`. Backend giữ mặc định `baseline` và có thể chọn Luna Responses ở `none`, `low` hoặc `medium` cho từng bước. `AnswerComposer` nhận prompt `v1` có quy tắc đối chiếu model, nguồn, thông số và phần thiếu căn cứ.
+- `main.py`, `dependencies.py`, `providers/openai.py` và các stage nối JSON strict, stream văn bản, usage và metadata cho từng bước. Lịch sử ghi model sinh. Cấu hình để bật ở [README](README.md#cấu-hình-trên-quản-lý-luồng).
+- Kiểm chứng: gọi SDK qua HTTP mô phỏng xác nhận lượt Website thử dùng hai mức độc lập và đúng prompt, Website thật và CRM thử dùng cấu hình sẵn có.
+- Validation: `pytest tests` đạt 1388, bỏ qua 14 với cấu hình test và `AGENT_MAX_COMPLETION_TOKENS=1200` (cấu hình dev 4000 làm lệch một test mặc định sẵn có). `npm test` đạt 130 với kênh website, build và `check_ai_docs.py` đạt. `npm run lint` còn 1198 lỗi và 6 cảnh báo đã có trong repo.
+- Contract HTTP, SSE và schema DB giữ nguyên. Chưa chạy eval chất lượng hoặc bật cấu hình trên môi trường đang chạy.
 
 ## 2026-11-27 · Đối chiếu trường analysis ↔ cột chunk ↔ `match_doc_chunks_v2`: lọc cứng chỉ còn domain và model, nhánh mã tắt · loại: đánh giá
 - Chỉ đọc code (analysis, registry, retriever, repository, SQL) và phân bố metadata 858 chunk lá active trên Supabase. Không đổi code/DB. [Báo cáo](../../reports/chunk_vs_query_mapping_2026-11-27.md).

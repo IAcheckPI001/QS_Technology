@@ -85,6 +85,8 @@ def test_responses_replays_reasoning_and_tool_call_in_runner(monkeypatch, effort
     assert replayed[2]["type"] == "function_call_output" and replayed[2]["call_id"] == "call_test"
     assert json.loads(replayed[2]["output"])["text"] == "dữ liệu"
     spans = [span.attributes for span in trace.spans if span.name == "llm.chat_tools"]
+    assert [attrs["api"] for attrs in spans] == ["responses", "responses"]
+    assert [attrs["reasoning_effort"] for attrs in spans] == [effort, effort]
     assert [attrs["reasoning_tokens"] for attrs in spans] == [8, 8]
     assert [attrs["provider_request_id"] for attrs in spans] == ["req_test", "req_test"]
     assert [(call.input_tokens, call.output_tokens, call.cached_input_tokens) for call in trace.usage] == [

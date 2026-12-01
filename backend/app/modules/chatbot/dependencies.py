@@ -68,6 +68,8 @@ def get_chatbot_service(
         # None khi CHAT_SOURCES_ENABLED tắt hoặc thiếu SUPABASE_*: không có event `sources`.
         asset_signer=getattr(request.app.state, "chatbot_asset_signer", None),
         source_images_max=settings.source_images_max,
+        website_test_analysis=getattr(request.app.state, "website_test_analysis", None),
+        website_test_composer=getattr(request.app.state, "website_test_composer", None),
     )
 
 

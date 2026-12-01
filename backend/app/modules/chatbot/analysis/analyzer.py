@@ -4,6 +4,7 @@ import asyncio
 import logging
 from typing import Any
 
+from app.core.tracing import current_span
 from app.modules.chatbot.schemas.system import Analysis
 from app.modules.chatbot.extraction.validate_registry import plan_turn, resolve_with_raw
 from app.modules.chatbot.extraction.schema_builder import build_output_schema
@@ -52,6 +53,10 @@ class QueryAnalyzer:
     
     async def analyze_raw(self, context_analysis: str) -> dict:
         """Call the provider and return the validated raw LLM output."""
+        current_span().set(
+            prompt_version=self.prompt_info["prompt_version"],
+            intent_desc_version=self.prompt_info["intent_desc_version"],
+        )
         RESPONSE_FORMAT = {
             "type": "json_schema",
             "json_schema": {"name": "query_analysis", "strict": True, "schema": build_output_schema()},

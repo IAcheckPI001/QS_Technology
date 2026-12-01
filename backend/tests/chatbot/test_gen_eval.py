@@ -133,6 +133,21 @@ def test_render_report_counts_flags() -> None:
             "prompt_version": "production", "routing": "r0"}
     text = gen.render_report(meta, [_case()], [rec])
     assert "| real | 1 | 0 | 0.0 | 1 | 1 |" in text and "G1 [real#1]" in text
+    assert "prompt sinh `baseline`" in text
+    assert "prompt sinh `v1`" in gen.render_report({**meta, "answer_prompt_version": "v1"}, [_case()], [rec])
+
+
+def test_generation_eval_accepts_answer_prompt_and_reasoning_effort(monkeypatch, tmp_path):
+    async def main_async(args):
+        assert args.prompt_version == "v2"
+        assert args.answer_prompt_version == "v1"
+        assert args.model == "gpt-6-luna"
+        assert args.reasoning_effort == "medium"
+        return tmp_path
+
+    monkeypatch.setattr(gen, "main_async", main_async)
+    assert gen.main(["--prompt-version", "v2", "--answer-prompt-version", "v1",
+                     "--model", "gpt-6-luna", "--reasoning-effort", "medium"]) == 0
 
 
 def test_modes_validated() -> None:

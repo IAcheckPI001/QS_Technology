@@ -8,6 +8,11 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-01 · Trace Responses và kiểm Luna medium qua tool mẫu · loại: kiểm chứng, thay đổi
+
+- `llm.chat_tools` ghi `api` và `reasoning_effort` theo payload gửi đi. Test HTTP mô phỏng kiểm các mức `low` và `medium`.
+- Lượt gọi OpenAI thật qua Responses ở mức `medium` chạy tool `echo` giả lập và trả đúng mã mẫu sau hai lời gọi model. Chưa gọi `crm_schema`/`crm_query` của CRM dev vì thiếu `CRM_EVAL_ACCESS_TOKEN`.
+
 ## 2026-12-01 · Tool tài liệu dùng khung phân tích v2 · loại: thay đổi
 
 - Khung dùng chung với [Website](../website-qa/LOG.md). Test backend kiểm phiên bản mặc định. Chưa kiểm trên môi trường CRM đang chạy.

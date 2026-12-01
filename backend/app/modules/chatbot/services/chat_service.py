@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 from time import perf_counter
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -71,6 +72,9 @@ class ChatbotService:
         agent_runner: "AgentRunner | None" = None,
         asset_signer: AssetSigner | None = None,
         source_images_max: int = 3,
+        *,
+        website_test_analysis: AnalysisStage | None = None,
+        website_test_composer: AnswerComposer | None = None,
     ) -> None:
         self._provider = provider
         self._history_repository = history_repository
@@ -89,6 +93,11 @@ class ChatbotService:
             self._analysis_stage,
             self._execution_stage,
         )
+        self._website_test_pipeline = (
+            RetrievalPipeline(self._clarification_stage, website_test_analysis, self._execution_stage)
+            if website_test_analysis is not None else self._retrieval_pipeline
+        )
+        self._website_test_composer = website_test_composer
         # Chỉ được inject khi CRM_CHAT_FLOW=agent; không có thì CRM chạy pipeline cũ.
         self._agent_runner = agent_runner
         # Nguồn đã trích dẫn kèm ảnh của lượt; router phát thành event SSE `sources` sau khi hết `delta`.
@@ -108,6 +117,9 @@ class ChatbotService:
         session_id = UUID(inbound.session.session_id)
         locale = inbound.client_context.locale if inbound.client_context else None
         channel = inbound.channel.type.value
+        website_test = self._is_website_test(request_context)
+        pipeline = self._website_test_pipeline if website_test else self._retrieval_pipeline
+        composer = (self._website_test_composer if website_test else None) or self._answer_composer
         # Cột chung cho mọi bản ghi của lượt này (completed/error/blocked).
         turn_ids = {
             "history_id": UUID(inbound.message.message_id),
@@ -203,7 +215,7 @@ class ChatbotService:
                 else:
                     set_root(flow="pipeline")
                     analysis_time = perf_counter()
-                    await self._retrieval_pipeline.run(state)
+                    await pipeline.run(state)
                     # Chỉ log số liệu định tuyến, không log câu hỏi/analysis đầy đủ.
                     logger.debug(
                         "analysis+execution in %.2fs intents=%s routes=%s tasks=%s",
@@ -231,9 +243,10 @@ class ChatbotService:
                         yield answer_parts[0]
                     else:
                         with span("stage.compose", "stage"):
-                            async for chunk in self._answer_composer.stream(state):
-                                answer_parts.append(chunk)
-                                yield chunk
+                            async with aclosing(composer.stream(state)) as stream:
+                                async for chunk in stream:
+                                    answer_parts.append(chunk)
+                                    yield chunk
 
                     next_state = await self._transfer_handoff(
                         state,
@@ -434,6 +447,10 @@ class ChatbotService:
         except Exception:
             logger.exception("failed to record cancelled chat turn session_id=%s", session_id)
 
+    @staticmethod
+    def _is_website_test(context: RequestContext) -> bool:
+        return context.channel is ChannelType.WEBSITE and context.origin == "test"
+
     def _turn_model(self, state: RunState | None) -> str:
         """Model trả lời của lượt: model của vòng lặp agent (AGENT_MODEL) ở lượt CRM chạy agent."""
         if (
@@ -442,6 +459,8 @@ class ChatbotService:
             and state.request_context.channel is ChannelType.CRM
         ):
             return self._agent_runner.model
+        if self._website_test_composer is not None and state is not None and self._is_website_test(state.request_context):
+            return self._website_test_composer.model
         return self._provider.model
 
     def _usage(self, message: str, answer: str) -> TurnUsage:

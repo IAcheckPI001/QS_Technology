@@ -29,7 +29,7 @@ const COMMON_STEPS = ['stage.security', 'stage.context_load', 'stage.prune'];
 
 // Thuộc tính là tham số gửi vào bước; còn lại là kết quả bước ghi lại. TECH_ONLY chỉ hiện ở "Thông tin kỹ thuật".
 // Hình dạng truy vấn CRM (tools/crm_query.py query_shape) là tham số AI gửi vào công cụ.
-const IN_KEYS = new Set(['model', 'messages', 'step', 'tool_choice', 'attempt', 'timeout_s', 'dataset', 'table', 'tables', 'mode', 'queries',
+const IN_KEYS = new Set(['model', 'api', 'prompt_version', 'intent_desc_version', 'reasoning_effort', 'messages', 'step', 'tool_choice', 'attempt', 'timeout_s', 'dataset', 'table', 'tables', 'mode', 'queries',
   'credential_source', 'task_id', 'target', 'inputs', 'ids', 'lookups', 'date_from', 'date_to',
   'select', 'dimensions', 'metrics', 'filters', 'filter_value_counts', 'date_field', 'date_preset', 'include_inactive', 'limit', 'offset']);
 const TECH_ONLY = new Set(['error_type', 'http_status', 'provider_error_code', 'tool_call_id', 'policy_version']);

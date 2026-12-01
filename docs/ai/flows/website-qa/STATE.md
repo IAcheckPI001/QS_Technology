@@ -1,6 +1,6 @@
 # Trạng thái luồng website-qa
 
-Cập nhật: 2026-12-01 (khung prompt phân tích v2)
+Cập nhật: 2026-12-01 (Luna và prompt sinh v1 trong Quản lý luồng)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
@@ -12,7 +12,7 @@ Cập nhật: 2026-12-01 (khung prompt phân tích v2)
 - Đang làm **R-1**: tối ưu bước phân tích (intent, mô tả, model LLM) và định tuyến tra cứu. Kế hoạch 4 giai đoạn A–D đã duyệt; A và phần code của B đã xong. OpenAI hết credit nên eval routing hiện có thể dùng tạm `100milionseek.top` với `HMS_API_KEY`; chỉ là provider eval, không dùng production.
 - **Đối tượng xem (D-014, 2026-11-21, đã commit `4602e94` trên `feature/deploy_ai_service`; code khớp: `retrieval/audience.py`, `ExecutionStage`; SQL đã áp trên Supabase, xác nhận 2026-11-25: cột `audience` và `p_audiences` có; 1.203 chunk đều `public`):** website chỉ tra chunk `audience='public'`, kênh CRM cả `internal`; `RetrievalRequest.audiences` do `ExecutionStage` đặt theo kênh, mặc định `public`. Môi trường Supabase khác phải áp `backend/sql/doc_chunks_v2.sql` trước khi deploy. Prompt trả lời có `<answer_format>` (chưa đo). **Giai đoạn B:** event SSE `sources` (nguồn trích dẫn + ảnh, URL ký, bucket private `doc-assets`) sau cờ `CHAT_SOURCES_ENABLED` mặc định tắt; chưa đẩy ảnh nào lên bucket.
 - **Widget (WU-17 đợt 1, commit `fe819ea`, merge `a1de8e9` vào `feature/deploy_ai_service`):** câu trả lời render GFM (bảng) qua `src/components/Markdown.jsx` + `remark-gfm`; `[S#]` là huy hiệu tròn có chú thích "tiêu đề · trang" lấy từ event `sources`; `npm test` 95 đạt, build đạt; đã thấy huy hiệu trong một lượt thật (backend dev, 2026-11-25). Lịch sử tải lại chưa có nguồn/ảnh (WU-17 đợt 2).
-- Production không đổi hành vi trong R-1: mặc định khung phân tích `v2`, mô tả intent `v1`, luật định tuyến `r0`. Handoff là scaffold; số `[S#]` đánh lại mỗi lượt.
+- Mặc định khung phân tích `v2`, mô tả intent `v1`, luật `r0`. Quản lý luồng → Website mặc định `baseline` và có thể dùng Luna `none`/`low`/`medium` ở từng bước và prompt sinh `v1`. Eval sinh chọn riêng `--answer-prompt-version` và `--reasoning-effort`. Test route kiểm tách cấu hình. Baseline và v1 cùng đạt hai câu F54 với nguồn mẫu, chưa đo trên bộ vàng. Xem [cấu hình](README.md#cấu-hình-trên-quản-lý-luồng). Handoff là scaffold; số `[S#]` đánh lại mỗi lượt.
 
 ## Độ chín từng phần
 

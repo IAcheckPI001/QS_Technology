@@ -6,6 +6,10 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-11-30 · Hiển thị cấu hình AI của từng bước trên sơ đồ · loại: thay đổi
+
+- `traceGraphModel.js` và `strings.vi.js` đưa API, phiên bản prompt và mức suy luận vào cột đầu vào. Cấu hình lượt thử Website lấy từ backend. Xem [website-qa](../website-qa/LOG.md) để biết cấu hình và kiểm chứng.
+
 ## 2026-11-29 · Màn Quản lý luồng (mock 8/M8), kiểm với lượt thử thật Website và CRM (WU-19) · loại: thay đổi, kiểm chứng
 
 - Thay đổi: `features/flows/` (`FlowStudioPage.jsx` tải lười, `flowRunModel.js`, `flows.module.css`, `flows.test.js`),

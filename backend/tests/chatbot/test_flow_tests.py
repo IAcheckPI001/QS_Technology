@@ -1,7 +1,13 @@
 """Lượt thử của Quản lý luồng (D-016, B3, B5): route sau cờ, ghi origin='test', giới hạn lượt thử."""
 
+import json
+from unittest.mock import AsyncMock
+
+import httpx
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from openai import AsyncOpenAI
 
 from app.api.middleware.request_context import RequestContextMiddleware
 from app.api.v1.router import build_api_router
@@ -19,7 +25,7 @@ from app.modules.chatbot.routers.flow_tests import (
 )
 from app.modules.chatbot.services import ChatbotService, SessionAccessService, SessionTurnLease
 from app.modules.chatbot.services.flow_test_slots import FlowTestSlots
-from tests.chatbot.test_chat_history import FakeHistoryRepository, FakeProvider
+from tests.chatbot.test_chat_history import ANALYSIS_OUTPUT, FakeHistoryRepository, FakeProvider
 from tests.chatbot.test_session_access import FakeSessionStore, FakeTurnLeaseStore
 
 WEBSITE_BODY = {"message": {"text": "Địa chỉ công ty?"}}
@@ -85,8 +91,6 @@ def test_website_test_turn_runs_real_service_and_records_origin_test():
 
 
 def _span_events(text: str) -> list[dict]:
-    import json
-
     events, name = [], None
     for line in text.splitlines():
         if line.startswith("event: "):
@@ -94,6 +98,98 @@ def _span_events(text: str) -> list[dict]:
         elif line.startswith("data: ") and name == "span":
             events.append(json.loads(line.removeprefix("data: ")))
     return events
+
+
+@pytest.mark.parametrize(("analysis_effort", "answer_effort", "prompt"), [
+    ("low", "medium", "v1"),
+    ("baseline", "baseline", "v1"),
+    ("medium", "baseline", "baseline"),
+    ("baseline", "none", "baseline"),
+])
+def test_website_test_overrides_are_isolated_per_stage_and_route(monkeypatch, analysis_effort, answer_effort, prompt):
+    from app import main
+    from app.modules.chatbot import dependencies
+    from app.modules.chatbot.providers import openai as provider_module
+    from tests.chatbot.builders import make_principal
+
+    config = settings.model_copy(update={
+        "openai_api_key": "test", "openai_model": "gpt-4o-mini", "crm_chat_flow": "pipeline",
+        "flow_test_enabled": True, "flow_test_website_analysis_effort": analysis_effort,
+        "flow_test_website_answer_effort": answer_effort, "flow_test_website_answer_prompt": prompt,
+        "chat_sources_enabled": False, "supabase_url": "", "supabase_service_role_key": "",
+        "learning_api_enabled": False,
+    })
+    monkeypatch.setattr(main, "settings", config)
+    monkeypatch.setattr(main, "load_technical_coverage", AsyncMock())
+    monkeypatch.setattr(main, "build_retriever", lambda *_: None)
+
+    sent = []
+
+    def event_stream(*events):
+        return httpx.Response(200, headers={"content-type": "text/event-stream"},
+                              text="".join(f"data: {json.dumps(event)}\n\n" for event in events))
+
+    def handle(request):
+        path, payload = request.url.path, json.loads(request.content)
+        sent.append((path, payload))
+        stream = payload.get("stream", False)
+        content = "Kiểm thử" if stream else json.dumps(ANALYSIS_OUTPUT)
+        if path == "/v1/responses":
+            response = {
+                "id": "resp_test", "object": "response", "created_at": 1,
+                "model": payload["model"], "status": "completed",
+                "output": [{"type": "message", "role": "assistant", "id": "msg_test", "status": "completed",
+                            "content": [{"type": "output_text", "text": content, "annotations": []}]}],
+            }
+            if stream:
+                return event_stream(
+                    {"type": "response.output_text.delta", "item_id": "msg_test", "delta": content,
+                     "output_index": 0, "content_index": 0, "sequence_number": 1, "logprobs": []},
+                    {"type": "response.completed", "sequence_number": 2, "response": response},
+                )
+            return httpx.Response(200, json=response)
+        assert path == "/v1/chat/completions"
+        reply = {"role": "assistant", "content": content}
+        response = {
+            "id": "chat_test", "created": 1, "model": payload["model"],
+            "object": "chat.completion.chunk" if stream else "chat.completion",
+            "choices": [{"index": 0, "finish_reason": "stop", ("delta" if stream else "message"): reply}],
+        }
+        return event_stream(response) if stream else httpx.Response(200, json=response)
+
+    monkeypatch.setattr(provider_module, "AsyncOpenAI", lambda **options: AsyncOpenAI(
+        **options, http_client=httpx.AsyncClient(transport=httpx.MockTransport(handle)),
+    ))
+    harness = Harness()
+    app = FastAPI(lifespan=main.lifespan)
+    app.include_router(build_api_router(config))
+    app.dependency_overrides.update(harness.client.app.app.dependency_overrides)
+    app.dependency_overrides.pop(get_chatbot_service)
+    app.dependency_overrides[dependencies.get_history_repository] = lambda: harness.history
+    app.dependency_overrides[dependencies.get_website_principal] = make_principal
+
+    with TestClient(RequestContextMiddleware(app)) as client:
+        for path, body, efforts, expected_prompt in (
+            ("/workspace/flow-tests/website", WEBSITE_BODY, (analysis_effort, answer_effort), prompt),
+            ("/chat/website", WEBSITE_BODY, ("baseline", "baseline"), "baseline"),
+            ("/workspace/flow-tests/crm", CRM_BODY, ("baseline", "baseline"), "baseline"),
+        ):
+            sent.clear()
+            reply = client.post(path, json=body)
+            assert reply.status_code == 200 and "done" in _events(reply.text)
+            assert "Kiểm thử" in reply.text
+            assert len(sent) == 2
+            for (api, payload), effort in zip(sent, efforts, strict=True):
+                if effort == "baseline":
+                    assert api == "/v1/chat/completions" and payload["model"] == "gpt-4o-mini"
+                    assert "reasoning_effort" not in payload
+                else:
+                    assert api == "/v1/responses" and payload["model"] == "gpt-6-luna"
+                    assert payload["reasoning"] == {"effort": effort}
+            if analysis_effort != "baseline" and path == "/workspace/flow-tests/website":
+                assert sent[0][1]["text"]["format"]["strict"] is True
+            assert ("<evidence_rules>" in json.dumps(sent[1][1])) == (expected_prompt == "v1")
+            assert harness.history.created[-1]["model"] == sent[1][1]["model"]
 
 
 def test_test_turn_streams_span_events_in_pairs_without_message_content():

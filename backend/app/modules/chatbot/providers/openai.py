@@ -192,6 +192,7 @@ class OpenAIProvider:
         reasoning_effort: str | None = None,
         tool_call_timeout_s: float | None = None,
         tool_api: Literal["chat_completions", "responses"] = "chat_completions",
+        chat_api: Literal["chat_completions", "responses"] = "chat_completions",
     ) -> None:
         """reasoning_effort: chỉ gửi khi model là model suy luận (vd low, medium).
 
@@ -205,6 +206,7 @@ class OpenAIProvider:
         self._client = AsyncOpenAI(api_key=api_key)
         self._tool_call_timeout_s = tool_call_timeout_s
         self._tool_api = tool_api
+        self._chat_api = chat_api
         self._model = model
         self._embedding_model = embedding_model
         self._reasoning = is_reasoning_model(model)
@@ -228,11 +230,47 @@ class OpenAIProvider:
             options["reasoning_effort"] = self._reasoning_effort
         return options
 
+    def _responses_request(self, messages: list[dict[str, Any]], max_tokens: int) -> dict[str, Any]:
+        options: dict[str, Any] = {
+            "model": self._model, "input": _responses_input(messages), "store": False,
+            "max_output_tokens": max_tokens,
+        }
+        if self._reasoning:
+            options["reasoning"] = {"effort": self._reasoning_effort or "low"}
+        return options
+
+    def _record_chat_api(self, target: Span) -> None:
+        target.set(api=self._chat_api)
+        if self._reasoning and self._chat_api == "responses":
+            target.set(reasoning_effort=self._reasoning_effort or "low")
+
     async def stream_chat(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         with (
             span("llm.stream_chat", "llm", model=self._model, messages=len(messages)) as llm_span,
             _metered("llm", self._model, llm_span, _prompt_tokens(messages, self._model)) as meter,
         ):
+            self._record_chat_api(llm_span)
+            if self._chat_api == "responses":
+                stream = await self._client.responses.create(
+                    **self._responses_request(messages, 4000), stream=True,
+                )
+                async with stream:
+                    async for event in stream:
+                        if event.type == "response.output_text.delta" and event.delta:
+                            meter.streamed.append(event.delta)
+                            if len(meter.streamed) == 1:
+                                llm_span.set(first_token_ms=round(llm_span.elapsed_ms()))
+                            llm_span.set(chunks=len(meter.streamed))
+                            yield event.delta
+                        elif event.type in {"response.completed", "response.incomplete", "response.failed"}:
+                            meter.record(event.response.usage)
+                            llm_span.set(response_status=event.response.status)
+                            if event.type == "response.completed" and meter.streamed:
+                                return
+                            raise RuntimeError(f"OpenAI Responses text stream ended with {event.type}")
+                        elif event.type == "error":
+                            raise RuntimeError("OpenAI Responses text stream reported an error")
+                raise RuntimeError("OpenAI Responses text stream ended before completion")
             stream: Any = await self._client.chat.completions.create(
                 model=self._model,
                 messages=messages,
@@ -261,6 +299,19 @@ class OpenAIProvider:
             span("llm.chat_json", "llm", model=self._model, messages=len(messages)) as llm_span,
             _metered("llm", self._model, llm_span, _prompt_tokens(messages, self._model)) as meter,
         ):
+            self._record_chat_api(llm_span)
+            if self._chat_api == "responses":
+                output_format = response_format or {"type": "json_object"}
+                if output_format["type"] == "json_schema":
+                    output_format = {"type": "json_schema", **output_format["json_schema"]}
+                response = await self._client.responses.create(
+                    **self._responses_request(messages, 2000), text={"format": output_format}, stream=False,
+                )
+                meter.record(response.usage)
+                llm_span.set(response_status=response.status)
+                if response.status != "completed" or not response.output_text:
+                    raise RuntimeError(f"OpenAI Responses JSON ended with status {response.status} and no usable output")
+                return parse_json_object(response.output_text)
             resp = await self._client.chat.completions.create(
                 model=self._model,
                 messages=messages,
@@ -329,11 +380,9 @@ class OpenAIProvider:
             if tools:
                 options["tools"] = [{"type": "function", **tool["function"]} for tool in tools]
             if self._reasoning:
-                options["reasoning"] = {"effort": self._reasoning_effort or "low"}
                 options["include"] = ["reasoning.encrypted_content"]
             response, usage = await self._tool_request(client.responses, messages, {
-                "model": self._model, "input": _responses_input(messages), "store": False,
-                "max_output_tokens": max_tokens, **options,
+                **self._responses_request(messages, max_tokens), **options,
             })
             return _responses_turn(response, usage)
         if self._luna:
@@ -366,6 +415,10 @@ class OpenAIProvider:
     ) -> tuple[Any, TokenUsage]:
         # Span `llm.chat_tools` do runner mở và đang là span hiện tại.
         target = current_span()
+        target.set(api=self._tool_api)
+        reasoning = request.get("reasoning", {}).get("effort") or request.get("reasoning_effort")
+        if reasoning:
+            target.set(reasoning_effort=reasoning)
         raw_api = getattr(resource, "with_raw_response", None)
         try:
             with _metered("llm", self._model, target, _prompt_tokens(messages, self._model)) as meter:

@@ -485,6 +485,8 @@ export const S = {
     // Nhãn thuộc tính span (tên khoá do backend ghi, chỉ metadata).
     attr: {
       model: 'Model', messages: 'Số tin nhắn gửi AI', step: 'Vòng', tool_choice: 'Chế độ chọn công cụ', attempt: 'Lần thử',
+      api: 'API gọi model', prompt_version: 'Phiên bản prompt', intent_desc_version: 'Phiên bản mô tả intent',
+      reasoning_effort: 'Mức suy luận', reasoning_tokens: 'Token suy luận', response_status: 'Trạng thái phản hồi API',
       timeout_s: 'Giới hạn thời gian (giây)', dataset: 'Bảng dữ liệu', table: 'Bảng', tables: 'Các bảng', mode: 'Kiểu truy vấn',
       queries: 'Số truy vấn', credential_source: 'Nguồn quyền CRM', task_id: 'Mã tác vụ', target: 'Model sản phẩm cần tra',
       inputs: 'Số đoạn gửi AI', ids: 'Số đoạn cần lấy', lookups: 'Tra cứu', date_from: 'Từ ngày', date_to: 'Đến ngày',

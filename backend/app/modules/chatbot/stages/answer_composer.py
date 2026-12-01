@@ -1,10 +1,12 @@
 import json
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 from typing import Any
 
+from app.core.tracing import current_span
 from app.modules.chatbot.extraction.validate_registry import display_name
 from app.modules.chatbot.orchestration import collect_results
-from app.modules.chatbot.prompts import SYSTEM_PROMPT
+from app.modules.chatbot.prompts.answer import ANSWER_PROMPTS
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.schemas.system import RunState
 
@@ -106,10 +108,16 @@ class AnswerComposer:
 
     name = "answer_composer"
 
-    def __init__(self, provider: OpenAIProvider, source_char_limit: int = 3000) -> None:
+    def __init__(self, provider: OpenAIProvider, source_char_limit: int = 3000, *, prompt_version: str = "baseline") -> None:
         self._provider = provider
+        self._prompt_version = prompt_version
+        self._prompt = ANSWER_PROMPTS[prompt_version]
         # Chặn một chunk cha quá dài chiếm hết context của câu trả lời.
         self._source_char_limit = source_char_limit
+
+    @property
+    def model(self) -> str:
+        return self._provider.model
 
     def build_messages(self, state: RunState) -> list[dict[str, str]]:
         if state.context is None or state.analysis is None or state.plan is None:
@@ -141,11 +149,13 @@ class AnswerComposer:
             for message in state.context.conversation.history[-2:]
         ]
         return [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": self._prompt},
             *history,
             {"role": "user", "content": "\n".join(parts)},
         ]
 
     async def stream(self, state: RunState) -> AsyncIterator[str]:
-        async for chunk in self._provider.stream_chat(self.build_messages(state)):
-            yield chunk
+        current_span().set(prompt_version=self._prompt_version)
+        async with aclosing(self._provider.stream_chat(self.build_messages(state))) as stream:
+            async for chunk in stream:
+                yield chunk

@@ -1,6 +1,6 @@
 # Trạng thái luồng workspace-ui
 
-Cập nhật: 2026-11-29
+Cập nhật: 2026-11-30
 
 Ảnh chụp trạng thái hiện tại. **Viết lại** khi có thay đổi, không nối thêm; lịch sử ghi ở
 [LOG.md](LOG.md). Giới hạn: 80 dòng.
@@ -26,7 +26,7 @@ Cập nhật: 2026-11-29
 | GĐ 0 · nền | có | Sidebar: khối tài khoản sát đáy ở mọi chiều cao |
 | GĐ 1 · đăng nhập | một phần | Giao diện đủ 14.3 (trừ Hồ sơ); chờ B1 để nối thật và đóng DR-05 |
 | GĐ 2 · hội thoại | có (chưa xác thực) | B2/B3/B5 đã nối; Diễn biến có Sơ đồ + Danh sách (WU-18); còn WU-7, WU-14 |
-| Quản lý luồng | có (chưa xác thực) | Mock 8/M8; cần `FLOW_TEST_ENABLED` ở backend, `VITE_CRM_TEST_TOKEN` cho CRM; quyền tạm: mọi tài khoản đăng nhập |
+| Quản lý luồng | có (chưa xác thực) | Mock 8/M8; cần `FLOW_TEST_ENABLED` ở backend, `VITE_CRM_TEST_TOKEN` cho CRM. Chi tiết bước Website đọc phiên bản prompt và mức suy luận từ trace |
 | GĐ 3 · khóa dịch vụ AI | chưa có | Chờ B7 |
 | GĐ 4 · tài khoản | chưa có | Chờ B1 |
 | GĐ 5 · tài liệu | một phần | Phần đọc trên B6; duyệt/sửa đoạn chờ B1 |

@@ -96,7 +96,24 @@ widget → widget-backend → POST /chat/website
 | `RETRIEVAL_VECTOR_CANDIDATE_K`, `RETRIEVAL_FTS_CANDIDATE_K`, `RETRIEVAL_RRF_K` | 20, 20, 60 | Giá trị khởi đầu, chưa tối ưu |
 | `RETRIEVAL_FINAL_CHUNK_TOP_K`, `RETRIEVAL_MAX_CONTEXT_PARENTS`, `RETRIEVAL_MIN_SIMILARITY`, `RETRIEVAL_SPEC_BOOST` | 6, 5, 0,25, 0,005 | |
 | `RETRIEVAL_APPROVED_ONLY` | `true` | Chỉ tìm chunk `review_status = approved` (D-009). Dev/staging đặt `false` để thử với chunk `draft`; chưa có chunk approved thì chat không có tài liệu |
+| `FLOW_TEST_WEBSITE_ANALYSIS_EFFORT`, `FLOW_TEST_WEBSITE_ANSWER_EFFORT` | `baseline` | Chỉ cho Quản lý luồng → Website khi bật `FLOW_TEST_ENABLED`. `baseline` dùng `OPENAI_MODEL` theo đường hiện có; `none`, `low`, `medium` dùng `gpt-6-luna` qua Responses API. Hai bước chọn độc lập |
+| `FLOW_TEST_WEBSITE_ANSWER_PROMPT` | `baseline` | `v1` dùng prompt sinh có chỉ dẫn đối chiếu model, điều kiện và `[S#]`. Prompt phân tích dùng khung mặc định `v2` |
 | widget-backend: `CHATBOT_API_KEY`, `ALLOWED_ORIGINS`, `COOKIE_SECURE` | — | Xem `widget-backend/.env.example` |
+
+### Cấu hình trên Quản lý luồng
+
+Đặt trong môi trường backend dev rồi khởi động lại dịch vụ. Ví dụ cho Luna `low` ở cả hai bước:
+
+```dotenv
+FLOW_TEST_ENABLED=true
+FLOW_TEST_WEBSITE_ANALYSIS_EFFORT=low
+FLOW_TEST_WEBSITE_ANSWER_EFFORT=low
+FLOW_TEST_WEBSITE_ANSWER_PROMPT=v1
+```
+
+Chọn **Website** trong Quản lý luồng. Để chỉ đổi prompt sinh v1, đặt hai mức thành `baseline`. Nếu đổi cấu hình giữa các đợt, dùng **Phiên mới** để mỗi phiên dùng cùng thiết lập. Sơ đồ ghi `prompt_version` ở bước phân tích và sinh, cùng `model`, `api` và `reasoning_effort` của lời gọi Responses. Route thật chọn cấu hình mặc định. Pipeline vẫn dùng embedding, kho tài liệu và điều kiện `audience=public` hiện hành.
+
+`evals/run_generation_eval.py` tách `--prompt-version` (phân tích) và `--answer-prompt-version baseline|v1` (sinh). Khi dùng Luna, chỉ định `--model gpt-6-luna --reasoning-effort low` để gọi Responses API với cùng mức suy luận ở hai bước. Giữ nguyên model, mức suy luận và danh sách ID giữa hai lượt eval. Chế độ `--modes oracle` chọn chunk chuẩn đã gắn trong bộ câu hỏi để so bước sinh.
 
 ## Test
 

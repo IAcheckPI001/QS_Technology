@@ -17,6 +17,8 @@ from app.modules.chatbot.providers.supabase_storage import AssetSigner
 from app.modules.chatbot.extraction.registry import extend_technical_coverage
 from app.modules.chatbot.repositories.doc_chunk_v2_repository import DocChunkV2Repository, MatchV2Options
 from app.modules.chatbot.retrieval import QueryEmbedder, Retriever, RetrieverConfig
+from app.modules.chatbot.stages.analysis_stage import AnalysisStage
+from app.modules.chatbot.stages.answer_composer import AnswerComposer
 from app.modules.learning_ai.ingestion.service import PrivacyConfigurationError, create_privacy_pipeline
 
 logger = logging.getLogger(__name__)
@@ -88,6 +90,29 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.chatbot_retriever = retriever
     application.state.chatbot_agent_runner = agent_runner
 
+    website_test_providers: dict[str, OpenAIProvider] = {}
+    application.state.website_test_analysis = None
+    application.state.website_test_composer = None
+    if provider is not None and settings.flow_test_enabled:
+        analysis_effort = settings.flow_test_website_analysis_effort
+        answer_effort = settings.flow_test_website_answer_effort
+        prompt_version = settings.flow_test_website_answer_prompt
+        for effort in {analysis_effort, answer_effort} - {"baseline"}:
+            website_test_providers[effort] = OpenAIProvider(
+                api_key=settings.openai_api_key, model="gpt-6-luna", reasoning_effort=effort,
+                chat_api="responses", tool_api="responses",
+            )
+        if analysis_effort != "baseline":
+            application.state.website_test_analysis = AnalysisStage(website_test_providers[analysis_effort])
+        if answer_effort != "baseline" or prompt_version != "baseline":
+            application.state.website_test_composer = AnswerComposer(
+                website_test_providers.get(answer_effort, provider), prompt_version=prompt_version,
+            )
+        logger.info(
+            "Website flow test: analysis_effort=%s answer_effort=%s answer_prompt=%s",
+            analysis_effort, answer_effort, prompt_version,
+        )
+
     privacy_provider = None
     application.state.learning_privacy_pipeline = None
     if settings.learning_api_enabled:
@@ -104,6 +129,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             await provider.close()
         if agent_provider is not None:
             await agent_provider.close()
+        for website_test_provider in website_test_providers.values():
+            await website_test_provider.close()
         if privacy_provider is not None:
             await privacy_provider.close()
         if asset_signer is not None:

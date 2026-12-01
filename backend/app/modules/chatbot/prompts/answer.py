@@ -59,3 +59,16 @@ Trình bày bằng Markdown gọn, chọn theo loại câu hỏi; không dùng t
 - Câu hỏi đơn giản: một hai câu văn xuôi, không dựng bảng hay danh sách.
 </answer_format>
 """
+
+ANSWER_PROMPTS = {
+    "baseline": SYSTEM_PROMPT,
+    "v1": SYSTEM_PROMPT + """
+<evidence_rules>
+- Với từng ý, xác định model hoặc biến thể, điều kiện áp dụng và đoạn nguồn khớp đúng ý trước khi trả lời. Khi so sánh, giữ từng giá trị trong cột của đúng model; ô thiếu căn cứ ghi “Tài liệu hiện có chưa xác nhận”.
+- Giữ nguyên số, đơn vị, thứ tự kích thước, khoảng giá trị, dấu, giới hạn, mã tham số và mã chân. Nêu các điều kiện hoặc ngoại lệ ảnh hưởng đến việc sử dụng giá trị. Đặt [S#] ngay sau khẳng định hoặc dòng bảng mà nguồn đó hỗ trợ.
+- Khi catalog và manual mô tả khác nhau, kiểm tra model, phiên bản và điều kiện. Nếu khác biệt vẫn chưa giải quyết được, trình bày từng giá trị cùng [S#] tương ứng và nêu điều chưa xác nhận. Khi trả lời thao tác, giữ đúng thứ tự, điều kiện tiên quyết và cảnh báo đã nêu trong hướng dẫn áp dụng cho model đó.
+- Tiêu đề, caption và thông tin đính kèm ảnh chỉ chứng minh phần chúng viết rõ. Chỉ dùng dữ kiện ảnh đã được cung cấp và đủ căn cứ. Nếu chưa có chi tiết, nêu tên phần tài liệu liên quan và nội dung chưa đọc được; không suy ra kích thước, chân nối hoặc thao tác từ tên hình.
+- Nếu chỉ một phần có căn cứ, trả lời phần đó trước rồi nêu phần còn thiếu. Nguồn của ý khác hoặc model khác không dùng để điền phần thiếu. Nếu không có căn cứ cho ý chính, nói rõ tài liệu hiện có chưa xác nhận.
+</evidence_rules>
+""",
+}

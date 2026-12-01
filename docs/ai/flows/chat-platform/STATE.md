@@ -1,6 +1,6 @@
 # Trạng thái chat-platform
 
-Cập nhật: 2026-11-29
+Cập nhật: 2026-11-30
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
@@ -20,7 +20,7 @@ Cập nhật: 2026-11-29
 - **Quản lý luồng (D-016), giai đoạn B xong (2026-11-29, chưa commit):** `sql/chat_origin.sql` đã áp trên Supabase;
   lượt ghi `RequestContext.origin` (route thật luôn `live`); Workspace và `/legacy` mặc định bỏ lượt thử; route
   `/workspace/flow-tests/{website,crm}` sau `FLOW_TEST_ENABLED` (tắt), giới hạn 2 lượt/1 mỗi người, phát event SSE `span`
-  (route thật không). Chưa chạy lượt thử thật. Môi trường khác phải áp SQL **trước** code B2.
+  (route thật không). Website `origin=test` có thể chọn cấu hình model/prompt riêng ở backend. Môi trường khác phải áp SQL **trước** code B2.
 - **Dọn code (2026-11-27):** đã xóa file và setting chết, gom giá ước tính về `core/pricing.py`, mixin `_session()` cho repository, tách `pytest` sang `requirements-dev.txt` (LOG cùng ngày). Còn mở: router import repository và gọi trực tiếp, 5 chỗ khởi tạo client LLM, 3 chỗ gọi CRM bằng httpx, `repositories` import `services.conversation_filters` (cần quyết định thiết kế).
 
 ## Độ chín từng phần
