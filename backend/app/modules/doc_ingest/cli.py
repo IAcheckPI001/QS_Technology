@@ -140,6 +140,12 @@ def _parser() -> argparse.ArgumentParser:
     cf.add_argument("--lock", type=Path)
     cf.add_argument("--sources-dir", type=Path, help="mặc định: <repo>/data/crm_sources")
     cf.add_argument("--manifests-dir", type=Path, help="mặc định: doc_ingest/manifests")
+    cp_run = sub.add_parser("crm-process", help="dựng hoặc dùng lại run offline cho PDF đã tải")
+    cp_run.add_argument("--only", nargs="+", help="chỉ các doc_id đã tải và chưa dựng")
+    cp_run.add_argument("--config", type=Path)
+    cp_run.add_argument("--lock", type=Path)
+    cp_run.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT)
+    cp_run.add_argument("--ingest-python", type=Path, help="Python của .venv-ingest")
     qr = sub.add_parser("quality-report", help="thống kê chunk theo trạng thái duyệt và nguyên nhân chặn, xuyên tài liệu "
                                                "(chỉ đọc) → <runs-dir>/_summary/<ts>/ md, json, csv")
     qr.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT, help="mặc định: <repo>/data/ingest_runs")
@@ -242,6 +248,7 @@ def cmd_crm(args: argparse.Namespace) -> int:
     from app.modules.doc_ingest.manifest import MANIFESTS_DIR
     from app.modules.doc_ingest.sources.crm.client import CrmError
     from app.modules.doc_ingest.sources.crm.commands import run_fetch, run_plan, run_status
+    from app.modules.doc_ingest.sources.crm.lock import source_lease
 
     cfg, config, fetch, lock = _crm(args)
     try:
@@ -250,8 +257,17 @@ def cmd_crm(args: argparse.Namespace) -> int:
             print(f"Báo cáo: {out / 'plan.md'}")
             return 0
         if args.command == "crm-fetch":
-            errors = run_fetch(config, fetch, args.plan, lock_path=lock, sources_dir=args.sources_dir or cfg.SOURCES_DIR,
-                               manifests_dir=args.manifests_dir or MANIFESTS_DIR, only=args.only)
+            with source_lease(lock):
+                errors = run_fetch(config, fetch, args.plan, lock_path=lock, sources_dir=args.sources_dir or cfg.SOURCES_DIR,
+                                   manifests_dir=args.manifests_dir or MANIFESTS_DIR, only=args.only)
+            return 1 if errors else 0
+        if args.command == "crm-process":
+            from app.modules.doc_ingest.sources.crm.process import process_fetched
+
+            ingest_python = args.ingest_python or (cfg.REPO_ROOT / ".venv-ingest" /
+                            ("Scripts/python.exe" if sys.platform == "win32" else "bin/python"))
+            with source_lease(lock):
+                errors = process_fetched(config, lock, args.runs_dir.resolve(), ingest_python.resolve(), args.only)
             return 1 if errors else 0
         run_status(config, lock, args.runs_dir)
         return 0
@@ -607,7 +623,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_curate_check(args)
     elif args.command == "curated-build":
         print(f"Báo cáo: {cmd_curated_build(args)}")
-    elif args.command in ("crm-plan", "crm-fetch", "crm-status"):
+    elif args.command in ("crm-plan", "crm-fetch", "crm-process", "crm-status"):
         return cmd_crm(args)
     elif args.command == "quality-report":
         return cmd_quality_report(args)

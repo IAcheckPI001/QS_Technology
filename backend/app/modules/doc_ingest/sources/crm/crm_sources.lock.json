@@ -22,7 +22,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/10iv-operation-en/1.0/da0b8531-28d0-4e20-b239-ad2059283717.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/10iv-operation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "388829ce-db18-4a38-8d9d-ba31e20b59d7",
@@ -45,7 +46,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/6ah-operation-en/1.0/74a3f22f-d900-4872-a7ac-36ac73897494.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/6ah-operation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "a3f2d624-fb21-4ac4-8342-876b3e7f6aa2",
@@ -68,7 +70,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/6ave-installation-vi/1.0/95220721-5004-4df6-bfbe-b93e53236f43.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/6ave-installation-vi.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "649ac9d6-5f1c-4ed0-b68f-c3c148bc35dd",
@@ -91,7 +94,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/6ave-operation-en/1.0/1a1b4e75-2b23-47a7-893c-7d4802fd6be5.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/6ave-operation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "be507810-9abf-46f2-9eb5-98d83c003d1d",
@@ -113,7 +117,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/f10t-installation-vi/1.0/0a5abd32-56da-47b4-a7dd-fc4f311240a1.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/f10t-installation-vi.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "71be0f13-5eaf-42ac-b584-3e10a4d0a897",
@@ -135,7 +140,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/f10t-operation-vi/1.0/fb4502a4-192d-4872-bc62-14e860dff0a2.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/f10t-operation-vi.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "4935f0c0-2217-441c-a953-1849fb3bab61",
@@ -156,7 +162,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/f54-installation-en/1.0/d746793d-1f31-4336-b65a-b6e3ffe473d9.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/f54-installation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "6be0e54f-56cc-4454-8002-5e8efb59f056",
@@ -177,7 +184,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/f54-operation-en/1.0/52b53f5d-02e6-4874-8dba-f5cccddf8dff.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/f54-operation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "7db742e8-494d-43ef-a0ef-e0e22caa9311",
@@ -199,7 +207,8 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/f86-installation-en/1.0/538be223-a491-45e0-82dd-cdd23a849ed7.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/f86-installation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     },
     {
       "crm_id": "d8823267-ff95-4b3c-9239-754a559039b8",
@@ -221,7 +230,28 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/f86-operation-en/1.0/3d3f380f-e951-4189-8134-c5aeda884142.pdf",
       "manifest": "backend/app/modules/doc_ingest/manifests/f86-operation-en.yaml",
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
+    },
+    {
+      "crm_id": "f5a2166d-392c-4a94-bbe2-39b53ba3a417",
+      "doc_id": "qs-catalogue",
+      "name": "QS Product Catalogue",
+      "branch": "Catalogue & Hồ sơ",
+      "mode": "run_only",
+      "model": null,
+      "document_type": null,
+      "language": null,
+      "connection_types": [],
+      "version": "1.1",
+      "file_id": null,
+      "file_size": 2265936,
+      "sha256": "ffff897f68d8a64ac6adf63d55d1ec47d89cabe05056b32744f5b8ca072aabf1",
+      "state": "fetched",
+      "pdf_path": "data/crm_sources/qs-catalogue/f5a2166d-392c-4a94-bbe2-39b53ba3a417/document.pdf",
+      "manifest": null,
+      "synced_at": "2026-12-01",
+      "run_dir": null
     },
     {
       "crm_id": "ede8c77d-adea-49df-bc02-7de4b0edd354",
@@ -240,7 +270,9 @@
       "state": "fetched",
       "pdf_path": "data/crm_sources/qs-company-profile/1/da0f0f8d-a9f6-45c1-a74f-f725d967ff48.pdf",
       "manifest": null,
-      "synced_at": "2026-11-19"
+      "synced_at": "2026-11-19",
+      "run_dir": null
     }
-  ]
+  ],
+  "history": []
 }

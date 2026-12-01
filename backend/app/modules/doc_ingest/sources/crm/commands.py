@@ -154,7 +154,9 @@ def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: P
                                       document_type=str(selected.doc_type_key), language=str(doc.language),
                                       source=source, existing=existing)
             write_manifest(manifest, path, fresh=existing is None)
-            manifest_rel = _rel(path)
+            snapshot = pdf.parent / "manifest.yaml"
+            write_atomic(snapshot, path.read_bytes())
+            manifest_rel = _rel(snapshot)
         lock.upsert(LockEntry(
             crm_id=doc.crm_id, doc_id=selected.doc_id, name=doc.name, branch=doc.branch,
             mode=selected.mode, model=selected.model, document_type=doc.document_type, language=doc.language,
@@ -163,9 +165,10 @@ def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: P
             synced_at=today))
         save_lock(lock, lock_path)
         completed += 1
-        flags = "" if selected.mode == "build" else " --no-build"
-        commands.append(f'..\\.venv-ingest\\Scripts\\python.exe -m app.modules.doc_ingest.cli run --pdf "{pdf}" '
-                        f"--doc-id {item.doc_id} --profile {profile or config.profile}{flags}")
+        if profile is not None and profile != config.profile:
+            print(f"  profile đề xuất cho chạy thủ công: {profile}")
+        commands.append(f'.\\venv\\Scripts\\python.exe -m app.modules.doc_ingest.cli crm-process '
+                        f'--only {selected.doc_id} --lock "{lock_path}"')
         print(f"  tải {label}: {len(data):,} byte, sha256 {sha[:12]}…, {_rel(pdf)}")
     print(f"crm-fetch: hoàn tất {completed}/{len(targets)} tài liệu; lỗi {len(errors)}")
     for error in errors:
@@ -182,7 +185,7 @@ def run_status(config: CrmConfig, lock_path: Path, runs_dir: Path) -> list[dict[
     for entry in load_lock(lock_path, config.api_url).documents:
         runs = sorted((p for p in (runs_dir / entry.doc_id).glob("*") if (p / "run_report.json").is_file()),
                       key=lambda p: p.name) if (runs_dir / entry.doc_id).is_dir() else []
-        latest = runs[-1] if runs else None
+        latest = REPO_ROOT / entry.run_dir if entry.run_dir else (runs[-1] if runs else None)
         chunks_file = latest / "build" / "chunks.jsonl" if latest else None
         chunks = (sum(1 for line in chunks_file.read_text(encoding="utf-8").splitlines() if line.strip())
                   if chunks_file is not None and chunks_file.is_file() else None)

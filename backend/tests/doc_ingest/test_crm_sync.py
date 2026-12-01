@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from app.modules.doc_ingest.sources.crm.commands import run_fetch, run_plan
 from app.modules.doc_ingest.sources.crm.config import REPO_ROOT, load_config, registry_models
 from app.modules.doc_ingest.sources.crm.diff import classify, plan
 from app.modules.doc_ingest.sources.crm.lock import LockEntry, SourceLock, load_lock
+from app.modules.doc_ingest.sources.crm import process
 from app.modules.doc_ingest.sources.crm.tree import Selected, documents, file_id, select
 
 FIXTURE = Path(__file__).parent / "fixtures" / "crm" / "website_tree.json"
@@ -253,3 +255,27 @@ def test_cli_parses_crm_commands() -> None:
     args = cli._parser().parse_args(["crm-fetch", "--plan", "x", "--only", "a", "b"])
     assert args.command == "crm-fetch" and args.only == ["a", "b"]
     assert cli._parser().parse_args(["crm-plan"]).command == "crm-plan"
+
+
+def test_identical_uploaded_pdf_reuses_verified_run_without_docling(tmp_path: Path, monkeypatch) -> None:
+    fake = FakeCrm()
+    lock_path = tmp_path / "lock.json"
+    baseline = _plan(tmp_path, fake)
+    run_fetch(CONFIG, fake, baseline, lock_path=lock_path, sources_dir=tmp_path / "src",
+              manifests_dir=tmp_path, only=["qs-catalogue"])
+    entry = load_lock(lock_path, CONFIG.api_url).documents[0]
+    cache = tmp_path / "runs" / "qs-catalogue" / "crm-verified"
+    cache.mkdir(parents=True)
+    (cache / "run_report.json").write_bytes(b"report")
+    (cache / process.RECEIPT).write_text(json.dumps({
+        "doc_id": entry.doc_id, "crm_id": "older-id", "pdf_sha256": entry.sha256, "mode": entry.mode,
+        "signature": "test-signature", "outputs": {"run_report.json": hashlib.sha256(b"report").hexdigest()},
+    }), encoding="utf-8")
+    monkeypatch.setattr(process, "processing_signature", lambda *args: "test-signature")
+    monkeypatch.setattr(process, "_build_revision", lambda *args: pytest.fail("Docling không nên chạy"))
+    assert process.process_fetched(CONFIG, lock_path, tmp_path / "runs", Path("unused-python")) == 0
+    updated = load_lock(lock_path, CONFIG.api_url).documents[0]
+    assert updated.state == "processed" and Path(updated.run_dir) == cache
+    assert not process.reusable_run(cache, entry, "other-signature")
+    (cache / "run_report.json").write_bytes(b"missing information")
+    assert not process.reusable_run(cache, entry, "test-signature")

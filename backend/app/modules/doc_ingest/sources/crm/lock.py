@@ -6,11 +6,14 @@ Commit cùng repo (chung cho team). Không chứa URL đã ký. Ghi có thứ t�
 from __future__ import annotations
 
 import json
+import os
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from app.modules.doc_ingest.sources.crm.client import CrmError
 
 State = Literal["fetched", "processed", "loaded_draft", "approved", "removed"]
 
@@ -35,6 +38,7 @@ class LockEntry(BaseModel):
     pdf_path: str                       # tương đối với gốc repo
     manifest: str | None = None         # tương đối với gốc repo; run_only: None
     synced_at: str                      # YYYY-MM-DD
+    run_dir: str | None = None          # run kiểm chứng cho bản upload này
 
 
 class SourceLock(BaseModel):
@@ -76,3 +80,23 @@ def write_atomic(path: Path, data: bytes) -> None:
         finally:
             handle.close()
             tmp.unlink(missing_ok=True)
+
+
+@contextmanager
+def source_lease(path: Path):
+    """Một tiến trình ghi sổ tại một thời điểm. Hệ điều hành nhả khóa khi tiến trình kết thúc."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(path.suffix + ".lck").open("a+b") as handle:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise CrmError("đang có tiến trình cập nhật sổ nguồn") from exc
+        yield

@@ -137,3 +137,4 @@ data/crm_audit/
 
 # Ảnh chụp, log của Playwright MCP
 .playwright-mcp/
+*.json.lck
