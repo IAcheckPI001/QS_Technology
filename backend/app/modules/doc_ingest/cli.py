@@ -146,6 +146,10 @@ def _parser() -> argparse.ArgumentParser:
     cp_run.add_argument("--lock", type=Path)
     cp_run.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT)
     cp_run.add_argument("--ingest-python", type=Path, help="Python của .venv-ingest")
+    comparison = sub.add_parser("compare-runs", help="so nội dung, vị trí và ảnh giữa hai run")
+    comparison.add_argument("--old", required=True, type=Path)
+    comparison.add_argument("--new", required=True, type=Path)
+    comparison.add_argument("--out", type=Path, help="mặc định: <run mới>/review")
     qr = sub.add_parser("quality-report", help="thống kê chunk theo trạng thái duyệt và nguyên nhân chặn, xuyên tài liệu "
                                                "(chỉ đọc) → <runs-dir>/_summary/<ts>/ md, json, csv")
     qr.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT, help="mặc định: <repo>/data/ingest_runs")
@@ -623,6 +627,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_curate_check(args)
     elif args.command == "curated-build":
         print(f"Báo cáo: {cmd_curated_build(args)}")
+    elif args.command == "compare-runs":
+        from app.modules.doc_ingest.report.run_diff import compare_runs, write_comparison
+
+        print(f"Báo cáo: {write_comparison(compare_runs(args.old, args.new), args.out or args.new / 'review')}")
     elif args.command in ("crm-plan", "crm-fetch", "crm-process", "crm-status"):
         return cmd_crm(args)
     elif args.command == "quality-report":
