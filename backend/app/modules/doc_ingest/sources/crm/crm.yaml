@@ -9,15 +9,13 @@ profile: qs_controller
 language_priority: [en, vi]
 
 branches:
-  # build: run (Docling + chuẩn hoá) rồi build (chunk); version dạng "1.0" là tín hiệu đổi phiên bản chính.
+  # build: run (Docling + chuẩn hoá) rồi build (chunk).
   - name: Bộ điều khiển
     mode: build
-    require_version: true
   # run_only: chỉ `run --no-build` để kiểm nội dung trích xuất (brochure chưa đi được build: doc_type,
-  # product_models bắt buộc, I-47…I-50). So thay đổi bằng mã file.
+  # product_models bắt buộc, I-47…I-50).
   - name: Catalogue & Hồ sơ
     mode: run_only
-    require_version: false
 
 # Model lấy theo tiền tố tên tài liệu ("F54 - Installation Guide" → F54), đối chiếu tên thư mục CRM.
 # Model phải có trong profiles/registry_snapshot.json.
@@ -45,4 +43,5 @@ document_types:
 # Tài liệu run_only không có model: doc_id đặt theo tên.
 run_only_doc_ids:
   "Catalogue sản phẩm": qs-catalogue
+  "QS Product Catalogue": qs-catalogue
   "Hồ sơ công ty": qs-company-profile

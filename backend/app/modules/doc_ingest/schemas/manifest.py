@@ -21,13 +21,13 @@ class ScopeRule(StrictModel):
 
 class CrmSource(StrictModel):
     """Nguồn tài liệu trên CRM (2026-11-19, crm-sync): khóa `crm_id` là `id` của tài liệu trong cây
-    `company-docs/website-tree`; `file_id` là mã file trong `file_url` (đổi khi upload file mới).
+    `company-docs/website-tree`; `file_id` là metadata của định dạng URL cũ nếu có.
     Không chứa URL đã ký (`exp`, `sig` hết hạn theo ngày)."""
 
     system: Literal["crm"] = "crm"
     crm_id: str
     version: str
-    file_id: str
+    file_id: str | None = None
     sha256: str
     synced_at: str                               # YYYY-MM-DD
 

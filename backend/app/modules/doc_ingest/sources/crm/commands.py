@@ -10,18 +10,19 @@ import json
 from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 from app.modules.doc_ingest.manifest import load_manifest
 from app.modules.doc_ingest.schemas.manifest import CrmSource
 from app.modules.doc_ingest.sources.crm.client import CrmError, Fetcher, fetch_tree, strip_query
 from app.modules.doc_ingest.sources.crm.config import REPO_ROOT, CrmConfig, registry_models
 from app.modules.doc_ingest.sources.crm.diff import ACTIONABLE, PlanItem, plan
-from app.modules.doc_ingest.sources.crm.lock import LockEntry, load_lock, save_lock
+from app.modules.doc_ingest.sources.crm.lock import LockEntry, load_lock, save_lock, write_atomic
 from app.modules.doc_ingest.sources.crm.manifest_draft import draft_manifest, write_manifest
-from app.modules.doc_ingest.sources.crm.tree import documents, sanitized_tree, select
+from app.modules.doc_ingest.sources.crm.tree import SAFE_ID, documents, sanitized_tree, select
 
-STATUS_TEXT = {"new": "Mới", "updated": "Đổi phiên bản", "anomaly": "Bất thường (cần người kiểm)",
-               "version_only": "Chỉ tăng version", "removed": "Bị gỡ khỏi CRM", "unchanged": "Không đổi",
+STATUS_TEXT = {"new": "Mới", "updated": "Bản tải lên mới", "anomaly": "Bất thường (cần người kiểm)",
+               "missing_pdf": "Thiếu PDF cục bộ", "removed": "Bị gỡ khỏi CRM", "unchanged": "Không đổi",
                "skipped": "Bỏ qua"}
 
 
@@ -34,15 +35,16 @@ def _rel(path: Path, root: Path = REPO_ROOT) -> str:
 
 def _plan_md(items: list[PlanItem], api_url: str, at: str, out_of_scope: int) -> str:
     lines = [f"# crm-plan {at}", "", f"Nguồn: `{api_url}`", ""]
-    for status in ("new", "updated", "anomaly", "version_only", "removed", "unchanged", "skipped"):
+    for status in STATUS_TEXT:
         group = [i for i in items if i.status == status]
         if not group:
             continue
         lines += [f"## {STATUS_TEXT[status]} ({len(group)})", "",
-                  "| doc_id | Tài liệu CRM | Nhánh | Ngôn ngữ | Version (sổ → CRM) | Lý do |", "|---|---|---|---|---|---|"]
+                  "| doc_id | Tài liệu CRM | Nhánh | Ngôn ngữ | id CRM (sổ → hiện hành) | Lý do |",
+                  "|---|---|---|---|---|---|"]
         for i in sorted(group, key=lambda x: (x.doc_id or "", x.name)):
-            version = f"{i.locked_version or '—'} → {i.version or '—'}"
-            lines.append(f"| {i.doc_id or '—'} | {i.name} | {i.branch} | {i.language or '—'} | {version} | {i.reason} |")
+            revision = f"{i.locked_crm_id or '—'} → {i.crm_id or '—'}"
+            lines.append(f"| {i.doc_id or '—'} | {i.name} | {i.branch} | {i.language or '—'} | {revision} | {i.reason} |")
         lines.append("")
     lines.append(f"Ngoài phạm vi đồng bộ (nhánh không cấu hình): {out_of_scope} tài liệu.")
     return "\n".join(lines) + "\n"
@@ -52,8 +54,13 @@ def run_plan(config: CrmConfig, fetch: Fetcher, lock_path: Path, out_dir: Path) 
     tree = fetch_tree(fetch, config.api_url)
     docs = documents(tree)
     selection = select(docs, config, registry_models())
-    items = plan(selection, docs, load_lock(lock_path, config.api_url))
-    at = datetime.now().strftime("%Y%m%d-%H%M%S")
+    lock = load_lock(lock_path, config.api_url)
+    items = plan(selection, docs, lock)
+    locked = lock.by_crm_id()
+    for item in items:
+        if item.status == "unchanged" and not (REPO_ROOT / locked[item.crm_id].pdf_path).is_file():
+            item.status, item.reason = "missing_pdf", "cần khôi phục PDF cục bộ của cùng id"
+    at = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = out_dir / at
     out.mkdir(parents=True, exist_ok=True)
     (out / "tree.json").write_text(json.dumps(sanitized_tree(tree), ensure_ascii=False, indent=1), encoding="utf-8")
@@ -72,6 +79,14 @@ def _load_plan(plan_dir: Path) -> list[PlanItem]:
     return [PlanItem(**{**i, "connection_types": tuple(i.get("connection_types") or ())}) for i in data["items"]]
 
 
+def download_url(base_url: str, path: str) -> str:
+    url = urljoin(base_url.rstrip("/") + "/", path)
+    base, target = urlsplit(base_url), urlsplit(url)
+    if (target.scheme, target.netloc) != (base.scheme, base.netloc):
+        raise CrmError("URL tải PDF khác origin CRM")
+    return url
+
+
 def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: Path, sources_dir: Path,
               manifests_dir: Path, only: list[str] | None = None, profile: str | None = None,
               today: str | None = None) -> list[str]:
@@ -85,24 +100,32 @@ def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: P
     if not targets:
         print("crm-fetch: plan không có tài liệu mới/đổi phiên bản.")
         return []
-    current = {d.crm_id: d for d in documents(fetch_tree(fetch, config.api_url))}   # URL đã ký còn hạn
+    docs = documents(fetch_tree(fetch, config.api_url))  # URL đã ký còn hạn
+    current = {s.doc_id: s for s in select(docs, config, registry_models()).selected}
     lock = load_lock(lock_path, config.api_url)
     errors: list[str] = []
     commands: list[str] = []
+    completed = 0
     for item in targets:
-        doc = current.get(item.crm_id)
+        selected = current.get(item.doc_id)
         label = f"{item.doc_id} ({item.name})"
-        if doc is None:
-            errors.append(f"{label}: không còn trong cây CRM; chạy lại crm-plan")
+        if (selected is None or selected.doc.crm_id != item.crm_id
+                or not SAFE_ID.fullmatch(selected.doc_id) or not SAFE_ID.fullmatch(item.crm_id)):
+            errors.append(f"{label}: CRM đã đổi sau lúc plan hoặc không rõ bản hiện hành; chạy lại crm-plan")
             continue
-        if doc.version != item.version or doc.file_id != item.file_id:
-            errors.append(f"{label}: CRM đã đổi sau lúc plan (version/mã file); chạy lại crm-plan")
+        doc = selected.doc
+        previous = next((e for e in lock.documents if e.doc_id == selected.doc_id), None)
+        if previous is not None and previous.crm_id == doc.crm_id and (REPO_ROOT / previous.pdf_path).is_file():
+            completed += 1
             continue
-        if not doc.download_pdf_url or doc.file_id is None:
-            errors.append(f"{label}: thiếu download_pdf_url hoặc mã file")
+        if (previous.crm_id if previous else None) != item.locked_crm_id:
+            errors.append(f"{label}: sổ nguồn đã đổi sau lúc plan; chạy lại crm-plan")
+            continue
+        if not doc.download_pdf_url:
+            errors.append(f"{label}: thiếu download_pdf_url")
             continue
         try:
-            data = fetch(config.base_url.rstrip("/") + doc.download_pdf_url)
+            data = fetch(download_url(config.base_url, doc.download_pdf_url))
         except CrmError as exc:
             errors.append(f"{label}: {exc}")
             continue
@@ -113,32 +136,38 @@ def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: P
             errors.append(f"{label}: kích thước {len(data)} khác file_size {doc.file_size} của CRM")
             continue
         sha = hashlib.sha256(data).hexdigest()
-        folder = sources_dir / str(item.doc_id) / (doc.version or doc.file_id)
-        folder.mkdir(parents=True, exist_ok=True)
-        pdf = folder / f"{doc.file_id}.pdf"
-        pdf.write_bytes(data)
+        pdf = sources_dir / selected.doc_id / doc.crm_id / "document.pdf"
+        if previous is not None and previous.crm_id == doc.crm_id:
+            if previous.sha256 != sha:
+                errors.append(f"{label}: PDF khác SHA-256 đã ghi cho cùng id")
+                continue
+            write_atomic(REPO_ROOT / previous.pdf_path, data)
+            completed += 1
+            continue
+        write_atomic(pdf, data)
         source = CrmSource(crm_id=doc.crm_id, version=doc.version, file_id=doc.file_id, sha256=sha, synced_at=today)
         manifest_rel = None
-        if item.mode == "build":
-            path = manifests_dir / f"{item.doc_id}.yaml"
+        if selected.mode == "build":
+            path = manifests_dir / f"{selected.doc_id}.yaml"
             existing = load_manifest(path) if path.is_file() else None
-            manifest = draft_manifest(config, doc_id=str(item.doc_id), name=doc.name, model=str(item.model),
-                                      document_type=str(item.document_type), language=str(doc.language),
+            manifest = draft_manifest(config, doc_id=selected.doc_id, name=doc.name, model=str(selected.model),
+                                      document_type=str(selected.doc_type_key), language=str(doc.language),
                                       source=source, existing=existing)
             write_manifest(manifest, path, fresh=existing is None)
             manifest_rel = _rel(path)
         lock.upsert(LockEntry(
-            crm_id=doc.crm_id, doc_id=str(item.doc_id), name=doc.name, branch=doc.branch,
-            mode=item.mode or "build", model=item.model, document_type=doc.document_type, language=doc.language,  # type: ignore[arg-type]
+            crm_id=doc.crm_id, doc_id=selected.doc_id, name=doc.name, branch=doc.branch,
+            mode=selected.mode, model=selected.model, document_type=doc.document_type, language=doc.language,
             connection_types=list(doc.connection_types), version=doc.version, file_id=doc.file_id,
             file_size=doc.file_size, sha256=sha, state="fetched", pdf_path=_rel(pdf), manifest=manifest_rel,
             synced_at=today))
         save_lock(lock, lock_path)
-        flags = "" if item.mode == "build" else " --no-build"
+        completed += 1
+        flags = "" if selected.mode == "build" else " --no-build"
         commands.append(f'..\\.venv-ingest\\Scripts\\python.exe -m app.modules.doc_ingest.cli run --pdf "{pdf}" '
                         f"--doc-id {item.doc_id} --profile {profile or config.profile}{flags}")
         print(f"  tải {label}: {len(data):,} byte, sha256 {sha[:12]}…, {_rel(pdf)}")
-    print(f"crm-fetch: tải {len(commands)}/{len(targets)} tài liệu; lỗi {len(errors)}")
+    print(f"crm-fetch: hoàn tất {completed}/{len(targets)} tài liệu; lỗi {len(errors)}")
     for error in errors:
         print(f"  LỖI {error}")
     if commands:

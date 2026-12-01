@@ -21,7 +21,7 @@ def draft_manifest(config: CrmConfig, *, doc_id: str, name: str, model: str, doc
     rule = config.document_types[document_type]
     data = {
         "doc_id": doc_id, "run_doc_ids": [doc_id], "doc_type": rule.doc_type, "doc_title": name,
-        "doc_version": source.version, "product_models": [model], "lang": language,
+        "doc_version": source.version or source.crm_id, "product_models": [model], "lang": language,
         "default_scopes": list(rule.default_scopes),
         "scope_rules": [r.model_dump() for r in rule.scope_rules],
         # Một bucket private cho mọi tài liệu (D-014); đường dẫn đã có `doc_id` nên không trùng giữa tài liệu.

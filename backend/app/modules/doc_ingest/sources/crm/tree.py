@@ -1,7 +1,7 @@
 """Đọc cây `company-docs/website-tree` của CRM và chọn tài liệu cần đồng bộ (hàm thuần, không gọi mạng).
 
-Quy ước của CRM (Toma, 2026-11-19): khóa tài liệu là `id` (`root_id` thừa); cây chỉ trả bản hiện hành; upload
-file mới → `version`, URL và mã file trong `file_url` đổi. URL đã ký (`exp`, `sig`) hết hạn theo ngày.
+Mỗi lượt upload có `id` CRM riêng. `version` và mã file cũ chỉ là metadata.
+URL đã ký (`exp`, `sig`) chỉ dùng để tải.
 """
 
 from __future__ import annotations
@@ -12,19 +12,8 @@ from typing import Any
 
 from app.modules.doc_ingest.sources.crm.config import CrmConfig
 
-_VERSION = re.compile(r"^\d+(\.\d+)*$")
 _FILE_ID = re.compile(r"/files/([^/?#]+?)(?:\.pdf)?(?:[?#]|$)", re.IGNORECASE)
-
-
-def parse_version(value: object) -> tuple[int, ...] | None:
-    """"1.0" → (1, 0); so theo số nên "1.10" > "1.9". Sai định dạng → None."""
-    text = str(value).strip() if value is not None else ""
-    if not _VERSION.match(text):
-        return None
-    parts = [int(p) for p in text.split(".")]
-    while len(parts) > 1 and parts[-1] == 0:   # "1.0" == "1"
-        parts.pop()
-    return tuple(parts)
+SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 
 
 def file_id(file_url: str | None) -> str | None:
@@ -47,6 +36,7 @@ class CrmDocument:
     connection_types: list[str]
     updated_at: str | None
     download_pdf_url: str | None          # URL đã ký: chỉ dùng lúc tải, không lưu
+    is_current: bool | None = None
 
     @property
     def branch(self) -> str:
@@ -72,13 +62,14 @@ def documents(tree: dict[str, Any]) -> list[CrmDocument]:
         if node.get("node_type") == "document":
             size = node.get("file_size")
             out.append(CrmDocument(
-                crm_id=str(node["id"]), name=str(node.get("name") or ""), path=path,
+                crm_id=str(node.get("id") or ""), name=str(node.get("name") or ""), path=path,
                 version=str(node.get("version") or ""), file_id=file_id(node.get("file_url")),
                 file_size=int(size) if str(size or "").isdigit() else None,
                 language=(str(node["language"]).lower() if node.get("language") else None),
                 document_type=(str(node["document_type"]) if node.get("document_type") else None),
                 connection_types=_connection_types(node.get("connection_types")),
-                updated_at=node.get("updated_at"), download_pdf_url=node.get("download_pdf_url")))
+                updated_at=node.get("updated_at"), download_pdf_url=node.get("download_pdf_url"),
+                is_current=node.get("is_current") if isinstance(node.get("is_current"), bool) else None))
             return
         for child in node.get("children") or []:
             walk(child, (*path, str(node.get("name") or "")) if node is not tree else path)
@@ -92,7 +83,6 @@ class Selected:
     doc: CrmDocument
     doc_id: str
     mode: str                              # build | run_only
-    require_version: bool
     model: str | None = None
     doc_type_key: str | None = None
 
@@ -107,12 +97,28 @@ class Skipped:
 class Selection:
     selected: list[Selected] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
+    ambiguous: list[Selected] = field(default_factory=list)
     out_of_scope: int = 0                  # tài liệu thuộc nhánh không đồng bộ
 
 
 def _model_rule(config: CrmConfig, doc: CrmDocument):
     prefix = doc.name.split(" - ", 1)[0].strip().lower()
     return next((r for r in config.models if r.prefix.lower() == prefix), None)
+
+
+def _choose_current(group: list[Selected], result: Selection) -> None:
+    eligible = [s for s in group if s.doc.is_current is not False]
+    current = [s for s in eligible if s.doc.is_current is True]
+    choices = current or eligible
+    if len(choices) == 1:
+        chosen = choices[0]
+        result.selected.append(chosen)
+        result.skipped.extend(Skipped(s.doc, f"đã chọn bản hiện hành ({chosen.doc.name})")
+                              for s in group if s is not chosen)
+    elif choices:
+        result.ambiguous.extend(choices)
+    else:
+        result.skipped.extend(Skipped(s.doc, "CRM đánh dấu không hiện hành") for s in group)
 
 
 def select(docs: list[CrmDocument], config: CrmConfig, registry: set[str]) -> Selection:
@@ -123,6 +129,7 @@ def select(docs: list[CrmDocument], config: CrmConfig, registry: set[str]) -> Se
     branches = {b.name: b for b in config.branches}
     result = Selection()
     candidates: dict[tuple[str, str], list[CrmDocument]] = {}
+    slots: dict[str, list[Selected]] = {}
     for doc in docs:
         branch = branches.get(doc.branch)
         if branch is None:
@@ -133,7 +140,7 @@ def select(docs: list[CrmDocument], config: CrmConfig, registry: set[str]) -> Se
             if doc_id is None:
                 result.skipped.append(Skipped(doc, "chưa có doc_id trong run_only_doc_ids"))
             else:
-                result.selected.append(Selected(doc, doc_id, "run_only", branch.require_version))
+                slots.setdefault(doc_id, []).append(Selected(doc, doc_id, "run_only"))
             continue
         rule = _model_rule(config, doc)
         if rule is None:
@@ -152,15 +159,24 @@ def select(docs: list[CrmDocument], config: CrmConfig, registry: set[str]) -> Se
 
     priority = {lang: i for i, lang in enumerate(config.language_priority)}
     for (model, dtype), group in sorted(candidates.items()):
+        active = [d for d in group if d.is_current is not False]
+        result.skipped.extend(Skipped(d, "CRM đánh dấu không hiện hành") for d in group if d.is_current is False)
+        if not active:
+            continue
+        group = active
         group.sort(key=lambda d: (priority.get(d.language or "", len(priority)), d.name))
         chosen, rest = group[0], group[1:]
         if chosen.language not in priority:
             result.skipped.extend(Skipped(d, f"ngôn ngữ ngoài language_priority: {d.language}") for d in group)
             continue
         slug = config.document_types[dtype].slug
-        result.selected.append(Selected(chosen, f"{model.lower()}-{slug}-{chosen.language}", "build",
-                                        branches[chosen.branch].require_version, model, dtype))
-        result.skipped.extend(Skipped(d, f"đã chọn bản {chosen.language} cùng loại ({chosen.name})") for d in rest)
+        doc_id = f"{model.lower()}-{slug}-{chosen.language}"
+        slots.setdefault(doc_id, []).extend(Selected(d, doc_id, "build", model, dtype)
+                                            for d in group if d.language == chosen.language)
+        result.skipped.extend(Skipped(d, f"đã chọn bản {chosen.language} cùng loại ({chosen.name})")
+                              for d in rest if d.language != chosen.language)
+    for group in slots.values():
+        _choose_current(group, result)
     result.selected.sort(key=lambda s: s.doc_id)
     return result
 

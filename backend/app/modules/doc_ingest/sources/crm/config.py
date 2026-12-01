@@ -27,7 +27,7 @@ class _Strict(BaseModel):
 class Branch(_Strict):
     name: str
     mode: Literal["build", "run_only"]
-    require_version: bool
+    require_version: bool | None = None  # đọc cấu hình cũ; cả hai nhánh đồng bộ theo id
 
 
 class ModelRule(_Strict):

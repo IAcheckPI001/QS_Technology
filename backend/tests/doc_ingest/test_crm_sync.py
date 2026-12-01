@@ -11,10 +11,10 @@ from app.modules.doc_ingest import cli
 from app.modules.doc_ingest.manifest import load_manifest
 from app.modules.doc_ingest.sources.crm.client import CrmError
 from app.modules.doc_ingest.sources.crm.commands import run_fetch, run_plan
-from app.modules.doc_ingest.sources.crm.config import load_config, registry_models
+from app.modules.doc_ingest.sources.crm.config import REPO_ROOT, load_config, registry_models
 from app.modules.doc_ingest.sources.crm.diff import classify, plan
 from app.modules.doc_ingest.sources.crm.lock import LockEntry, SourceLock, load_lock
-from app.modules.doc_ingest.sources.crm.tree import Selected, documents, file_id, parse_version, select
+from app.modules.doc_ingest.sources.crm.tree import Selected, documents, file_id, select
 
 FIXTURE = Path(__file__).parent / "fixtures" / "crm" / "website_tree.json"
 CONFIG = load_config()
@@ -32,10 +32,7 @@ def _by_name(docs, name):
     return next(d for d in docs if d.name == name)
 
 
-def test_version_and_file_id() -> None:
-    assert parse_version("1.0") == parse_version("1") == (1,)
-    assert parse_version("1.10") > parse_version("1.9")
-    assert parse_version("1.0a") is None and parse_version("") is None and parse_version(None) is None
+def test_legacy_file_id_is_optional_metadata() -> None:
     assert file_id("/api/v1/public/company-docs/x/files/8ab7f88d-1690.pdf?exp=1&sig=2") == "8ab7f88d-1690"
     assert file_id(None) is None
 
@@ -60,7 +57,7 @@ def test_select_one_per_model_and_type_prefer_en() -> None:
     assert all("đã chọn bản en" in r for r in skipped.values())
     assert selection.out_of_scope == 1                              # tài liệu Servo
     run_only = {s.doc_id: s for s in selection.selected if s.mode == "run_only"}
-    assert set(run_only) == {"qs-catalogue", "qs-company-profile"} and not run_only["qs-catalogue"].require_version
+    assert set(run_only) == {"qs-catalogue", "qs-company-profile"}
 
 
 def test_select_rejects_unknown_model_and_folder_mismatch() -> None:
@@ -85,35 +82,50 @@ def _entry(doc, doc_id="f54-installation-en", **kw) -> LockEntry:
     return LockEntry(**base)
 
 
-@pytest.mark.parametrize(("version", "file_changed", "locked", "expected"), [
-    ("1.0", False, None, "new"),
-    ("1.1", True, "1.0", "updated"),
-    ("1.0", True, "1.0", "anomaly"),
-    ("1.0", False, "1.0", "unchanged"),
-    ("1.1", False, "1.0", "version_only"),
-    ("1.0", True, "1.1", "anomaly"),
-    ("v1", False, "1.0", "anomaly"),
+@pytest.mark.parametrize(("version", "crm_id", "locked", "expected"), [
+    ("", None, None, "new"),
+    ("1.0", "new-id", "1.0", "updated"),
+    ("", "new-id", "1.0", "updated"),
+    ("1.1", None, "1.0", "unchanged"),
+    ("1.0", "new-id", "1.1", "updated"),
+    ("v1", None, "1.0", "unchanged"),
 ])
-def test_classify_rules(version, file_changed, locked, expected) -> None:
+def test_classify_rules(version, crm_id, locked, expected) -> None:
     doc = copy.copy(_by_name(_docs(), "F54 - Installation Guide"))
     entry = _entry(doc, version=locked) if locked else None
     doc.version = version
-    if file_changed:
-        doc.file_id = "new-file"
-    status, _ = classify(Selected(doc, "f54-installation-en", "build", True, "F54", "installation"), entry)
+    doc.crm_id = crm_id or doc.crm_id
+    doc.file_id = None
+    status, _ = classify(Selected(doc, "f54-installation-en", "build", "F54", "installation"), entry)
     assert status == expected
 
 
-def test_run_only_compares_file_id_and_removed_documents() -> None:
+def test_plan_collapses_replacement_and_reports_genuine_removal() -> None:
     docs = _docs()
     cat = copy.copy(_by_name(docs, "Catalogue sản phẩm"))
     entry = _entry(cat, "qs-catalogue", mode="run_only", model=None, version="1")
-    assert classify(Selected(cat, "qs-catalogue", "run_only", False), entry)[0] == "unchanged"
-    cat.file_id = "changed"
-    assert classify(Selected(cat, "qs-catalogue", "run_only", False), entry)[0] == "updated"
+    assert classify(Selected(cat, "qs-catalogue", "run_only"), entry)[0] == "unchanged"
+    cat.crm_id = "changed"
+    assert classify(Selected(cat, "qs-catalogue", "run_only"), entry)[0] == "updated"
     gone = _entry(_by_name(docs, "F54 - Installation Guide"), crm_id="deleted-id")
     items = plan(select(docs, CONFIG, registry_models()), docs, SourceLock(source="x", documents=[gone]))
+    assert [i.status for i in items if i.doc_id == "f54-installation-en"] == ["updated"]
+    docs = [d for d in docs if d.name != "F54 - Installation Guide" and d.name != "F54 - Hướng dẫn lắp đặt"]
+    items = plan(select(docs, CONFIG, registry_models()), docs, SourceLock(source="x", documents=[gone]))
     assert [i.doc_id for i in items if i.status == "removed"] == ["f54-installation-en"]
+
+
+def test_catalogue_alias_selects_current_or_reports_ambiguity() -> None:
+    docs = _docs()
+    old = _by_name(docs, "Catalogue sản phẩm")
+    new = copy.copy(old)
+    new.name, new.crm_id, new.is_current = "QS Product Catalogue", "new-catalogue", True
+    old.is_current = False
+    assert [s.doc.crm_id for s in select([*docs, new], CONFIG, registry_models()).selected
+            if s.doc_id == "qs-catalogue"] == ["new-catalogue"]
+    old.is_current = True
+    ambiguous = select([*docs, new], CONFIG, registry_models())
+    assert {s.doc.crm_id for s in ambiguous.ambiguous if s.doc_id == "qs-catalogue"} == {old.crm_id, new.crm_id}
 
 
 PDF = b"%PDF-1.7\n" + b"x" * 100
@@ -192,14 +204,21 @@ def test_fetch_keeps_human_fields_on_update(tmp_path: Path) -> None:
     path.write_text(path.read_text(encoding="utf-8").replace("exclude_pages: []", "exclude_pages:\n- 1\n- 2"),
                     encoding="utf-8")
     doc = next(n for n in fake.tree["children"][1]["children"][4]["children"] if n["name"] == "F54 - Installation Guide")
-    doc["version"], doc["file_url"] = "1.1", doc["file_url"].replace("/files/", "/files/new-")
+    doc["id"] = "new-f54"
+    doc["file_url"] = doc["download_pdf_url"] = "/api/v1/public/company-docs/new-f54/download-pdf?v=1.0&sig=renewed"
     out = run_plan(CONFIG, fake, lock_path, tmp_path / "sync2")
     items = {i["doc_id"]: i for i in json.loads((out / "plan.json").read_text("utf-8"))["items"]}
     assert items["f54-installation-en"]["status"] == "updated"
     run_fetch(CONFIG, fake, out, lock_path=lock_path, sources_dir=tmp_path / "src", manifests_dir=manifests,
               only=["f54-installation-en"], today="2026-11-20")
     manifest = load_manifest(path)
-    assert manifest.doc_version == "1.1" and manifest.exclude_pages == [1, 2]
+    assert manifest.doc_version == "1.0" and manifest.exclude_pages == [1, 2]
+    assert manifest.source.crm_id == "new-f54" and manifest.source.file_id is None
+    assert (tmp_path / "src/f54-installation-en/new-f54/document.pdf").read_bytes() == PDF
+    updated_lock = load_lock(lock_path, CONFIG.api_url)
+    assert len(updated_lock.history) == 1
+    assert (REPO_ROOT / updated_lock.history[0].pdf_path).is_file()
+    assert fake.urls[-1].endswith("new-f54/download-pdf?v=1.0&sig=renewed")
 
 
 def test_fetch_rejects_non_pdf_and_size_mismatch(tmp_path: Path) -> None:
@@ -221,7 +240,7 @@ def test_fetch_stops_when_crm_changed_after_plan(tmp_path: Path) -> None:
     fake = FakeCrm()
     out = _plan(tmp_path, fake)
     for node in fake.tree["children"][1]["children"][4]["children"]:
-        node["version"] = "2.0"
+        node["id"] = "changed-after-plan"
     errors = run_fetch(CONFIG, fake, out, lock_path=tmp_path / "lock.json", sources_dir=tmp_path / "src",
                        manifests_dir=tmp_path, only=["f54-installation-en"])
     assert "CRM đã đổi sau lúc plan" in errors[0]
