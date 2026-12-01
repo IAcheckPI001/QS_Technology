@@ -70,7 +70,7 @@ def plan(selection: Selection, all_docs: list[CrmDocument], lock: SourceLock) ->
             continue
         status, reason = classify(sel, previous)
         items.append(_item(status, reason, sel.doc, sel, previous))
-    items.extend(_item("anomaly", "có nhiều bản ứng viên cho cùng doc_id", s.doc, s, by_doc_id.get(s.doc_id))
+    items.extend(_item("anomaly", "ánh xạ id CRM và doc_id chưa xác định duy nhất", s.doc, s, by_doc_id.get(s.doc_id))
                  for s in selection.ambiguous)
     items.extend(_item("skipped", s.reason, s.doc, entry=locked.get(s.doc.crm_id)) for s in selection.skipped)
     in_tree = {d.crm_id for d in all_docs}

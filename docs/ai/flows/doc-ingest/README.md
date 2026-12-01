@@ -38,7 +38,10 @@ CLI `backend/app/modules/doc_ingest/cli.py`, chạy từ thư mục `backend`:
 | `curate-check --catalog-run <dir>` | Kiểm dữ liệu biên soạn `curated/` với chữ PDF của run nguồn | cả hai |
 | `curated-build --catalog-run <dir> --doc-version <v>` | Dữ liệu biên soạn đã duyệt → chunk `product_catalog` (`source = manual`) → `qs_catalog/<run_id>/build/` | `backend/venv` |
 | `crm-plan` | Đọc cây tài liệu CRM, so với sổ nguồn → `data/crm_sync/<ts>/plan.md` (mới / đổi phiên bản / bất thường / bị gỡ / bỏ qua) | cả hai |
-| `crm-fetch --plan <dir> [--only <doc_id>…]` | Tải PDF mới/đổi phiên bản → `data/crm_sources/<doc_id>/<version>/`, sinh manifest nháp, cập nhật sổ nguồn, in lệnh `run` | cả hai |
+| `crm-fetch --plan <dir> [--only <doc_id>…]` | Tải PDF theo id CRM → `data/crm_sources/<doc_id>/<crm_id>/document.pdf`, lưu SHA-256 và manifest của bản tải | cả hai |
+| `crm-process [--only <doc_id>…]` | Dựng run có dấu cấu hình hoặc dùng lại PDF trùng. Ghi báo cáo duyệt tại `<run>/review/` | backend venv, gọi .venv-ingest |
+| `compare-runs --old <run> --new <run> [--out <dir>]` | Đối chiếu nội dung, ảnh, trang, dòng bảng và văn bản embedding. Xuất `diff.md`, `diff.json` | cả hai |
+| `crm-refresh [--prepare] [--watch --interval-min 60]` | Kiểm tra một lần mặc định. `--prepare` tải và dựng nháp. `--watch` lặp khi tiến trình còn chạy | backend venv |
 | `crm-status` | Sổ nguồn + run mới nhất của từng tài liệu (chỉ đọc) | cả hai |
 | `quality-report [--crm] [--run-id <id>] [--docs …]` | Thống kê chunk lá theo trạng thái duyệt và nguyên nhân chặn, xuyên tài liệu → `<runs>/_summary/<ts>/` (md, json, `chunks.csv`); chỉ đọc | cả hai |
 | `publish-assets --run-dir <run> [--status all\|approved] [--apply]` | Đẩy ảnh của chunk lên Storage private `doc-assets` (D-014): không ghi đè, sổ sha256 `build/assets_published.json`; không `--apply` chỉ lập kế hoạch; cần `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` trong shell | cả hai |
@@ -183,18 +186,4 @@ phiên bản tool). Mở `report/index.html` và `report/chunks.html` bằng tr�
 
 ## Nạp tài liệu từ CRM (crm-sync)
 
-Nguồn: `GET https://erp.qstcnc.com/api/v1/public/company-docs/website-tree` (không có `/` cuối). Quy ước
-(Toma, 2026-11-19): khóa tài liệu là `id`; cây chỉ trả bản hiện hành; upload mới → `version` (dạng `"1.0"`,
-chỉ nhánh "Bộ điều khiển") và mã file trong `file_url` đổi; CRM không có `sha256`. URL đã ký (`exp`, `sig`)
-hết hạn theo ngày → **không lưu**, chỉ dùng lúc tải.
-
-1. `crm-plan` → đọc `plan.md`. Chọn theo `crm.yaml`: nhánh "Bộ điều khiển" (`mode: build`) và
-   "Catalogue & Hồ sơ" (`run_only`); model theo tiền tố tên tài liệu; mỗi (model, loại tài liệu) một bản,
-   ưu tiên `en`. Luật so phiên bản ở `sources/crm/diff.py`; "bất thường" (thay file không tăng version,
-   version giảm) không tự xử lý.
-2. `crm-fetch --plan <dir>` → PDF (kiểm `%PDF` + `file_size`, ghi `sha256`), manifest nháp
-   `manifests/<doc_id>.yaml` (có `source`), sổ nguồn `state=fetched`. Cập nhật phiên bản giữ các trường người
-   đã điền (`exclude_*`, `scope_rules`, `note`).
-3. Người kiểm manifest (TODO: `exclude_pages`…), rồi chạy lệnh `run` mà `crm-fetch` in ra (tài liệu `run_only`
-   có `--no-build`); theo "Quy trình nạp tài liệu mới" ở trên, làm giàu chỉ sau khi duyệt nội dung trích xuất.
-4. Chưa có (giai đoạn 2): nạp `doc_chunks_v2` theo sổ nguồn, gỡ bản cũ khi bản mới được duyệt, `crm-plan` theo lịch.
+[Xem quy trình tải, dựng nháp, đối chiếu và chuyển bản CRM](../../reports/doc_ingest_crm_revision_runbook.md).

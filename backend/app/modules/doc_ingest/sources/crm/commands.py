@@ -79,6 +79,11 @@ def _load_plan(plan_dir: Path) -> list[PlanItem]:
     return [PlanItem(**{**i, "connection_types": tuple(i.get("connection_types") or ())}) for i in data["items"]]
 
 
+def actionable_doc_ids(plan_dir: Path, only: list[str] | None) -> list[str]:
+    return [i.doc_id for i in _load_plan(plan_dir) if i.doc_id and i.status in ACTIONABLE
+            and (not only or i.doc_id in only)]
+
+
 def download_url(base_url: str, path: str) -> str:
     url = urljoin(base_url.rstrip("/") + "/", path)
     base, target = urlsplit(base_url), urlsplit(url)
@@ -88,7 +93,7 @@ def download_url(base_url: str, path: str) -> str:
 
 
 def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: Path, sources_dir: Path,
-              manifests_dir: Path, only: list[str] | None = None, profile: str | None = None,
+              manifests_dir: Path, only: list[str] | None = None,
               today: str | None = None) -> list[str]:
     """Tải PDF + sinh manifest cho các mục `new`/`updated` của plan. Trả danh sách lỗi (rỗng = đạt hết)."""
     today = today or date.today().isoformat()
@@ -165,8 +170,6 @@ def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: P
             synced_at=today))
         save_lock(lock, lock_path)
         completed += 1
-        if profile is not None and profile != config.profile:
-            print(f"  profile đề xuất cho chạy thủ công: {profile}")
         commands.append(f'.\\venv\\Scripts\\python.exe -m app.modules.doc_ingest.cli crm-process '
                         f'--only {selected.doc_id} --lock "{lock_path}"')
         print(f"  tải {label}: {len(data):,} byte, sha256 {sha[:12]}…, {_rel(pdf)}")
@@ -190,9 +193,11 @@ def run_status(config: CrmConfig, lock_path: Path, runs_dir: Path) -> list[dict[
         chunks = (sum(1 for line in chunks_file.read_text(encoding="utf-8").splitlines() if line.strip())
                   if chunks_file is not None and chunks_file.is_file() else None)
         rows.append({"doc_id": entry.doc_id, "version": entry.version, "state": entry.state,
-                     "run": latest.name if latest else None, "chunks": chunks})
+                     "run": latest.name if latest else None, "chunks": chunks, "review_report": entry.review_report})
         print(f"  {entry.doc_id:28} v{entry.version:6} {entry.state:12} run={latest.name if latest else '—':20} "
               f"chunk={chunks if chunks is not None else '—'}")
+        if entry.review_report:
+            print(f"    báo cáo duyệt: {entry.review_report}")
     return rows
 
 

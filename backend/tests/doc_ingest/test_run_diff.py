@@ -4,7 +4,7 @@ from pathlib import Path
 from app.modules.doc_ingest.report.run_diff import compare_runs, write_comparison
 
 
-def _run(tmp: Path, name: str, *, text: str = "COORD | Coordinate page",
+def _run(tmp: Path, name: str, *, text: str = "| COORD | Coordinate page |",
          image: bytes | None = None, pixels: bytes = b"same page",
          bitmaps: list | None = None, flags: list | None = None) -> Path:
     path = tmp / name
@@ -35,12 +35,13 @@ def test_report_pairs_rows_across_chunk_key_changes(tmp_path):
     same = _run(tmp_path, "B0003")
     report = compare_runs(old, same)
     assert report["counts"] == {"unchanged": 1} and report["embedding_inputs_reusable"] == 1
-    new = _run(tmp_path, "B0004", text="COORD | Program page")
+    new = _run(tmp_path, "B0004", text="| COORD | Program page |")
     report = compare_runs(old, new)
     [change] = report["changes"]
     assert report["requires_review"] and change["status"] == "content_changed"
     assert change["after"]["rows"] == ["r1"]
-    assert "+COORD | Program page" in change["diff"]
+    assert "+| COORD | Program page |" in change["diff"]
+    assert change["changed_table_rows"][0]["after"] == [("r1", "| COORD | Program page |")]
     assert write_comparison(report, tmp_path / "output").is_file()
 
 

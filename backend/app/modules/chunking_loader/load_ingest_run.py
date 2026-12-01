@@ -223,20 +223,80 @@ async def _count(session: Any, doc_id: str, doc_version: str | None) -> list[tup
     return [tuple(r) for r in result.fetchall()]
 
 
-async def run_apply(rows: list[dict[str, Any]], embed_parents: bool) -> None:
+async def existing_vectors(session: Any, rows: list[dict[str, Any]], indexes: list[int],
+                           model: str, dimensions: int) -> dict[int, list[float]]:
+    from sqlalchemy import text
+
+    if not indexes:
+        return {}
+    result = await session.execute(text(
+        f"select distinct on (embed_text) embed_text, cast(embedding as text) from {TABLE} "
+        "where doc_id = :d and embedding_model = :model and vector_dims(embedding) = :dims "
+        "and embed_text = any(cast(:texts as text[])) order by embed_text, is_active desc, id desc"),
+        {"d": rows[0]["doc_id"], "model": model, "dims": dimensions,
+         "texts": list(dict.fromkeys(rows[i]["embed_text"] for i in indexes))})
+    by_text = {name: json.loads(vector) for name, vector in result.fetchall()}
+    return {i: by_text[rows[i]["embed_text"]] for i in indexes if rows[i]["embed_text"] in by_text}
+
+
+async def lock_revisions(session: Any) -> None:
+    from sqlalchemy import text
+
+    await session.execute(text(f"lock table {TABLE} in share row exclusive mode"))
+
+
+async def activate_revision(session: Any, doc_id: str, target: str, expected: str | None) -> None:
+    """Kích hoạt duy nhất bản đủ điều kiện, giữ toàn bộ bản trước để quay lại."""
+    from sqlalchemy import text
+
+    await lock_revisions(session)
+    params = {"doc": doc_id, "target": target}
+    revisions = await session.execute(text(
+        f"select doc_version, bool_or(is_active), bool_and(review_status='approved' "
+        f"and (chunk_role='parent' or embedding is not null)) from {TABLE} where doc_id=:doc group by doc_version"),
+        {"doc": doc_id})
+    states = {version: (active, ready) for version, active, ready in revisions.fetchall()}
+    if target not in states or not states[target][1]:
+        raise ValueError("bản đích chưa nạp hoặc còn chunk chưa duyệt/chưa có embedding")
+    active = {version for version, state in states.items() if state[0]}
+    if active == {target}:
+        return
+    if active != ({expected} if expected else set()):
+        raise ValueError("bản đang active khác --expected-active; kiểm tra lại trước khi chuyển")
+    await session.execute(text(f"update {TABLE} set is_active=(doc_version=:target) "
+                               "where doc_id=:doc and is_active is distinct from (doc_version=:target)"), params)
+
+
+async def run_apply(rows: list[dict[str, Any]], embed_parents: bool, *, stage: bool = False) -> None:
     from app.core.config import get_settings
     from app.modules.chatbot.providers.openai import OpenAIProvider
 
     settings = get_settings()
-    if not settings.openai_api_key:
-        raise SystemExit("thiếu OPENAI_API_KEY")
-    provider = OpenAIProvider(api_key=settings.openai_api_key, model=settings.openai_model,
-                              embedding_model=settings.embedding_model)
     indexes = to_embed(rows, embed_parents)
-    vectors = await embed(rows, indexes, provider.embed, settings.embedding_dimensions)
-    print(f"Đã embed {len(vectors)} dòng ({settings.embedding_model})", flush=True)
+    vectors = await _with_session(lambda session: existing_vectors(
+        session, rows, indexes, settings.embedding_model, settings.embedding_dimensions)) if stage else {}
+    needed = [index for index in indexes if index not in vectors]
+    if needed:
+        if not settings.openai_api_key:
+            raise SystemExit("thiếu OPENAI_API_KEY")
+        provider = OpenAIProvider(api_key=settings.openai_api_key, model=settings.openai_model,
+                                  embedding_model=settings.embedding_model)
+        try:
+            vectors.update(await embed(rows, needed, provider.embed, settings.embedding_dimensions))
+        finally:
+            await provider.close()
+    print(f"Embedding mới {len(needed)}, dùng lại {len(vectors) - len(needed)} ({settings.embedding_model})", flush=True)
 
     async def work(session: Any) -> None:
+        if stage:
+            from sqlalchemy import text
+
+            await lock_revisions(session)
+            existing = await session.execute(text(
+                f"select count(*) from {TABLE} where doc_id=:doc and doc_version=:revision and is_active"),
+                {"doc": rows[0]["doc_id"], "revision": rows[0]["doc_version"]})
+            if existing.scalar_one():
+                raise ValueError("bản này đang active; dùng revision mới")
         counts = await apply_rows(session, rows, vectors, settings.embedding_model)
         print(f"Xóa bản cũ: {counts['deleted']} dòng; insert: {counts['inserted']} dòng", flush=True)
 

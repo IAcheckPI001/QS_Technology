@@ -6,6 +6,15 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 
 Các mục tới 2026-11-09: [LOG-archive-2026-11-09.md](LOG-archive-2026-11-09.md).
 
+## 2026-12-01 · Đồng bộ CRM theo id, đối chiếu và chuẩn bị chuyển bản · loại: thay đổi, kiểm chứng
+
+- Theo quy ước Toma chốt, so `id` upload. `doc_id` nối các lần tải của cùng tài liệu. Đọc URL mới và sổ cũ, giữ lịch sử upload, snapshot manifest và PDF. S0 trang lai và T-22 đã được commit trong `239d7e2`, đính chính trạng thái staged trong mục 2026-11-26.
+- `crm-process` kiểm SHA-256 và dấu cấu hình. Run khác PDF có báo cáo trước/sau theo mục, nội dung và ảnh. `crm-refresh` là lệnh chạy một lần hoặc theo nhịp chủ động. Lệnh offline `scripts/crm_revision.py` kiểm ảnh đã publish và nạp bản inactive. Chỉ chuyển khi bản đủ duyệt và đúng id hiện hành. Xem [runbook](../../reports/doc_ingest_crm_revision_runbook.md).
+- CRM thật: tải riêng catalogue 1.1 (2.265.936 byte, SHA-256 `ffff897f68d8…`), lần plan sau catalogue `unchanged`, Hồ sơ công ty `updated`. So run 10iV `crm-1.6-b` → `crm-1.7-a`: 107 chunk giữ nguyên, 1 chưa xác minh, 1 sửa, 13 mất, 16 thêm, 91 đầu vào embedding giống. Hai run 10iV dùng cùng PDF.
+- Catalogue dựng run 24 trang và ghi `processed`. `curate-check` đạt, 961 chuỗi kiểm, 0 thiếu, 0 lệch bảng chọn. Khi đối chiếu với run 20261114-090524, 301 phần tử giữ nguyên và 6 nhóm chưa ghép duy nhất.
+- Validation: backend 1422 đạt, 14 bỏ qua. Venv-ingest 458 đạt. Bộ test trọng tâm chạy lại 46 đạt. Frontend 130 đạt, build và `check_ai_docs` đạt. Lint có sẵn 1198 lỗi và 6 cảnh báo.
+- Chưa chạy stage/activate trên DB thật hoặc bật lịch. PDF khác hash vẫn parse toàn bộ. Catalogue giữ nhánh `run_only`.
+
 ## 2026-12-01 · Loader đọc lại export catalogue dùng tag 10i · loại: thay đổi
 
 - Loader đổi tag 10i sang 10iV trong hai cột model của catalogue trước validation. Nội dung, văn bản embedding và mã băm vẫn theo file nguồn.

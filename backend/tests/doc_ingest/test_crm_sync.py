@@ -11,7 +11,7 @@ import pytest
 from app.modules.doc_ingest import cli
 from app.modules.doc_ingest.manifest import load_manifest
 from app.modules.doc_ingest.sources.crm.client import CrmError
-from app.modules.doc_ingest.sources.crm.commands import run_fetch, run_plan
+from app.modules.doc_ingest.sources.crm.commands import actionable_doc_ids, run_fetch, run_plan
 from app.modules.doc_ingest.sources.crm.config import REPO_ROOT, load_config, registry_models
 from app.modules.doc_ingest.sources.crm.diff import classify, plan
 from app.modules.doc_ingest.sources.crm.lock import LockEntry, SourceLock, load_lock
@@ -255,6 +255,17 @@ def test_cli_parses_crm_commands() -> None:
     args = cli._parser().parse_args(["crm-fetch", "--plan", "x", "--only", "a", "b"])
     assert args.command == "crm-fetch" and args.only == ["a", "b"]
     assert cli._parser().parse_args(["crm-plan"]).command == "crm-plan"
+    refresh = cli._parser().parse_args(["crm-refresh"])
+    assert not refresh.watch and not refresh.prepare and refresh.interval_min == 60
+
+
+def test_refresh_targets_only_pending_ids(tmp_path: Path) -> None:
+    fake = FakeCrm()
+    pending = _plan(tmp_path, fake)
+    assert actionable_doc_ids(pending, ["qs-catalogue"]) == ["qs-catalogue"]
+    run_fetch(CONFIG, fake, pending, lock_path=tmp_path / "lock.json", sources_dir=tmp_path / "src",
+              manifests_dir=tmp_path, only=["qs-catalogue"])
+    assert actionable_doc_ids(_plan(tmp_path, fake), ["qs-catalogue"]) == []
 
 
 def test_identical_uploaded_pdf_reuses_verified_run_without_docling(tmp_path: Path, monkeypatch) -> None:
@@ -264,18 +275,27 @@ def test_identical_uploaded_pdf_reuses_verified_run_without_docling(tmp_path: Pa
     run_fetch(CONFIG, fake, baseline, lock_path=lock_path, sources_dir=tmp_path / "src",
               manifests_dir=tmp_path, only=["qs-catalogue"])
     entry = load_lock(lock_path, CONFIG.api_url).documents[0]
+    catalogue = next(node for branch in fake.tree["children"] for node in branch.get("children", [])
+                     if node["name"] == "Catalogue sản phẩm")
+    catalogue.update(id="catalogue-second-upload", name="QS Product Catalogue", is_current=True,
+                     download_pdf_url="/api/v1/public/company-docs/catalogue-second-upload/download-pdf")
+    assert run_fetch(CONFIG, fake, _plan(tmp_path, fake), lock_path=lock_path, sources_dir=tmp_path / "src",
+                     manifests_dir=tmp_path, only=["qs-catalogue"]) == []
     cache = tmp_path / "runs" / "qs-catalogue" / "crm-verified"
     cache.mkdir(parents=True)
     (cache / "run_report.json").write_bytes(b"report")
+    (cache / "review").mkdir()
+    (cache / "review/diff.json").write_bytes(b"{}")
     (cache / process.RECEIPT).write_text(json.dumps({
-        "doc_id": entry.doc_id, "crm_id": "older-id", "pdf_sha256": entry.sha256, "mode": entry.mode,
+        "doc_id": entry.doc_id, "crm_id": entry.crm_id, "pdf_sha256": entry.sha256, "mode": entry.mode,
         "signature": "test-signature", "outputs": {"run_report.json": hashlib.sha256(b"report").hexdigest()},
     }), encoding="utf-8")
     monkeypatch.setattr(process, "processing_signature", lambda *args: "test-signature")
     monkeypatch.setattr(process, "_build_revision", lambda *args: pytest.fail("Docling không nên chạy"))
     assert process.process_fetched(CONFIG, lock_path, tmp_path / "runs", Path("unused-python")) == 0
     updated = load_lock(lock_path, CONFIG.api_url).documents[0]
-    assert updated.state == "processed" and Path(updated.run_dir) == cache
+    assert updated.crm_id == "catalogue-second-upload"
+    assert updated.state == "processed" and REPO_ROOT / updated.run_dir == cache
     assert not process.reusable_run(cache, entry, "other-signature")
     (cache / "run_report.json").write_bytes(b"missing information")
     assert not process.reusable_run(cache, entry, "test-signature")

@@ -1,6 +1,6 @@
 # Trạng thái luồng doc-ingest
 
-Cập nhật: 2026-12-01 (nạp lại catalogue xuất cũ)
+Cập nhật: 2026-12-01 (đồng bộ theo id, dùng lại PDF và đối chiếu run)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
@@ -8,7 +8,7 @@ Cập nhật: 2026-12-01 (nạp lại catalogue xuất cũ)
 
 - Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19.
 - Snapshot từ vựng đồng bộ alias mới từ danh mục chat. Build catalog mới gắn tag `10iV` cho Astro 10i và giữ tên trong nội dung chunk. Chat vẫn tra được tag `10i` trên catalog đã nạp. Loader nhận lại JSONL catalogue có tag `10i` và lưu theo mã `10iV`.
-- **Git:** T-15b (`a0ce51a`), lớp vá ô T-21 (`c3b1177`, 13 vá `verified`), T-20b (`aba3a6d`) đã có trên `origin/feature/deploy_ai_service`. **Staged, chưa commit:** S0 trang lai + T-22 (vá tiêu đề OCR hỏng, 3 vá `proposed`), bỏ asset ảnh lồng trong ô bảng, catalog phương án C (35 lát theo model) và `--no-slices`.
+- S0 trang lai, T-22, bỏ asset ảnh lồng và catalog C đã có trong `239d7e2`. Đồng bộ CRM theo id, tái sử dụng PDF khi đủ dấu cấu hình và đối chiếu run có trên nhánh local. Báo cáo duyệt ghi tại run. Lịch lặp và chuyển bản cần lệnh riêng.
 - **DB (Supabase thật, 2026-11-26):** `doc_chunks_v2` 1.057 dòng, 983 active, **0 approved**. 911 chunk CRM `draft` của 10 tài liệu (Installation F54/F86 `crm-1.4-a`, 6AVE/F10T `crm-1.2-a`; Operation F10T `crm-1.2-a`, F86/F54/6AVE `crm-1.6-a`, 6AH/10iV `crm-1.6-b`) + 72 chunk catalog `curated-b2` (active); 37 + 37 catalog inactive (A `curated-a`, B `curated-b3`, dùng đo). 808/983 dòng active có `review_blockers`. Ảnh của run mới chưa `publish-assets`. Sao lưu (ngoài repo): `E:\backups\QS_Technology\doc_chunks_v2_all_2026-11-25.jsonl`.
 - **Verdict (model duyệt, chưa người xác nhận):** run đã nạp 911 chunk = 596 `ok`, 307 `fix`, 8 `pending`; run `crm-1.7-a` (S0 trang lai + T-22, chưa nạp) 925 = 623 / 291 / 8.
 - **Chunk "đạt" ≠ tra cứu tốt (I-61, [báo cáo](../../reports/chunk_pass_vs_retrieval_2026-11-26.md)):** tiêu chí đạt (CQ, mã chặn, verdict, cổng 2b/2c) chỉ đo độ trung thực; 130/786 chunk lá CRM dưới 80 ký tự (phần lớn tiêu đề hình `ok` theo `[image_only_info]`); tài liệu kỹ thuật đo web1 recall@5 0,42 so với catalog ≈ 1,0.
@@ -27,17 +27,17 @@ Cập nhật: 2026-12-01 (nạp lại catalogue xuất cũ)
 
 | Bước | Luật | Trạng thái | Backlog |
 |---|---|---|---|
-| Nguồn CRM (plan, fetch, status) | — | có (giai đoạn 1); chưa chạy theo lịch | — |
-| S0 + OCR theo trang, parse Docling | — | có; trang lai ép OCR (staged); OCR chỉ tiếng Anh (I-29) | BL-24 |
+| Nguồn CRM (plan, fetch, status) | — | có; `crm-refresh` hỗ trợ chế độ lặp chủ động; catalogue 1.1 đã tải và dựng run 24 trang | — |
+| S0 + OCR theo trang, parse Docling | — | có; PDF trùng đủ dấu thì dùng lại run, PDF khác parse đủ; OCR cấu hình tiếng Anh (I-29) | BL-24 |
 | Khung chữ, header/footer, nhãn, mục lục | T-20, T-20b, T-17, T-18, T-16 | có; T-20b trên trang OCR đã merge | BL-07, BL-10, BL-33 |
-| Bảng; vá ô, vá dòng chữ | T-01…T-05, T-15, T-15b; T-21; T-22 | có; T-22 staged; 23 hàng mồ côi Operation; F10T/6AVE Installation chưa vá | BL-05, BL-06, BL-11, BL-27 |
+| Bảng; vá ô, vá dòng chữ | T-01…T-05, T-15, T-15b; T-21; T-22 | có; 3 vá tiêu đề T-22 còn proposed; 23 hàng mồ côi Operation; F10T/6AVE Installation chưa vá | BL-05, BL-06, BL-11, BL-27 |
 | Trang in, section path, list | T-06, T-07, T-08 | có | BL-07…BL-09 |
 | Hình | T-09…T-11, T-14, T-19 | có; ảnh màn hình thành bảng (I-57), chunk hình gộp trang (I-60) | BL-10 |
 | Kiểm bất biến | V-01…V-04 | một phần: chỉ V-01 | BL-25 |
 | Chunk builder + kiểm 2b | C2 | có; 2b chỉ đo trên F54/F86 Installation (nhãn chưa xác nhận) | BL-15, BL-16 |
 | Làm giàu (2c) | C2 §8 | có trong code; v5 F86 không đạt (chunk chỉ tiêu đề hình) | — |
 | Catalog biên soạn | C2 §15 | có; C active trên DB, kết quả đo lẫn lộn | — |
-| Xuất bản → `doc_chunks_v2` | — | draft nạp được; chưa có `approved`, chưa theo sổ nguồn | BL-22 |
+| Xuất bản → `doc_chunks_v2` | — | CLI stage bản inactive, tái sử dụng vector và activate bản đủ duyệt; kiểm local, chưa chạy trên DB thật | BL-22 |
 
 ## Vấn đề mở
 
@@ -73,8 +73,8 @@ Quy ước: số trong báo cáo ghi theo ngày đo; muốn dùng số hiện t�
 
 ## Bước tiếp theo
 
-1. **Toma:** duyệt merge S0 trang lai + T-22 và 3 vá tiêu đề; quyết giữ catalog C hay lui A; quyết tầng "tìm được" (I-61: số câu vàng mỗi tài liệu, ngưỡng); chính sách chunk chỉ-tiêu-đề (gộp cha / không embed / bỏ FAQ).
-2. Agent: commit phần staged khi được duyệt; nạp `crm-1.7-a`; `publish-assets --apply` cho run đã nạp.
+1. Duyệt 3 vá tiêu đề; quyết catalogue C và điều kiện "tìm được" I-61, cùng cách xử lý chunk chỉ có tiêu đề.
+2. Kiểm CLI stage/activate trên DB dev có dữ liệu đã duyệt, rồi chọn máy chạy `crm-refresh` theo lịch.
 3. Vá F10T/6AVE Installation (T-21, cần tách hàng cho 6AVE); parse lại 10iV (I-55); OCR tiếng Việt F10T (I-29).
 4. Bộ vàng theo tài liệu (website-qa GD1) làm cổng trước khi mở `approved`; sau đó I-53 (gỡ `ocr_required`), cổng 2b/2c.
-5. Giai đoạn 2 crm-sync: nạp theo sổ nguồn, gỡ bản cũ, `crm-plan` theo lịch; V-02…V-04, trích fact.
+5. Đo khả năng tái dùng parse theo trang. V-02…V-04 và trích fact vẫn mở.

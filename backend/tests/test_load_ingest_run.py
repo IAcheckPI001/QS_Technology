@@ -7,7 +7,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from app.modules.chunking_loader import load_ingest_run as L
+from scripts.crm_revision import staged_rows
 
 MODELS = ["F54", "F86"]
 
@@ -57,6 +60,47 @@ def test_to_embed_skips_parents_unless_flag() -> None:
     rows = _rows()
     assert L.to_embed(rows, False) == [0, 2, 3]
     assert L.to_embed(rows, True) == [0, 1, 2, 3]
+
+
+def test_stage_requires_matching_revision_and_keeps_it_inactive(tmp_path) -> None:
+    rows = _rows()
+    for row in rows:
+        row.update(doc_version="crm-upload-b", metadata={"crm": {"crm_id": "upload-b"}})
+    staged = staged_rows(rows, tmp_path / "doc_chunks_v2.jsonl")
+    assert all(not row["is_active"] for row in staged)
+    assert all(row["is_active"] for row in rows)
+    rows[0]["metadata"]["crm"]["crm_id"] = "stale"
+    with pytest.raises(ValueError, match="id nguồn khớp"):
+        staged_rows(rows, tmp_path / "doc_chunks_v2.jsonl")
+
+
+def test_embedding_reuse_and_activation_guards() -> None:
+    class Session:
+        def __init__(self, result):
+            self.result = result
+            self.queries = []
+
+        async def execute(self, sql, params=None):
+            self.queries.append((str(sql), params))
+            return self
+
+        def fetchall(self):
+            return self.result
+
+    rows = _rows()
+    session = Session([(rows[0]["embed_text"], "[0.1,0.2]")])
+    assert asyncio.run(L.existing_vectors(session, rows, [0, 2], "model", 2)) == {0: [0.1, 0.2]}
+    assert session.queries[0][1]["dims"] == 2 and session.queries[0][1]["model"] == "model"
+    session = Session([("old", True, True), ("new", False, False)])
+    with pytest.raises(ValueError, match="chưa duyệt"):
+        asyncio.run(L.activate_revision(session, "d", "new", "old"))
+    assert len(session.queries) == 2
+    session = Session([("old", True, True), ("new", False, True)])
+    with pytest.raises(ValueError, match="expected-active"):
+        asyncio.run(L.activate_revision(session, "d", "new", "older"))
+    assert len(session.queries) == 2
+    asyncio.run(L.activate_revision(session, "d", "new", "old"))
+    assert session.queries[-1][0].startswith("update") and session.queries[-1][1] == {"doc": "d", "target": "new"}
 
 
 def test_embed_batches_and_checks_dimensions() -> None:

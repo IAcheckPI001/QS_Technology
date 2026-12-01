@@ -39,6 +39,7 @@ class LockEntry(BaseModel):
     manifest: str | None = None         # tương đối với gốc repo; run_only: None
     synced_at: str                      # YYYY-MM-DD
     run_dir: str | None = None          # run kiểm chứng cho bản upload này
+    review_report: str | None = None
 
 
 class SourceLock(BaseModel):

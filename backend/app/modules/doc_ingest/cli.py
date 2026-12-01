@@ -146,6 +146,19 @@ def _parser() -> argparse.ArgumentParser:
     cp_run.add_argument("--lock", type=Path)
     cp_run.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT)
     cp_run.add_argument("--ingest-python", type=Path, help="Python của .venv-ingest")
+    cp_run.add_argument("--baseline", type=Path, help="run gốc đã chọn để đối chiếu; dùng với một --only")
+    refresh = sub.add_parser("crm-refresh", help="kiểm tra ngay hoặc theo lịch; dùng --prepare để tải và dựng bản nháp")
+    refresh.add_argument("--prepare", action="store_true")
+    refresh.add_argument("--watch", action="store_true", help="lặp liên tục đến khi tiến trình dừng")
+    refresh.add_argument("--interval-min", type=int, default=60)
+    refresh.add_argument("--only", nargs="+")
+    refresh.add_argument("--config", type=Path)
+    refresh.add_argument("--lock", type=Path)
+    refresh.add_argument("--out", type=Path)
+    refresh.add_argument("--sources-dir", type=Path)
+    refresh.add_argument("--manifests-dir", type=Path)
+    refresh.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT)
+    refresh.add_argument("--ingest-python", type=Path)
     comparison = sub.add_parser("compare-runs", help="so nội dung, vị trí và ảnh giữa hai run")
     comparison.add_argument("--old", required=True, type=Path)
     comparison.add_argument("--new", required=True, type=Path)
@@ -270,9 +283,43 @@ def cmd_crm(args: argparse.Namespace) -> int:
 
             ingest_python = args.ingest_python or (cfg.REPO_ROOT / ".venv-ingest" /
                             ("Scripts/python.exe" if sys.platform == "win32" else "bin/python"))
+            if args.baseline and len(args.only or []) != 1:
+                raise CrmError("--baseline cần đúng một --only")
             with source_lease(lock):
-                errors = process_fetched(config, lock, args.runs_dir.resolve(), ingest_python.resolve(), args.only)
+                errors = process_fetched(config, lock, args.runs_dir.resolve(), ingest_python.resolve(), args.only,
+                                         baseline=args.baseline.resolve() if args.baseline else None)
             return 1 if errors else 0
+        if args.command == "crm-refresh":
+            from time import sleep
+
+            from app.modules.doc_ingest.sources.crm.commands import actionable_doc_ids
+            from app.modules.doc_ingest.sources.crm.process import process_fetched
+
+            if args.interval_min < 1:
+                raise CrmError("--interval-min phải từ 1 trở lên")
+            ingest_python = args.ingest_python or (cfg.REPO_ROOT / ".venv-ingest" /
+                            ("Scripts/python.exe" if sys.platform == "win32" else "bin/python"))
+            while True:
+                try:
+                    out = run_plan(config, fetch, lock, args.out or cfg.SYNC_DIR)
+                    print(f"Báo cáo: {out / 'plan.md'}", flush=True)
+                    failed = False
+                    if args.prepare:
+                        with source_lease(lock):
+                            targets = actionable_doc_ids(out, args.only)
+                            if targets:
+                                failed = bool(run_fetch(config, fetch, out, lock_path=lock,
+                                                         sources_dir=args.sources_dir or cfg.SOURCES_DIR,
+                                                         manifests_dir=args.manifests_dir or MANIFESTS_DIR,
+                                                         only=targets))
+                            failed |= bool(process_fetched(config, lock, args.runs_dir.resolve(),
+                                                          ingest_python.resolve(), args.only))
+                except (CrmError, OSError, ValueError) as error:
+                    print(f"Lỗi lượt kiểm tra CRM: {error}", flush=True)
+                    failed = True
+                if not args.watch:
+                    return int(failed)
+                sleep(args.interval_min * 60)
         run_status(config, lock, args.runs_dir)
         return 0
     except CrmError as exc:
@@ -631,7 +678,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         from app.modules.doc_ingest.report.run_diff import compare_runs, write_comparison
 
         print(f"Báo cáo: {write_comparison(compare_runs(args.old, args.new), args.out or args.new / 'review')}")
-    elif args.command in ("crm-plan", "crm-fetch", "crm-process", "crm-status"):
+    elif args.command in ("crm-plan", "crm-fetch", "crm-process", "crm-refresh", "crm-status"):
         return cmd_crm(args)
     elif args.command == "quality-report":
         return cmd_quality_report(args)

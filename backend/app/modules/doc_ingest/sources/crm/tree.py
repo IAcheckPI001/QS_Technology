@@ -7,6 +7,7 @@ URL đã ký (`exp`, `sig`) chỉ dùng để tải.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -177,6 +178,9 @@ def select(docs: list[CrmDocument], config: CrmConfig, registry: set[str]) -> Se
                               for d in rest if d.language != chosen.language)
     for group in slots.values():
         _choose_current(group, result)
+    occurrences = Counter(s.doc.crm_id for s in (*result.selected, *result.ambiguous))
+    result.ambiguous.extend(s for s in result.selected if occurrences[s.doc.crm_id] > 1)
+    result.selected = [s for s in result.selected if occurrences[s.doc.crm_id] == 1]
     result.selected.sort(key=lambda s: s.doc_id)
     return result
 

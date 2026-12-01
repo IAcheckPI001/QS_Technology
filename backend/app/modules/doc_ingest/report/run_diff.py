@@ -6,7 +6,7 @@ import hashlib
 import json
 import unicodedata
 from collections import Counter, defaultdict
-from difflib import unified_diff
+from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
 from functools import lru_cache
 
@@ -23,15 +23,22 @@ def _data(run: Path) -> list[dict]:
     if export.is_file():
         return _rows(export)
     # run_only có kết quả chuẩn hóa, chưa có chunk. Báo cáo ở cấp phần tử.
+    tables = defaultdict(list)
+    for table in _rows(run / "normalized/tables.jsonl"):
+        for row in table["rows"]:
+            tables[(table["logical_table_id"], row["segment"])].append(
+                "| " + " | ".join(cell["text"] for cell in row["cells"]) + " |")
     rows = []
     for element in _rows(run / "normalized/elements.jsonl"):
         if element["normalized_type"] in ("furniture", "watermark_candidate") or element.get("duplicate_of"):
             continue
         image = element.get("image") or {}
         page = element["pdf_page_index"]
+        table_ref = element.get("table_ref") or {}
+        table_content = "\n".join(tables[(table_ref.get("logical_table_id"), table_ref.get("segment_index"))])
         rows.append({"chunk_key": element["element_id"], "chunk_role": "element",
                      "chunk_type": element["normalized_type"], "section_path": element.get("section_path", []),
-                     "page_start": page, "page_end": page, "content": element.get("text") or "",
+                     "page_start": page, "page_end": page, "content": table_content or element.get("text") or "",
                      "metadata": {"locations": [element.get("bbox")], "flags": element.get("flags") or []},
                      "assets": [{"local_path": image["original_path"]}] if image.get("original_path") else []})
     return rows
@@ -100,6 +107,22 @@ def _reference(row: dict) -> dict:
             "content": row["content"]}
 
 
+def _changed_table_rows(old: dict, new: dict) -> list[dict]:
+    def table_rows(ref: dict) -> list[tuple[str, str]]:
+        lines = [line for line in ref["content"].splitlines() if line.startswith("|")]
+        if len(lines) == len(ref["rows"]) + 2 and all(ch in "|:- " for ch in lines[1]):
+            lines = lines[2:]
+        return list(zip(ref["rows"], lines)) if len(lines) == len(ref["rows"]) else []
+
+    left, right = table_rows(old), table_rows(new)
+    if not left or not right:
+        return []
+    matcher = SequenceMatcher(None, [_normalized(text) for _, text in left],
+                              [_normalized(text) for _, text in right], autojunk=False)
+    return [{"operation": op, "before": left[i:j], "after": right[k:l]}
+            for op, i, j, k, l in matcher.get_opcodes() if op != "equal"]
+
+
 def _paired(old_run: Path, old: dict, new_run: Path, new: dict) -> dict:
     before, after = _reference(old), _reference(new)
     delta = list(unified_diff(old["content"].splitlines(), new["content"].splitlines(),
@@ -121,6 +144,7 @@ def _paired(old_run: Path, old: dict, new_run: Path, new: dict) -> dict:
               or before["pages"] != after["pages"] or before["locations"] != after["locations"]):
             status = "presentation_candidate"
     return {"status": status, "before": before, "after": after, "diff": delta,
+            "changed_table_rows": _changed_table_rows(before, after) if status == "content_changed" else [],
             "embedding_input_reusable": (bool(new.get("embed_text")) and new["chunk_role"] != "parent"
                                          and old.get("embed_text") == new["embed_text"])}
 
@@ -178,6 +202,10 @@ def write_comparison(report: dict, out: Path) -> Path:
                               f"trang {', '.join(map(str, ref['pages']))} · dòng {', '.join(ref['rows']) or '—'}"])
         if change.get("diff"):
             lines.extend(["", "~"*4 + "diff", *change["diff"], "~"*4])
+        for row in change.get("changed_table_rows", []):
+            old_rows = ", ".join(key for key, _ in row["before"]) or "—"
+            new_rows = ", ".join(key for key, _ in row["after"]) or "—"
+            lines.append(f"- Dòng đổi ({row['operation']}): {old_rows} → {new_rows}")
         lines.append("")
     write_atomic(out / "diff.md", "\n".join(lines).encode("utf-8"))
     return out / "diff.md"

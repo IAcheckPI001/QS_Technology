@@ -236,6 +236,9 @@ class Assembler:
 
     def _assets(self, unit: Unit) -> tuple[list[ChunkAsset], bool]:
         assets, missing = [], False
+        prefix = self.manifest.doc_id
+        if self.manifest.source and self.manifest.doc_version == f"crm-{self.manifest.source.crm_id}":
+            prefix += f"/{self.manifest.doc_version}"
         for e in unit.elements:
             # I-44: khung chữ (T-20 `text_frame`) chỉ lặp lại chữ đã tách vào `content` → không là asset
             if e.normalized_type not in VISUAL or "text_frame" in e.flags:
@@ -248,7 +251,7 @@ class Assembler:
             local = e.image.original_path if e.image is not None else None
             missing = missing or local is None or not (self.run.run_dir / local).is_file()
             assets.append(ChunkAsset(bucket=self.manifest.storage_bucket,
-                                     path=f"{self.manifest.doc_id}/{e.element_id.replace(':', '_')}.png",
+                                     path=f"{prefix}/{e.element_id.replace(':', '_')}.png",
                                      page=e.pdf_page_index, printed_page=_printed_int(e.printed_page.value),
                                      element_id=e.element_id, local_path=local))
         return assets, missing
