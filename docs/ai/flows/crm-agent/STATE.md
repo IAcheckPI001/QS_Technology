@@ -1,6 +1,6 @@
 # Trạng thái luồng crm-agent
 
-Cập nhật: 2026-11-28 (P4 kiểm định danh có nguồn, chế độ log mặc định; LC-14 chờ Toma chốt quy tắc; chưa commit)
+Cập nhật: 2026-12-01 (khung phân tích v2 dùng chung)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md). Tổng hợp ngày 2026-11-20
 (luồng xử lý, quyết định, kết quả kiểm thử): [báo cáo](../../reports/crm_agent_status_2026-11-20.md).
@@ -8,7 +8,7 @@ Cập nhật: 2026-11-28 (P4 kiểm định danh có nguồn, chế độ log m�
 ## Tóm tắt
 
 - **Thử nghiệm.** Mặc định `CRM_REPORT_ENABLED=false`, agent chỉ có `product_docs_ask`; bật thì có thêm
-  `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010).
+  `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010). Khung phân tích của `product_docs_ask` dùng `v2` như [Website](../website-qa/STATE.md).
 - Nhánh triển khai chính `feature/deploy_ai_service` (HEAD `07f7cdc` ngày 2026-11-28, kèm thay đổi chưa commit). Có Đợt 0 và
   Đợt 1 bước 1–3: so sánh 1 lần gọi (E), ép tra nguồn (D), dừng sớm + `final_reason` (C1–C3), `facts` + lịch sử theo lượt (A),
   sửa LC-2 (thử lại LLM), LC-4 (kiểm cột, ép sửa), LC-7 (trần token lượt, chỉ dẫn bước chốt).

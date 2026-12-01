@@ -13,7 +13,18 @@ import hashlib
 from app.modules.chatbot.extraction.registry import INTENT_DESC_VERSION, MAX_SUB_QUERIES, REGISTRY as R
 from app.modules.chatbot.analysis.prompt.registry_render import _render_intents, _render_models, _render_hints, _render_examples
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
+
+_ENTITY_MODEL_RULE_V1 = (
+    '2. Cụm trông như tên model nhưng KHÔNG khớp <models> (ví dụ "Astro 6A", "Astro 10", "F20", "6AHE")'
+    ' -> ghi nguyên văn vào unresolved_mentions; KHÔNG đoán, KHÔNG đưa vào product_models, KHÔNG đổi intent vì có model lạ.'
+)
+_ENTITY_MODEL_RULE_V2 = (
+    '2. Chỉ ghi mã cụ thể hoặc alias xác định được đúng một model vào product_models. '
+    'Ví dụ "Astro 6AHE" -> "6AHE". '
+    'Với tên dòng mơ hồ như "Astro 6A" hoặc tên không có trong danh mục như "F20", '
+    'ghi nguyên văn vào unresolved_mentions. Không tự chọn model và không đổi intent.'
+)
 
 
 def build_analysis_prompt(n_examples: int | None = None, *, version: str | None = None,
@@ -39,7 +50,8 @@ def analysis_prompt_info(n_examples: int | None = None, *, version: str | None =
     }
 
 
-def _frame_v1(n_examples: int | None, intents: str, models: str) -> str:
+def _frame_v1(n_examples: int | None, intents: str, models: str, *,
+              entity_model_rule: str = _ENTITY_MODEL_RULE_V1) -> str:
     return f"""<role>
 Bạn là bộ phân tích truy vấn của chatbot hỗ trợ kỹ thuật CNC (QS Technology).
 Chỉ làm một việc: đọc <query> (cùng <state>, <history> nếu có) và xuất ĐÚNG MỘT đối tượng JSON theo schema.
@@ -67,7 +79,7 @@ Chọn đúng một intent theo mục tiêu thực sự của người dùng, kh
  
 <entity_rules>
 1. product_models: chỉ ghi model có trong <models> (mã canonical hoặc alias), chuẩn hóa về mã canonical, không phân biệt hoa/thường, khoảng trắng, gạch. Không suy diễn model không được nhắc.
-2. Cụm trông như tên model nhưng KHÔNG khớp <models> (ví dụ "Astro 6A", "Astro 10", "F20", "6AHE") -> ghi nguyên văn vào unresolved_mentions; KHÔNG đoán, KHÔNG đưa vào product_models, KHÔNG đổi intent vì có model lạ.
+{entity_model_rule}
 3. control_interface: {_render_hints(R['control_interface'])}. Ghi interface người dùng hỏi hoặc yêu cầu phải có.
 3a. excluded_control_interface: interface model phải KHÔNG hỗ trợ ("không hỗ trợ X", "không có X", "trừ X"). "Không CẦN X", "X không quan trọng" là không ràng buộc gì: không ghi X vào đâu cả. Một interface không được nằm ở cả hai trường.
 3b. interface_match: "any" khi các interface trong control_interface nối bằng "hoặc" ("EtherCAT hoặc Mechatrolink"); còn lại "all".
@@ -110,4 +122,8 @@ Chọn đúng một intent theo mục tiêu thực sự của người dùng, kh
 </examples>"""
 
 
-_FRAMES = {"v1": _frame_v1}
+def _frame_v2(n_examples: int | None, intents: str, models: str) -> str:
+    return _frame_v1(n_examples, intents, models, entity_model_rule=_ENTITY_MODEL_RULE_V2)
+
+
+_FRAMES = {"v1": _frame_v1, "v2": _frame_v2}

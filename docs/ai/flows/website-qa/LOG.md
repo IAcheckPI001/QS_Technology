@@ -8,6 +8,12 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-01 · Khung phân tích v2 nhận 6AHE là mã cụ thể · loại: thay đổi
+
+- Quy tắc model của khung v2 phân biệt alias chỉ đúng một model, tên dòng mơ hồ và tên lạ. Astro 6AHE được nhận là mã cụ thể. Khung v1 giữ nguyên dấu nội dung để đối chiếu.
+- Kiểm chứng: test ghim dấu hai phiên bản và kiểm quy tắc ở bản mặc định.
+- Chưa kiểm / mở tiếp: chưa đo trên LLM thật hoặc triển khai.
+
 ## 2026-11-27 · Đối chiếu trường analysis ↔ cột chunk ↔ `match_doc_chunks_v2`: lọc cứng chỉ còn domain và model, nhánh mã tắt · loại: đánh giá
 - Chỉ đọc code (analysis, registry, retriever, repository, SQL) và phân bố metadata 858 chunk lá active trên Supabase. Không đổi code/DB. [Báo cáo](../../reports/chunk_vs_query_mapping_2026-11-27.md).
 - Phát hiện: (1) chỉ `domain` (từ intent) và `product_models` là lọc cứng, scope +0,003, spec +0,005; (2) tên model lệch giữa catalog và tài liệu kỹ thuật (`6AV`/`6AVE`, `10i`/`10iV`) → lọc ra 0 chunk kỹ thuật; (3) `troubleshoot.error` nhắm scope `maintenance` nhưng chỉ 1 chunk có scope này;

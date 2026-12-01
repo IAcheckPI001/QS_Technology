@@ -1,6 +1,6 @@
 # Trạng thái luồng website-qa
 
-Cập nhật: 2026-11-26 (đối chiếu code, git, Supabase và các báo cáo trong `data/retrieval_eval/`)
+Cập nhật: 2026-12-01 (khung prompt phân tích v2)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
@@ -12,7 +12,7 @@ Cập nhật: 2026-11-26 (đối chiếu code, git, Supabase và các báo cáo 
 - Đang làm **R-1**: tối ưu bước phân tích (intent, mô tả, model LLM) và định tuyến tra cứu. Kế hoạch 4 giai đoạn A–D đã duyệt; A và phần code của B đã xong. OpenAI hết credit nên eval routing hiện có thể dùng tạm `100milionseek.top` với `HMS_API_KEY`; chỉ là provider eval, không dùng production.
 - **Đối tượng xem (D-014, 2026-11-21, đã commit `4602e94` trên `feature/deploy_ai_service`; code khớp: `retrieval/audience.py`, `ExecutionStage`; SQL đã áp trên Supabase, xác nhận 2026-11-25: cột `audience` và `p_audiences` có; 1.203 chunk đều `public`):** website chỉ tra chunk `audience='public'`, kênh CRM cả `internal`; `RetrievalRequest.audiences` do `ExecutionStage` đặt theo kênh, mặc định `public`. Môi trường Supabase khác phải áp `backend/sql/doc_chunks_v2.sql` trước khi deploy. Prompt trả lời có `<answer_format>` (chưa đo). **Giai đoạn B:** event SSE `sources` (nguồn trích dẫn + ảnh, URL ký, bucket private `doc-assets`) sau cờ `CHAT_SOURCES_ENABLED` mặc định tắt; chưa đẩy ảnh nào lên bucket.
 - **Widget (WU-17 đợt 1, commit `fe819ea`, merge `a1de8e9` vào `feature/deploy_ai_service`):** câu trả lời render GFM (bảng) qua `src/components/Markdown.jsx` + `remark-gfm`; `[S#]` là huy hiệu tròn có chú thích "tiêu đề · trang" lấy từ event `sources`; `npm test` 95 đạt, build đạt; đã thấy huy hiệu trong một lượt thật (backend dev, 2026-11-25). Lịch sử tải lại chưa có nguồn/ảnh (WU-17 đợt 2).
-- Production không đổi hành vi trong R-1: mặc định prompt `v1`, mô tả intent `v1`, luật định tuyến `r0`. Handoff là scaffold; số `[S#]` đánh lại mỗi lượt.
+- Production không đổi hành vi trong R-1: mặc định khung phân tích `v2`, mô tả intent `v1`, luật định tuyến `r0`. Handoff là scaffold; số `[S#]` đánh lại mỗi lượt.
 
 ## Độ chín từng phần
 
@@ -20,7 +20,7 @@ Cập nhật: 2026-11-26 (đối chiếu code, git, Supabase và các báo cáo 
 |---|---|---|
 | SecurityStage, Context, Prune | có | [security-stage-pipeline.md](../../security-stage-pipeline.md); cột `chat_history.conversation_state` thêm tay, chưa kiểm live |
 | Vòng làm rõ | có | Sub-query có cụm lạ bị giữ lại, không tra cứu (lỗi D26, xem R-1) |
-| Analysis đa ngôn ngữ | có | Prompt và mô tả intent có phiên bản (`v1`); câu cố định chỉ có `vi`, `en` |
+| Analysis đa ngôn ngữ | có | Khung phân tích `v2` và mô tả intent `v1`; câu cố định chỉ có `vi`, `en` |
 | Luật định tuyến bằng code | có, chỉ eval | `r0` (production) = không luật; `r1`, `r2`, RT-3b chờ đo và duyệt |
 | Retrieve hybrid | có, mức test | Production và eval cùng `DocChunkV2Repository`: FTS sạch, scope cộng điểm 0,003, chunk cha thật, không rerank, không nhánh mã. Chưa kiểm trên Supabase thật sau khi chuyển |
 | Coverage `technical_docs` | nạp từ DB | `main.load_technical_coverage` → `registry.extend_technical_coverage` (chỉ thêm; lỗi DB giữ registry tĩnh). Eval gọi cùng hàm, tính cả draft |
@@ -33,10 +33,10 @@ Kế hoạch đầy đủ (đã duyệt): [p3_r1_routing_plan.md](../../reports/
 
 | Giai đoạn | Trạng thái | Còn lại |
 |---|---|---|
-| Gắn phiên bản prompt | xong | `PROMPT_VERSION = "v1"`, `INTENT_DESC_VERSION = "v1"`; test ghim dấu nội dung |
+| Gắn phiên bản prompt | xong | `PROMPT_VERSION = "v2"`, `INTENT_DESC_VERSION = "v1"`; test ghim dấu nội dung |
 | A. Công cụ đo + bộ câu | công cụ xong; bộ câu nháp | Toma duyệt `routing_intent.yaml` (120 câu), `dual_source.yaml` (19 câu); mốc 3 bộ còn thiếu |
 | B. Luật định tuyến `r1`/`r2` | code + test xong | Đo (cần credit); Toma chọn bản + `target_boost`; chọn RT-3 hay RT-3b |
-| C. Mô tả intent + khung prompt `v2` | chưa bắt đầu | Tổng hợp nội dung nguồn → soạn → Toma duyệt câu chữ → đo |
+| C. Mô tả intent + khung prompt | sửa quy tắc model ở `v2` | Đo hồi quy định tuyến trên LLM thật |
 | D. So model LLM | chưa bắt đầu | Toma chốt 2–3 model ứng viên |
 
 Quyết định đã chốt (Toma 2026-11-14): scope cộng điểm 0,003 thay lọc cứng (R-2, đã là mặc định `MatchV2Options`); mọi thay đổi prompt/mô tả intent/luật định tuyến có phiên bản, bản mới chỉ eval chọn tới khi duyệt; D01 sửa bằng luật RT-1 (tìm cả catalog lẫn tài liệu kỹ thuật), không nới nhãn; K09 chấp nhận cả hai intent tra catalog; không làm fallback theo ngưỡng điểm (điểm chunk sai 0,53–0,65 chồng lên chunk đúng).

@@ -23,7 +23,7 @@ from app.modules.chatbot.extraction.registry import (
     INTENT_DESC_VERSION, REGISTRY, RegistryError, intent_descriptions,
 )
 
-FRAME_SHA = {"v1": "9b0f93a482f1"}
+FRAME_SHA = {"v1": "9b0f93a482f1", "v2": "d3bc882e244a"}
 INTENT_DESC_SHA = {"v1": "3520bd6b00ae"}
 
 
@@ -54,6 +54,15 @@ def test_default_prompt_uses_production_versions():
     assert info == {"prompt_version": PROMPT_VERSION, "intent_desc_version": INTENT_DESC_VERSION, "n_examples": 4,
                     "sha256": _sha(build_analysis_prompt(4))}
     assert QueryAnalyzer(provider=None, n_examples=4).prompt_info == info
+
+
+def test_current_analysis_frame_distinguishes_known_model_and_ambiguous_family():
+    assert PROMPT_VERSION == "v2"
+    assert "6AHE" in REGISTRY["product_models"]
+    entity_rules = build_analysis_prompt(4).split("<entity_rules>", 1)[1].split("</entity_rules>", 1)[0]
+    assert '"Astro 6AHE" -> "6AHE"' in entity_rules
+    assert 'tên dòng mơ hồ như "Astro 6A"' in entity_rules
+    assert '"F20", "6AHE"' not in entity_rules
 
 
 def test_intent_desc_variant_overrides_only_listed_intents(monkeypatch):

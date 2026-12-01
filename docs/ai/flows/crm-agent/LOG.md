@@ -8,6 +8,10 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-01 · Tool tài liệu dùng khung phân tích v2 · loại: thay đổi
+
+- Khung dùng chung với [Website](../website-qa/LOG.md). Test backend kiểm phiên bản mặc định. Chưa kiểm trên môi trường CRM đang chạy.
+
 ## 2026-11-28 · P4: kiểm nguồn gốc và loại định danh trong filter `crm_query`, chế độ `log` mặc định; `enforce` chặn đúng 2/2 lỗi định danh đo được (P4) · loại: thay đổi, kiểm chứng
 
 - Vấn đề: bịa UUID khách (1.3), username tự suy từ họ tên (1.5), id phiếu dùng làm id khách (3.3) cho kết quả rỗng rồi bị diễn giải thành "không có dữ liệu".

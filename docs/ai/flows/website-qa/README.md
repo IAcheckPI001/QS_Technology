@@ -73,7 +73,7 @@ widget → widget-backend → POST /chat/website
 - Prompt phân tích có hai phiên bản riêng: `PROMPT_VERSION` (khung: các khối quy tắc + ví dụ mẫu,
   `analysis/prompt/prompt_builder.py`) và `INTENT_DESC_VERSION` (mô tả intent, `extraction/registry.py`). Không sửa
   nội dung tại chỗ: thêm bản mới và tăng phiên bản (`test_analysis_prompt_version` ghim dấu nội dung từng bản).
-  Production dùng bản mặc định; bản khác chỉ `evals/run_retrieval_eval.py --prompt-version / --intent-desc-version`
+  Mặc định dùng khung `v2` để phân biệt tên dòng mơ hồ với mã cụ thể như `6AHE`; bản khác do `evals/run_retrieval_eval.py --prompt-version / --intent-desc-version`
   chọn, báo cáo eval ghi phiên bản + sha256 của prompt đã gửi.
 - Luật định tuyến bằng code (áp sau khi LLM chọn intent, `validate_registry.resolve_sub_query`) có phiên bản:
   `registry.ROUTING_VERSION` (production, hiện `r0` = không luật) và `ROUTING_RULES`. Luật mới thêm vào một phiên bản
