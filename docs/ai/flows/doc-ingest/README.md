@@ -70,7 +70,7 @@ PDF
                                                                            doc_chunks_v2.jsonl, chunk_quality.json,
                                                                            chunk_review.json, report/chunks.html
  ─ ─ ─ ─ ─ ─ ─ ─  ngoài doc_ingest (app/modules/chunking_loader)  ─ ─ ─ ─ ─ ─ ─ ─
-      load_ingest_run: kiểm (model theo registry) → embed lá → ghi doc_chunks_v2 trong một transaction (D-009)
+      load_ingest_run: chuẩn hóa tag catalog cũ 10i → 10iV, kiểm theo registry → embed lá → ghi trong một transaction (D-009)
  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─  chưa có (xem STATE.md)  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
       đánh giá tra cứu trên DB thật → trích fact → gán unit + duyệt
 ```

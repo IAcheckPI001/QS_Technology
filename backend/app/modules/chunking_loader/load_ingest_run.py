@@ -2,6 +2,7 @@
 
 Đầu vào do adapter `doc_ingest/export/doc_chunks_v2.py` sinh (không import `doc_ingest`: ranh giới import của tool
 offline). Loader:
+- chuẩn hóa tag `10i` cũ thành `10iV` khi đọc catalogue;
 - kiểm dòng trước khi ghi: cột bắt buộc, vai trò, `parent_key` trỏ tới chunk cha trong bộ, khóa không trùng, một
   tài liệu + một phiên bản mỗi file, **model ⊆ registry** của dịch vụ chat (bảng không check danh sách model);
 - embed `embed_text` **trước** (chunk lá; chunk cha chỉ khi `--embed-parents`, dùng khi đo biến thể "tìm cả cha");
@@ -49,7 +50,15 @@ Embedder = Callable[[list[str]], Awaitable[list[list[float]]]]
 
 
 def read_rows(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for row in rows:
+        if row.get("domain") != "product_catalog":
+            continue
+        for field in ("product_models", "applies_to_models"):
+            models = row.get(field)
+            if isinstance(models, list) and "10i" in models:
+                row[field] = list(dict.fromkeys("10iV" if model == "10i" else model for model in models))
+    return rows
 
 
 def registry_models() -> list[str]:

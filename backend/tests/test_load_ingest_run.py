@@ -145,3 +145,41 @@ def test_main_dry_run_does_not_touch_db(tmp_path: Path, capsys) -> None:
     bad = tmp_path / "bad.jsonl"
     bad.write_text(json.dumps(_row("d:B0", 0, "child")) + "\n", encoding="utf-8")
     assert L.main(["--dry-run", "--rows", str(bad)]) == 1
+
+
+def test_catalog_export_with_legacy_model_can_be_reloaded(tmp_path: Path, monkeypatch) -> None:
+    path = tmp_path / "catalog.jsonl"
+    legacy = _row(
+        "d:C0000", 0, "standalone", domain="product_catalog", scopes=[],
+        product_models=["F54", "10i", "10iV"], applies_to_models=["10i"],
+        content="Astro 10i", embed_text="Astro 10i", content_hash="original_hash",
+    )
+    original = json.dumps(legacy) + "\n"
+    path.write_text(original, encoding="utf-8")
+    expected = dict(legacy, product_models=["F54", "10iV"], applies_to_models=["10iV"])
+    assert L.read_rows(path) == [expected]
+    assert L.validate_rows([expected], ["F54", "10iV"]) == []
+    assert L.main(["--dry-run", "--rows", str(path)]) == 0
+
+    calls = []
+
+    async def apply(rows, embed_parents):
+        calls.append((rows, embed_parents))
+
+    monkeypatch.setattr(L, "run_apply", apply)
+    assert L.main(["--apply", "--rows", str(path)]) == 0
+    assert calls == [([expected], False)]
+    assert path.read_text(encoding="utf-8") == original
+
+
+def test_legacy_catalog_alias_does_not_normalize_technical_docs_or_unknown_models(tmp_path: Path) -> None:
+    path = tmp_path / "export.jsonl"
+    technical = _row("d:B0000", 0, "standalone", product_models=["10i"])
+    path.write_text(json.dumps(technical) + "\n", encoding="utf-8")
+    assert L.read_rows(path) == [technical]
+
+    catalog = dict(technical, domain="product_catalog", scopes=[], product_models=["10i", "10iH"])
+    path.write_text(json.dumps(catalog) + "\n", encoding="utf-8")
+    rows = L.read_rows(path)
+    assert rows[0]["product_models"] == ["10iV", "10iH"]
+    assert L.validate_rows(rows, ["10iV"]) == ["d:B0000: model ngoài registry ['10iH']"]

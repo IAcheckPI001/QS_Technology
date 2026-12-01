@@ -6,6 +6,12 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 
 Các mục tới 2026-11-09: [LOG-archive-2026-11-09.md](LOG-archive-2026-11-09.md).
 
+## 2026-12-01 · Loader đọc lại export catalogue dùng tag 10i · loại: thay đổi
+
+- Loader đổi tag 10i sang 10iV trong hai cột model của catalogue trước validation. Nội dung, văn bản embedding và mã băm vẫn theo file nguồn.
+- Kiểm chứng: test CLI dry-run và apply mô phỏng, kiểm giữ file nguồn và từ chối mã lạ.
+- Chưa kiểm / mở tiếp: chưa nạp lên cơ sở dữ liệu.
+
 ## 2026-11-27 · Metadata chunk so với tham số tìm kiếm: scope `maintenance`, tên model, `codes` chưa được dùng · loại: đánh giá
 - Ảnh hưởng tới doc-ingest từ đối chiếu của website-qa ([báo cáo](../../reports/chunk_vs_query_mapping_2026-11-27.md), [mục đầy đủ](../website-qa/LOG.md)): chỉ 1 chunk có scope `maintenance`; `product_models` tài liệu kỹ thuật (`6AVE`, `10iV`) khác catalog (`6AV`, `10i`); `applies_to_models` rỗng ở mọi chunk; `codes` có ở 457/786 chunk nhưng chat chưa dùng.
 - Chưa làm: gán scope `maintenance` qua `scope_rules`, chuẩn hoá tên model khi nạp — chờ Toma quyết cùng đề xuất phía website-qa.

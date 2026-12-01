@@ -1,12 +1,12 @@
 # Trạng thái luồng doc-ingest
 
-Cập nhật: 2026-11-26 (đối chiếu git và Supabase thật, chỉ đọc)
+Cập nhật: 2026-12-01 (nạp lại catalogue xuất cũ)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
 ## Tóm tắt
 
-- Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19.
+- Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19. Loader nhận lại JSONL catalogue có tag `10i` và lưu theo mã `10iV`.
 - **Git:** T-15b (`a0ce51a`), lớp vá ô T-21 (`c3b1177`, 13 vá `verified`), T-20b (`aba3a6d`) đã có trên `origin/feature/deploy_ai_service`. **Staged, chưa commit:** S0 trang lai + T-22 (vá tiêu đề OCR hỏng, 3 vá `proposed`), bỏ asset ảnh lồng trong ô bảng, catalog phương án C (35 lát theo model) và `--no-slices`.
 - **DB (Supabase thật, 2026-11-26):** `doc_chunks_v2` 1.057 dòng, 983 active, **0 approved**. 911 chunk CRM `draft` của 10 tài liệu (Installation F54/F86 `crm-1.4-a`, 6AVE/F10T `crm-1.2-a`; Operation F10T `crm-1.2-a`, F86/F54/6AVE `crm-1.6-a`, 6AH/10iV `crm-1.6-b`) + 72 chunk catalog `curated-b2` (active); 37 + 37 catalog inactive (A `curated-a`, B `curated-b3`, dùng đo). 808/983 dòng active có `review_blockers`. Ảnh của run mới chưa `publish-assets`. Sao lưu (ngoài repo): `E:\backups\QS_Technology\doc_chunks_v2_all_2026-11-25.jsonl`.
 - **Verdict (model duyệt, chưa người xác nhận):** run đã nạp 911 chunk = 596 `ok`, 307 `fix`, 8 `pending`; run `crm-1.7-a` (S0 trang lai + T-22, chưa nạp) 925 = 623 / 291 / 8.
