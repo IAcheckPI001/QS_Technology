@@ -11,7 +11,7 @@ from app.modules.doc_ingest.curated.build import DOC_ID, build_chunks, review_te
 from app.modules.doc_ingest.curated.schema import load_matrix, load_products
 from app.modules.doc_ingest.export.doc_chunks_v2 import ApprovalContext, export_rows, review_status
 
-MODELS = {"F54", "F86", "F10T", "10S", "6AH", "6AV", "10i"}
+MODELS = {"F54", "F86", "F10T", "10S", "6AH", "6AV", "10iV"}
 
 
 @pytest.fixture(scope="module")
@@ -75,7 +75,7 @@ def test_decisions_replace_printed_values_and_are_traced(products, matrix):
 def test_selection_table_keeps_printed_columns(products, matrix):
     chunks = build_chunks(products, matrix, "2026-11-14").chunks
     general = [c for c in chunks if c.chunk_type == "table" and c.section_path[-1] == "General"]
-    assert [c.product_models for c in general] == [["F54", "F86", "F10T", "10S"], ["6AV", "6AH", "10i"]]
+    assert [c.product_models for c in general] == [["F54", "F86", "F10T", "10S"], ["6AV", "6AH", "10iV"]]
     assert "| Specification | F54 | F86 | F10T | ASTRO-10S |" in general[0].content
     assert "| Specification | ASTRO 6AV/H | ASTRO 10i |" in general[1].content
     assert "6AV: 220 x 460 x 42 (mm); 6AH: 325 x 285 x 42 (mm)" in general[1].content
@@ -156,7 +156,7 @@ def test_summary_chunk_keeps_only_unique_lines_and_pages(products, matrix):
     assert "- Max 4 axis" not in f54.content and "- Open loop control" not in f54.content
     assert "MODEL: F54" in f54.content and "- Servo drive" in f54.content
     assert f54.page_start == f54.page_end == 19 and "source_pages:4,19" in f54.flags
-    ten_i = next(c for c in chunks if c.section_path[-1] == "Trọn bộ hệ thống và tùy chọn" and c.product_models == ["10i"])
+    ten_i = next(c for c in chunks if c.section_path[-1] == "Trọn bộ hệ thống và tùy chọn" and c.product_models == ["10iV"])
     assert "- High speed RTCP (Option)" in ten_i.content and "- Premium anodized aluminum keys" in ten_i.content
 
 

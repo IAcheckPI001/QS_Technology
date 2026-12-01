@@ -115,30 +115,47 @@ REGISTRY: dict[str, Any] = {
     # ----------------------------------------------------------------- entities
     # Mã canonical = `product_name` của CRM (danh mục đầy đủ), để báo cáo CRM và tra cứu
     # tài liệu dùng chung một mã. Model chưa có alias chính thức dùng chính mã làm tên.
-    # 10S, 10i (2026-11-14): model trong catalog QS (ASTRO 10S, ASTRO 10i). Tên chuẩn model đang được CRM chuẩn hóa →
-    # tạm dùng mã "10S", "10i"; "Astro 10i" là alias của 10i (không còn mơ hồ với 10iV/10iVE). Xem lại khi CRM chốt tên.
+    # Astro 10i là tên dòng; tra cứu theo phiên bản 10iV. Giữ các mã biến thể để
+    # nhận diện khi được gọi đích danh trong câu hỏi hoặc tài liệu.
     "product_models": [
-        "F54", "F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S", "10i",
+        "F54", "F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S",
     ],
     # So khớp bỏ qua hoa/thường, khoảng trắng, "_" và "-": "Astro 6AH" cũng nhận mã cũ ASTRO_6AH.
     "aliases": {
+        "QS F54": "F54",
+        "F10T (Touch)": "F10T",
+        "F10T (Cảm ứng)": "F10T",
         "Astro 6AH": "6AH",
+        "Astro-6A (H)": "6AH",
+        "Astro 6AHE": "6AHE",
+        "Astro 6AHE (EtherCAT)": "6AHE",
         "Astro 6AV": "6AV",
+        "Astro-6A (V)": "6AV",
+        "Astro 6AVE": "6AVE",
+        "Astro 6AVE (EtherCAT)": "6AVE",
         "Astro 10S": "10S",
-        "Astro 10i": "10i",
+        "Astro 10i": "10iV",
+        "Astro 10iV": "10iV",
+        "QS Astro 10i": "10iV",
+        "QS Astro 10iV": "10iV",
+        "10i": "10iV",
+        "Astro 10iVE": "10iVE",
+        "QS Astro 10iVE": "10iVE",
     },
     "ambiguous_aliases": {
-        "Astro 10": ["10iV", "10iVE", "10i", "10S"],
-        "Astro 6A": ["6AH", "6AHE", "6AV", "6AVE"],
-        "6A": ["6AH", "6AHE", "6AV", "6AVE"],
-        "Astro": ["6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S", "10i"],
+        "Astro 10": ["10iV", "10S"],
+        "Astro 6A": ["6AV", "6AH", "6AVE", "6AHE"],
+        "6A": ["6AV", "6AH", "6AVE", "6AHE"],
+        "Astro": ["6AH", "6AHE", "6AV", "6AVE", "10iV", "10S"],
     },
     # Tên hiển thị khi hỏi lại/nút bấm; model không có ở đây hiển thị bằng mã.
     "display_names": {
         "6AH": "Astro 6AH",
+        "6AHE": "Astro 6AHE (EtherCAT)",
         "6AV": "Astro 6AV",
+        "6AVE": "Astro 6AVE (EtherCAT)",
         "10S": "Astro 10S",
-        "10i": "Astro 10i",
+        "10iV": "Astro 10iV",
     },
     "control_interface": {
         "pulse_train": "Pulse Train/xung",
@@ -164,8 +181,9 @@ REGISTRY: dict[str, Any] = {
     # Phần cứng HỖ TRỢ gì (khác coverage: có TÀI LIỆU gì). Closed world: mọi model
     # đều có một dòng; interface không liệt kê nghĩa là không hỗ trợ. Dùng để tìm
     # model theo tiêu chí bằng code thay vì đọc văn bản RAG.
-    # TẠM: F86E/6AHE/6AVE lấy theo model gốc, 10iV/10iVE theo dòng 10i cũ; chưa có dữ
-    # liệu chính thức (xem docs/ai/current-state.md).
+    # Khả năng cấp dòng theo catalog. QS xác nhận cấu hình EtherCAT của 6AHE/6AVE
+    # trên VMC-300/QSM-215; danh sách cấp dòng không xác nhận cấu hình của từng máy.
+    # F86E và 10iVE vẫn lấy theo dòng tương ứng, chờ đối chiếu cấu hình cụ thể.
     "capabilities": {
         "control_interface": {
             "F54": ["pulse_train"],
@@ -180,7 +198,6 @@ REGISTRY: dict[str, Any] = {
             "10iVE": ["pulse_train", "ethercat", "mechatrolink"],
             # Theo bảng chọn catalog QS trang 6–7 (doc_ingest/curated/selection_matrix.yaml).
             "10S": ["pulse_train", "ethercat"],
-            "10i": ["pulse_train", "ethercat", "mechatrolink"],
         },
     },
 
@@ -189,9 +206,8 @@ REGISTRY: dict[str, Any] = {
     # list[model]     : model có dữ liệu
     # dict[model, ifs]: [C7] model có dữ liệu, chỉ cho các control_interface liệt kê
     "coverage": {
-        # Theo doc_chunks sau backend/sql/migrate_product_models_crm.sql (ASTRO_10I -> 10iV); 10S, 10i: catalog QS
-        # biên soạn (doc_ingest/curated, doc_chunks_v2). Giữ 10iV theo Toma 2026-11-14.
-        "product_catalog": ["F54", "F86", "F10T", "6AH", "6AV", "10iV", "10S", "10i"],
+        # Catalog đã nạp có thể còn tag 10i; repository tra cả tag cũ khi tìm 10iV.
+        "product_catalog": ["F54", "F86", "F10T", "6AH", "6AV", "10iV", "10S"],
         "technical_docs": {"F86": ["pulse_train", "ethercat"]},
         "company_info": None,
     },

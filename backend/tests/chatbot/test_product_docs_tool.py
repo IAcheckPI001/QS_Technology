@@ -91,7 +91,8 @@ def test_ambiguous_model_needs_clarification_with_codes_and_names():
     assert output.sources == []
     assert output.clarification.reason == "ambiguous_product_model"
     assert [(c.code, c.name) for c in output.clarification.candidates] == [
-        ("6AH", "Astro 6AH"), ("6AHE", "6AHE"), ("6AV", "Astro 6AV"), ("6AVE", "6AVE"),
+        ("6AV", "Astro 6AV"), ("6AH", "Astro 6AH"),
+        ("6AVE", "Astro 6AVE (EtherCAT)"), ("6AHE", "Astro 6AHE (EtherCAT)"),
     ]
 
 

@@ -91,6 +91,14 @@ def test_matcher_rejects_ambiguous_or_new_questions():
     assert match_confirmation("cho mình hỏi giá bộ này bao nhiêu", _pending()) is None
 
 
+def test_matcher_accepts_astro_alias_and_fourth_family_variant():
+    pending = _pending(candidates=("6AV", "6AH", "6AVE", "6AHE"), mentions=("Astro 6A",))
+    assert match_confirmation("Astro-6A (V)", pending) == "6AV"
+    assert match_confirmation("số 4", pending) == "6AHE"
+    assert match_confirmation("Astro 6AHE (EtherCAT)", pending) == "6AHE"
+    assert match_confirmation("F10T (Cảm ứng)", pending) == "F10T"
+
+
 def test_matcher_returns_unknown_model_like_mention():
     assert match_confirmation("A10", _pending()) == "A10"
 

@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import ValidationError
 
+from app.modules.chatbot.extraction.validate_registry import resolve_models
 from app.modules.chatbot.repositories.history_repository import HistoryRepository
 from app.modules.chatbot.schemas.system import (
     Conversation,
@@ -118,15 +119,21 @@ def load_conversation_state(raw: object) -> tuple[ConversationState, list[str]]:
         data["pending"] = {key: value for key, value in pending.items() if key in pending_fields}
 
     try:
-        return ConversationState.model_validate(data), dropped
+        state = ConversationState.model_validate(data)
     except ValidationError:
-        pass
-
-    state = ConversationState()
-    for key, value in data.items():
-        try:
-            setattr(state, key, value)
-        except ValidationError:
-            dropped.append(key)
+        state = ConversationState()
+        for key, value in data.items():
+            try:
+                setattr(state, key, value)
+            except ValidationError:
+                dropped.append(key)
+    # Giữ thứ tự cũ → mới, kể cả khi mã lưu trước đây (10i) và mã hiện tại
+    # (10iV) cùng trỏ tới một model. Pending giữ thứ tự lựa chọn đã gửi cho khách.
+    models = [(resolve_models([model])[0] or [model])[0] for model in state.last_models]
+    state.last_models = list(dict.fromkeys(reversed(models)))[::-1]
+    if state.active_model:
+        canonical, _, _ = resolve_models([state.active_model])
+        if canonical:
+            state.active_model = canonical[0]
     return state, dropped
 

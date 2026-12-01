@@ -70,6 +70,10 @@ widget → widget-backend → POST /chat/website
   ngữ trả lời = `analysis.language` → ngôn ngữ phiên → locale client → `vi`.
 - Model trong câu hỏi phải có trong câu, lịch sử hoặc `last_models` (`guard_extracted_models`);
   không âm thầm đổi model.
+- `Astro 10i`, `QS Astro 10i`, `10i` và `Astro 10iV` chuẩn hóa về `10iV`; retriever catalog nhận thêm tag
+  `10i` của các chunk đã nạp. `Astro 6A`/`6A` có bốn lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`.
+  `Astro-6A (V)` và `Astro-6A (H)` lần lượt khớp bản dọc và ngang. Hậu tố E chỉ cấu hình EtherCAT
+  đã xác nhận theo model. Bộ quét ưu tiên tên đầy đủ, ví dụ `Astro 10i VE` khớp riêng `10iVE`.
 - Prompt phân tích có hai phiên bản riêng: `PROMPT_VERSION` (khung: các khối quy tắc + ví dụ mẫu,
   `analysis/prompt/prompt_builder.py`) và `INTENT_DESC_VERSION` (mô tả intent, `extraction/registry.py`). Không sửa
   nội dung tại chỗ: thêm bản mới và tăng phiên bản (`test_analysis_prompt_version` ghim dấu nội dung từng bản).

@@ -12,6 +12,15 @@ Các mục tới 2026-11-09: [LOG-archive-2026-11-09.md](LOG-archive-2026-11-09.
 - Kiểm chứng: test CLI dry-run và apply mô phỏng, kiểm giữ file nguồn và từ chối mã lạ.
 - Chưa kiểm / mở tiếp: chưa nạp lên cơ sở dữ liệu.
 
+## 2026-12-01 · Snapshot từ vựng nhận alias theo danh mục chat · loại: thay đổi
+
+- `profiles/registry_snapshot.json` đồng bộ alias với [website-qa](../website-qa/LOG.md). Test đồng bộ trong bộ backend và 454 test doc-ingest đạt. Chưa xuất hoặc nạp lại tài liệu theo alias mới.
+
+## 2026-11-30 · Build catalog gắn tag 10iV cho Astro 10i · loại: thay đổi
+
+- `profiles/registry_snapshot.json`, `curated/products/10i.yaml` và `curated/selection_matrix.yaml` dùng mã mới; chữ in Astro 10i được giữ trong nội dung. [Website-qa](../website-qa/LOG.md) tương thích tag cũ khi tra catalog.
+- Kiểm chứng: `pytest tests\doc_ingest` 454 đạt. Chưa nạp lại catalog.
+
 ## 2026-11-27 · Metadata chunk so với tham số tìm kiếm: scope `maintenance`, tên model, `codes` chưa được dùng · loại: đánh giá
 - Ảnh hưởng tới doc-ingest từ đối chiếu của website-qa ([báo cáo](../../reports/chunk_vs_query_mapping_2026-11-27.md), [mục đầy đủ](../website-qa/LOG.md)): chỉ 1 chunk có scope `maintenance`; `product_models` tài liệu kỹ thuật (`6AVE`, `10iV`) khác catalog (`6AV`, `10i`); `applies_to_models` rỗng ở mọi chunk; `codes` có ở 457/786 chunk nhưng chat chưa dùng.
 - Chưa làm: gán scope `maintenance` qua `scope_rules`, chuẩn hoá tên model khi nạp — chờ Toma quyết cùng đề xuất phía website-qa.

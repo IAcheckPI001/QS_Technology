@@ -27,11 +27,11 @@ from tests.chatbot.test_clarification import StoringHistoryRepository
 
 SESSION_ID = UUID("00000000-0000-0000-0000-0000000000c2")
 QUESTION = "Model nào hỗ trợ EtherCAT? Hướng dẫn lắp đặt model đó."
-SELECTION = ("Có 11 model hỗ trợ EtherCAT: F86, F86E, F10T, Astro 6AH, 6AHE, Astro 6AV, 6AVE, "
-             "10iV, 10iVE, Astro 10S và Astro 10i. Anh/chị muốn xem hướng dẫn lắp đặt model nào?")
-ETHERCAT = ["F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S", "10i"]
+SELECTION = ("Có 10 model hỗ trợ EtherCAT: F86, F86E, F10T, Astro 6AH, 6AHE, Astro 6AV, 6AVE, "
+             "Astro 10iV, 10iVE và Astro 10S. Anh/chị muốn xem hướng dẫn lắp đặt model nào?")
+ETHERCAT = ["F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S"]
 # Model EtherCAT có catalog (coverage.product_catalog); các model còn lại chưa có tài liệu.
-WITH_CATALOG = ["F10T", "6AH", "6AV", "10iV", "10S", "10i"]
+WITH_CATALOG = ["F10T", "6AH", "6AV", "10iV", "10S"]
 
 
 def _send(service, text):
@@ -159,7 +159,7 @@ def test_three_matches_are_looked_up_automatically_in_same_turn(monkeypatch):
 
 
 def test_agent_skipping_selection_is_blocked_by_backend():
-    # Agent bỏ qua ask_selection và tự tra cả 11 model trong cùng lượt.
+    # Agent bỏ qua ask_selection và tự tra cả 10 model trong cùng lượt.
     lookups = [ask(f"c{i}", f"Hướng dẫn lắp đặt {code}") for i, code in enumerate(ETHERCAT, start=2)]
     service, provider, chunks, repository = _service([
         calls(ask("c1", "Các model hỗ trợ EtherCAT")),

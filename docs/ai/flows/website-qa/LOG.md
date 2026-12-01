@@ -14,6 +14,21 @@ tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 - Kiểm chứng: test ghim dấu hai phiên bản và kiểm quy tắc ở bản mặc định.
 - Chưa kiểm / mở tiếp: chưa đo trên LLM thật hoặc triển khai.
 
+## 2026-12-01 · Alias thương mại khớp đúng model và biến thể Astro · loại: thay đổi
+
+- Danh mục nhận `QS Astro 10i`, `QS F54`, `Astro-6A (V/H)` và `F10T (Touch/Cảm ứng)`. Astro 10i tra theo `10iV`. Astro 6A hỏi chọn `6AV`, `6AH`, `6AVE` hoặc `6AHE`; hai mã E hiển thị rõ EtherCAT.
+- Bộ so khớp dùng một lượt quét, ưu tiên alias dài cùng vị trí. `Astro 10i VE` khớp riêng `10iVE`. Mã này vẫn nhận khi gọi đích danh; lựa chọn tên dòng chung chỉ có các model đã xác nhận. `10iH` chưa thêm. Từ EtherCAT trong câu hỏi không tự đổi mã model.
+- Kiểm chứng: `pytest tests` 1408 đạt, 14 bỏ qua; `pytest tests/doc_ingest` 454 đạt; `npm test` 130 đạt và build đạt. Lint còn 1198 lỗi và 6 cảnh báo có sẵn.
+- Chưa kiểm / mở tiếp: chưa chạy lượt Website/CRM với LLM thật hoặc triển khai lên server.
+
+## 2026-11-30 · Astro 10i tra theo mã 10iV, Astro 6A làm rõ hai phiên bản · loại: thay đổi
+
+- Astro 10i từng được trích thành `10i` nên một số câu như G108/G118 vào `no_docs` trước khi tìm tài liệu kỹ thuật. Registry chuẩn hóa Astro 10i, Astro 10iV và `10i` về `10iV`; `Astro 6A`/`6A` đưa ra Astro 6AV (Vertical) và Astro 6AH (Horizontal). Mã biến thể có sẵn vẫn được nhận diện khi ghi đích danh.
+- `extraction/registry.py`, `analysis/prompt/registry_render.py` cập nhật từ vựng của phân tích; `context_loader.py` chuẩn hóa model của các phiên cũ khi đọc; `doc_chunk_v2_repository.py` thêm tag cũ `10i` vào bộ lọc chỉ ở domain catalog.
+- Kiểm chứng: `pytest tests` đạt 1393, bỏ qua 14; hồi quy kiểm định tuyến kỹ thuật `10iV`, bộ lọc catalog cũ và hai lựa chọn làm rõ của tool CRM. `npm test` đạt 130, build và `check_ai_docs.py` đạt. Lint còn 1198 lỗi và 6 cảnh báo sẵn có.
+- Ảnh hưởng: enum model của schema trích xuất LLM đổi theo registry; HTTP, SSE và schema DB giữ nguyên.
+- Chưa kiểm / mở tiếp: chưa triển khai backend hoặc chạy lại G108/G118 bằng LLM thật; lỗi OCR I-55 của tài liệu 10iV còn mở.
+
 ## 2026-11-27 · Đối chiếu trường analysis ↔ cột chunk ↔ `match_doc_chunks_v2`: lọc cứng chỉ còn domain và model, nhánh mã tắt · loại: đánh giá
 - Chỉ đọc code (analysis, registry, retriever, repository, SQL) và phân bố metadata 858 chunk lá active trên Supabase. Không đổi code/DB. [Báo cáo](../../reports/chunk_vs_query_mapping_2026-11-27.md).
 - Phát hiện: (1) chỉ `domain` (từ intent) và `product_models` là lọc cứng, scope +0,003, spec +0,005; (2) tên model lệch giữa catalog và tài liệu kỹ thuật (`6AV`/`6AVE`, `10i`/`10iV`) → lọc ra 0 chunk kỹ thuật; (3) `troubleshoot.error` nhắm scope `maintenance` nhưng chỉ 1 chunk có scope này;

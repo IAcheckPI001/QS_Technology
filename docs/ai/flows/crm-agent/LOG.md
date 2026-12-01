@@ -12,6 +12,14 @@ Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.m
 
 - Khung dùng chung với [Website](../website-qa/LOG.md). Test backend kiểm phiên bản mặc định. Chưa kiểm trên môi trường CRM đang chạy.
 
+## 2026-12-01 · Tool tài liệu nhận alias thương mại và bốn bản Astro 6A · loại: thay đổi
+
+- `product_docs_ask` dùng bộ nhận diện chung với [website-qa](../website-qa/LOG.md). Hồi quy kiểm kết quả làm rõ có đủ bốn mã và tên hiển thị của hai bản EtherCAT. Chưa kiểm trên CRM đang chạy.
+
+## 2026-11-30 · Tra cứu tài liệu CRM dùng tên Astro đã chuẩn hóa · loại: thay đổi
+
+- `product_docs_ask` dùng danh mục của [website-qa](../website-qa/LOG.md); danh sách theo giao tiếp gộp mục trùng `10i`/`10iV`. Kiểm chứng bằng test tool trả đúng hai lựa chọn Astro 6A và hồi quy danh mục theo giao tiếp. Chưa kiểm trên CRM đang chạy.
+
 ## 2026-11-30 · Responses API và phép đo Luna low/medium · loại: thay đổi, kiểm chứng
 
 - Vấn đề Luna qua Chat Completions cần `none` để gọi tool. Cần đo `low` và `medium` qua Responses trên cùng bộ câu, prompt và giới hạn.

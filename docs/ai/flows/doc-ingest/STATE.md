@@ -6,7 +6,8 @@ Cập nhật: 2026-12-01 (nạp lại catalogue xuất cũ)
 
 ## Tóm tắt
 
-- Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19. Loader nhận lại JSONL catalogue có tag `10i` và lưu theo mã `10iV`.
+- Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19.
+- Snapshot từ vựng đồng bộ alias mới từ danh mục chat. Build catalog mới gắn tag `10iV` cho Astro 10i và giữ tên trong nội dung chunk. Chat vẫn tra được tag `10i` trên catalog đã nạp. Loader nhận lại JSONL catalogue có tag `10i` và lưu theo mã `10iV`.
 - **Git:** T-15b (`a0ce51a`), lớp vá ô T-21 (`c3b1177`, 13 vá `verified`), T-20b (`aba3a6d`) đã có trên `origin/feature/deploy_ai_service`. **Staged, chưa commit:** S0 trang lai + T-22 (vá tiêu đề OCR hỏng, 3 vá `proposed`), bỏ asset ảnh lồng trong ô bảng, catalog phương án C (35 lát theo model) và `--no-slices`.
 - **DB (Supabase thật, 2026-11-26):** `doc_chunks_v2` 1.057 dòng, 983 active, **0 approved**. 911 chunk CRM `draft` của 10 tài liệu (Installation F54/F86 `crm-1.4-a`, 6AVE/F10T `crm-1.2-a`; Operation F10T `crm-1.2-a`, F86/F54/6AVE `crm-1.6-a`, 6AH/10iV `crm-1.6-b`) + 72 chunk catalog `curated-b2` (active); 37 + 37 catalog inactive (A `curated-a`, B `curated-b3`, dùng đo). 808/983 dòng active có `review_blockers`. Ảnh của run mới chưa `publish-assets`. Sao lưu (ngoài repo): `E:\backups\QS_Technology\doc_chunks_v2_all_2026-11-25.jsonl`.
 - **Verdict (model duyệt, chưa người xác nhận):** run đã nạp 911 chunk = 596 `ok`, 307 `fix`, 8 `pending`; run `crm-1.7-a` (S0 trang lai + T-22, chưa nạp) 925 = 623 / 291 / 8.
@@ -67,7 +68,7 @@ Quy ước: số trong báo cáo ghi theo ngày đo; muốn dùng số hiện t�
 ## Kết quả kiểm gần nhất
 
 - 2026-11-26, Supabase thật (chỉ đọc): số ở Tóm tắt; `chat_traces` từ lúc nạp lại 14 lượt website (9 có tra cứu, chỉ trúng catalog, F54 Installation/Operation), CRM 0 lượt; trace không ghi id chunk.
-- Test (2026-11-25, sau sửa asset lồng và catalog): `pytest tests\doc_ingest` 454 passed (venv ingest).
+- Test (2026-11-30, sau chuẩn hóa tag catalog Astro 10i): `pytest tests\doc_ingest` 454 đạt (venv ingest).
 - Catalog (20 câu, core r@1 / web2 r@1): A 0,60 / 0,65; B 0,35 / 0,70; C0 0,25 / 0,25; C1 0,60 / 0,80 (LOG 2026-11-25).
 
 ## Bước tiếp theo

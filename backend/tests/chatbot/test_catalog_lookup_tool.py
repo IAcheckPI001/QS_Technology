@@ -20,7 +20,7 @@ from tests.chatbot.agent_fakes import (
     sub_query,
 )
 
-ETHERCAT = ["F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S", "10i"]
+ETHERCAT = ["F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S"]
 
 
 @pytest.fixture
@@ -331,7 +331,7 @@ def test_ambiguous_alias_in_cited_source_is_not_evidence():
 @pytest.mark.usefixtures("three_ethercat_only")
 @pytest.mark.parametrize(("conditions", "allowed"), [
     ({"ci": ["ethercat"], "excluded": ["mechatrolink"]}, True),   # 3 model: lookup_each
-    ({"ci": ["ethercat"]}, False),                   # 11 model: ask_selection, hỏi nhân viên trước
+    ({"ci": ["ethercat"]}, False),                   # 10 model: ask_selection, hỏi nhân viên trước
 ])
 def test_discovered_models_are_evidence_only_when_lookup_is_allowed(conditions, allowed):
     provider = ScriptedToolProvider(analysis_outputs=[

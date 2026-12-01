@@ -11,14 +11,28 @@
     "6AVE",
     "10iV",
     "10iVE",
-    "10S",
-    "10i"
+    "10S"
   ],
   "aliases": {
+    "QS F54": "F54",
+    "F10T (Touch)": "F10T",
+    "F10T (Cảm ứng)": "F10T",
     "Astro 6AH": "6AH",
+    "Astro-6A (H)": "6AH",
+    "Astro 6AHE": "6AHE",
+    "Astro 6AHE (EtherCAT)": "6AHE",
     "Astro 6AV": "6AV",
+    "Astro-6A (V)": "6AV",
+    "Astro 6AVE": "6AVE",
+    "Astro 6AVE (EtherCAT)": "6AVE",
     "Astro 10S": "10S",
-    "Astro 10i": "10i"
+    "Astro 10i": "10iV",
+    "Astro 10iV": "10iV",
+    "QS Astro 10i": "10iV",
+    "QS Astro 10iV": "10iV",
+    "10i": "10iV",
+    "Astro 10iVE": "10iVE",
+    "QS Astro 10iVE": "10iVE"
   },
   "control_interface": {
     "pulse_train": "Pulse Train/xung",

@@ -144,6 +144,9 @@ class DocChunkV2Repository(SessionFactoryMixin):
         o = self.options
         if o.scope_mode not in ("filter", "boost"):
             raise ValueError(f"scope_mode lạ: {o.scope_mode}")
+        # Các phiên bản catalog đã nạp còn lưu tag 10i theo tiêu đề in của dòng Astro 10i.
+        if domain == "product_catalog" and models and "10iV" in models and "10i" not in models:
+            models = [*models, "10i"]
         params: dict[str, Any] = {
             "embedding": _vector_literal(embedding),
             # Chỉ nhánh FTS dùng query_text; embedding đã tính trên câu gốc.

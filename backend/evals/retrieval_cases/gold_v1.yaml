@@ -215,7 +215,7 @@ cases:
   split: dev
   domain: technical_docs
   models:
-  - 10i
+  - 10iV
   tags:
   - van_hanh
   - quy_trinh
@@ -249,7 +249,7 @@ cases:
   split: test
   domain: technical_docs
   models:
-  - 10i
+  - 10iV
   tags:
   - van_hanh
   - loi
@@ -456,7 +456,7 @@ cases:
   split: test
   domain: technical_docs
   models:
-  - 10i
+  - 10iV
   tags:
   - thong_so
   - toa_do
@@ -480,7 +480,7 @@ cases:
   split: dev
   domain: technical_docs
   models:
-  - 10i
+  - 10iV
   tags:
   - cau_hinh
   - home

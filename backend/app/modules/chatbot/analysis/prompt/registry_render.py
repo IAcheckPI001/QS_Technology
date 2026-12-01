@@ -16,6 +16,17 @@ def _render_models() -> str:
     for m in R["product_models"]:
         extra = f" (alias: {', '.join(aliases[m])})" if m in aliases else ""
         lines.append(f"- {m}{extra}")
+    lines.append(
+        "Mã canonical và alias khớp danh mục ở trên phải được chuẩn hóa về mã tương ứng. "
+        "Tên dòng mơ hồ dưới đây ghi nguyên tên vào unresolved_mentions để hỏi lại."
+    )
+    for alias, candidates in R["ambiguous_aliases"].items():
+        lines.append(f"- {alias}: {', '.join(candidates)}")
+    lines.append(
+        "Astro 6A: V là Vertical (bố trí dọc), H là Horizontal (bố trí ngang). "
+        "6AVE và 6AHE là mã đã biết của cấu hình EtherCAT. "
+        "Giữ nguyên mã khách nêu; từ EtherCAT trong câu hỏi chỉ mô tả giao tiếp, không tự thêm hậu tố E."
+    )
     return "\n".join(lines)
  
  

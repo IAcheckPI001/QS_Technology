@@ -12,7 +12,8 @@ from app.modules.chatbot.schemas.system import PendingClarification
 
 MAX_CONFIRM_WORDS = 4
 
-_PUNCT = re.compile(r"[.,!;:…\"'()]+")
+_PUNCT = re.compile(r"[.,!;:…\"']+")
+_PARENS = str.maketrans("()", "  ")
 _MODEL_LIKE = re.compile(r"^[a-z]+[\s\-_]?\d+[a-z]*$")
 _CONFIRM_TOKENS = frozenset({
     "đúng", "rồi", "vâng", "dạ", "phải", "ok", "oke", "okay", "ừ", "ừm",
@@ -27,6 +28,7 @@ _ORDINALS = {
     "cái thứ nhất": 0,
     "2": 1, "số 2": 1, "hai": 1, "thứ hai": 1, "cái thứ hai": 1, "cái sau": 1,
     "3": 2, "số 3": 2, "ba": 2, "thứ ba": 2, "cái thứ ba": 2,
+    "4": 3, "số 4": 3, "bốn": 3, "thứ tư": 3, "cái thứ tư": 3,
 }
 
 
@@ -34,7 +36,11 @@ def match_confirmation(reply: str, pending: PendingClarification) -> str | None:
     """Return the confirmed model (canonical, or the typed mention) or None."""
     if "?" in reply:
         return None
-    text = " ".join(_PUNCT.sub(" ", reply.lower()).split())
+    cleaned = _PUNCT.sub(" ", reply.lower())
+    exact_alias = _ALIAS.get(_norm(cleaned))
+    if exact_alias:
+        return exact_alias
+    text = " ".join(cleaned.translate(_PARENS).split())
     if not text:
         return None
 

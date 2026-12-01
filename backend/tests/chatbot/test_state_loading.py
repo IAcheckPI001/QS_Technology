@@ -17,6 +17,16 @@ def test_valid_state_is_loaded_unchanged():
     assert state.pending.focus == "F20"
 
 
+def test_legacy_astro_10i_state_uses_canonical_model():
+    state, dropped = load_conversation_state({
+        "last_models": ["10iV", "F86", "10i"], "active_model": "10i",
+    })
+
+    assert dropped == []
+    assert state.last_models == ["F86", "10iV"]
+    assert state.active_model == "10iV"
+
+
 def test_unknown_fields_are_dropped_and_the_rest_kept():
     state, dropped = load_conversation_state({
         "mode": "awaiting_agent", "language": "vi", "removed_field": 1,

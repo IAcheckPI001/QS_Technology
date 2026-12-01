@@ -131,7 +131,7 @@ cases:
     source: real
     split: dev
     domain: product_catalog
-    models: ["10i"]
+    models: ["10iV"]
     tags: ["khach_hang", "nhieu_y", "tu_van_truoc_ban", "da_ngon_ngu", "can_gan_nhan_chunk"]
     expected_intent: ["lookup.product_info", "lookup.product_catalog", "handoff.human"]
     expected_route: retrieve

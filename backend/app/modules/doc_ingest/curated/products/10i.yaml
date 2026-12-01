@@ -1,8 +1,7 @@
 # Dữ liệu biên soạn: QS ASTRO 10i (bộ điều khiển). Quy ước: xem F54.yaml; page_value: xem F86.yaml.
-# Model mới trong registry (mã `10i`; tạm dùng "Astro 10i" làm tên hiển thị và alias tới khi CRM chuẩn hóa tên — Toma
-# 2026-11-14). Không gán cho 10iV/10iVE.
+# Mã tra cứu là 10iV. Giữ tên dòng như in trong nội dung trích dẫn.
 schema_version: 1
-model: 10i
+model: 10iV
 display_name: QS ASTRO 10i
 family: controller
 domain: product_catalog

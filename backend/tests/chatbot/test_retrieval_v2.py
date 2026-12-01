@@ -99,6 +99,20 @@ def test_default_options_are_production_behaviour() -> None:
     assert session.calls[1][1]["query_text"] == "Cách đấu F54"
 
 
+def test_v2_repository_accepts_legacy_10i_tag_in_catalog_only() -> None:
+    session = _Session([])
+    repo = DocChunkV2Repository(session_factory=lambda: session)
+    models = ["10iV"]
+    for domain in ("product_catalog", "technical_docs"):
+        asyncio.run(repo.match(
+            embedding=[0.1], query_text="Astro 10i có bao nhiêu trục", domain=domain, scopes=[],
+            models=models, control_interface=[], spec_attributes=[], vector_k=20, fts_k=20,
+            rrf_k=60, spec_boost=0.005,
+        ))
+    assert session.calls[0][1]["models"] == ["10iV", "10i"]
+    assert session.calls[1][1]["models"] == models == ["10iV"]
+
+
 def test_clean_fts_query() -> None:
     from app.modules.chatbot.retrieval.fts_query import clean_fts_query
 

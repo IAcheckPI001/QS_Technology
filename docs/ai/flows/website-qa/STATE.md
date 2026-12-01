@@ -6,7 +6,7 @@ Cập nhật: 2026-12-01 (khung prompt phân tích v2)
 
 ## Tóm tắt
 
-- Chạy trọn luồng: security → context → làm rõ → analysis → retrieve → stream câu trả lời.
+- Chạy trọn luồng: security → context → làm rõ → analysis → retrieve → stream câu trả lời. Astro 10i mặc định tra `10iV`. Astro 6A có bốn lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`. Bộ nhận diện hỗ trợ tên có ngoặc và ưu tiên mã có hậu tố được nêu rõ.
 - **Chat đã chuyển hẳn sang `doc_chunks_v2`** (D-009 bước 6, 2026-11-19; đã nằm trong `feature/deploy_ai_service`, nhánh triển khai chính, HEAD `846b5fe` trùng `origin`): `main.py` dựng `DocChunkV2Repository(MatchV2Options(approved_only=RETRIEVAL_APPROVED_ONLY))` cho cả luồng website lẫn tool `product_docs_ask`; `DocChunkRepository` đã xoá, bảng cũ `doc_chunks` chỉ giữ để đối chiếu. Coverage `technical_docs` nạp từ DB lúc khởi động.
 - **Cảnh báo:** mọi chunk v2 đang `draft` (2026-11-26: 983 active = 911 chunk CRM của 10 tài liệu + 72 catalog; 0 approved; chunk "đạt" chưa bảo đảm tìm được, xem doc-ingest I-61). `RETRIEVAL_APPROVED_ONLY` mặc định `true` → chat **không tìm thấy tài liệu nào** cho tới khi chunk được duyệt `approved`. Dev/staging đặt `RETRIEVAL_APPROVED_ONLY=false`.
 - Đang làm **R-1**: tối ưu bước phân tích (intent, mô tả, model LLM) và định tuyến tra cứu. Kế hoạch 4 giai đoạn A–D đã duyệt; A và phần code của B đã xong. OpenAI hết credit nên eval routing hiện có thể dùng tạm `100milionseek.top` với `HMS_API_KEY`; chỉ là provider eval, không dùng production.
@@ -59,11 +59,11 @@ Kết quả đo (prompt `v1`, luật `r0`, gpt-4.1-mini, 3 lần mỗi câu; th�
 | R-1a/b/c | (a) Hai nguồn định nghĩa intent lệch nhau: `desc` (registry) và `<intent_rules>` (quy tắc 4 đòi "CÁC BƯỚC") → sửa ở giai đoạn C. (b) Chọn RT-3 (danh sách `non_model_terms`, nháp: 08_RLTR, RBT-01) hay RT-3b (cụm lạ không có model gần giống; thăm dò ủng hộ) — chờ Toma. (c) "Đúng cả ba" vẫn tính sai khi intent lệch nhãn dù tìm đúng nguồn → sau RT-1 quyết định theo "domain đúng" + `ngu_canh` |
 | R-2, R-4 | Scope cộng điểm đã áp (khi intent chắc chắn đúng thì lọc cứng vẫn nhỉnh hơn, câu S8). `fts_clean` đã bật ở repository v2, vẫn đo song song `no_fts_clean` |
 | R-3 | Đã xử lý phần `technical_docs` (2026-11-19): coverage nạp từ `doc_chunks_v2` lúc khởi động theo `approved_only`. Còn viết cứng: `product_catalog`, interface lấy từ `capabilities` (tạm cho vài model); model mới nạp chỉ có hiệu lực sau khi khởi động lại dịch vụ |
-| C-1, C-2 | Registry thêm `10S`, `10i` (tên tạm, chờ CRM). Catalog 7 bộ điều khiển đã nạp (37 chunk, draft, chưa gắn hình); câu tiếng Việt vs nhãn tiếng Anh xếp thấp (K09 hạng 3, K10, K19) → `--vi-keywords` **chờ Toma**. Còn thiếu servo, board (trang 22), phụ kiện (trang 23), thông tin công ty (D39 chờ dữ liệu board) |
+| C-1, C-2 | Registry giữ `10S`, chuẩn hóa Astro 10i về `10iV`. Catalog 7 bộ điều khiển đã nạp; câu tiếng Việt vs nhãn tiếng Anh xếp thấp (K09 hạng 3, K10, K19) → `--vi-keywords` **chờ Toma**. Còn thiếu servo, board (trang 22), phụ kiện (trang 23), thông tin công ty (D39 chờ dữ liệu board) |
 | E-05, L-2, L-4, D-008 | Thuộc bảng cũ `doc_chunks`; chat không còn dùng bảng này từ 2026-11-19. `match_doc_chunks_v2` đã sửa lọc model rỗng (E-05) và chỉ tìm trên chunk con/độc lập (D-008) |
 | A-1 | Chưa có quy trình đưa chunk v2 sang `approved` → với cấu hình production mặc định, chat không có tài liệu. Việc của luồng doc-ingest (cổng 2b/2c, verdict) |
 | H1, H6, T-1 | Handoff không tạo ticket; `[S#]` không lưu qua lượt; trace production chưa ghi phiên bản prompt/luật định tuyến (mới có log và `warnings`) |
-| — | Mã model dính chữ tiếng Việt ("F86có") không được nhận; capabilities của F86E, 6AHE, 6AVE, 10iV, 10iVE là tạm |
+| — | Mã model dính chữ tiếng Việt ("F86có") không được nhận; chưa đối chiếu mọi cấu hình ở bảng capabilities, nhất là F86E và 10iVE |
 
 ## Kết quả kiểm gần nhất
 

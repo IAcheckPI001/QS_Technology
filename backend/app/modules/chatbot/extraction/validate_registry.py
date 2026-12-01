@@ -148,24 +148,18 @@ def _covered_models(targets: list[dict]) -> list[str]:
     return [m for m in R["product_models"] if m in covered]
 
 
-def _model_keys(model: str) -> set[str]:
-    return {_norm(model)} | {_norm(a) for a, m in R["aliases"].items() if m == model}
-
-
 def _key_pattern(key: str) -> str:
-    # Cho phép khoảng trắng/"_"/"-" giữa các ký tự như _norm, nhưng mã phải đứng riêng:
+    # Cho phép khoảng trắng cùng dòng, "_" và "-" giữa các ký tự, nhưng mã phải đứng riêng:
     # "6AH" không khớp trong "6AHE", "F86" không khớp trong "F86E".
-    return r"(?<![^\W_])" + r"[\s_\-]*".join(map(re.escape, key)) + r"(?![^\W_])"
+    separator = r"(?:[^\S\r\n]|[_-])*"
+    return r"(?<![^\W_])" + separator.join(map(re.escape, key)) + r"(?![^\W_])"
 
 
-_MODEL_PATTERNS = {
-    m: re.compile("|".join(_key_pattern(k) for k in sorted(_model_keys(m))), re.IGNORECASE)
-    for m in R["product_models"]
-}
-
-
-def _mentions(model: str, text: str) -> bool:
-    return _MODEL_PATTERNS[model].search(text) is not None
+# Mỗi cụm chỉ tính một lần. Ưu tiên mã/alias dài ở cùng vị trí
+# để "Astro 10i VE" chỉ nhận 10iVE và không nhận thêm tên dòng "Astro 10i".
+_MODEL_PATTERN = re.compile(
+    "|".join(_key_pattern(key) for key in sorted(_ALIAS, key=len, reverse=True))
+)
 
 
 def models_in_text(text: str) -> list[str]:
@@ -174,7 +168,8 @@ def models_in_text(text: str) -> list[str]:
     Cùng cách so khớp với guard_extracted_models. Alias mơ hồ ("Astro 6A") không
     được tính vì không chỉ ra một model cụ thể.
     """
-    return [m for m in R["product_models"] if _mentions(m, text)]
+    mentioned = {_ALIAS[_norm(match.group())] for match in _MODEL_PATTERN.finditer(text.lower())}
+    return [model for model in R["product_models"] if model in mentioned]
 
 
 def models_with_interfaces(
@@ -208,11 +203,12 @@ def guard_extracted_models(raw_sub_queries: list[dict], evidence_text: str) -> l
     gần giống. Chỉ giữ model có mã hoặc alias xuất hiện trong câu hỏi, lịch sử
     hay last_models; model bị loại được ghi vào `dropped_models`.
     """
+    evidence_models = set(models_in_text(evidence_text))
     guarded: list[dict] = []
     for sq in raw_sub_queries:
         kept, dropped = [], []
         for model in sq.get("product_models") or []:
-            ok = model not in R["product_models"] or _mentions(model, evidence_text)
+            ok = model not in R["product_models"] or model in evidence_models
             (kept if ok else dropped).append(model)
         guarded.append({**sq, "product_models": kept, "dropped_models": dropped} if dropped else sq)
     return guarded
@@ -555,4 +551,3 @@ def plan_turn(subs: list[dict]) -> dict:
 #   clarification = None khi không cần; model_filter None thay cho [];
 #   route "direct" tách thành "chitchat" / "out_of_scope".
 #   Downstream cần đọc plan_turn() thay vì tự duyệt list sub_query.
- 

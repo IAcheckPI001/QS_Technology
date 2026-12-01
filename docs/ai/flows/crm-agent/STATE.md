@@ -6,8 +6,8 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 
 ## Tóm tắt
 
-- **Thử nghiệm.** Mặc định `CRM_REPORT_ENABLED=false`, agent chỉ có `product_docs_ask`; bật thì có thêm
-  `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010). Khung phân tích của `product_docs_ask` dùng `v2` như [Website](../website-qa/STATE.md).
+- **Thử nghiệm.** Mặc định `CRM_REPORT_ENABLED=false`, agent chỉ có `product_docs_ask`; bật thì có thêm `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010).
+- `product_docs_ask` dùng danh mục chung với [website-qa](../website-qa/STATE.md). Astro 10i → `10iV`. Astro 6A có các lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`, nhận diện cả tên có ngoặc như `Astro-6A (V)`. Khung phân tích của `product_docs_ask` dùng `v2` như [Website](../website-qa/STATE.md).
 - Nhánh triển khai chính `feature/deploy_ai_service` (HEAD `07f7cdc` ngày 2026-11-28, kèm thay đổi chưa commit). Có Đợt 0 và
   Đợt 1 bước 1–3: so sánh 1 lần gọi (E), ép tra nguồn (D), dừng sớm + `final_reason` (C1–C3), `facts` + lịch sử theo lượt (A),
   sửa LC-2 (thử lại LLM), LC-4 (kiểm cột, ép sửa), LC-7 (trần token lượt, chỉ dẫn bước chốt).

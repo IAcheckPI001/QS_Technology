@@ -41,7 +41,7 @@ cases:
   - id: R005
     question: "Astro 10i có look-ahead bao nhiêu block?"
     domain: product_catalog
-    models: ["10i"]
+    models: ["10iV"]
     tags: ["cap:thong_so~tham_so", "nhan_vien"]
     expected_intent: ["lookup.product_info"]
     split: dev
@@ -265,7 +265,7 @@ cases:
   - id: R033
     question: "Astro 10i có bao nhiêu ngõ vào ra I/O tích hợp?"
     domain: product_catalog
-    models: ["10i"]
+    models: ["10iV"]
     tags: ["cap:cong_co_san~cong_dau_noi", "khach_hang"]
     expected_intent: ["lookup.product_info"]
     split: dev
@@ -862,7 +862,7 @@ cases:
   - id: R105
     question: "so sanh astro 10S va astro 10i"
     domain: product_catalog
-    models: ["10S", "10i"]
+    models: ["10S", "10iV"]
     tags: ["cap:danh_muc~so_sanh", "khach_hang", "khong_dau"]
     expected_intent: ["compare.product_models"]
     split: test

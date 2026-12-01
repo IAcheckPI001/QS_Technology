@@ -84,7 +84,7 @@ cases:
   question: Look-ahead của Astro 10i bao nhiêu dòng?
   domain: product_catalog
   models:
-  - 10i
+  - 10iV
   tags:
   - nhan_vien
   - thong_so
@@ -557,7 +557,7 @@ cases:
   question: Điện áp nguồn cấp cho Astro 10i là bao nhiêu?
   domain: product_catalog
   models:
-  - 10i
+  - 10iV
   tags:
   - khach_hang
   - nguon
@@ -722,7 +722,7 @@ cases:
   question: Astro 10i có những điểm gì nổi bật về bàn phím, núm xoay?
   domain: product_catalog
   models:
-  - 10i
+  - 10iV
   tags:
   - khach_hang
   - tinh_nang
