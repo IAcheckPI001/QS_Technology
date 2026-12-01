@@ -537,7 +537,7 @@ export const S = {
     emptyChatCompact: (flow) => `Gửi một câu hỏi thử để chạy luồng ${flow}. Tiến trình hiện ở tab Sơ đồ.`,
     samples: {
       website: ['F86 điều khiển được tối đa bao nhiêu trục?', 'Hướng dẫn cài đặt F54 lần đầu'],
-      crm: ['Thống kê khách theo nhân viên kinh doanh tháng này', 'Có bao nhiêu báo giá đang chờ duyệt?'],
+      crm: ['Thống kê khách theo nhân viên sales tháng này', 'Tháng này có bao nhiêu khách hàng mới?'],
     },
     inputLabel: 'Câu hỏi thử',
     placeholder: 'Nhập câu hỏi thử…',

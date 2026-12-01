@@ -771,7 +771,7 @@ def _squash(value: Any) -> Any:
 
 
 def _assistant_message(turn: AssistantTurn) -> dict[str, Any]:
-    return {
+    message = {
         "role": "assistant",
         "content": turn.content,
         "tool_calls": [
@@ -783,6 +783,9 @@ def _assistant_message(turn: AssistantTurn) -> dict[str, Any]:
             for call in turn.tool_calls
         ],
     }
+    if turn.continuation is not None:
+        message["provider_continuation"] = turn.continuation
+    return message
 
 
 def _elapsed_ms(started_at: float) -> int:

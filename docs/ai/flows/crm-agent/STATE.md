@@ -2,8 +2,7 @@
 
 Cập nhật: 2026-12-01 (khung phân tích v2 dùng chung)
 
-Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md). Tổng hợp ngày 2026-11-20
-(luồng xử lý, quyết định, kết quả kiểm thử): [báo cáo](../../reports/crm_agent_status_2026-11-20.md).
+Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 
 ## Tóm tắt
 
@@ -33,6 +32,7 @@ Cập nhật: 2026-12-01 (khung phân tích v2 dùng chung)
 | `crm_schema`, `crm_query` (kiểm cột theo schema sống) | có; kiểm thật | Eval 78/81 cũ (2026-11-12), chưa eval lại |
 | `facts` của phiên (L2) + lịch sử theo lượt (L1), gói A | có; kiểm thật | UUID qua lượt và "khách thứ N" đúng; thiếu nhãn khi không chọn cột tên (LC-8) |
 | Usage, chi phí, cached tokens | có; kiểm thật | `usage.source=trace` |
+| Responses API + A/B Luna `low`/`medium` | có code và test mô phỏng; chờ chạy CRM dev | `AGENT_OPENAI_API=responses` để bật; mặc định `chat_completions`. Xem [lệnh đo](README.md#test-và-eval) |
 | Giám sát query (trace, audit `CRM_QUERY_AUDIT_LOG`) | có, test bằng fake | Chưa xem log server thật |
 | Kiểm lượt CRM: `scripts/audit_crm_turns.py` | tầng 1 chạy thật (50 lượt, 18 cần người xem); tầng 2 có code + test fake, chưa chạy (cần file `CRM_QUERY_AUDIT_FILE` sau khi restart backend + token) | Tầng 3 (đúng câu hỏi) chưa có |
 | Kiểm nguồn gốc giá trị (B), fan-out `split_by` (C4) | chưa có | Theo kế hoạch Đợt 1 |
@@ -68,13 +68,13 @@ Cập nhật: 2026-12-01 (khung phân tích v2 dùng chung)
   13/4/6 (độ lệch lớn); ~25k token vào/lượt, ~0,005 USD/lượt; 0/94 lượt kích hoạt `repair_at=plateau`.
 - 2026-11-28 danh mục và role (~210 lượt): hồi quy 23 câu V0 và V1 đều 14 đúng/2 một phần/7 sai, token +33%, `budget` 7/23 so với 0/23; chi tiết ở báo cáo trên.
   Phát lại ca 2.6→2.7 và hồi quy LC-13 chưa chạy.
-- `pytest tests`: 1343 passed, 14 skipped, 7 failed có sẵn (6 ở tests/chatbot: psycopg/ProactorEventLoop; 1 ở tests/documents).
+- 2026-11-30 `pytest tests` với cấu hình cờ tính năng của bộ test: 1388 đạt, 14 bỏ qua. Adapter Responses kiểm qua SDK với HTTP mô phỏng; chưa đo Luna trên CRM dev.
 
 ## Bước tiếp theo
 
 1. Toma loại tệp audit `true` (PII, gốc repo) khỏi stage, duyệt danh sách role nội bộ và quy tắc nhân viên (đếm = tra tên), quyết hướng LC-11 (danh mục rút gọn hay tìm bảng phía server) và trần token riêng;
    chốt LC-14 (khách nội bộ có tính vào "bán" không, cách trả đồng hạng khi vượt trần output) rồi agent làm `crm_model_sales`; thêm ca P4 còn thiếu (khách thứ N, đổi nhân viên giữa phiên, UUID người dùng gõ) trước khi bật `enforce`.
 2. Toma quyết LC-8 và LC-6; agent làm LC-8; kiểm SCH-2 bằng câu "nhân viên X đã xử lý bao nhiêu tin chờ".
-3. Toma chạy `run_crm_agent_eval.py` (G1) và `run_retrieval_eval.py`.
+3. Chạy A/B Luna `low`/`medium` trên CRM dev để đo tỷ lệ đạt, p95 và chi phí mỗi ca đạt. Chạy lại `run_crm_agent_eval.py` (G1) và `run_retrieval_eval.py`.
 4. Hỏi CRM: `support_cases.document_id` trỏ bảng nào; khi `product_item_recall_requests` có dữ liệu thì kiểm 4 cột còn lại.
 5. Sau đó: gói B, C4; CMP-1, CMP-2 rồi chốt D-014. Gửi CRM: `timezone`, mô tả `is_current`, dump schema mới (21 bảng lệch).

@@ -12,6 +12,14 @@ Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.m
 
 - Khung dùng chung với [Website](../website-qa/LOG.md). Test backend kiểm phiên bản mặc định. Chưa kiểm trên môi trường CRM đang chạy.
 
+## 2026-11-30 · Responses API và phép đo Luna low/medium · loại: thay đổi, kiểm chứng
+
+- Vấn đề Luna qua Chat Completions cần `none` để gọi tool. Cần đo `low` và `medium` qua Responses trên cùng bộ câu, prompt và giới hạn.
+- `core/config.py`, `main.py` và `providers/openai.py` thêm `AGENT_OPENAI_API=responses` cho vòng lặp CRM, mặc định `chat_completions`. Runner chuyển tiếp item của lần gọi tool trong bộ nhớ để provider ghép qua `call_id` với `store=false`.
+- `evals/compare_agent_models.py` nhận `--efforts low medium`, báo tỷ lệ đạt, số bước, p50/p95, token suy luận và chi phí ước tính trên mỗi ca đạt. `core/pricing.py` thêm giá Standard của Luna.
+- Test mô phỏng trong `test_openai_responses.py` kiểm `low`, `medium`, phát lại item đã mã hóa, ghép kết quả tool và bỏ qua tool call chưa hoàn tất. `pytest tests` đạt 1388, bỏ qua 14, với cấu hình cờ tính năng của bộ test. `check_ai_docs.py` đạt.
+- HTTP/SSE và schema database giữ nguyên. Trace có thêm `reasoning_tokens` nếu OpenAI trả số đo. Còn mở phép đo A/B trên CRM dev trước khi chọn mức suy luận cho triển khai.
+
 ## 2026-11-28 · P4: kiểm nguồn gốc và loại định danh trong filter `crm_query`, chế độ `log` mặc định; `enforce` chặn đúng 2/2 lỗi định danh đo được (P4) · loại: thay đổi, kiểm chứng
 
 - Vấn đề: bịa UUID khách (1.3), username tự suy từ họ tên (1.5), id phiếu dùng làm id khách (3.3) cho kết quả rỗng rồi bị diễn giải thành "không có dữ liệu".

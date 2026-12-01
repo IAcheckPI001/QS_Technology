@@ -34,7 +34,8 @@ def _provider(model: str, effort: str | None = None) -> tuple[OpenAIProvider, _F
 
 @pytest.mark.parametrize(("model", "reasoning"), [
     ("gpt-4o-mini", False), ("gpt-4.1", False), ("gpt-4.1-mini", False),
-    ("gpt-5-mini", True), ("gpt-5.4-mini", True), ("o3", True), ("o4-mini", True), ("omni-x", False),
+    ("gpt-5-mini", True), ("gpt-5.4-mini", True), ("gpt-6-luna", True),
+    ("o3", True), ("o4-mini", True), ("omni-x", False),
 ])
 def test_reasoning_model_detection(model, reasoning):
     assert is_reasoning_model(model) is reasoning
@@ -67,11 +68,23 @@ def test_agent_model_settings(monkeypatch):
     monkeypatch.setenv("OPENAI_MODEL", "gpt-4o-mini")
     monkeypatch.setenv("AGENT_MODEL", " gpt-5-mini ")
     monkeypatch.setenv("AGENT_REASONING_EFFORT", "low")
+    monkeypatch.setenv("AGENT_OPENAI_API", "chat_completions")
     settings = Settings()
     assert settings.effective_agent_model == "gpt-5-mini"
     assert settings.agent_max_completion_tokens == 1200
+    assert settings.agent_openai_api == "chat_completions"
+    monkeypatch.setenv("AGENT_OPENAI_API", "responses")
+    assert Settings().agent_openai_api == "responses"
     monkeypatch.setenv("AGENT_MODEL", "")
     assert Settings().effective_agent_model == "gpt-4o-mini"
     monkeypatch.setenv("AGENT_REASONING_EFFORT", "extreme")
     with pytest.raises(ValueError):
         Settings()
+
+
+def test_luna_chat_completions_tools_use_no_reasoning():
+    provider, completions = _provider("gpt-6-luna")
+    asyncio.run(provider.chat_complete_tools([{"role": "user", "content": "x"}], []))
+    assert completions.calls[0]["reasoning_effort"] == "none"
+    with pytest.raises(ValueError, match="AGENT_OPENAI_API=responses"):
+        _provider("gpt-6-luna", "medium")

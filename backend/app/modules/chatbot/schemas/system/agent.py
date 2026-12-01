@@ -1,6 +1,6 @@
 """Hợp đồng của luồng agent: capability provider, tool-call protocol và trace từng bước."""
 
-from typing import Literal, TypeVar
+from typing import Any, Literal, TypeVar
 
 from pydantic import Field
 
@@ -43,6 +43,7 @@ class TokenUsage(SystemModel):
     input_tokens: NonNegInt = 0
     output_tokens: NonNegInt = 0
     cached_input_tokens: NonNegInt | None = None   # phần input OpenAI lấy từ prompt cache
+    reasoning_tokens: NonNegInt | None = None     # đã nằm trong output_tokens
 
 
 class AssistantTurn(SystemModel):
@@ -52,6 +53,8 @@ class AssistantTurn(SystemModel):
     tool_calls: list[ToolCallRequest] = Field(default_factory=list)
     finish_reason: str | None = None
     usage: TokenUsage = Field(default_factory=TokenUsage)
+    # Chỉ truyền lại cho provider trong vòng lặp của lượt, không serialize vào history hoặc trace.
+    continuation: list[dict[str, Any]] | None = Field(default=None, exclude=True, repr=False)
 
 
 class AgentStep(SystemModel):

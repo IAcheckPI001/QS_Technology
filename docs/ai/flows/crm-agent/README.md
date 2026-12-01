@@ -116,7 +116,7 @@ Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô
 | `CRM_QUERY_AUDIT_LOG` | `false` | Audit `crm_query` có giá trị filter và body gửi CRM (có thể là PII) vào logger `app.crm_query.audit` và file JSONL `CRM_QUERY_AUDIT_FILE` (mặc định `data/crm_audit/query_audit.jsonl` từ gốc repo, rỗng = chỉ console; `data/` chưa trong `.gitignore`); chỉ bật có thời hạn |
 | `CRM_API_TIMEOUT_S`, `CRM_REPORT_TIMEZONE`; `AGENT_MAX_STEPS`, `AGENT_MAX_TOOL_CALLS` | 10, `Asia/Ho_Chi_Minh`; 6, 8 | |
 | `AGENT_TURN_INPUT_BUDGET` | 40000 | Trần token vào cộng dồn của các bước LLM trong vòng lặp; vượt thì dừng, `final_reason=budget`. 0 = tắt. 15k cũ quá thấp: lượt CRM 3 bước ~20k (LC-7) |
-| `AGENT_MODEL`, `AGENT_REASONING_EFFORT`, `AGENT_MAX_COMPLETION_TOKENS` | rỗng (= `OPENAI_MODEL`), rỗng, 1200 | Model riêng cho vòng lặp agent; model suy luận (`gpt-5…`, `o3…`) gửi `max_completion_tokens` và không gửi `temperature` |
+| `AGENT_OPENAI_API`, `AGENT_MODEL`, `AGENT_REASONING_EFFORT`, `AGENT_MAX_COMPLETION_TOKENS` | `chat_completions`, rỗng (= `OPENAI_MODEL`), rỗng, 1200 | Cấu hình riêng cho vòng lặp agent. Chat Completions của Luna chỉ hỗ trợ `none` khi gọi tool. Để thử trên CRM dev, đặt `responses`, `gpt-6-luna`, `low`, `4000`. Responses gửi `store=false`; provider nối reasoning đã mã hóa và output của tool theo `call_id` trong mỗi lượt. Trần đầu ra bao gồm token suy luận |
 | `AGENT_TURN_TIMEOUT_S`, `AGENT_LLM_TIMEOUT_S`, `AGENT_TOOL_TIMEOUT_S`, `AGENT_FINAL_RESERVE_S` | 60, 20, 20, 10 | Mọi timeout lấy từ deadline chung |
 | `AGENT_TOOL_OUTPUT_TOKENS`, `AGENT_PARALLEL_TOOLS`, `AGENT_MAX_CONCURRENT_RUNS` | 3000, 3, 8 | |
 | `AGENT_HISTORY_TURNS`, `CONTEXT_HISTORY_TURNS` | 3, 10 | Lượt (hỏi + đáp) agent đưa vào prompt; lượt ContextLoader đọc từ DB (chung website). `AGENT_HISTORY_MESSAGES` đã bỏ khỏi config (2026-11-27; `.env` cũ còn biến này vẫn chạy) |
@@ -131,12 +131,12 @@ Từ thư mục `backend`:
 
 Test riêng của luồng: `test_agent_*`, `test_crm_*` (gồm `test_crm_query_tool.py`, `test_crm_render.py`),
 `test_report_dates.py`, `test_tool_*`, `test_product_docs_tool.py`, `test_catalog_lookup_tool.py`;
-fake ở `agent_fakes.py`, `crm_fakes.py`. Eval tay (cần `$env:CRM_EVAL_ACCESS_TOKEN`):
+fake ở `agent_fakes.py`, `crm_fakes.py`. Eval tay trên CRM dev (cần `$env:CRM_EVAL_ACCESS_TOKEN`):
 
 ```powershell
 .\venv\Scripts\python.exe evals\run_crm_agent_eval.py [case_id ...]
 .\venv\Scripts\python.exe evals\check_crm_query_tool.py
-.\venv\Scripts\python.exe evals\compare_agent_models.py --models gpt-4.1-mini --runs 3 [--effort low] [--log file] [--json file]
+.\venv\Scripts\python.exe -X utf8 evals\compare_agent_models.py --models gpt-6-luna --tool-api responses --efforts low medium --runs 3
 ```
 
 Chạy lại `check_crm_query_tool.py` mỗi khi cập nhật dump schema CRM; lệch thì chạy lại
@@ -148,7 +148,7 @@ tính là lệch.
 - Dòng log `agent llm step=…`, `agent tool step=…`,
   `crm_query done attempt=… outcome=… dataset=… returned=… ignored=…`.
 - Span `agent.run`, `llm.chat_tools`, `tool.<name>` (có `error_detail` đã che giá trị) trong
-  trace của lượt; lưu `public.chat_traces` khi `CHAT_TRACE_PERSIST=true`.
+  trace của lượt; lưu `public.chat_traces` khi `CHAT_TRACE_PERSIST=true`. `llm.chat_tools` ghi `reasoning_tokens` nếu nhà cung cấp trả số đo.
 
 ### Giám sát query LLM dựng (`crm_query`)
 
@@ -187,7 +187,7 @@ Có hai tầng giám sát:
 - Guide `crm_query` viết cho `AGENT_MODEL=gpt-4.1-mini` (2026-11-12, khoảng 1.35k token): giữ định tuyến bảng, luật CRM model không tự biết (dấu tiếng Việt, ranh giới UTC, xoá mềm, cột ẩn) và cách trả lời; luật đã ép trong code (năm, kỳ trong filters, filter mặc định, `is_current`) không lặp lại trong guide.
 - Bảng không dùng (`reporting/raw/policy.py`): `BLOCKED_TABLES` (khoá/bí mật), `NOT_EXPOSED_TABLES` (`sales_users`, `user_types`: CRM không còn trả), `UNRELEASED_TABLES` (8 bảng module CRM chưa triển khai). Quan hệ trỏ tới các bảng này bị ẩn và join bị chặn.
 - Thời gian: CRM lưu UTC. `render_value` (`reporting/records.py`) đổi mọi thời điểm trả về sang `CRM_REPORT_TIMEZONE`; chuỗi không kèm múi giờ coi là UTC, chuỗi chỉ có ngày giữ nguyên. `date_range` gửi ngày lịch Việt Nam nhưng CRM cắt theo ngày UTC (ranh giới 07:00 giờ Việt Nam), nhóm `_day/_month/_year` cũng vậy (chấp nhận tạm, LOG 2026-11-12).
-- `evals/run_crm_agent_eval.py` luôn bật audit và in từng lần thử. Case có thể đặt `queries_any`, `final_query_outcome_any`, `query_attempts_max` để chấm query, không chỉ chấm câu trả lời. `date_field`, `no_date_range`, `date_from`/`date_to`, `sent_filters` xét body gửi CRM (sau compile); `filters`, `filter_equals` xét argument LLM dựng. Username nhân viên thật nằm ở biến `CRM_EVAL_STAFF_USERNAME` (chỗ giữ `{staff_username}`), không ghi vào repo. `compare_agent_models.py` báo thêm "đạt bỏ giới hạn gọi" (`passed_ignoring_budget`).
+- `evals/run_crm_agent_eval.py` luôn bật audit và in từng lần thử. Case có thể đặt `queries_any`, `final_query_outcome_any`, `query_attempts_max` để chấm query, không chỉ chấm câu trả lời. `date_field`, `no_date_range`, `date_from`/`date_to`, `sent_filters` xét body gửi CRM (sau compile); `filters`, `filter_equals` xét argument LLM dựng. Username nhân viên thật nằm ở biến `CRM_EVAL_STAFF_USERNAME` (chỗ giữ `{staff_username}`), không ghi vào repo. `compare_agent_models.py` đo cùng prompt, ca và giới hạn cho `low`/`medium`, có thêm tỷ lệ đạt bỏ giới hạn gọi, p50/p95, token suy luận và chi phí ước tính trên mỗi ca đạt. Có thể chọn ca với `--cases` và ghi số đo với `--json`.
 - `chat_history.retrieval_snapshot`: `agent_steps`, `answered_without_tools`,
   `invalid_citations`. `RunStats` của runner chỉ ở bộ nhớ.
 

@@ -62,7 +62,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     agent_runner = None
     agent_provider = None
     if provider is not None and settings.crm_chat_flow == "agent":
-        if settings.effective_agent_model != settings.openai_model:
+        if (settings.effective_agent_model != settings.openai_model
+                or settings.agent_openai_api == "responses" or settings.agent_reasoning_effort):
             # Model riêng cho vòng lặp agent; luồng website và stage phân tích giữ OPENAI_MODEL.
             agent_provider = OpenAIProvider(
                 api_key=settings.openai_api_key,
@@ -70,12 +71,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
                 embedding_model=settings.embedding_model,
                 reasoning_effort=settings.agent_reasoning_effort or None,
                 tool_call_timeout_s=settings.agent_request_timeout_s,
+                tool_api=settings.agent_openai_api,
             )
         # Provider/tool không đủ điều kiện thì ToolConfigurationError dừng khởi động.
         agent_runner = build_agent_runner(provider, retriever, settings, agent_provider=agent_provider)
         logger.info(
-            "CRM chat flow: agent (model=%s, tools=%s)",
-            agent_runner.model, ", ".join(agent_runner.tool_names),
+            "CRM chat flow: agent (model=%s, api=%s, tools=%s)",
+            agent_runner.model, settings.agent_openai_api, ", ".join(agent_runner.tool_names),
         )
     # Dùng chung một client HTTP cho mọi request; đóng khi tắt dịch vụ.
     asset_signer = AssetSigner.from_settings(settings)

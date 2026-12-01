@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, Literal
 
 from app.core.tracing import Span, UsageEntry, UsageKind, current_span, record_usage, span
 from app.modules.chatbot.schemas.system import (
@@ -17,7 +17,7 @@ from app.util.token_counter import count_tokens
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
 
-# OpenAI Chat Completions hỗ trợ đủ tool calling, nhiều tool call trong một
+# OpenAI hỗ trợ tool calling, nhiều tool call trong một
 # response, tool_choice none và Structured Outputs (strict).
 OPENAI_CAPABILITIES = LLMCapabilities(
     tool_calling=True,
@@ -28,22 +28,23 @@ OPENAI_CAPABILITIES = LLMCapabilities(
 
 
 def is_reasoning_model(model: str) -> bool:
-    """Model suy luận (o1/o3/o4…, gpt-5…): không nhận temperature tuỳ ý và max_tokens;
-    giới hạn đầu ra là max_completion_tokens (gồm cả token suy nghĩ)."""
+    """Model suy luận (o1/o3/o4…, gpt-5…, gpt-6…): không nhận temperature tuỳ ý và max_tokens;
+    giới hạn đầu ra gồm cả token suy nghĩ."""
     name = model.strip().lower()
-    return name.startswith("gpt-5") or (len(name) > 1 and name[0] == "o" and name[1].isdigit())
+    return name.startswith(("gpt-5", "gpt-6")) or (len(name) > 1 and name[0] == "o" and name[1].isdigit())
 
 
 def _token_usage(usage: Any) -> TokenUsage | None:
-    """Usage của response OpenAI (chat hoặc embedding); None khi response không kèm usage."""
+    """Chuẩn hóa usage của Chat Completions, Responses và embedding."""
     if usage is None:
         return None
-    details = getattr(usage, "prompt_tokens_details", None)
-    cached = getattr(details, "cached_tokens", None) if details else None
+    input_details = getattr(usage, "input_tokens_details", None) or getattr(usage, "prompt_tokens_details", None)
+    output_details = getattr(usage, "output_tokens_details", None) or getattr(usage, "completion_tokens_details", None)
     return TokenUsage(
-        input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
-        output_tokens=getattr(usage, "completion_tokens", 0) or 0,
-        cached_input_tokens=cached if isinstance(cached, int) else None,
+        input_tokens=getattr(usage, "input_tokens", getattr(usage, "prompt_tokens", 0)) or 0,
+        output_tokens=getattr(usage, "output_tokens", getattr(usage, "completion_tokens", 0)) or 0,
+        cached_input_tokens=getattr(input_details, "cached_tokens", None),
+        reasoning_tokens=getattr(output_details, "reasoning_tokens", None),
     )
 
 
@@ -66,6 +67,8 @@ class _Meter:
             output_tokens=tokens.output_tokens,
             cached_input_tokens=tokens.cached_input_tokens,
         )
+        if tokens.reasoning_tokens is not None:
+            self.target.set(reasoning_tokens=tokens.reasoning_tokens)
         record_usage(UsageEntry(
             kind=self.kind, model=self.model, input_tokens=tokens.input_tokens,
             output_tokens=tokens.output_tokens, cached_input_tokens=tokens.cached_input_tokens or 0,
@@ -137,6 +140,46 @@ def _set_provider_headers(target: Span, headers: Any) -> None:
         target.set(**attributes)
 
 
+def _responses_input(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    items = []
+    for message in messages:
+        if message["role"] == "tool":
+            items.append({
+                "type": "function_call_output",
+                "call_id": message["tool_call_id"],
+                "output": message["content"],
+            })
+        elif message.get("provider_continuation") is not None:
+            items.extend(message["provider_continuation"])
+        else:
+            items.append({"role": message["role"], "content": message["content"]})
+    return items
+
+
+def _responses_turn(response: Any, usage: TokenUsage) -> AssistantTurn:
+    if response.status == "incomplete":
+        # Output chưa hoàn tất có thể chứa tham số tool hoặc câu trả lời bị cắt.
+        reason = getattr(response.incomplete_details, "reason", None)
+        return AssistantTurn(finish_reason="length" if reason == "max_output_tokens" else reason, usage=usage)
+    if response.status != "completed":
+        error_code = getattr(response.error, "code", None)
+        if error_code in {"server_error", "rate_limit_exceeded"}:
+            raise ProviderTransientError(error_code, code=error_code)
+        raise RuntimeError(f"OpenAI Responses ended with status {response.status}")
+    calls = [
+        ToolCallRequest(id=item.call_id, name=item.name, arguments_raw=item.arguments or "")
+        for item in response.output if item.type == "function_call"
+    ]
+    return AssistantTurn(
+        content=response.output_text or None,
+        tool_calls=calls,
+        finish_reason="tool_calls" if calls else "stop",
+        usage=usage,
+        # Giữ cả thứ tự reasoning, message và function call để nối bước tool với store=False.
+        continuation=[item.model_dump(mode="json", exclude_none=True) for item in response.output] if calls else None,
+    )
+
+
 class OpenAIProvider:
     kind = ModelProvider.OPENAI
 
@@ -148,14 +191,20 @@ class OpenAIProvider:
         *,
         reasoning_effort: str | None = None,
         tool_call_timeout_s: float | None = None,
+        tool_api: Literal["chat_completions", "responses"] = "chat_completions",
     ) -> None:
         """reasoning_effort: chỉ gửi khi model là model suy luận (vd low, medium).
 
         tool_call_timeout_s: timeout mỗi request của `chat_complete_tools`, không để SDK tự thử lại
         (runner thử lại). None = mặc định SDK (600 s, tự thử lại 2 lần, không thấy được trong trace).
         """
+        name = model.strip().lower()
+        self._luna = name == "gpt-6-luna" or name.startswith("gpt-6-luna-")
+        if self._luna and tool_api == "chat_completions" and reasoning_effort not in (None, "none"):
+            raise ValueError("GPT-6 Luna tool calling with reasoning effort requires AGENT_OPENAI_API=responses")
         self._client = AsyncOpenAI(api_key=api_key)
         self._tool_call_timeout_s = tool_call_timeout_s
+        self._tool_api = tool_api
         self._model = model
         self._embedding_model = embedding_model
         self._reasoning = is_reasoning_model(model)
@@ -266,49 +315,36 @@ class OpenAIProvider:
         max_tokens: int = 1200,
     ) -> AssistantTurn:
         """Một bước của vòng lặp agent; arguments giữ nguyên chuỗi để registry validate."""
+        client = (
+            self._client.with_options(timeout=self._tool_call_timeout_s, max_retries=0)
+            if self._tool_call_timeout_s else self._client
+        )
         options: dict[str, Any] = {}
         if tools:
             options["tools"] = tools
             options["tool_choice"] = tool_choice
             if tool_choice == "auto":
                 options["parallel_tool_calls"] = parallel_tool_calls
-        # Span `llm.chat_tools` do runner mở và đang là span hiện tại.
-        target = current_span()
-        client = (
-            self._client.with_options(timeout=self._tool_call_timeout_s, max_retries=0)
-            if self._tool_call_timeout_s else self._client
-        )
-        completions = client.chat.completions
-        raw_api = getattr(completions, "with_raw_response", None)
-        request = {
+        if self._tool_api == "responses":
+            if tools:
+                options["tools"] = [{"type": "function", **tool["function"]} for tool in tools]
+            if self._reasoning:
+                options["reasoning"] = {"effort": self._reasoning_effort or "low"}
+                options["include"] = ["reasoning.encrypted_content"]
+            response, usage = await self._tool_request(client.responses, messages, {
+                "model": self._model, "input": _responses_input(messages), "store": False,
+                "max_output_tokens": max_tokens, **options,
+            })
+            return _responses_turn(response, usage)
+        if self._luna:
+            options["reasoning_effort"] = "none"
+        response, usage = await self._tool_request(client.chat.completions, messages, {
             "model": self._model, "messages": messages, "stream": False,
             **self._generation_options(max_tokens), **options,
-        }
-        try:
-            with _metered("llm", self._model, target, _prompt_tokens(messages, self._model)) as meter:
-                if raw_api is not None:
-                    raw = await raw_api.create(**request)
-                    _set_provider_headers(target, raw.headers)
-                    resp = raw.parse()
-                else:
-                    resp = await completions.create(**request)
-                usage = meter.record(resp.usage) or TokenUsage()
-        except APITimeoutError as error:
-            # Kết nối (mạng, DNS, TLS) hay chờ phản hồi (OpenAI chưa trả): phân biệt nguồn của LC-2.
-            target.set(timeout_phase=_timeout_phase(error))
-            raise TimeoutError("OpenAI request timed out") from error
-        except APIStatusError as error:
-            target.set(provider_request_id=error.request_id)
-            if error.status_code == 429 or error.status_code >= 500:
-                raise ProviderTransientError(
-                    f"http_{error.status_code}", status_code=error.status_code, code=_error_code(error),
-                ) from error
-            raise
-        except APIConnectionError as error:
-            raise ProviderTransientError("connection") from error
-        if not resp.choices:
+        })
+        if not response.choices:
             raise RuntimeError("OpenAI returned no completion choices.")
-        choice = resp.choices[0]
+        choice = response.choices[0]
         message = choice.message
         return AssistantTurn(
             content=message.content or None,
@@ -324,6 +360,36 @@ class OpenAIProvider:
             finish_reason=choice.finish_reason,
             usage=usage,
         )
+
+    async def _tool_request(
+        self, resource: Any, messages: list[dict[str, Any]], request: dict[str, Any],
+    ) -> tuple[Any, TokenUsage]:
+        # Span `llm.chat_tools` do runner mở và đang là span hiện tại.
+        target = current_span()
+        raw_api = getattr(resource, "with_raw_response", None)
+        try:
+            with _metered("llm", self._model, target, _prompt_tokens(messages, self._model)) as meter:
+                if raw_api is not None:
+                    raw = await raw_api.create(**request)
+                    _set_provider_headers(target, raw.headers)
+                    resp = raw.parse()
+                else:
+                    resp = await resource.create(**request)
+                usage = meter.record(resp.usage) or TokenUsage()
+        except APITimeoutError as error:
+            # Kết nối (mạng, DNS, TLS) hay chờ phản hồi (OpenAI chưa trả): phân biệt nguồn của LC-2.
+            target.set(timeout_phase=_timeout_phase(error))
+            raise TimeoutError("OpenAI request timed out") from error
+        except APIStatusError as error:
+            target.set(provider_request_id=error.request_id)
+            if error.status_code == 429 or error.status_code >= 500:
+                raise ProviderTransientError(
+                    f"http_{error.status_code}", status_code=error.status_code, code=_error_code(error),
+                ) from error
+            raise
+        except APIConnectionError as error:
+            raise ProviderTransientError("connection") from error
+        return resp, usage
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         model = self._embedding_model

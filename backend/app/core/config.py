@@ -81,6 +81,9 @@ class Settings(BaseSettings):
     # Model riêng cho vòng lặp agent (kênh CRM); rỗng = OPENAI_MODEL. Stage phân tích trong tool
     # product_docs_ask và luồng website vẫn dùng OPENAI_MODEL.
     agent_model: str = Field(default="", alias="AGENT_MODEL")
+    agent_openai_api: Literal["chat_completions", "responses"] = Field(
+        default="chat_completions", alias="AGENT_OPENAI_API",
+    )
     # Chỉ áp dụng cho model suy luận (gpt-5…, o3…): none/minimal/low/medium/high (tuỳ model).
     agent_reasoning_effort: str = Field(default="", alias="AGENT_REASONING_EFFORT")
     # Giới hạn token đầu ra mỗi bước LLM của agent; model suy luận tính cả token suy nghĩ
