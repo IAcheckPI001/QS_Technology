@@ -103,7 +103,14 @@ def _metered(kind: UsageKind, model: str, target: Span, prompt_tokens: Callable[
 def _prompt_tokens(messages: list[dict[str, Any]], model: str) -> Callable[[], int]:
     """Ước tính token prompt; chỉ dùng khi không có usage thật."""
     def estimate() -> int:
-        return count_tokens("\n".join(str(message.get("content") or "") for message in messages), model)
+        texts = []
+        for message in messages:
+            content = message.get("content") or ""
+            if isinstance(content, list):
+                texts.extend(part["text"] for part in content if part.get("type") in {"text", "input_text"})
+            else:
+                texts.append(str(content))
+        return count_tokens("\n".join(texts), model)
     return estimate
 
 
@@ -244,7 +251,15 @@ class OpenAIProvider:
         if self._reasoning and self._chat_api == "responses":
             target.set(reasoning_effort=self._reasoning_effort or "low")
 
-    async def stream_chat(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
+    def text_part(self, text: str) -> dict[str, Any]:
+        return {"type": "input_text" if self._chat_api == "responses" else "text", "text": text}
+
+    def image_part(self, url: str) -> dict[str, Any]:
+        if self._chat_api == "responses":
+            return {"type": "input_image", "image_url": url, "detail": "high"}
+        return {"type": "image_url", "image_url": {"url": url, "detail": "high"}}
+
+    async def stream_chat(self, messages: list[dict[str, Any]]) -> AsyncIterator[str]:
         with (
             span("llm.stream_chat", "llm", model=self._model, messages=len(messages)) as llm_span,
             _metered("llm", self._model, llm_span, _prompt_tokens(messages, self._model)) as meter,

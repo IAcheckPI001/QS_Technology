@@ -8,6 +8,85 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-02 · Gỡ lớp ảnh thử và bộ chọn regex khỏi chat · loại: quyết định, thay đổi
+
+- Quyết định (người dùng, 2026-12-02; căn cứ: 5/15 trên câu F54 mới, [báo cáo](../../reports/figure_chunk_pilot_f54.md)): bỏ bộ chọn ảnh lúc hỏi và toàn bộ lớp ảnh thử. Giữ phần doc-ingest (phân loại, cắt ảnh, dữ liệu duyệt 767 mục) và đường hiển thị D-014.
+- File xóa: `retrieval/visual_test.py`, `visual_reviewed.py`, `visual_natural.py`, `scripts/eval_flow_visual.py`, `scripts/build_flow_visual_reviewed.py`, `tests/chatbot/test_flow_visual.py`, `tests/test_visual_corpus_contract.py`. Trở về bản commit: `main.py`, `dependencies.py`, `agent/setup.py`, `orchestration/handlers.py`, `retrieval/retriever.py`, `routers/flow_tests.py`, `routers/workspace.py`, `schemas/system/retrieval.py`, `services/chat_service.py`, `stages/answer_composer.py`, `stages/execution_stage.py`, `tools/product_docs.py`, `prompts/answer.py`, `api_guidelines.md`, `.env.example`. `config.py` bỏ 3 cờ `FLOW_TEST_DOCUMENT_IMAGES`, `FLOW_TEST_VISUAL_SELECTOR`, `FLOW_TEST_VISUAL_CORPUS` (giữ `APP_ENV_FILE`). Giữ `OpenAIProvider.text_part/image_part` (helper chung; `scripts/pilot_figure_chunks.py` dùng).
+- Kiểm chứng: `pytest tests` → 1428 đạt, 15 bỏ qua; `.venv-ingest` `pytest tests\doc_ingest` → 465 đạt.
+- Ảnh hưởng contract: bỏ route `GET /workspace/flow-tests/document-images/{sha}`, bỏ `ChunkHit.visual_use/visual_model`, `ChunkAsset.visual`, `DocsSource.visual`; tất cả chưa từng commit.
+- Chưa kiểm / mở tiếp: hướng chunk `figure` chờ Toma quyết.
+
+## 2026-12-02 · `hybrid_natural` chỉ đạt 5/15 câu F54 mới · loại: đánh giá
+
+- Chạy offline selector (không analysis LLM) trên 15 câu F54 chưa dùng để chỉnh luật: 5/15 đúng ảnh, 9/15 không có ứng viên. Hướng chunk `figure` của doc-ingest đạt 9/15. Xem [báo cáo](../../reports/figure_chunk_pilot_f54.md) và mục cùng ngày ở [doc-ingest LOG](../doc-ingest/LOG.md).
+- Chưa kiểm / mở tiếp: không đổi code selector; chờ quyết định hướng.
+
+## 2026-12-02 · Ảnh thử không ghi đè định tuyến; prompt ảnh về `prompts/answer.py` · loại: thay đổi
+
+- Vấn đề (rà soát 2026-12-02): `VisualTestCorpus.apply` đổi task `handoff` thành `retrieve` cho câu hỏi ảnh hộp đóng gói, tức tầng retrieval ghi đè quyết định của orchestration; chỉ dẫn LLM cho ảnh viết thẳng trong `answer_composer.py`.
+- File: `retrieval/visual_test.py` bỏ nhánh ghi đè handoff (task `retrieve`/`no_docs` vẫn nhận ảnh). `prompts/answer.py` thêm `VISUAL_PROMPT_SUFFIX`, `VISUAL_SOURCE_INSTRUCTION`, `visual_image_caption`; nội dung giữ nguyên. `retrieval/visual_reviewed.fold` dùng `app/util/normalize.make_accent_folded_view` (thêm NFKC).
+- Kiểm chứng: `pytest tests` → 1442 đạt. H08 (ảnh hộp đóng gói F10T) vốn đã "lỗi endpoint" ở lượt `hybrid_natural` nên số đạt 70/75 không đổi theo tính toán; chưa chạy lại lượt thật.
+- Chưa kiểm / mở tiếp: chạy lại bộ 75 câu sau thay đổi; gộp bốn bảng từ khóa chủ đề (cần chạy lại eval thật, chưa làm).
+
+## 2026-12-02 · Bộ chọn thử nhận diện đúng ba ca chọn nhầm ban đầu · loại: thay đổi, kiểm chứng
+
+- Kiểm chứng: `hybrid_natural` đạt 70/75 Website và 10/10 đối chứng trên Quản lý luồng riêng. Feed Hold, Page Down và bản vẽ F10T đúng nguồn. [Báo cáo](../../reports/flow_visual_trial.md#thử-bộ-chọn-hybrid_natural).
+- Chưa kiểm / mở tiếp: H07, E16, S08, S09 và lỗi endpoint H08. Cờ thử mặc định tắt.
+
+## 2026-12-02 · Câu hỏi tự nhiên bỏ sót ảnh và nhầm phím hoặc tài liệu · loại: đánh giá, kiểm chứng
+
+- Kiểm chứng: 75 lượt Website trên Quản lý luồng, 32 đạt trọn vẹn. Có 37 bỏ sót, 3 chọn sai thay ảnh đúng và 3 gửi crop dư. Cả 10 ca chặn đều đạt. Đối chứng lặp lại lỗi Cycle Start/Feed Hold và chọn sai tài liệu F10T. [Báo cáo](../../reports/flow_visual_trial.md#kiểm-thử-câu-hỏi-tự-nhiên-trên-kho-767-mục).
+- Chưa kiểm / mở tiếp: bộ câu theo mẫu chủ đích. Phần lớn ca thiếu xảy ra trước bước sinh, riêng S19 có hit ảnh nhưng không xuất qua SSE. Code và kho thử giữ nguyên.
+
+## 2026-12-02 · Website thử kho 767 mục đã đối chiếu vùng ảnh · loại: kiểm chứng
+
+- Kiểm chứng: 15/15 ca chọn ảnh, 174/174 ca giữ cùng kết quả kho 371. Website chạy thật 11/11 ở `vision` và 1/1 ở `display`. Ca PNP F86 dùng vùng đã cắt lại. [Báo cáo](../../reports/flow_visual_trial.md#đối-chiếu-788-vùng-ảnh-và-bổ-sung-kho-thử).
+- Chưa kiểm / mở tiếp: 379 ảnh hiển thị mới đã tra đúng theo mã mục. Chưa đo độ phủ truy vấn tự nhiên cho mọi ảnh.
+
+## 2026-12-02 · Quản lý luồng hiển thị ảnh phím cắt tự động · loại: kiểm chứng
+
+- Kiểm chứng: 10/10 lượt qua endpoint Quản lý luồng Website, gồm ba manual, PDF raster hai trang và ca chặn 6AVE. Các lượt gửi 0 crop vào LLM. [Kết quả](../../reports/flow_visual_trial.md#thử-quy-tắc-cắt-ảnh-phím-tự-động).
+- Chưa kiểm / mở tiếp: bảng không kẻ ô hoặc scan lệch/bị mờ. Phạm vi là gói thử riêng, contract và chat chính giữ nguyên.
+
+## 2026-12-02 · Quản lý luồng chọn ảnh từ kho ASTRO 6AV đã duyệt · loại: đánh giá, kiểm chứng
+
+- Kiểm chứng: kho riêng 358 mục đạt 49/49 câu mới (mốc 17/49), giữ 100/105 bộ cũ. Website thật đạt 11/11 và 1/1 display. 6AVE giữ ngoài kết quả, Astro 6A hỏi lại phiên bản. [Kết quả](../../reports/flow_visual_trial.md#thử-kho-ảnh-astro-6av-đã-duyệt).
+- Chưa kiểm / mở tiếp: 40 mục giữ lại ngoài kho và phạm vi diễn đạt của 119 mục mới chưa được kiểm hết qua endpoint. Chat chính và hợp đồng HTTP giữ nguyên.
+
+## 2026-12-02 · Kho ảnh thử chọn phím 6AH, màn hình F54 và từng Driver F10T · loại: thay đổi, đánh giá, kiểm chứng
+
+- File: `retrieval/visual_reviewed.py`, `retrieval/visual_test.py`, `tests/chatbot/test_flow_visual.py`. Bộ chọn chỉ lấy nhánh bổ sung khi yêu cầu rõ cặp trục/cổng tương ứng. Cờ và contract HTTP giữ nguyên.
+- Kiểm chứng: kho 239 mục đạt 22/22 lượt chọn ảnh mới, Website dev riêng đạt 9/9 lượt về ảnh và số crop. Ba câu F10T B/C có ảnh mới. [Đối chiếu](../../reports/flow_visual_trial.md#rà-lại-13-mục-ảnh-tạm-giữ-và-ghi-nhận-astro-6av).
+- Validation: backend 1437 đạt và 14 bỏ qua với cờ kiểm thử mặc định (cấu hình dev gây 8 lỗi). Frontend 130 đạt khi đặt kênh Website, build đạt. Lint toàn repo vẫn 1198 lỗi và 6 cảnh báo có sẵn.
+- Chưa kiểm / mở tiếp: phần chữ vẫn có thể trích chú thích cổng từ manual lắp đặt ở ca trục C/CN14. Kho đã chỉnh giới hạn trong Quản lý luồng.
+
+## 2026-12-02 · C mở rộng thêm nguồn ảnh kỹ thuật sau rà 10 manual · loại: thay đổi, đánh giá, kiểm chứng
+
+- `retrieval/visual_reviewed.py` nhận cụm từ đã duyệt riêng cho mục ảnh/thao tác. Ảnh thao tác khớp chính xác thay icon rời cùng model. Sơ đồ vẫn đối chiếu cổng, trục và biến thể. `visual_test.py` cho phép ảnh có nguồn trang PDF và khóa chunk null trong gói thử.
+- Kiểm chứng: C 63/105, C mở rộng 100/105, cùng 55/60 câu hồi quy. Website/CRM thật C 2/9 và C mở rộng 9/9. Kiểm riêng hai lượt display C mở rộng đạt. [Kết quả](../../reports/flow_visual_trial.md#thu-hồi-và-bổ-sung-ảnh-sau-rà-toàn-bộ-manual).
+- Chưa kiểm / mở tiếp: 13 vùng mới liên quan 6AVE vẫn tạm giữ. Năm câu cũ còn bỏ sót. Chưa đánh giá kết quả trên bộ câu độc lập hoặc bật kho mới cho chat chính.
+
+## 2026-12-02 · Tìm theo nghĩa lấy lại ảnh thiếu nhãn trong Quản lý luồng · loại: thay đổi, đánh giá, kiểm chứng
+
+- Bộ chọn ảnh thử A (`rules`), B (`reviewed`) và C (`hybrid`) dùng cùng pipeline trích dẫn. B/C kiểm cổng, trục, chiều tín hiệu, mức và đối tượng riêng. C dùng vector đã tính của câu hỏi chuẩn hóa.
+- File: `retrieval/visual_reviewed.py`, `visual_test.py`, `ExecutionStage`, `Retriever`, script dựng kho và script eval. Cấu hình `FLOW_TEST_VISUAL_SELECTOR` mặc định `rules`. Contract HTTP, schema DB và chunk hiện tại giữ nguyên.
+- Kiểm chứng: 60 câu cho A/B/C đạt 22/48/55. Lượt thật ở endpoint Quản lý luồng đạt 3/5/6 trên 6 câu mỗi nhánh và 1/1 khi chạy C display. Backend 1434 đạt, 14 bỏ qua. Frontend 130 đạt, build đạt, lint giữ 1198 lỗi và 6 cảnh báo có sẵn. [Kết quả](../../reports/flow_visual_trial.md#phép-thử-abc-ngày-2026-12-02).
+- Chưa kiểm / mở tiếp: C còn bỏ qua 5 câu thiếu nhãn. Chưa đo trên bộ câu độc lập hay nghiệm thu đọc số liệu trên mọi ảnh. Chưa áp dụng lên chat chính.
+
+## 2026-12-01 · Quản lý luồng chọn ảnh của 10 manual · loại: triển khai, kiểm chứng
+
+- Gói thử riêng được nạp trên hai backend dev. Cổng 5173 kiểm bảy manual mới, sáu lượt hiện ảnh và một lượt đọc crop.
+- Bộ chọn loại sơ đồ sai trục, mức tín hiệu hoặc NPN/PNP. Lượt một ý giữ chỉ dẫn xem ảnh từ câu gốc.
+- Kiểm chứng: 7/7 ca nguồn ảnh đúng qua cổng 5173. Backend 1431 đạt, 14 bỏ qua. Frontend 130 đạt, build đạt, lint toàn repo giữ 1198 lỗi và 6 cảnh báo đã biết.
+- Chưa kiểm / mở tiếp: đọc số chân và định dạng lời đáp cần đánh giá sâu trước khi phát hành. Tính năng giữ trong Quản lý luồng.
+- Chi tiết trong [runbook](../../reports/flow_visual_trial.md).
+
+## 2026-12-01 · Chọn ảnh theo câu hỏi trong Quản lý luồng · loại: thay đổi
+
+- Nguồn ảnh public có thể bổ sung cho catalogue theo đúng model, chọn hiện hoặc chuyển crop tới bước sinh Website.
+- Cấu hình và câu kiểm thử trong [runbook](../../reports/flow_visual_trial.md).
+- Kiểm chứng trên localhost: ảnh F54, F86 và Astro 10iV tải được, ca CN10 loại đúng ảnh CN1. Ca F54 khoét lỗ cần sửa chỉ thị sau một lần model đọc sai số trên ảnh. Lượt thử lại nêu chưa xác nhận kích thước khoét.
+
 ## 2026-12-01 · Hồi quy route Website thử và chọn prompt sinh trong eval · loại: kiểm chứng, thay đổi
 
 - `test_flow_tests.py` dùng SDK OpenAI với HTTP mô phỏng để kiểm Luna Responses ở từng bước, JSON strict, stream, model đã lưu và tách cấu hình với route Website thật và route CRM thử.

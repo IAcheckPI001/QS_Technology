@@ -109,3 +109,5 @@ Test đặt cạnh code (`*.test.js(x)`); `src/workspace/test/setup.js` dọn DO
 ## Tài liệu sâu hơn
 
 - [FRONTEND_REQUIREMENTS.md](../../FRONTEND_REQUIREMENTS.md): mục 13 (quyết định), 14 (đăng nhập), 15 (backend tài liệu), 18 (kế hoạch).
+
+- Quản lý luồng hiển thị nguồn và ảnh khi API thử trả event `sources`.

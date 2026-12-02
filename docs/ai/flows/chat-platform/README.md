@@ -110,3 +110,4 @@ Test riêng: `test_chat_routes`, `test_session_access`, `test_service_key`, `tes
   `GET /chatbot/sessions/{id}/trace`.
 - `public.chat_history` là audit của mọi lượt (`status`, token và chi phí ước tính,
   `retrieval_snapshot`).
+

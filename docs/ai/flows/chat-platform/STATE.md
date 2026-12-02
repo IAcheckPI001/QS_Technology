@@ -1,11 +1,11 @@
 # Trạng thái chat-platform
-
-Cập nhật: 2026-11-30
+Cập nhật: 2026-12-02 (gỡ lớp ảnh thử; test không đọc `.env`)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
 ## Tóm tắt
 
+- Endpoint ảnh thử của Quản lý luồng và signer lịch sử riêng đã gỡ (2026-12-02); `get_asset_signer` chỉ ký ảnh Storage (D-014). Test đặt `APP_ENV_FILE=""` nên không phụ thuộc `.env` máy.
 - Service key theo kênh, session theo principal, lease theo phiên, ghi history 4 trạng thái
   (`completed`, `error`, `blocked`, `cancelled`) và trace trong tiến trình đều có code và test.
 - Đã đọc/ghi Supabase thật qua Workspace (B5, B3, B2 ngày 2026-11-18); lease trên khóa dòng thật

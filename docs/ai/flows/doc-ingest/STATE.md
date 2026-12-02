@@ -1,11 +1,11 @@
 # Trạng thái luồng doc-ingest
 
-Cập nhật: 2026-12-01 (đồng bộ theo id, dùng lại PDF và đối chiếu run)
-
-Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
+Cập nhật: 2026-12-02 (chat gỡ lớp ảnh thử; thử chunk `figure` F54)
 
 ## Tóm tắt
 
+- Chat đã gỡ lớp ảnh thử (bộ chọn regex) 2026-12-02; phần doc-ingest và dữ liệu duyệt giữ. Thử chunk `figure` (LLM mô tả 121 ảnh F54): 9/15 câu mới so với 5/15 của bộ chọn cũ, chưa có cơ chế chặn. [Báo cáo](../../reports/figure_chunk_pilot_f54.md). Đối chiếu 788 vùng của 10 manual với kho 371. Kho dữ liệu duyệt lên 767 mục sau khi nạp 396 mục đủ căn cứ. Giữ 87 mục cần xác minh và quyết định loại 15 mục. Vùng 709 F86 cắt lại từ trang PDF 16 để tách riêng PNP. [Đối chiếu](../../reports/flow_visual_trial.md#đối-chiếu-788-vùng-ảnh-và-bổ-sung-kho-thử).
+- Quy tắc thử cắt ảnh phím theo ô đã có ở `visual-build --key-crops` và cờ xuất sau build. Kiểm trên 6AV, 6AH, 10iV và PDF raster. Nạp ảnh thử riêng, chunk nguồn giữ nguyên. Gói chỉ nhận chunk public; `parse/key_scan.py` không tính vào chữ ký run CRM; lỗi `visual-build` chỉ cảnh báo. [Kết quả](../../reports/flow_visual_trial.md#thử-quy-tắc-cắt-ảnh-phím-tự-động).
 - Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19.
 - Snapshot từ vựng đồng bộ alias mới từ danh mục chat. Build catalog mới gắn tag `10iV` cho Astro 10i và giữ tên trong nội dung chunk. Chat vẫn tra được tag `10i` trên catalog đã nạp. Loader nhận lại JSONL catalogue có tag `10i` và lưu theo mã `10iV`.
 - S0 trang lai, T-22, bỏ asset ảnh lồng và catalog C đã có trong `239d7e2`. Đồng bộ CRM theo id, tái sử dụng PDF khi đủ dấu cấu hình và đối chiếu run có trên nhánh local. Báo cáo duyệt ghi tại run. Lịch lặp và chuyển bản cần lệnh riêng.
@@ -32,7 +32,7 @@ Cập nhật: 2026-12-01 (đồng bộ theo id, dùng lại PDF và đối chi�
 | Khung chữ, header/footer, nhãn, mục lục | T-20, T-20b, T-17, T-18, T-16 | có; T-20b trên trang OCR đã merge | BL-07, BL-10, BL-33 |
 | Bảng; vá ô, vá dòng chữ | T-01…T-05, T-15, T-15b; T-21; T-22 | có; 3 vá tiêu đề T-22 còn proposed; 23 hàng mồ côi Operation; F10T/6AVE Installation chưa vá | BL-05, BL-06, BL-11, BL-27 |
 | Trang in, section path, list | T-06, T-07, T-08 | có | BL-07…BL-09 |
-| Hình | T-09…T-11, T-14, T-19 | có; ảnh màn hình thành bảng (I-57), chunk hình gộp trang (I-60) | BL-10 |
+| Hình | T-09…T-11, T-14, T-19 | có; gói thử ảnh phím cắt theo ô, mặc định tắt; ảnh màn hình thành bảng (I-57), chunk hình gộp trang (I-60) | BL-10 |
 | Kiểm bất biến | V-01…V-04 | một phần: chỉ V-01 | BL-25 |
 | Chunk builder + kiểm 2b | C2 | có; 2b chỉ đo trên F54/F86 Installation (nhãn chưa xác nhận) | BL-15, BL-16 |
 | Làm giàu (2c) | C2 §8 | có trong code; v5 F86 không đạt (chunk chỉ tiêu đề hình) | — |

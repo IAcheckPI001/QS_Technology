@@ -1,11 +1,11 @@
 # Trạng thái luồng crm-agent
-
-Cập nhật: 2026-12-01 (Responses API và kiểm Luna medium)
+Cập nhật: 2026-12-02 (đo câu hỏi tự nhiên qua product_docs_ask)
 
 Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 
 ## Tóm tắt
 
+- Lớp ảnh thử của Quản lý luồng (caption, ảnh nguồn qua `product_docs_ask`) đã gỡ 2026-12-02; output tool trở về contract trước đó. Hướng tiếp theo: [chunk `figure`](../../reports/figure_chunk_pilot_f54.md).
 - **Thử nghiệm.** Mặc định `CRM_REPORT_ENABLED=false`, agent chỉ có `product_docs_ask`; bật thì có thêm `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010).
 - `product_docs_ask` dùng danh mục chung với [website-qa](../website-qa/STATE.md). Astro 10i → `10iV`. Astro 6A có các lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`, nhận diện cả tên có ngoặc như `Astro-6A (V)`. Khung phân tích của `product_docs_ask` dùng `v2` như [Website](../website-qa/STATE.md).
 - Nhánh triển khai chính `feature/deploy_ai_service`. Commit `af97b82` thêm Responses API. Luna `medium` đã gọi thành công tool mẫu với OpenAI thật. Trace ghi API và mức suy luận đã gửi. Chưa có lượt kiểm dữ liệu CRM dev. Có Đợt 0 và

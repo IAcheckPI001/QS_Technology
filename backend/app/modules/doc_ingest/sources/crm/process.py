@@ -11,13 +11,15 @@ from pathlib import Path
 from app.modules.doc_ingest.manifest import load_manifest
 from app.modules.doc_ingest.profile import load_profile
 from app.modules.doc_ingest.sources.crm.client import CrmError
-from app.modules.doc_ingest.sources.crm.commands import _rel
+from app.modules.doc_ingest.sources.crm.commands import repo_relative
 from app.modules.doc_ingest.sources.crm.config import REPO_ROOT, CrmConfig
 from app.modules.doc_ingest.sources.crm.lock import LockEntry, load_lock, save_lock, write_atomic
 from app.modules.doc_ingest.sources.crm.review_revision import prepare_review
 
 MODULE = Path(__file__).resolve().parents[2]
 RECEIPT = "crm-processing.json"
+# Code chỉ chạy sau build cho gói ảnh thử; đổi nó không làm đổi run nên không buộc parse lại.
+POST_BUILD_ONLY = frozenset({"parse/key_scan.py"})
 
 
 def _sha_file(path: Path) -> str:
@@ -34,7 +36,8 @@ def processing_signature(profile: str, manifest: Path | None, ingest_python: Pat
     ], timeout=20, text=True).strip()
     files = [MODULE / name for name in ("cli.py", "geometry.py", "pipeline.py", "s0.py", "table_patch_io.py")]
     for folder in ("parse", "normalize", "validate", "schemas", "build", "export", "technical_refs", "table_patches"):
-        files.extend(p for p in (MODULE / folder).rglob("*") if p.suffix in (".py", ".yaml"))
+        files.extend(p for p in (MODULE / folder).rglob("*") if p.suffix in (".py", ".yaml")
+                     and p.relative_to(MODULE).as_posix() not in POST_BUILD_ONLY)
     payload = {
         "profile": load_profile(profile).model_dump(mode="json"),
         "ocr": "auto", "table_mode": "accurate",
@@ -108,7 +111,8 @@ def _record_run(run: Path, entry: LockEntry, signature: str) -> None:
 
 
 def process_fetched(config: CrmConfig, lock_path: Path, runs_dir: Path, ingest_python: Path,
-                    only: list[str] | None = None, *, baseline: Path | None = None) -> int:
+                    only: list[str] | None = None, *, baseline: Path | None = None,
+                    visual_key_crops_out: Path | None = None) -> int:
     """Chuẩn bị PDF đã tải. Chạy lại cùng đầu vào thì dùng run xác nhận trước đó."""
     lock = load_lock(lock_path, config.api_url)
     entries = [e for e in lock.documents if e.state == "fetched" and (not only or e.doc_id in only)
@@ -117,6 +121,7 @@ def process_fetched(config: CrmConfig, lock_path: Path, runs_dir: Path, ingest_p
     for entry in entries:
         pdf = REPO_ROOT / entry.pdf_path
         manifest = REPO_ROOT / entry.manifest if entry.manifest else None
+        public = False
         try:
             if _sha_file(pdf) != entry.sha256:
                 raise CrmError("PDF cục bộ không khớp SHA-256 trong sổ nguồn")
@@ -124,6 +129,7 @@ def process_fetched(config: CrmConfig, lock_path: Path, runs_dir: Path, ingest_p
                 raise CrmError("bản build thiếu manifest")
             if manifest is not None:
                 snapshot = load_manifest(manifest)
+                public = snapshot.audience == "public"
                 source = snapshot.source
                 if source is None or source.crm_id != entry.crm_id or source.sha256 != entry.sha256:
                     raise CrmError("manifest không khớp bản upload đã tải")
@@ -149,8 +155,16 @@ def process_fetched(config: CrmConfig, lock_path: Path, runs_dir: Path, ingest_p
                 _record_run(run, entry, signature)
             else:
                 review = run / "review/diff.md"
-            entry.run_dir = _rel(run)
-            entry.review_report = _rel(review) if review.is_file() else None
+            if visual_key_crops_out is not None and manifest is not None and public and entry.mode == "build":
+                out = visual_key_crops_out.resolve() / run.name
+                try:
+                    _run_cli(ingest_python, ["visual-build", "--key-crops", "--run-dir", str(run),
+                                             "--pdf", str(pdf), "--manifest", str(manifest), "--out", str(out)])
+                except (OSError, subprocess.SubprocessError) as error:
+                    # Gói ảnh là thử nghiệm: lỗi chỉ cảnh báo, run chính vẫn sang `processed`.
+                    print(f"{entry.doc_id}: cảnh báo, bỏ qua gói ảnh thử ({error})")
+            entry.run_dir = repo_relative(run)
+            entry.review_report = repo_relative(review) if review.is_file() else None
             entry.state = "processed"
             save_lock(lock, lock_path)
             print(f"{entry.doc_id}: {'dùng lại' if reuse else 'đã dựng'} {run.name}")

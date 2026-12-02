@@ -7,6 +7,24 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-02 · Gỡ endpoint ảnh thử và signer lịch sử riêng · loại: thay đổi
+
+- Cùng quyết định gỡ lớp ảnh thử ([website-qa LOG](../website-qa/LOG.md)): bỏ `GET /workspace/flow-tests/document-images/{sha}` và `get_history_asset_signer`; `dependencies.py`, `routers/flow_tests.py`, `routers/workspace.py` trở về bản commit. `APP_ENV_FILE` và `tests/conftest.py` giữ nguyên.
+- Kiểm chứng: `pytest tests` → 1428 đạt.
+
+## 2026-12-02 · Signer ảnh thử chỉ ở route lịch sử; test không đọc `.env` máy · loại: thay đổi
+
+- Vấn đề (rà soát 2026-12-02): `get_asset_signer` bọc signer của gói ảnh thử cho mọi route dùng nó, kể cả `/workspace/documents`; 8 test backend lỗi theo `backend/.env` cục bộ.
+- File: `dependencies.py` thêm `get_history_asset_signer` (chỉ `routers/workspace.py` dùng cho lịch sử và retrieval của lượt); `get_asset_signer` trở về chỉ trả signer Storage. `core/config.py`: biến `APP_ENV_FILE` (mặc định `backend/.env`; rỗng = không đọc file). `tests/conftest.py` đặt `APP_ENV_FILE=""` và `DATABASE_URL` giả; `evals/run_retrieval_eval.py` không `load_dotenv` khi `APP_ENV_FILE=""`.
+- Kiểm chứng: `pytest tests` → 1442 đạt, 15 bỏ qua, 0 lỗi (trước: 8 lỗi theo `.env`).
+- Ảnh hưởng cấu hình: thêm `APP_ENV_FILE` (tùy chọn, không đặt thì như cũ). API không đổi.
+- Chưa kiểm / mở tiếp: chưa khởi động backend dev với cờ ảnh thử để xem lại lịch sử lượt thử trên Workspace.
+
+## 2026-12-01 · Phục vụ ảnh public của lượt thử · loại: thay đổi
+
+- Endpoint ảnh của Quản lý luồng chỉ trả PNG có trong gói thử public và lưu tham chiếu trong lịch sử.
+- Cấu hình và câu kiểm thử trong [runbook](../../reports/flow_visual_trial.md).
+
 ## 2026-11-30 · Cấu hình riêng cho lượt Website có `origin=test` (D-016) · loại: thay đổi
 
 - Dependency cung cấp stage thử cho `ChatbotService`. Service phân biệt `website`/`test` bằng `RequestContext`, tiếp tục dùng route, phiên và SSE theo contract hiện có. Kiểm tách luồng bằng HTTP mô phỏng. Cấu hình và phần chưa kiểm thật ở [website-qa](../website-qa/LOG.md).

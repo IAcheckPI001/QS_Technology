@@ -26,7 +26,7 @@ STATUS_TEXT = {"new": "Mới", "updated": "Bản tải lên mới", "anomaly": "
                "skipped": "Bỏ qua"}
 
 
-def _rel(path: Path, root: Path = REPO_ROOT) -> str:
+def repo_relative(path: Path, root: Path = REPO_ROOT) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
@@ -161,18 +161,18 @@ def run_fetch(config: CrmConfig, fetch: Fetcher, plan_dir: Path, *, lock_path: P
             write_manifest(manifest, path, fresh=existing is None)
             snapshot = pdf.parent / "manifest.yaml"
             write_atomic(snapshot, path.read_bytes())
-            manifest_rel = _rel(snapshot)
+            manifest_rel = repo_relative(snapshot)
         lock.upsert(LockEntry(
             crm_id=doc.crm_id, doc_id=selected.doc_id, name=doc.name, branch=doc.branch,
             mode=selected.mode, model=selected.model, document_type=doc.document_type, language=doc.language,
             connection_types=list(doc.connection_types), version=doc.version, file_id=doc.file_id,
-            file_size=doc.file_size, sha256=sha, state="fetched", pdf_path=_rel(pdf), manifest=manifest_rel,
+            file_size=doc.file_size, sha256=sha, state="fetched", pdf_path=repo_relative(pdf), manifest=manifest_rel,
             synced_at=today))
         save_lock(lock, lock_path)
         completed += 1
         commands.append(f'.\\venv\\Scripts\\python.exe -m app.modules.doc_ingest.cli crm-process '
                         f'--only {selected.doc_id} --lock "{lock_path}"')
-        print(f"  tải {label}: {len(data):,} byte, sha256 {sha[:12]}…, {_rel(pdf)}")
+        print(f"  tải {label}: {len(data):,} byte, sha256 {sha[:12]}…, {repo_relative(pdf)}")
     print(f"crm-fetch: hoàn tất {completed}/{len(targets)} tài liệu; lỗi {len(errors)}")
     for error in errors:
         print(f"  LỖI {error}")

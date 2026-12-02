@@ -63,6 +63,7 @@ phải quy trình đang chạy.
 | `FLOW_TEST_WEBSITE_ANALYSIS_EFFORT`, `FLOW_TEST_WEBSITE_ANSWER_EFFORT`, `FLOW_TEST_WEBSITE_ANSWER_PROMPT` | không | `baseline` cho cả ba | Chỉ áp dụng cho website `origin=test`. Hai mức suy luận nhận `none`/`low`/`medium` để dùng Luna Responses. Prompt sinh nhận `v1`. Có hiệu lực sau khi khởi động lại backend dev |
 | `LLM_PRICES_JSON` | không | rỗng (dùng bảng giá trong `core/pricing.py`) | Ghi đè giá model (USD / 1 triệu token) để tính chi phí thật của lượt, JSON `{"gpt-4.1-mini": {"input": 0.4, "cached_input": 0.1, "output": 1.6}}`. Sai dạng thì ứng dụng không khởi động. Bảng giá mặc định cần đối chiếu định kỳ với giá OpenAI |
 | `DATABASE_POOL_MODE`, `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW` | không | `session`, 5, 5 | Chọn theo kiểu kết nối Supabase |
+| `APP_ENV_FILE` | không | `backend/.env` | Đường dẫn file `.env` mà `Settings` đọc; rỗng = chỉ dùng biến môi trường (test đặt rỗng trong `tests/conftest.py`) |
 | `LOG_LEVEL` | không | `INFO` | Log ra stdout, mỗi dòng có `request_id` |
 
 Danh sách đầy đủ (giới hạn agent, tham số retrieval, giá token): `backend/app/core/config.py`.

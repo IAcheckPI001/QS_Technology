@@ -6,6 +6,17 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-02 · Gỡ hiển thị ảnh thử ở Quản lý luồng · loại: thay đổi
+
+- `SourceList.jsx`, `api/flowTests.js`, `RetrievalDocs.jsx`, `FlowStudioPage.jsx` trở về bản đã commit (bỏ `resolveFlowImage` và danh sách nguồn trong chat thử), theo quyết định gỡ lớp ảnh thử ([website-qa LOG](../website-qa/LOG.md)).
+- Kiểm chứng: `npm test` 129/130 (1 lỗi có sẵn `Chatbot.test.jsx`, file không đổi); `npm run build` đạt; eslint các thư mục đã sửa sạch.
+- Chưa kiểm / mở tiếp: không.
+
+## 2026-12-01 · Hiện nguồn và ảnh trong chat thử · loại: thay đổi
+
+- Quản lý luồng dùng lại SourceList, đọc event sources trước done; chi tiết lượt đọc được đường dẫn ảnh thử.
+- Cấu hình và câu kiểm thử trong [runbook](../../reports/flow_visual_trial.md).
+
 ## 2026-11-30 · Hiển thị cấu hình AI của từng bước trên sơ đồ · loại: thay đổi
 
 - `traceGraphModel.js` và `strings.vi.js` đưa API, phiên bản prompt và mức suy luận vào cột đầu vào. Cấu hình lượt thử Website lấy từ backend. Xem [website-qa](../website-qa/LOG.md) để biết cấu hình và kiểm chứng.

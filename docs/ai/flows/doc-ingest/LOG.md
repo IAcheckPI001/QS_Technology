@@ -6,6 +6,73 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 
 Các mục tới 2026-11-09: [LOG-archive-2026-11-09.md](LOG-archive-2026-11-09.md).
 
+## 2026-12-02 · Chunk `figure` mô tả bằng LLM tìm ảnh F54 tốt hơn bộ chọn regex trên câu mới · loại: đánh giá
+
+- Thử offline 121 ảnh F54 (Operation + Installation): LLM đọc ảnh sinh mô tả, chunk `figure` có embedding. Script `backend/scripts/pilot_figure_chunks.py`; dữ liệu `data/figure_pilot/f54/`. Không đổi schema, DB, run hay gói ảnh.
+- Kết quả: 15 câu mới (viết trước khi sinh mô tả) đúng top-k 9/15, top-3 10/15; `hybrid_natural` cùng bộ 5/15. 13 câu F54 đã dùng để chỉnh luật: figure 8/13 (top-3 12/13) so với `hybrid_natural` 13/13. Chưa có cơ chế chặn: điểm câu cần chặn trùng khoảng câu đúng. [Báo cáo](../../reports/figure_chunk_pilot_f54.md).
+- Quyết định: chưa; chờ Toma xem báo cáo. Đồng bộ CRM giữ so theo `id` (CRM xác nhận mỗi lần thay file đều đổi `id`, 2026-12-02), bỏ đề xuất cảnh báo `file_id`.
+- Chưa kiểm / mở tiếp: QS duyệt nhãn bộ câu mới; thử ý định hình ảnh ở analysis; giảm hạng ảnh tổng quan; chi phí sinh mô tả chưa ghi.
+
+## 2026-12-02 · Ghim contract `visual.json` bằng test và bỏ hàm bbox trùng · loại: thay đổi
+
+- File: `visual_assets.py` dùng `bounds`/`inside` của `key_crops.py` thay `_box`/`_inside` tự định nghĩa. `sources/crm/commands.py`, `process.py`: `_rel` đổi thành `repo_relative` (public). Test mới `tests/test_visual_corpus_contract.py` dựng bản ghi bằng `_metadata`/`_stored_asset` rồi validate bằng `VisualDocument` của chatbot (hai module không được import nhau nên không dùng schema chung). `_fold` của doc-ingest giữ riêng vì ranh giới import chỉ cho dùng package `doc_ingest`.
+- Kiểm chứng: venv `pytest tests` → 1442 đạt; `.venv-ingest` `pytest tests\doc_ingest` → 465 đạt.
+- Chưa kiểm / mở tiếp: test riêng cho nhánh cảnh báo `visual-build`.
+
+## 2026-12-02 · Gói ảnh thử chỉ nhận chunk public và không chặn run CRM · loại: thay đổi
+
+- Vấn đề (rà soát 2026-12-02): `visual-build` chạy tay thiếu `--key-crops`/`--manifest` vẫn nhận chunk không public; `parse/key_scan.py` và `read_crop_text` trong `parse/figure_ocr.py` làm đổi `processing_signature` nên mọi run CRM phải parse lại; lỗi `visual-build` làm entry CRM không sang `processed`.
+- File: `visual_assets.py` lọc `audience == "public"` vô điều kiện. `read_crop_text` chuyển từ `parse/figure_ocr.py` (trả về bản đã commit) sang `parse/key_scan.py`. `sources/crm/process.py`: `POST_BUILD_ONLY` loại `parse/key_scan.py` khỏi chữ ký; lỗi `visual-build` chỉ in cảnh báo. Test mới `test_visual_trial_code_stays_outside_processing_signature`. `key_scan.py` vẫn ở `parse/` theo ranh giới import (thư viện nặng chỉ ở `parse/`, `spike/`).
+- Kiểm chứng: `.venv-ingest` `pytest tests\doc_ingest` → 465 đạt; venv `pytest tests\chatbot\test_flow_visual.py tests\doc_ingest\test_crm_sync.py tests\doc_ingest\test_import_boundary.py` → 36 đạt. Chưa chạy lại trên PDF thật.
+- Ảnh hưởng contract: không. Chữ ký run CRM trở về như trước khi có code ảnh thử (trừ các file khác đã đổi).
+- Chưa kiểm / mở tiếp: test riêng cho nhánh cảnh báo `visual-build` (cần manifest build); schema `visual.json` dùng chung; gộp hàm bỏ dấu/bbox trùng.
+
+## 2026-12-02 · Đối chiếu 788 vùng nguồn với kho thử 371 mục · loại: đánh giá, kiểm chứng
+
+- Kiểm chứng: 290 vùng đã có ảnh tương ứng, nạp 396 vào kho thử riêng, giữ 87 mục và giữ quyết định loại 15 mục. Phát hiện vùng 709 F86 chứa NPN dù caption là PNP, đã cắt lại PNP từ PDF. Xác nhận 60 SHA-256 nguồn và 444 SHA-256 kho mốc. [Báo cáo](../../reports/flow_visual_trial.md#đối-chiếu-788-vùng-ảnh-và-bổ-sung-kho-thử).
+- Chưa kiểm / mở tiếp: các mục mâu thuẫn và các vùng chứa bước đăng nhập vẫn giữ ngoài kho thử. Chunk nguồn giữ nguyên.
+
+## 2026-12-02 · Cắt phím theo ô và giữ nhóm khi nhãn thiếu căn cứ · loại: thay đổi, kiểm chứng
+
+- File: `key_crops.py`, `parse/key_scan.py`, `visual_assets.py`, CLI ingest/CRM. Quy tắc đọc bitmap và lưới PDF, dùng OCR của dự án cho trường hợp thiếu nhãn hoặc lệch cột. Quản lý luồng dùng gói riêng, các cờ mặc định tắt.
+- Kiểm chứng: đối chiếu 11/11 ảnh 6AV, xuất gói 6AH/10iV và hai trang thử raster. 60 hash tệp nguồn đều khớp. [Kết quả](../../reports/flow_visual_trial.md#thử-quy-tắc-cắt-ảnh-phím-tự-động).
+- Chưa kiểm / mở tiếp: bảng scan không kẻ ô, trang xoay và ảnh mờ cần duyệt. Cờ CRM chưa chạy trên tiến trình lịch thật.
+
+## 2026-12-02 · Duyệt 158 mục ASTRO 6AV và tách riêng các nguồn mâu thuẫn · loại: quyết định, kiểm chứng
+
+- Kiểm chứng: 109 mục hiển thị, 9 mục vision có điều kiện, 40 mục giữ. Cắt lại 11 phím và tách vùng đầu ra CN5/CN6. Kiểm 60 hash nguồn, 255 hash kho thử trước đều khớp. [Runbook](../../reports/flow_visual_trial.md#thử-kho-ảnh-astro-6av-đã-duyệt).
+- Chưa kiểm / mở tiếp: 37 mục mâu thuẫn cần tài liệu hoặc phiên bản phần cứng xác nhận, 3 ảnh kèm bước đăng nhập giữ nguyên. Hai PDF chỉ dùng ảnh nguồn theo trang trong kho thử, không đổi quy tắc ingest.
+
+## 2026-12-02 · Ghi nhận nhãn PDF ASTRO 6AV và chỉnh 13 mục ảnh · loại: quyết định, kiểm chứng
+
+- Căn cứ hai trang bìa và chỉ đạo của người dùng, sổ thử ghi `ASTRO 6AV` và giữ mã CRM `6AVE` để truy vết. Năm mục mâu thuẫn trong PDF giữ để đối chiếu.
+- Kiểm chứng: đối chiếu PNG sau khi cắt, gồm phím 6AH, thao tác F54 và Driver F10T. Kiểm 60 hash nguồn và 243 hash kho C mở rộng. [Runbook](../../reports/flow_visual_trial.md#rà-lại-13-mục-ảnh-tạm-giữ-và-ghi-nhận-astro-6av).
+- Chưa kiểm / mở tiếp: chọn ảnh đủ căn cứ trong sổ 158 mục theo từng nguồn. Các run ingest giữ nguyên.
+
+## 2026-12-02 · Thu hồi 32 crop và cắt 18 vùng bổ sung · loại: kiểm chứng
+
+- Kiểm chứng: rà 735 trang của 10 manual bằng hình học và tờ ảnh. Dùng lại PNG cho 32 vùng, dùng renderer sẵn có để cắt 18 vùng trên 11 trang. Đóng gói riêng 37 mục, tạm giữ 13 mục từ hai tài liệu CRM gắn 6AVE. SHA-256 của 60 file nguồn và 206 mục kho C cũ khớp trước/sau. [Kết quả](../../reports/flow_visual_trial.md#thu-hồi-và-bổ-sung-ảnh-sau-rà-toàn-bộ-manual).
+- Chưa kiểm / mở tiếp: cần xác nhận phạm vi hai PDF 6AV và đánh giá thêm hình con nhỏ. Luật ingest và dữ liệu chunk tiếp tục giữ nguyên.
+
+## 2026-12-02 · Tách gói ảnh B/C theo kết quả duyệt 265 mục · loại: kiểm chứng
+
+- Script `build_flow_visual_reviewed.py` dùng gói visual-build và kết quả duyệt, xác nhận mã mục, chunk, trang và digest trước khi chép 190 ảnh đã duyệt vào kho riêng.
+- Kiểm chứng: 127 mục đề xuất hiển thị, 63 mục đề xuất LLM có điều kiện và 75 mục loại hoặc giữ được đối chiếu. SHA-256 của 10 file chunk khớp trước đó. [Runbook](../../reports/flow_visual_trial.md).
+- Chưa kiểm / mở tiếp: xác nhận phạm vi hai manual gắn 6AVE và tách đúng crop trục B/C của F10T.
+
+## 2026-12-01 · Gói ảnh thử bao phủ 10 manual CRM · loại: triển khai, kiểm chứng
+
+- Bổ sung 7 gói và 186 mục ảnh vào kho thử. Nguồn là các run đã build, PDF khớp checksum và mọi khóa chunk nguồn tồn tại.
+- Mẫu nhận diện ảnh hỗ trợ tiêu đề sơ đồ tiếng Việt, caption scan mất ký tự và nhãn cổng trong crop.
+- Kiểm chứng: 461 test ingest đạt. Hash chunks.jsonl của bảy run khớp khi đối chiếu sau khi chép gói.
+- Chưa kiểm / mở tiếp: ảnh mơ hồ còn trong báo cáo duyệt. Ba bản dịch song song được loại theo quy tắc chọn tài liệu hiện hành.
+- Chi tiết trong [runbook](../../reports/flow_visual_trial.md).
+
+## 2026-12-01 · Nạp ảnh thử từ run public · loại: thay đổi
+
+- CLI visual-build phân loại từng asset, khôi phục dòng bảng phím từ hình học và xuất gói thử tách biệt.
+- Cấu hình và câu kiểm thử trong [runbook](../../reports/flow_visual_trial.md).
+
 ## 2026-12-01 · Đồng bộ CRM theo id, đối chiếu và chuẩn bị chuyển bản · loại: thay đổi, kiểm chứng
 
 - Theo quy ước Toma chốt, so `id` upload. `doc_id` nối các lần tải của cùng tài liệu. Đọc URL mới và sổ cũ, giữ lịch sử upload, snapshot manifest và PDF. S0 trang lai và T-22 đã được commit trong `239d7e2`, đính chính trạng thái staged trong mục 2026-11-26.

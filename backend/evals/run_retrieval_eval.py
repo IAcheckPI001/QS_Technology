@@ -51,7 +51,9 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-load_dotenv(ROOT / ".env")
+# `APP_ENV_FILE=""` (tests/conftest.py): không nạp `.env` của máy khi test import module này.
+if os.environ.get("APP_ENV_FILE") != "":
+    load_dotenv(ROOT / ".env")
 
 DEFAULT_CASES = Path(__file__).with_name("retrieval_cases") / "sample_f54_f86.yaml"
 OUTPUT = ROOT.parent / "data" / "retrieval_eval"

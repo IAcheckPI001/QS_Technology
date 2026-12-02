@@ -1,12 +1,13 @@
 # Trạng thái luồng workspace-ui
 
-Cập nhật: 2026-11-30
+Cập nhật: 2026-12-02 (gỡ hiển thị ảnh thử ở Quản lý luồng)
 
 Ảnh chụp trạng thái hiện tại. **Viết lại** khi có thay đổi, không nối thêm; lịch sử ghi ở
 [LOG.md](LOG.md). Giới hạn: 80 dòng.
 
 ## Tóm tắt
 
+- Hiển thị nguồn/ảnh thử trong Quản lý luồng (SourceList, `resolveFlowImage`) đã gỡ 2026-12-02 cùng lớp ảnh thử ở backend; `SourceList`, `RetrievalDocs` và `FlowStudioPage` trở về bản đã commit.
 - Giao diện v1 đã duyệt (mock version 47, Q1–Q27; Q28 khung nguồn version 49).
 - **GĐ 0 xong:** khung app, lớp API, component dùng chung, test.
 - **GĐ 1 xong phần giao diện:** đăng nhập, đổi và đặt lại mật khẩu; chỉ chạy với dữ liệu giả, chờ B1.

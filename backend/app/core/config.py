@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -8,6 +9,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.core.pricing import ModelPrice, parse_price_overrides
 
 
+def _env_file() -> Path | None:
+    """`.env` của backend; `APP_ENV_FILE=""` (test) tắt việc đọc file để kết quả không phụ thuộc máy."""
+    override = os.environ.get("APP_ENV_FILE")
+    if override is None:
+        return Path(__file__).resolve().parents[2] / ".env"
+    return Path(override) if override else None
+
+
 def _parse_origins(value: str | list[str]) -> list[str]:
     origins = value.split(",") if isinstance(value, str) else value
     return [origin.strip().rstrip("/") for origin in origins if origin.strip()]
@@ -15,7 +24,7 @@ def _parse_origins(value: str | list[str]) -> list[str]:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=Path(__file__).resolve().parents[2] / ".env",
+        env_file=_env_file(),
         env_file_encoding="utf-8",
         enable_decoding=False,
         extra="ignore",

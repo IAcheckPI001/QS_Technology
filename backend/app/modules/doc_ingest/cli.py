@@ -83,6 +83,8 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--out", type=Path, default=DEFAULT_OUT)
     run.add_argument("--run-id", help="mặc định: thời điểm chạy YYYYmmdd-HHMMSS")
     run.add_argument("--no-build", action="store_true", help="không chạy bước build chunk ở cuối")
+    run.add_argument("--visual-key-crops-out", type=Path,
+                     help="sau build, xuất gói thử có ảnh phím cắt theo hàng (.venv-ingest)")
     ev = sub.add_parser("eval", help="chấm điểm thư mục chạy theo nhãn mẫu")
     ev.add_argument("--run-dir", type=Path, required=True)
     ev.add_argument("--labels", type=Path, required=True, help="file {doc_id}.labels.json")
@@ -95,6 +97,12 @@ def _parser() -> argparse.ArgumentParser:
                     help="chunk_review.json của lần build trước: chép verdict theo content_hash + section_path "
                          "khi tạo chunk_review.json mới (cần --carry-chunks)")
     bd.add_argument("--carry-chunks", type=Path, help="chunks.jsonl cùng lần build với --carry-review")
+    vb = sub.add_parser("visual-build", help="phân loại, gắn ảnh và xuất nguồn thử từ một build public")
+    vb.add_argument("--run-dir", type=Path, required=True)
+    vb.add_argument("--pdf", type=Path, required=True)
+    vb.add_argument("--out", type=Path, required=True)
+    vb.add_argument("--key-crops", action="store_true", help="bật thử quy tắc ảnh phím theo biên hàng/ô")
+    vb.add_argument("--manifest", type=Path, help="manifest của run, mặc định tra theo doc_id")
     fo = sub.add_parser("figure-ocr", help="OCR nhãn trong hình trên trang có text layer → build/figure_ocr.jsonl "
                                            "(.venv-ingest; chạy tiếp được; chạy lại build để dùng)")
     fo.add_argument("--run-dir", type=Path, required=True)
@@ -147,6 +155,7 @@ def _parser() -> argparse.ArgumentParser:
     cp_run.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT)
     cp_run.add_argument("--ingest-python", type=Path, help="Python của .venv-ingest")
     cp_run.add_argument("--baseline", type=Path, help="run gốc đã chọn để đối chiếu; dùng với một --only")
+    cp_run.add_argument("--visual-key-crops-out", type=Path, help="xuất gói ảnh phím thử riêng cho từng run public")
     refresh = sub.add_parser("crm-refresh", help="kiểm tra ngay hoặc theo lịch; dùng --prepare để tải và dựng bản nháp")
     refresh.add_argument("--prepare", action="store_true")
     refresh.add_argument("--watch", action="store_true", help="lặp liên tục đến khi tiến trình dừng")
@@ -159,6 +168,7 @@ def _parser() -> argparse.ArgumentParser:
     refresh.add_argument("--manifests-dir", type=Path)
     refresh.add_argument("--runs-dir", type=Path, default=DEFAULT_OUT)
     refresh.add_argument("--ingest-python", type=Path)
+    refresh.add_argument("--visual-key-crops-out", type=Path, help="xuất gói ảnh phím thử khi --prepare")
     comparison = sub.add_parser("compare-runs", help="so nội dung, vị trí và ảnh giữa hai run")
     comparison.add_argument("--old", required=True, type=Path)
     comparison.add_argument("--new", required=True, type=Path)
@@ -287,7 +297,8 @@ def cmd_crm(args: argparse.Namespace) -> int:
                 raise CrmError("--baseline cần đúng một --only")
             with source_lease(lock):
                 errors = process_fetched(config, lock, args.runs_dir.resolve(), ingest_python.resolve(), args.only,
-                                         baseline=args.baseline.resolve() if args.baseline else None)
+                                         baseline=args.baseline.resolve() if args.baseline else None,
+                                         visual_key_crops_out=args.visual_key_crops_out)
             return 1 if errors else 0
         if args.command == "crm-refresh":
             from time import sleep
@@ -297,6 +308,8 @@ def cmd_crm(args: argparse.Namespace) -> int:
 
             if args.interval_min < 1:
                 raise CrmError("--interval-min phải từ 1 trở lên")
+            if args.visual_key_crops_out and not args.prepare:
+                raise CrmError("--visual-key-crops-out cần --prepare")
             ingest_python = args.ingest_python or (cfg.REPO_ROOT / ".venv-ingest" /
                             ("Scripts/python.exe" if sys.platform == "win32" else "bin/python"))
             while True:
@@ -313,7 +326,8 @@ def cmd_crm(args: argparse.Namespace) -> int:
                                                          manifests_dir=args.manifests_dir or MANIFESTS_DIR,
                                                          only=targets))
                             failed |= bool(process_fetched(config, lock, args.runs_dir.resolve(),
-                                                          ingest_python.resolve(), args.only))
+                                                          ingest_python.resolve(), args.only,
+                                                          visual_key_crops_out=args.visual_key_crops_out))
                 except (CrmError, OSError, ValueError) as error:
                     print(f"Lỗi lượt kiểm tra CRM: {error}", flush=True)
                     failed = True
@@ -543,6 +557,9 @@ def cmd_eval(args: argparse.Namespace) -> Path:
 def cmd_run(args: argparse.Namespace) -> Path:
     if args.pdf is None and args.raw_dir is None:
         raise SystemExit("cần --pdf hoặc --raw-dir")
+    key_crops_out = getattr(args, "visual_key_crops_out", None)
+    if key_crops_out is not None and (args.pdf is None or args.no_build):
+        raise SystemExit("--visual-key-crops-out cần --pdf và bước build")
     pages = parse_pages(args.pages) if args.pages else None
     profile = load_profile(args.profile)
     timings: dict[str, float] = {}
@@ -623,6 +640,10 @@ def cmd_run(args: argparse.Namespace) -> Path:
                        source=source, timings=timings, versions=versions)
     if not args.no_build:
         report = _build_after_run(run_dir, report)
+    if key_crops_out is not None:
+        from app.modules.doc_ingest.visual_assets import build_visual_corpus
+
+        print(f"  Gói thử: {build_visual_corpus(run_dir, args.pdf, key_crops_out, key_crops=True)}", flush=True)
     report_path = run_dir / "report" / "index.html"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(render_report(result, report, images), encoding="utf-8")
@@ -662,6 +683,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Báo cáo: {cmd_eval(args)}")
     elif args.command == "build":
         print(f"Báo cáo: {cmd_build(args)}")
+    elif args.command == "visual-build":
+        from app.modules.doc_ingest.visual_assets import build_visual_corpus
+
+        path = build_visual_corpus(args.run_dir, args.pdf, args.out, key_crops=args.key_crops,
+                                   manifest_path=args.manifest)
+        print(f"Gói thử: {path}")
     elif args.command == "figure-ocr":
         cmd_figure_ocr(args)
     elif args.command == "enrich":

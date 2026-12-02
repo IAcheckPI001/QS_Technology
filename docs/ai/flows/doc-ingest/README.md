@@ -31,6 +31,7 @@ CLI `backend/app/modules/doc_ingest/cli.py`, chạy từ thư mục `backend`:
 | Lệnh | Việc | venv |
 |---|---|---|
 | `run --pdf <file> --doc-id <id> [--pages …] [--profile …]` | Parse Docling + chuẩn hóa + báo cáo HTML; gọi `build` ở cuối khi có manifest (`--no-build` để tắt) | `.venv-ingest` |
+| `visual-build --run-dir <dir> --pdf <file> --out <dir> [--key-crops]` | Gói ảnh public thử nghiệm từ run đã build. `--key-crops` bật quy tắc ảnh phím theo hàng, mặc định tắt | `.venv-ingest` |
 | `run --raw-dir <dir> --doc-id <id>` | Chuẩn hóa lại từ Docling JSON đã lưu, không cần Docling | `backend/venv` |
 | `eval --run-dir <dir> --labels <file>` | Chấm run theo nhãn mẫu → `report/eval.json`, `eval.html` | cả hai |
 | `build --run-dir <dir> [--manifest …] [--labels …] [--carry-review … --carry-chunks …]` | Chunk builder + kiểm chất lượng trên run có sẵn | `backend/venv` |
@@ -80,6 +81,14 @@ PDF
 
 Bước hình chạy trước bước bảng: screenshot (T-09) không thành bảng rỗng, và caption gắn
 lại (T-11) đổi điều kiện đóng bảng của T-03.
+
+Gói ảnh phím public thử được dựng sau build. Quy tắc cắt theo ô, dùng đọc OCR
+khi mô tả hoặc nhãn thiếu, và giữ ảnh nhóm khi chưa đủ căn cứ tách.
+`run`, `crm-process` và `crm-refresh --prepare` nhận cờ tùy chọn
+`--visual-key-crops-out <dir>`. Gói CRM dùng thư mục riêng cho từng run.
+[Cách thử và kết quả](../../reports/flow_visual_trial.md#thử-quy-tắc-cắt-ảnh-phím-tự-động).
+Từ 2026-12-02 chat không còn đọc gói này (lớp ảnh thử đã gỡ); gói và dữ liệu duyệt là đầu vào
+cho thử chunk `figure` (`scripts/pilot_figure_chunks.py`, [báo cáo](../../reports/figure_chunk_pilot_f54.md)).
 
 Module (`backend/app/modules/doc_ingest/`):
 
@@ -187,3 +196,5 @@ phiên bản tool). Mở `report/index.html` và `report/chunks.html` bằng tr�
 ## Nạp tài liệu từ CRM (crm-sync)
 
 [Xem quy trình tải, dựng nháp, đối chiếu và chuyển bản CRM](../../reports/doc_ingest_crm_revision_runbook.md).
+
+- Thử ảnh offline qua `visual-build`; xem [cách dựng gói ảnh](../../reports/flow_visual_trial.md).

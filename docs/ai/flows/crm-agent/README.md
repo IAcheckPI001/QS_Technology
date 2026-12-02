@@ -66,8 +66,7 @@ Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô
 - Route, SSE, mã lỗi stream (`agent_error`): [api_guidelines.md](../../api_guidelines.md)
   mục "`POST /chat/website` và `POST /chat/crm`" và "Response và SSE contract".
 - Snapshot và trace của lượt agent (`agent_steps`, `final_reason`, `tool_errors`): api_guidelines.md mục
-  "Support chat history".
-- Mã lỗi trả lại LLM (không lộ ra client):
+  "Support chat history".- Mã lỗi trả lại LLM (không lộ ra client):
 
 | Nhóm | Mã |
 |---|---|

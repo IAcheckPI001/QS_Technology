@@ -1,11 +1,9 @@
 # Trạng thái luồng website-qa
-
-Cập nhật: 2026-12-01 (Luna và prompt sinh v1 trong Quản lý luồng)
-
-Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
+Cập nhật: 2026-12-02 (gỡ lớp ảnh thử của Quản lý luồng)
 
 ## Tóm tắt
 
+- Lớp ảnh thử của Quản lý luồng (bộ chọn regex, endpoint ảnh thử, chế độ `display`/`vision`) đã gỡ 2026-12-02: trên 15 câu F54 mới chỉ đạt 5/15. Đường hiển thị ảnh của chat là D-014 (`sources`, `[S#]`, ký URL Storage). Hướng tiếp theo: ảnh thành chunk `figure` tìm bằng embedding (thử 9/15, chưa có cơ chế chặn). [Báo cáo](../../reports/figure_chunk_pilot_f54.md).
 - Chạy trọn luồng: security → context → làm rõ → analysis → retrieve → stream câu trả lời. Astro 10i mặc định tra `10iV`. Astro 6A có bốn lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`. Bộ nhận diện hỗ trợ tên có ngoặc và ưu tiên mã có hậu tố được nêu rõ.
 - **Chat đã chuyển hẳn sang `doc_chunks_v2`** (D-009 bước 6, 2026-11-19; đã nằm trong `feature/deploy_ai_service`, nhánh triển khai chính, HEAD `846b5fe` trùng `origin`): `main.py` dựng `DocChunkV2Repository(MatchV2Options(approved_only=RETRIEVAL_APPROVED_ONLY))` cho cả luồng website lẫn tool `product_docs_ask`; `DocChunkRepository` đã xoá, bảng cũ `doc_chunks` chỉ giữ để đối chiếu. Coverage `technical_docs` nạp từ DB lúc khởi động.
 - **Cảnh báo:** mọi chunk v2 đang `draft` (2026-11-26: 983 active = 911 chunk CRM của 10 tài liệu + 72 catalog; 0 approved; chunk "đạt" chưa bảo đảm tìm được, xem doc-ingest I-61). `RETRIEVAL_APPROVED_ONLY` mặc định `true` → chat **không tìm thấy tài liệu nào** cho tới khi chunk được duyệt `approved`. Dev/staging đặt `RETRIEVAL_APPROVED_ONLY=false`.

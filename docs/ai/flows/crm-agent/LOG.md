@@ -8,6 +8,64 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-02 · Output `product_docs_ask` bỏ trường `visual` · loại: thay đổi
+
+- Gỡ lớp ảnh thử ([website-qa LOG](../website-qa/LOG.md)): `tools/product_docs.py` và `agent/setup.py` trở về bản commit, README bỏ dòng `DocsSource.visual`. Kiểm chứng: `pytest tests` → 1428 đạt.
+
+## 2026-12-02 · README ghi trường `visual` của `product_docs_ask` · loại: tài liệu
+
+- Bảng Contract trong README thêm `DocsSource.visual` (tùy chọn, chỉ có ở lượt thử Quản lý luồng bật gói ảnh). Code giữ nguyên.
+
+## 2026-12-02 · CRM đạt 12/13 câu ảnh với hybrid_natural · loại: kiểm chứng
+
+- Kiểm chứng: dùng cùng kho 767 mục và chỉ thử tool tài liệu trong Quản lý luồng. [Báo cáo](../../reports/flow_visual_trial.md#thử-bộ-chọn-hybrid_natural).
+- Chưa kiểm / mở tiếp: lượt hỏi cặp driver B/C F10T còn thiếu ảnh.
+
+## 2026-12-02 · CRM bỏ sót 3 ảnh trong bộ câu hỏi tự nhiên · loại: đánh giá, kiểm chứng
+
+- Kiểm chứng: 10/13 lượt qua Quản lý luồng đạt. Thiếu ảnh vị trí cổng F86, Feed Hold 6AH và ZERO ALL F10T. [Báo cáo](../../reports/flow_visual_trial.md#kiểm-thử-câu-hỏi-tự-nhiên-trên-kho-767-mục).
+- Chưa kiểm / mở tiếp: tập câu nhỏ dùng lại từ Website. Đợt này chỉ thử tool tài liệu trên backend riêng.
+
+## 2026-12-02 · CRM thử kho 767 mục bằng màn hình System F54 · loại: kiểm chứng
+
+- Kiểm chứng: một lượt thật qua Quản lý luồng chọn ảnh 648, tải PNG, trích [S1] và gửi 0 crop. [Báo cáo](../../reports/flow_visual_trial.md#đối-chiếu-788-vùng-ảnh-và-bổ-sung-kho-thử).
+- Chưa kiểm / mở tiếp: bộ truy vấn CRM trên các mục vừa bổ sung.
+
+## 2026-12-02 · CRM thử hiển thị phím Page Down do doc-ingest cắt · loại: kiểm chứng
+
+- Kiểm chứng: một lượt gọi thật qua Quản lý luồng chọn Page Down Astro 6AH, tải PNG, trích [S1] và gửi 0 crop. [Kết quả](../../reports/flow_visual_trial.md#thử-quy-tắc-cắt-ảnh-phím-tự-động).
+- Chưa kiểm / mở tiếp: các câu CRM khác về ảnh phím tự động. Chat CRM chính giữ cấu hình hiện tại.
+
+## 2026-12-02 · CRM thử hiển thị mặt trước ASTRO 6AV · loại: kiểm chứng
+
+- Kiểm chứng: một lượt thật trong Quản lý luồng dùng kho 358 mục, chọn ảnh 271 từ PDF 6AV, trích [S1] và gửi 0 crop. [Kết quả](../../reports/flow_visual_trial.md#thử-kho-ảnh-astro-6av-đã-duyệt).
+- Chưa kiểm / mở tiếp: các tình huống CRM khác của ASTRO 6AV. Chat CRM chính giữ cấu hình hiện tại.
+
+## 2026-12-02 · Bộ chọn ảnh thử dùng chung nhận cặp Driver B/C · loại: thay đổi
+
+- Kiểm chứng: bộ chọn dùng chung và endpoint Website đã kiểm kho 239 mục. Nhánh CRM thử dùng caption và ảnh nguồn như trước. [Kết quả](../../reports/flow_visual_trial.md#rà-lại-13-mục-ảnh-tạm-giữ-và-ghi-nhận-astro-6av).
+- Chưa kiểm / mở tiếp: lượt CRM thật riêng cho kho 239 mục.
+
+## 2026-12-02 · CRM thử hiện sơ đồ lắp đặt F54 đã thu hồi · loại: kiểm chứng
+
+- Kiểm chứng: C mở rộng qua Quản lý luồng hiện sơ đồ tổng quan F54 có nguồn, 0 crop gửi model qua `product_docs_ask`. C cũ bỏ qua ảnh ở cùng câu. [Kết quả](../../reports/flow_visual_trial.md#thu-hồi-và-bổ-sung-ảnh-sau-rà-toàn-bộ-manual).
+- Chưa kiểm / mở tiếp: phạm vi thử CRM mới chỉ có câu lắp đặt F54. Chưa áp dụng gói mở rộng vào chat CRM chính.
+
+## 2026-12-02 · CRM thử hiển thị ảnh F54 qua ba bộ chọn · loại: kiểm chứng
+
+- Kiểm chứng: qua endpoint Quản lý luồng, câu hỏi mặt sau F54 hiển thị mục 228 ở cả A, B và C, gửi 0 crop qua `product_docs_ask`. [Kết quả](../../reports/flow_visual_trial.md#phép-thử-abc-ngày-2026-12-02).
+- Chưa kiểm / mở tiếp: các câu CRM về hình kỹ thuật khác vẫn cần đánh giá khi mở rộng thử nghiệm.
+
+## 2026-12-01 · CRM thử truy xuất ảnh của Astro 6AVE · loại: kiểm chứng
+
+- Kho ảnh thử mở rộng sang 10 manual. Qua cổng 5173, CRM tra tài liệu, trích nguồn và hiện ảnh mặt sau 6AVE qua product_docs_ask. URL ảnh trả 200 và trace ghi 0 ảnh gửi model.
+- Chưa kiểm / mở tiếp: kiểm phạm vi áp dụng theo biến thể khi duyệt. Xem [runbook](../../reports/flow_visual_trial.md).
+
+## 2026-12-01 · Nguồn ảnh thử qua product_docs_ask · loại: thay đổi
+
+- Lượt CRM thử dùng caption và nhãn gắn nguồn từ gói ảnh public; ảnh được hiện theo trích dẫn.
+- Cấu hình và câu kiểm thử trong [runbook](../../reports/flow_visual_trial.md).
+
 ## 2026-12-01 · Trace Responses và kiểm Luna medium qua tool mẫu · loại: kiểm chứng, thay đổi
 
 - `llm.chat_tools` ghi `api` và `reasoning_effort` theo payload gửi đi. Test HTTP mô phỏng kiểm các mức `low` và `medium`.
