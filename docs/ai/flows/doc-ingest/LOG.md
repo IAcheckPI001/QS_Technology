@@ -6,6 +6,13 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 
 Các mục tới 2026-11-09: [LOG-archive-2026-11-09.md](LOG-archive-2026-11-09.md).
 
+## 2026-12-02 · Đối chiếu STATE với code, sửa ba chỗ lệch · loại: đính chính
+
+- Đối chiếu `STATE.md` với `cli.py`, `export/doc_chunks_v2.py`, `build/quality.py`, `validate/coverage.py`, `chunking_loader/load_ingest_run.py`, `scripts/crm_revision.py`. Phần lớn khớp (lệnh CLI, `review_status`, cổng 2b tạm, chỉ V-01).
+- Sửa: (1) stage/activate nằm ở `backend/scripts/crm_revision.py` (`--stage`, `--activate`, `--rollback`), không phải CLI của `doc_ingest` hay `load_ingest_run` (chỉ có `--apply` ghi bản active); (2) CQ-13 là phần tự động của cổng 2c, ghi rõ ở bảng độ chín; (3) số test 454 (2026-11-30) cũ hơn LOG, đổi sang 465 và 1442 theo mục 2026-12-02 ở trên.
+- Chạy lại pytest cùng ngày: `.venv-ingest` `tests\doc_ingest` 465 đạt (khớp); venv chính `pytest tests` 1428 đạt, 15 bỏ qua, không lỗi (số 1442 ở mục trước lệch 14; tổng 1443 đã thu thập, chưa rõ 1442 là đạt hay tổng). STATE ghi số đo lại.
+- Chưa kiểm / mở tiếp: số DB và trạng thái I-xx chưa đối chiếu (là dữ liệu đo, không suy ra từ code).
+
 ## 2026-12-02 · Chunk `figure` mô tả bằng LLM tìm ảnh F54 tốt hơn bộ chọn regex trên câu mới · loại: đánh giá
 
 - Thử offline 121 ảnh F54 (Operation + Installation): LLM đọc ảnh sinh mô tả, chunk `figure` có embedding. Script `backend/scripts/pilot_figure_chunks.py`; dữ liệu `data/figure_pilot/f54/`. Không đổi schema, DB, run hay gói ảnh.

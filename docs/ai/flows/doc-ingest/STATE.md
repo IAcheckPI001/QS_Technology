@@ -35,9 +35,9 @@ Cập nhật: 2026-12-02 (chat gỡ lớp ảnh thử; thử chunk `figure` F54)
 | Hình | T-09…T-11, T-14, T-19 | có; gói thử ảnh phím cắt theo ô, mặc định tắt; ảnh màn hình thành bảng (I-57), chunk hình gộp trang (I-60) | BL-10 |
 | Kiểm bất biến | V-01…V-04 | một phần: chỉ V-01 | BL-25 |
 | Chunk builder + kiểm 2b | C2 | có; 2b chỉ đo trên F54/F86 Installation (nhãn chưa xác nhận) | BL-15, BL-16 |
-| Làm giàu (2c) | C2 §8 | có trong code; v5 F86 không đạt (chunk chỉ tiêu đề hình) | — |
+| Làm giàu (2c) | C2 §8; CQ-13 | có trong code; CQ-13 là phần tự động của cổng 2c (`builder.py::enrichment_summary`), nằm ngoài CQ-01…CQ-12 của tầng Cấu trúc; v5 F86 không đạt (chunk chỉ tiêu đề hình) | — |
 | Catalog biên soạn | C2 §15 | có; C active trên DB, kết quả đo lẫn lộn | — |
-| Xuất bản → `doc_chunks_v2` | — | CLI stage bản inactive, tái sử dụng vector và activate bản đủ duyệt; kiểm local, chưa chạy trên DB thật | BL-22 |
+| Xuất bản → `doc_chunks_v2` | — | `backend/scripts/crm_revision.py`: `--stage` nạp bản inactive (cần ảnh đã `publish-assets` khớp SHA-256), `--activate` chuyển bản khi khớp sổ nguồn và CRM hiện hành, `--rollback`; tái sử dụng vector; kiểm local, chưa chạy trên DB thật | BL-22 |
 
 ## Vấn đề mở
 
@@ -68,13 +68,13 @@ Quy ước: số trong báo cáo ghi theo ngày đo; muốn dùng số hiện t�
 ## Kết quả kiểm gần nhất
 
 - 2026-11-26, Supabase thật (chỉ đọc): số ở Tóm tắt; `chat_traces` từ lúc nạp lại 14 lượt website (9 có tra cứu, chỉ trúng catalog, F54 Installation/Operation), CRM 0 lượt; trace không ghi id chunk.
-- Test (2026-11-30, sau chuẩn hóa tag catalog Astro 10i): `pytest tests\doc_ingest` 454 đạt (venv ingest).
+- Test (chạy lại 2026-12-02): `pytest tests\doc_ingest` 465 đạt (venv ingest); `pytest tests` ở venv chính 1428 đạt, 15 bỏ qua (LOG cùng ngày ghi 1442 đạt, lệch 14).
 - Catalog (20 câu, core r@1 / web2 r@1): A 0,60 / 0,65; B 0,35 / 0,70; C0 0,25 / 0,25; C1 0,60 / 0,80 (LOG 2026-11-25).
 
 ## Bước tiếp theo
 
 1. Duyệt 3 vá tiêu đề; quyết catalogue C và điều kiện "tìm được" I-61, cùng cách xử lý chunk chỉ có tiêu đề.
-2. Kiểm CLI stage/activate trên DB dev có dữ liệu đã duyệt, rồi chọn máy chạy `crm-refresh` theo lịch.
+2. Kiểm `scripts/crm_revision.py` (`--stage`/`--activate`) trên DB dev có dữ liệu đã duyệt, rồi chọn máy chạy `crm-refresh` theo lịch.
 3. Vá F10T/6AVE Installation (T-21, cần tách hàng cho 6AVE); parse lại 10iV (I-55); OCR tiếng Việt F10T (I-29).
 4. Bộ vàng theo tài liệu (website-qa GD1) làm cổng trước khi mở `approved`; sau đó I-53 (gỡ `ocr_required`), cổng 2b/2c.
 5. Đo khả năng tái dùng parse theo trang. V-02…V-04 và trích fact vẫn mở.
