@@ -38,8 +38,16 @@ from app.modules.chatbot.reporting.raw.policy import (
 )
 from app.modules.chatbot.reporting.raw.schema import CrmSchemaCache, compact_type
 from app.modules.chatbot.schemas.default import SystemModel
-from app.modules.chatbot.schemas.system import RunState, SessionEntity, SessionLookup, ToolMemory, ToolTurnState
-from app.modules.chatbot.schemas.system.facts import MAX_LIST_ROWS, clip
+from app.modules.chatbot.schemas.system import (
+    ChoiceOption,
+    PendingChoice,
+    RunState,
+    SessionEntity,
+    SessionLookup,
+    ToolMemory,
+    ToolTurnState,
+)
+from app.modules.chatbot.schemas.system.facts import MAX_CHOICE_OPTIONS, MAX_LIST_ROWS, clip
 from app.modules.chatbot.schemas.system.raw_query import RawQuery
 
 from .base import (
@@ -85,7 +93,7 @@ CRM_QUERY_GUIDE = """Chọn bảng gốc (dataset) theo nghĩa câu hỏi:
 - phiếu hỗ trợ (đếm, trạng thái, danh sách) → support_cases; ai được giao/đã hỗ trợ bao nhiêu phiếu hoặc khách → support_assignments.
 - "bán được", thiết bị giao cho khách → product_ownerships (không có bảng đơn bán hàng); máy cụ thể → product_items; model → products.
 - mua hàng → purchase_orders/purchase_requisitions; tồn kho → stock; nhập/xuất kho → goods_receipts/goods_issues/stock_movements.
-- nhân viên: họ tên → user_profiles (first_name = tên gọi, last_name = họ và tên đệm); tài khoản (username, email, đang hoạt động) → auth_users. Nhân viên theo vai trò (sales, kho, kế toán...) → user_roles: filter role_id.code, metric count_distinct:user_id; hệ thống tự lọc user_id.is_active (tài khoản còn dùng). auth_users gồm cả tài khoản khách và đại lý: không đếm auth_users để trả lời "bao nhiêu nhân viên".
+- nhân viên: họ tên → user_profiles (first_name = tên gọi, last_name = họ và tên đệm; chọn cả hai thì output có full_name hệ thống ghép sẵn "họ tên đệm tên", in họ tên bằng full_name, không tự ghép); tài khoản (username, email, đang hoạt động) → auth_users. Nhân viên theo vai trò (sales, kho, kế toán...) → user_roles: filter role_id.code, metric count_distinct:user_id; hệ thống tự lọc user_id.is_active (tài khoản còn dùng). auth_users gồm cả tài khoản khách và đại lý: không đếm auth_users để trả lời "bao nhiêu nhân viên".
 - khách liên hệ về vấn đề gì, hỏi/nhu cầu/dịch vụ quan tâm → contact_messages (filter customer_id eq id khách từ <session_state>/kết quả; select message, services, business_field, created_at; order_by created_at desc) và customers.notes (nội dung form web cũng chép vào đây). KHÔNG kết luận "không có dữ liệu" nếu chưa tra hai nguồn này.
 - lịch sử chăm sóc khách của sale (cuộc gọi, ghi chú) → activities; nhật ký sửa khách → customer_logs: không phải nội dung khách liên hệ.
 
@@ -107,7 +115,7 @@ Quy trình:
 
 Đọc output:
 - applied.filters có "(mặc định: ...)": điều kiện hệ thống tự thêm (vd không tính khách spam); nêu trong câu trả lời, không tự đặt lại filter đó; cần tính cả phần bị loại thì include_inactive=true. applied.ignored: phần bị bỏ hoặc sửa; kiểm kết quả vẫn đúng ý câu hỏi.
-- Danh sách: nêu total; has_more thì đề nghị xem tiếp (gọi lại với offset = next_offset). Thống kê: totals là tổng toàn bộ.
+- Danh sách: nêu total; has_more thì đề nghị xem tiếp (gọi lại với offset = next_offset). Có paging_hint: làm theo, không gửi thêm trang (kể cả song song) vì crm_queries_left không đủ cho pages_left. Thống kê: totals là tổng toàn bộ.
 - rows rỗng: không có dữ liệu thỏa điều kiện; kiểm lại filter (tên vào cột uuid? sai giá trị? thừa date_range?) trước khi kết luận.
 - Cuối câu trả lời ghi ngắn: bảng, kỳ đã dùng có tháng/năm (vd "tháng 12/2025"), điều kiện lọc chính và giả định nghiệp vụ (vd "bán được" = thiết bị giao cho khách; "nhân viên sales" = người có vai trò sales, tài khoản còn dùng). Không nói "hiện tại" nếu chưa lọc trạng thái hiện tại.
 - Chưa hỗ trợ OR/NOT, so sánh >/<, HAVING, join cha → con: tách nhiều query rồi tổng hợp (vd "khách chưa có máy": danh sách khách, rồi product_items dimensions=[customer_id], so hai danh sách khi cả hai không has_more), hoặc nói rõ chưa làm được.
@@ -141,10 +149,17 @@ class QueryOutput(ToolOutput):
     totals: dict[str, Any] | None = None   # thống kê có dimension: tổng toàn bộ
     has_more: bool
     next_offset: int | None
+    # LC-19: danh sách còn trang mà số lần gửi CRM còn lại trong lượt không đủ lấy hết (chỉ có khi has_more).
+    pages_left: int | None = None
+    crm_queries_left: int | None = None
+    paging_hint: str | None = None
 
     def to_llm(self, budget_tokens: int, count: Callable[[str], int]) -> dict[str, Any]:
         """Giữ phần mô tả; bỏ dòng cuối tới khi vừa budget."""
         payload = self.model_dump(mode="json")
+        for key in ("pages_left", "crm_queries_left", "paging_hint"):
+            if payload.get(key) is None:
+                payload.pop(key, None)
         rows = payload["rows"]
         budget = budget_tokens - TRUNCATION_MARGIN_TOKENS
         kept = len(rows)
@@ -284,7 +299,32 @@ def query_memory(output: QueryOutput) -> ToolMemory:
         entities=entities,
         lookup=SessionLookup(tool=CRM_QUERY_TOOL_NAME, summary=clip(summary, 200), total=total),
         is_list=applied.mode == "list",
+        choice=person_choice(output),
     )
+
+
+def person_choice(output: QueryOutput) -> PendingChoice | None:
+    """LC-20: tra nhân viên theo tên ra nhiều người còn hoạt động (`ambiguous`) → các lựa chọn để hỏi lại.
+
+    Nhãn là họ tên ("họ tên đệm tên"), key là username (hoặc user_id khi thiếu); không ghi email hay SĐT.
+    """
+    if query_progress(output) != "ambiguous":
+        return None
+    options: list[ChoiceOption] = []
+    for row in output.rows:
+        if row.get(_ACTIVE_COLUMN) is False:
+            continue
+        key = row.get("user_id.username") or row.get("user_id")
+        if not key:
+            continue
+        names = [str(row[column]) for column in ("last_name", "first_name") if row.get(column)]
+        label = " ".join(names) or str(key)
+        options.append(ChoiceOption(n=len(options) + 1, label=clip(label), key=clip(str(key))))
+        if len(options) >= MAX_CHOICE_OPTIONS:
+            break
+    if len(options) < 2:
+        return None
+    return PendingChoice(kind="person", source_tool=CRM_QUERY_TOOL_NAME, options=options)
 
 
 def build_crm_query_tool(
@@ -485,6 +525,10 @@ def build_crm_query_tool(
             raise
         output = _output(compiled, arguments.dataset, tz, pages[0].rows, pages[0].totals,
                          pages[1].rows if len(pages) > 1 else None)
+        # Đọc sau khi chờ CRM: call song song cùng bước đã tăng bộ đếm, nên số còn lại là số thật.
+        output = with_paging(output, MAX_CRM_QUERIES_PER_TURN - turn.crm_queries)
+        if output.paging_hint:
+            current_span().set(pages_left=output.pages_left, crm_queries_left=output.crm_queries_left)
         outcome: QueryOutcome = "ok" if output.returned else "empty"
         if identifier_guard != "off":
             _remember_identifiers(turn, provenance.rows_evidence(
@@ -551,6 +595,68 @@ def query_paths(query: RawQuery) -> list[str]:
     return list(dict.fromkeys(path for path in paths if "." in path))
 
 
+PAGING_HINT = (
+    "Còn {rows_left} dòng ({pages_left} trang) nhưng lượt chỉ còn {queries_left} lần gửi CRM: không phân trang "
+    "tiếp. Câu hỏi cần con số thì đếm bằng mode aggregate; cần danh sách thì thêm điều kiện lọc hoặc date_range "
+    "đúng điều kiện câu hỏi để thu hẹp, và order_by theo thứ tự có nghĩa. Trả lời bằng total và các dòng đã có, "
+    "nói rõ danh sách chưa đầy đủ."
+)
+
+
+def with_paging(output: QueryOutput, queries_left: int) -> QueryOutput:
+    """LC-19: danh sách còn trang thì nêu số trang và số lần gửi CRM còn lại; không đủ lấy hết thì kèm chỉ dẫn."""
+    if not output.has_more or output.total is None or output.next_offset is None:
+        return output
+    limit = max(output.applied.limit, 1)
+    rows_left = max(output.total - output.next_offset, 0)
+    pages_left = -(-rows_left // limit)
+    queries_left = max(queries_left, 0)
+    hint = None
+    if pages_left > queries_left:
+        hint = PAGING_HINT.format(rows_left=rows_left, pages_left=pages_left, queries_left=queries_left)
+    return output.model_copy(update={
+        "pages_left": pages_left, "crm_queries_left": queries_left, "paging_hint": hint,
+    })
+
+
+FULL_NAME_COLUMN = "full_name"
+
+
+def with_full_names(columns: list[str], rows: list[dict[str, Any]]) -> tuple[list[str], list[dict[str, Any]]]:
+    """LC-18: thêm cột họ tên ghép sẵn theo thứ tự Việt Nam (last_name = họ và tên đệm, rồi first_name).
+
+    Mỗi cặp `<tiền tố>first_name` + `<tiền tố>last_name` cùng được chọn (vd `first_name`/`last_name` của
+    user_profiles, hay qua join) sinh `<tiền tố>full_name` ngay sau cặp đó, để LLM không tự ghép đảo thứ tự.
+    Bỏ qua khi query đã chọn cột cùng tên (vd customers.full_name là cột thật).
+    """
+    added: dict[str, tuple[str, str]] = {}
+    for column in columns:
+        if not column.endswith("last_name"):
+            continue
+        prefix = column[: -len("last_name")]
+        if prefix and not prefix.endswith("."):
+            continue
+        first, target = f"{prefix}first_name", f"{prefix}{FULL_NAME_COLUMN}"
+        if first in columns and target not in columns:
+            added[target] = (column, first)
+    if not added:
+        return columns, rows
+    ordered: list[str] = []
+    for column in columns:
+        ordered.append(column)
+        for target, pair in added.items():
+            if column == max(pair, key=columns.index):      # sau cột thứ hai của cặp
+                ordered.append(target)
+    named = []
+    for row in rows:
+        row = dict(row)
+        for target, (last, first) in added.items():
+            parts = [str(row[key]).strip() for key in (last, first) if row.get(key) not in (None, "")]
+            row[target] = " ".join(part for part in parts if part) or None
+        named.append(row)
+    return ordered, named
+
+
 def _output(
     compiled: CompiledRaw,
     dataset: str,
@@ -559,7 +665,7 @@ def _output(
     totals: dict[str, Any] | None,
     count_rows: list[dict[str, Any]] | None,
 ) -> QueryOutput:
-    items = map_rows(compiled.columns, rows[:compiled.limit], tz)
+    columns, items = with_full_names(list(compiled.columns), map_rows(compiled.columns, rows[:compiled.limit], tz))
     returned = len(items)
     if compiled.mode == "list":
         total = count_of(count_rows or [])
@@ -579,7 +685,7 @@ def _output(
             dataset=dataset, mode=compiled.mode, filters=list(compiled.filters), date_range=date_range,
             order_by=order_by, limit=compiled.limit, offset=compiled.offset, ignored=list(compiled.ignored),
         ),
-        columns=list(compiled.columns),
+        columns=columns,
         rows=items,
         returned=returned,
         total=total,

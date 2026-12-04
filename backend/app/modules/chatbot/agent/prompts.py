@@ -109,6 +109,27 @@ _SESSION_RULES = (
     "nêu nhãn của nó trong câu trả lời."
 )
 _PENDING_NOTE = "Lượt trước kết thúc bằng câu hỏi làm rõ hoặc dừng sớm ({reason}); tin nhắn này có thể là câu trả lời cho câu hỏi đó."
+# LC-20: lựa chọn của câu hỏi lại lượt trước (code ghi từ output tool, không từ câu trả lời của LLM).
+_CHOICE_KINDS = {"model": "model", "person": "nhân viên"}
+_CHOICE_HEAD = "Lượt trước đã hỏi nhân viên chọn {kind} ({source_tool}, lần hỏi thứ {attempts}):"
+_CHOICE_RULE = (
+    "Tin nhắn khớp một lựa chọn (số thứ tự, tên hoặc mã) → gọi lại {source_tool} với mã trong ngoặc của lựa chọn đó. "
+    "Không khớp lựa chọn nào → coi là câu hỏi mới."
+)
+# LC-20 C: lượt này lại phải hỏi đúng các lựa chọn đã hỏi đủ số lần: thôi hỏi.
+CLARIFY_LIMIT_NOTE = (
+    "Đã hỏi nhân viên chọn trong cùng các lựa chọn này {attempts} lần mà vẫn chưa rõ: KHÔNG hỏi lại lần nữa và bỏ mục câu "
+    "hỏi làm rõ. Liệt kê các lựa chọn (tên kèm mã/username) và nói rằng cần nêu đúng mã, username hoặc tên đầy đủ để tra tiếp."
+)
+
+
+def render_choice(choice: Any) -> list[str]:
+    """Các dòng của lựa chọn đang chờ (LC-20); nhãn in dạng chuỗi JSON như nhãn thực thể."""
+    head = _CHOICE_HEAD.format(
+        kind=_CHOICE_KINDS.get(choice.kind, choice.kind), source_tool=choice.source_tool, attempts=choice.attempts,
+    )
+    options = [f"{item.n}. {json.dumps(item.label, ensure_ascii=False)} ({item.key})" for item in choice.options]
+    return [head, *options, _CHOICE_RULE.format(source_tool=choice.source_tool)]
 
 
 def _entity_line(entity: Any) -> str:
@@ -128,6 +149,8 @@ def render_session_state(facts: Any, count: Callable[[str], int], budget: int = 
     lines: list[str] = []
     if facts.pending_reason:
         lines.append(_PENDING_NOTE.format(reason=facts.pending_reason))
+    if facts.pending_choice is not None:
+        lines += render_choice(facts.pending_choice)      # luôn giữ, ưu tiên hơn thực thể
     # Chọn theo độ mới (danh sách gần nhất trước) tới hết budget, rồi in: danh sách theo #, còn lại theo độ mới.
     newest_first = sorted(facts.entities, key=lambda item: (item.turn, item.ordinal is not None), reverse=True)
     used = count(_SESSION_RULES) + sum(count(line) for line in lines)

@@ -789,6 +789,8 @@ def test_list_query_maps_columns_and_reports_total():
     assert row["assigned_sales_id.username"] == "an" and row["full_name"] == "Anna Hohmeier"
     assert len(row["notes"]) == 300 and row["notes"].endswith("…")
     assert (output.returned, output.total, output.has_more, output.next_offset) == (1, 3, True, 1)
+    # LC-19: lần gửi đầu của lượt, còn 3 lần cho 2 trang: có số đo, không cần chỉ dẫn.
+    assert (output.pages_left, output.crm_queries_left, output.paging_hint) == (2, 3, None)
     [select, count] = api.bodies()
     assert select["select"][2] == "assigned_sales_id.username" and count["metrics"] == ["count"]
     assert api.requests[0].headers["Authorization"] == f"Bearer {TOKEN}"

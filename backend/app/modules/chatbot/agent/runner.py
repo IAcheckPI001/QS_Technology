@@ -31,7 +31,7 @@ from time import perf_counter
 from typing import Any
 
 from app.core.config import Settings
-from app.core.tracing import NON_ERROR_STATUSES, error_detail_items, set_root, span
+from app.core.tracing import NON_ERROR_STATUSES, current_trace, error_detail_items, set_root, span
 from app.modules.chatbot.providers.base import ProviderTransientError, ToolCallingProvider
 from app.modules.chatbot.schemas.system import (
     AgentRun,
@@ -45,14 +45,16 @@ from app.modules.chatbot.schemas.system import (
     ToolCallRequest,
     ToolChoice,
 )
+from app.modules.chatbot.schemas.system.facts import MAX_CHOICE_ASKS, turn_choice
 from app.modules.chatbot.stages.execution_stage import SourceAllocator
 from app.modules.chatbot.tools import ToolContext, ToolOutcome, ToolRegistry, ToolSpec
-from app.modules.chatbot.tools.base import TOOL_CALL_LIMIT
+from app.modules.chatbot.tools.base import TOOL_CALL_LIMIT, ToolMessage
 from app.util.normalize import guess_reply_language
 from app.util.token_counter import count_tokens
 
 from .deadline import Deadline
 from .prompts import (
+    CLARIFY_LIMIT_NOTE,
     FORCE_TOOL_NOTE,
     REPAIR_NOTE,
     build_system_prompt,
@@ -281,10 +283,12 @@ class AgentRunner:
                 "tool_calls_left": max(limits.max_tool_calls - tool_calls_used, 0),
             }}
             for outcome in outcomes:
+                rendered = outcome.render_message(limits.tool_output_tokens, self._count, turn_budget)
+                _trace_tool_message(outcome.tool_call_id, rendered)
                 messages.append({
                     "role": "tool",
                     "tool_call_id": outcome.tool_call_id,
-                    "content": outcome.message_content(limits.tool_output_tokens, self._count, turn_budget),
+                    "content": rendered.content,
                 })
             self._remember(state, outcomes)
             self._track_repairs(outcomes, unrepaired)
@@ -321,6 +325,10 @@ class AgentRunner:
         self._finish(state, reason)
         if (note := final_step_note(reason)) is not None:
             messages.append({"role": "system", "content": note})
+        if reason == "ambiguous" and (attempts := self._clarify_limit(state)) is not None:
+            # LC-20 C: sau lời dặn "mục 3 là bắt buộc" của final_step_note, nên lời dặn này thắng.
+            set_root(clarify_limit=attempts)
+            messages.append({"role": "system", "content": CLARIFY_LIMIT_NOTE.format(attempts=attempts)})
         messages.extend({"role": "system", "content": item} for item in self._tool_notes(state, specs))
         try:
             final = await self._complete_retrying(state, messages, tools, "none", step + 1, deadline, 0.0)
@@ -346,9 +354,7 @@ class AgentRunner:
             {"role": item.role, "content": item.content}
             for item in recent_turns(conversation.history, self._limits.history_turns)
         ]
-        facts: SessionFacts | None = conversation.state.facts
-        if facts is not None and facts.owner is not None and facts.owner != state.principal.acting_user_id:
-            facts = None                 # phiên đổi nhân viên: không dùng định danh của người trước
+        facts = _session_facts(state)
         system = build_system_prompt(
             state.request_context.received_at,
             conversation.state.language or guess_reply_language(message),
@@ -667,6 +673,17 @@ class AgentRunner:
                 notes.append(note)
         return notes
 
+    @staticmethod
+    def _clarify_limit(state: RunState) -> int | None:
+        """LC-20 C: số lần đã hỏi khi lượt này lại hỏi đúng các lựa chọn đã hỏi đủ MAX_CHOICE_ASKS lần; None = còn hỏi được."""
+        assert state.agent is not None
+        facts = _session_facts(state)
+        previous = facts.pending_choice if facts is not None else None
+        current = turn_choice(state.agent.memory)
+        if previous is None or current is None or not previous.same_options(current):
+            return None
+        return previous.attempts if previous.attempts >= MAX_CHOICE_ASKS else None
+
     def _needs_sources(self, state: RunState, specs: Sequence[ToolSpec]) -> bool:
         """Lượt chưa gọi tool nào mà câu trả lời cần nguồn: LLM trích nguồn không có trong lượt,
         hoặc một tool khai báo `requires_call` cho tin nhắn này (vd nhắc mã model)."""
@@ -731,6 +748,30 @@ class _ProgressTracker:
             if stop is None and self._failed_streak[name] >= self.PLATEAU_STEPS:
                 stop = "plateau"
         return stop
+
+
+def _session_facts(state: RunState) -> SessionFacts | None:
+    """facts của phiên; None khi phiên đổi nhân viên (không dùng định danh của người trước)."""
+    assert state.context is not None
+    facts: SessionFacts | None = state.context.conversation.state.facts
+    if facts is not None and facts.owner is not None and facts.owner != state.principal.acting_user_id:
+        return None
+    return facts
+
+
+def _trace_tool_message(tool_call_id: str, message: ToolMessage) -> None:
+    """Ghi số token và cờ cắt của message gửi LLM lên span `tool.*` của call đó.
+
+    Message chỉ dựng được sau khi cả bước chạy xong (cần ngân sách còn lại), lúc span đã đóng; span
+    vẫn còn trong trace nên ghi bổ sung được. Chỉ số đo, không có nội dung.
+    """
+    trace = current_trace()
+    if trace is None:
+        return
+    for item in reversed(trace.spans):
+        if item.kind == "tool" and item.attributes.get("tool_call_id") == tool_call_id:
+            item.set(**message.trace_attributes())
+            return
 
 
 def recent_turns(history: Sequence[Any], turns: int) -> list[Any]:

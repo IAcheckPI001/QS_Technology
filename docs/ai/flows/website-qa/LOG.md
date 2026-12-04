@@ -8,6 +8,16 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-04 · Thiết kế nút chọn khi hỏi lại model (event `choice`, `choice_ref`) · loại: đề xuất
+
+- Vấn đề: lượt hỏi lại model (VD "bộ điều khiển A10") chỉ có câu hỏi văn bản. `match_confirmation` chỉ hiểu số thứ tự 1–4.
+- Đề xuất chung với crm-agent (chờ Toma, chưa sửa code): [thiết kế](../../reports/chat_choice_event_design_2026-12-04.md).
+  - `PendingClarification` có `confirm`/`choose` thì gửi event `choice` với ứng viên làm nút.
+  - Lượt sau nhận `message.choice_ref` hợp lệ thì `ClarificationResumeStage` dùng thẳng `key` cho `patch_pending`, không qua matcher.
+  - `PendingClarification` thêm `asked_history_id`.
+  - Widget hiện nút và ô "Khác…"; widget-backend chuyển `choice_ref`.
+- Chưa kiểm / mở tiếp: Q3 trong thiết kế (pending không chặn có hiện nút không) và các câu Q1, Q2, Q4, Q5 chờ Toma.
+
 ## 2026-12-02 · Gỡ lớp ảnh thử và bộ chọn regex khỏi chat · loại: quyết định, thay đổi
 
 - Quyết định (người dùng, 2026-12-02; căn cứ: 5/15 trên câu F54 mới, [báo cáo](../../reports/figure_chunk_pilot_f54.md)): bỏ bộ chọn ảnh lúc hỏi và toàn bộ lớp ảnh thử. Giữ phần doc-ingest (phân loại, cắt ảnh, dữ liệu duyệt 767 mục) và đường hiển thị D-014.

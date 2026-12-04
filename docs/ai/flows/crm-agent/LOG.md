@@ -8,6 +8,68 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-04 · Kế hoạch triển khai nút chọn khi hỏi lại; so với dừng rồi chạy tiếp · loại: đề xuất, kế hoạch
+
+- Vấn đề: cần chốt cách làm cho thiết kế event `choice` / `choice_ref` (mục ngay dưới) và đánh giá có nên dừng tiến trình để hỏi rồi chạy tiếp hay không.
+- Đề xuất mặc định cho các câu Q (chờ Toma):
+  - Q1: `choice_id` = `history_id`.
+  - Q2: đưa lựa chọn vào `<session_state>`, không cho code gọi tool trực tiếp.
+  - Q3: có hiện nút cho pending không chặn của website, ở dạng gợi ý phụ, khi có ≥ 2 ứng viên.
+  - Q5: một cờ chung.
+- Bổ sung thiết kế: `choice_matches_answer`, chỉ gửi `choice` khi câu trả lời chứa ≥ 2 nhãn hoặc khóa của các phương án. Nếu không đạt thì không gửi, trace ghi `choice_suppressed`. Mục đích là chống lệch giữa nút do code dựng và câu hỏi do LLM viết.
+- Dừng rồi chạy tiếp: chưa làm.
+  - Cơ chế hỏi hiện nay là kết thúc lượt, câu hỏi nằm trong câu trả lời cuối, lượt sau chạy lại từ đầu với facts. Website đã nối lại từ `llm_raw`.
+  - Dừng thật cần checkpoint vòng lặp có output tool thô (PII, kho mới, TTL). Một câu hỏi trải trên hai request phải làm lại history, usage, trace, lease, trần bước, token và deadline. Token mới phải khớp owner cũ. Context lúc chạy tiếp lớn hơn. Ước gấp 3–5 lần và chạm chat-platform.
+  - Bước trung gian để sau: checkpoint nhẹ, chỉ lưu tên tool và argument bị mơ hồ.
+  - Dừng đầy đủ làm cùng `crm_export` và LC-20 D.
+- Kế hoạch ([thiết kế mục 12](../../reports/chat_choice_event_design_2026-12-04.md)):
+  - G0: Toma chốt Q1–Q5, thêm dòng `decisions.md`.
+  - G1: backend, một commit sau cờ `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt). Gồm:
+    - schema `ChoiceOut` / `ChoiceRef` và `asked_history_id`;
+    - kiểm ref trong `chat_service.py`;
+    - website dùng `key` trong `resume.py`;
+    - crm-agent dòng "đã chọn" trong `prompts.py` và `state_update.py`;
+    - event trong `sse.py`; `snapshot["choice"]` và GET /history;
+    - `api_guidelines.md`, test.
+  - G2: `streamSse` `onChoice`, widget, widget-backend, Workspace; so với mock bằng Playwright.
+  - G3: bật cờ trên dev cho các ca trùng tên nhân viên, Astro 6A, đổi câu giữa chừng, nút cũ (`stale`), "bộ điều khiển A10"; mỗi ca 3–5 lần. Đo tỷ lệ nút khớp, `choice_suppressed`, số lượt hỏi lại, token; thêm ca eval.
+  - G4: gửi contract cho CRM frontend; bật mặc định khi đạt ngưỡng (đề xuất nút khớp ≥ 95%, không hồi quy eval).
+- Chưa kiểm / mở tiếp:
+  - Toma chốt Q1–Q5 và ngưỡng bật cờ.
+  - Rủi ro prompt đổi ở G1.6 (bài học LC-10), nên chạy eval hồi quy trước khi bật.
+  - Code LC-18/19/20 A + C chưa commit, nên commit trước G1.
+
+## 2026-12-04 · Thiết kế lựa chọn có cấu trúc khi hỏi lại: event SSE `choice`, `message.choice_ref` · loại: đề xuất
+
+- Vấn đề: LC-20 A + C lưu `facts.pending_choice` nhưng câu hỏi lại vẫn chỉ là văn bản; người dùng phải gõ lại. Website (`PendingClarification`, `match_confirmation`) cũng vậy và chỉ hiểu số thứ tự 1–4, trong khi crm-agent có tới 6 lựa chọn. Không có nút chọn như chế độ hỏi của Claude/ChatGPT.
+- Đề xuất (chờ Toma duyệt, chưa sửa code): [thiết kế](../../reports/chat_choice_event_design_2026-12-04.md).
+  - Event `choice` gửi sau `sources`, trước `done`: `{choice_id, kind, source, question_type, options[n,label,key], allow_free_text}`. Dùng chung cho crm-agent (`final_reason=ambiguous`) và website (`confirm`/`choose`; `open` không gửi).
+  - `ChatMessageIn.choice_ref {choice_id, key}` tùy chọn; `text` vẫn bắt buộc (nhãn đã bấm). Service kiểm tra với `asked_history_id` của lựa chọn đang chờ. Ref sai thì quay về đường văn bản, không thêm mã lỗi mới. Trace chỉ ghi `choice_ref_status`.
+  - Website dùng thẳng `key` cho `patch_pending`. crm-agent đưa dòng "đã chọn" vào `<session_state>` (đề xuất) hoặc gọi tool trực tiếp.
+  - Lưu `snapshot["choice"]` cho GET /history (không cần SQL). Widget, Workspace hiện nút và ô "Khác…"; widget-backend chuyển `choice_ref`. Cờ `CHAT_CHOICE_EVENTS_ENABLED`, mặc định tắt.
+  - Không làm tạm dừng thật sự vòng lặp agent.
+- Chưa kiểm / mở tiếp: Toma chốt Q1–Q5:
+  - Q1: `choice_id` = `history_id`?
+  - Q2: crm-agent đưa lựa chọn vào `<session_state>` hay gọi tool trực tiếp?
+  - Q3: có hiện nút cho pending không chặn của website?
+  - Q4: ai báo đội CRM frontend?
+  - Q5: một cờ chung hay mỗi kênh một cờ?
+
+  Phần code của LC-18/19/20 A + C cùng ngày chưa commit.
+
+## 2026-12-04 · Trace đo message tool, họ tên ghép sẵn (LC-18), báo thiếu lượt phân trang (LC-19), lựa chọn đang chờ và trần hỏi lại (LC-20 A + C) · loại: thay đổi
+
+- Vấn đề: thống kê cùng ngày không đo được output tool bị cắt (span không có trường); LC-18 ghép tên đảo ở câu trả lời; LC-19 phân trang 450 dòng với 4 lần gửi CRM; LC-20 không lưu lựa chọn của câu hỏi lại, không giới hạn số lần hỏi.
+- Thay đổi:
+  - `tools/base.py`: `ToolOutcome.render_message` trả `ToolMessage` (nội dung, `tokens`, `truncated`, `too_large`); `message_content` giữ API cũ. `agent/runner.py`: `_trace_tool_message` ghi `output_tokens`, `truncated`, `output_too_large` lên span `tool.*` của từng call (kể cả call gộp trùng, vượt trần), sau khi dựng message.
+  - `tools/crm_query.py`: `with_full_names` thêm `<tiền tố>full_name` = "last_name first_name" khi chọn cả cặp, không đè cột thật (customers.full_name); guide dặn in họ tên bằng `full_name`.
+  - `tools/crm_query.py`: `with_paging` thêm `pages_left`, `crm_queries_left` khi `has_more`, và `paging_hint` (đếm bằng aggregate hoặc lọc thêm, không phân trang tiếp, kể cả song song) khi số trang còn lại vượt số lần gửi CRM còn lại; đọc bộ đếm sau khi chờ CRM nên call song song thấy số thật. Span có `pages_left`/`crm_queries_left` khi có chỉ dẫn. Khoá rỗng không gửi LLM.
+  - `schemas/system/facts.py`: `ChoiceOption`, `PendingChoice`, `ToolMemory.choice`, `SessionFacts.pending_choice`, `turn_choice`, `MAX_CHOICE_OPTIONS=6`, `MAX_CHOICE_ASKS=2` (đặt tên khác `MAX_CLARIFY_ATTEMPTS` của website). `docs_memory` lấy `clarification.candidates`; `query_memory` lấy người còn hoạt động khi tra tên ra nhiều người (nhãn họ tên, key username hoặc user_id; không email/SĐT). `merge_facts` (`next_choice`): ghi khi lượt kết thúc `ambiguous`, xoá khi không; cùng tập lựa chọn thì `attempts` + 1. `render_session_state` luôn in lựa chọn kèm luật khớp số/tên/mã.
+  - `agent/runner.py`: lượt `ambiguous` với đúng tập lựa chọn đã hỏi 2 lần thì chèn `CLARIFY_LIMIT_NOTE` sau `final_step_note` (không hỏi nữa, liệt kê lựa chọn kèm mã); root span `clarify_limit`.
+  - Tài liệu: README (bảng Tool, đoạn hỏi lại, facts, log runtime), `api_guidelines.md` (thuộc tính span tool, `clarify_limit`).
+- Kiểm chứng: `tests/chatbot/test_agent_trace_names_paging_choice.py` (13 test: số đo message và span, họ tên qua join, không đè cột thật, chỉ dẫn phân trang, lựa chọn từ hai tool, sống một lượt, đếm lần hỏi, đổi nhân viên, round-trip state cũ, trần hỏi lại trong runner); thêm assert số trang vào `test_crm_query_tool.py`. `pytest tests` (backend) → 1441 đạt, 15 bỏ qua. Frontend (không đổi): `npm test` 129/130, lỗi sẵn có ở `src/chatbot/Chatbot.test.jsx` (event status WU-17); `npm run lint` 1204 lỗi sẵn có; `npm run build` đạt.
+- Chưa kiểm / mở tiếp: chưa chạy lượt thật trên CRM dev (LLM có làm theo `paging_hint`, dùng `full_name`, chọn đúng lựa chọn hay không); chưa có ca eval cho LC-19/LC-20; LC-20 B (bảng thuật ngữ) và D chưa làm; tên thuộc tính `output_tokens` trên span tool trùng tên với token LLM, giao diện trace hiện nhãn "Token ra".
+
 ## 2026-12-04 · Kế hoạch khắc phục phần hỏi lại của agent (LC-20) · loại: đề xuất
 
 - Vấn đề: agent hỏi lại qua tín hiệu tool (`product_docs_ask` `needs_clarification`; `crm_query` tra tên ra hơn một nhân viên còn hoạt động → `ambiguous`) và khung bước chốt khi dừng sớm; lượt sau hiểu câu trả lời qua history 3 lượt, `facts.pending_reason` và `ordinal`. Không có trạng thái hỏi lại như website (`PendingClarification`, `clarify_attempts`): lựa chọn model không được lưu (`docs_memory` chỉ ghi tóm tắt), không giới hạn số lần hỏi, không phát hiện từ mơ hồ trước khi truy vấn (LLM tự chọn cách hiểu và không nêu, vd so 4 ngày tháng 12 với cả tháng 11). Lượt `ambiguous`: 2/82 test, 3/121 live.

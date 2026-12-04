@@ -144,7 +144,16 @@ class ToolOutcome:
         count: Callable[[str], int],
         extra: dict[str, Any] | None = None,
     ) -> str:
-        """Nội dung message role=tool gửi lại cho LLM.
+        """Nội dung message role=tool gửi lại cho LLM (xem `render_message`)."""
+        return self.render_message(budget_tokens, count, extra).content
+
+    def render_message(
+        self,
+        budget_tokens: int,
+        count: Callable[[str], int],
+        extra: dict[str, Any] | None = None,
+    ) -> "ToolMessage":
+        """Message role=tool kèm số đo cho trace (số token, có bị cắt không).
 
         extra: khoá runner thêm vào (vd ngân sách còn lại của lượt); phần token của nó được trừ
         khỏi budget trước khi tool cắt output, nên không làm output vượt budget.
@@ -154,13 +163,32 @@ class ToolOutcome:
             payload: dict[str, Any] = {"error": self.error_code}
             if self.error_detail:
                 payload["detail"] = self.error_detail
-            return _j({**payload, **extra})
+            text = _j({**payload, **extra})
+            return ToolMessage(text, count(text))
         reserve = count(_j(extra)) if extra else 0
         payload = self.output.to_llm(budget_tokens - reserve, count)
         text = _j({**payload, **extra})
-        if count(text) > budget_tokens:
-            return _j({"error": "tool_output_too_large", **extra})
-        return text
+        tokens = count(text)
+        if tokens > budget_tokens:
+            text = _j({"error": "tool_output_too_large", **extra})
+            return ToolMessage(text, count(text), truncated=True, too_large=True)
+        return ToolMessage(text, tokens, truncated=payload.get("truncated") is True)
+
+
+@dataclass(frozen=True)
+class ToolMessage:
+    """Nội dung gửi LLM và số đo của nó (chỉ số, không có nội dung, để ghi trace)."""
+
+    content: str
+    tokens: int
+    truncated: bool = False      # tool đã lược bớt output (dòng, nguồn) cho vừa budget
+    too_large: bool = False      # lược rồi vẫn quá budget: LLM chỉ nhận tool_output_too_large
+
+    def trace_attributes(self) -> dict[str, object]:
+        attributes: dict[str, object] = {"output_tokens": self.tokens, "truncated": self.truncated}
+        if self.too_large:
+            attributes["output_too_large"] = True
+        return attributes
 
 
 def _j(value: Any) -> str:

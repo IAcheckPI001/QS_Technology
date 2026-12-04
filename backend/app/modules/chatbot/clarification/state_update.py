@@ -5,6 +5,7 @@ from typing import Literal
 from app.modules.chatbot.schemas.system import (
     MAX_LAST_MODELS,
     ConversationState,
+    PendingChoice,
     PendingClarification,
     RunState,
     SessionFacts,
@@ -12,7 +13,7 @@ from app.modules.chatbot.schemas.system import (
     TaskStatus,
     ToolMemory,
 )
-from app.modules.chatbot.schemas.system.facts import FACT_TTL_TURNS, MAX_ENTITIES, MAX_LOOKUPS
+from app.modules.chatbot.schemas.system.facts import FACT_TTL_TURNS, MAX_ENTITIES, MAX_LOOKUPS, turn_choice
 
 PENDING_TTL = 2
 
@@ -127,7 +128,25 @@ def merge_facts(
         entities=entities,
         lookups=lookups,
         pending_reason=final_reason if final_reason in _PENDING_REASONS else None,
+        pending_choice=next_choice(facts.pending_choice, memory, final_reason, turn),
     )
+
+
+def next_choice(
+    previous: PendingChoice | None,
+    memory: list[ToolMemory],
+    final_reason: str | None,
+    turn: int,
+) -> PendingChoice | None:
+    """LC-20: lựa chọn đang chờ chỉ sống một lượt; lượt kết thúc bằng hỏi lại (`ambiguous`) thì ghi lựa chọn mới.
+
+    Hỏi lại đúng tập lựa chọn của lượt trước thì tăng `attempts` (C: runner thôi hỏi khi tới trần).
+    """
+    choice = turn_choice(memory) if final_reason == "ambiguous" else None
+    if choice is None:
+        return None
+    attempts = previous.attempts + 1 if previous is not None and previous.same_options(choice) else 1
+    return choice.model_copy(update={"asked_turn": turn, "attempts": attempts})
 
 
 def _model_context(current: ConversationState, turn_models: list[str]) -> dict:

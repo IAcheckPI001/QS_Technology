@@ -3,7 +3,8 @@
 Chỉ code ghi, từ output tool (không từ câu trả lời của LLM). Chỉ chứa định danh và nhãn ngắn:
 id, mã, username, họ tên hoặc tiêu đề (≤ 80 ký tự). Không chứa số liệu, trạng thái, nội dung tin
 nhắn, SĐT, email khách, địa chỉ, ghi chú: số liệu luôn phải tra lại. Lưu trong
-`chat_history.conversation_state.facts` (ảnh chụp mỗi lượt).
+`chat_history.conversation_state.facts` (ảnh chụp mỗi lượt). `pending_choice` (LC-20) giữ các lựa chọn
+của câu hỏi lại cùng loại dữ liệu đó (nhãn và mã/username/id).
 """
 
 from typing import Literal
@@ -19,6 +20,8 @@ MAX_ENTITIES = 20            # tổng thực thể giữ trong phiên
 MAX_LOOKUPS = 5              # số lần tra gần nhất giữ lại
 MAX_LIST_ROWS = 10           # mỗi danh sách chỉ ghi chừng này dòng đầu (có ordinal)
 FACT_TTL_TURNS = 10          # mục không được nhắc lại sau chừng này lượt thì bị bỏ
+MAX_CHOICE_OPTIONS = 6       # LC-20: số lựa chọn tối đa giữ cho câu hỏi lại
+MAX_CHOICE_ASKS = 2          # LC-20 C: hỏi lại cùng một tập lựa chọn tới chừng này lần thì thôi hỏi
 
 
 def clip(text: str, limit: int = MAX_LABEL_CHARS) -> str:
@@ -55,12 +58,32 @@ class SessionLookup(SystemModel):
     turn: int = 0
 
 
+class ChoiceOption(SystemModel):
+    n: int                                 # số thứ tự hiển thị (1 = đầu)
+    label: str                             # tên hiển thị (≤ 80 ký tự)
+    key: str                               # giá trị gọi lại tool: mã model, username hoặc id
+
+
+class PendingChoice(SystemModel):
+    """LC-20: các lựa chọn của câu hỏi lại đang chờ nhân viên chọn. Chỉ code ghi, từ output tool `ambiguous`."""
+
+    kind: Literal["model", "person"]
+    source_tool: str
+    options: list[ChoiceOption] = Field(min_length=1, max_length=MAX_CHOICE_OPTIONS)
+    asked_turn: int = 0                    # lượt (SessionFacts.turn) hỏi gần nhất
+    attempts: int = 1                      # số lượt liên tiếp đã hỏi lại cùng tập lựa chọn
+
+    def same_options(self, other: "PendingChoice") -> bool:
+        return self.kind == other.kind and {item.key for item in self.options} == {item.key for item in other.options}
+
+
 class ToolMemory(SystemModel):
     """Phần một output tool để lại cho phiên (tool tự trích bằng hàm thuần)."""
 
     entities: list[SessionEntity] = Field(default_factory=list)
     lookup: SessionLookup | None = None
     is_list: bool = False                  # output là danh sách có thứ tự (ordinal hợp lệ)
+    choice: PendingChoice | None = None    # output cần nhân viên chọn (asked_turn/attempts do merge_facts đặt)
 
 
 class SessionFacts(SystemModel):
@@ -70,3 +93,10 @@ class SessionFacts(SystemModel):
     lookups: list[SessionLookup] = Field(default_factory=list, max_length=MAX_LOOKUPS)
     # Lượt trước kết thúc bằng câu hỏi làm rõ hoặc dừng sớm (final_reason của lượt đó).
     pending_reason: str | None = None
+    # Lượt trước hỏi lại kèm lựa chọn (chỉ sống một lượt: lượt sau không hỏi lại thì xoá).
+    pending_choice: PendingChoice | None = None
+
+
+def turn_choice(memory: list[ToolMemory]) -> PendingChoice | None:
+    """Lựa chọn của câu hỏi lại trong lượt: của output `ambiguous` cuối cùng (theo thứ tự call)."""
+    return next((item.choice for item in reversed(memory) if item.choice is not None), None)

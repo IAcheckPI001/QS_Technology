@@ -21,7 +21,8 @@ from app.core.tracing import current_span
 from app.modules.chatbot.extraction.registry import REGISTRY
 from app.modules.chatbot.extraction.validate_registry import display_name, models_in_text
 from app.modules.chatbot.schemas.default import SystemModel
-from app.modules.chatbot.schemas.system import SessionLookup, ToolMemory
+from app.modules.chatbot.schemas.system import ChoiceOption, PendingChoice, SessionLookup, ToolMemory
+from app.modules.chatbot.schemas.system.facts import MAX_CHOICE_OPTIONS, clip
 from app.modules.chatbot.schemas.system import (
     AgentRun,
     AgentToolPlan,
@@ -280,11 +281,29 @@ def docs_progress(output: ProductDocsAskOutput) -> Progress:
 
 
 def docs_memory(output: ProductDocsAskOutput) -> ToolMemory:
-    """Chỉ tóm tắt lần tra (trạng thái, số nguồn); model của phiên đã nằm ở last_models/active_model."""
+    """Tóm tắt lần tra (trạng thái, số nguồn); model của phiên đã nằm ở last_models/active_model.
+
+    Cần nhân viên chọn model (LC-20): giữ các model ứng viên (tên hiển thị, mã) làm lựa chọn của câu hỏi lại.
+    """
     sources = sum(len(group.sources) for group in output.sources)
-    return ToolMemory(lookup=SessionLookup(
-        tool=PRODUCT_DOCS_TOOL_NAME, summary=f"tài liệu: {output.status}, {sources} nguồn", total=sources,
-    ))
+    return ToolMemory(
+        lookup=SessionLookup(
+            tool=PRODUCT_DOCS_TOOL_NAME, summary=f"tài liệu: {output.status}, {sources} nguồn", total=sources,
+        ),
+        choice=model_choice(output),
+    )
+
+
+def model_choice(output: ProductDocsAskOutput) -> PendingChoice | None:
+    if output.status != "needs_clarification" or output.clarification is None:
+        return None
+    options = [
+        ChoiceOption(n=index, label=clip(candidate.name), key=clip(candidate.code))
+        for index, candidate in enumerate(output.clarification.candidates[:MAX_CHOICE_OPTIONS], start=1)
+    ]
+    if len(options) < 2:
+        return None
+    return PendingChoice(kind="model", source_tool=PRODUCT_DOCS_TOOL_NAME, options=options)
 
 
 def evidence_models(
