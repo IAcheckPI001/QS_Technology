@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
+from app.modules.chatbot.schemas.choice import ChoiceOut
 from app.modules.chatbot.schemas.history import (
     AgentStepItem,
     AnswerSource,
@@ -135,6 +136,17 @@ def turn_error_info(snapshot: Any) -> TurnError | None:
         return None
 
 
+def turn_choice_info(snapshot: Any) -> ChoiceOut | None:
+    """Nút chọn đã lưu của lượt (snapshot["choice"]); sai dạng hoặc không có → None."""
+    raw = snapshot.get("choice") if isinstance(snapshot, Mapping) else None
+    if not isinstance(raw, Mapping):
+        return None
+    try:
+        return ChoiceOut.model_validate(raw)
+    except ValueError:
+        return None
+
+
 def history_item(
     row: Any,
     usd_to_vnd_rate: float,
@@ -156,6 +168,7 @@ def history_item(
         "turn_number": turn_number,
         "has_trace": has_trace,
         "error": turn_error_info(getattr(row, "retrieval_snapshot", None)),
+        "choice": turn_choice_info(getattr(row, "retrieval_snapshot", None)),
     })
 
 

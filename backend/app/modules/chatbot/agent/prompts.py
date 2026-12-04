@@ -123,6 +123,20 @@ CLARIFY_LIMIT_NOTE = (
 )
 
 
+# Nút chọn (event `choice`): service đã kiểm nút nhân viên bấm khớp lựa chọn đang chờ; thay cho khối lựa chọn.
+_CHOSEN_LINE = (
+    "Nhân viên đã bấm chọn phương án {n} của câu hỏi lượt trước: {label} (mã {key}). Dùng đúng mã này để gọi lại "
+    "{source_tool} cho phần câu hỏi đang chờ; không hỏi lại lựa chọn này."
+)
+
+
+def render_chosen(choice: Any, chosen: Any) -> str:
+    """Dòng thay khối lựa chọn khi nhân viên đã bấm nút (nhãn in dạng chuỗi JSON như nhãn thực thể)."""
+    return _CHOSEN_LINE.format(
+        n=chosen.n, label=json.dumps(chosen.label, ensure_ascii=False), key=chosen.key, source_tool=choice.source_tool,
+    )
+
+
 def render_choice(choice: Any) -> list[str]:
     """Các dòng của lựa chọn đang chờ (LC-20); nhãn in dạng chuỗi JSON như nhãn thực thể."""
     head = _CHOICE_HEAD.format(
@@ -144,13 +158,25 @@ def _entity_line(entity: Any) -> str:
     return " ".join(parts)
 
 
-def render_session_state(facts: Any, count: Callable[[str], int], budget: int = SESSION_STATE_TOKENS) -> str | None:
-    """Khối <session_state>: thực thể mới nhất trước, dừng khi vượt budget token; None khi trống."""
+def render_session_state(
+    facts: Any,
+    count: Callable[[str], int],
+    budget: int = SESSION_STATE_TOKENS,
+    chosen: Any = None,
+) -> str | None:
+    """Khối <session_state>: thực thể mới nhất trước, dừng khi vượt budget token; None khi trống.
+
+    `chosen`: phương án nhân viên đã bấm (đã kiểm), in thay cho danh sách lựa chọn đang chờ.
+    """
     lines: list[str] = []
     if facts.pending_reason:
         lines.append(_PENDING_NOTE.format(reason=facts.pending_reason))
     if facts.pending_choice is not None:
-        lines += render_choice(facts.pending_choice)      # luôn giữ, ưu tiên hơn thực thể
+        # Luôn giữ, ưu tiên hơn thực thể.
+        if chosen is not None:
+            lines.append(render_chosen(facts.pending_choice, chosen))
+        else:
+            lines += render_choice(facts.pending_choice)
     # Chọn theo độ mới (danh sách gần nhất trước) tới hết budget, rồi in: danh sách theo #, còn lại theo độ mới.
     newest_first = sorted(facts.entities, key=lambda item: (item.turn, item.ordinal is not None), reverse=True)
     used = count(_SESSION_RULES) + sum(count(line) for line in lines)

@@ -1,12 +1,13 @@
 # Trạng thái luồng workspace-ui
 
-Cập nhật: 2026-12-02 (gỡ hiển thị ảnh thử ở Quản lý luồng)
+Cập nhật: 2026-12-04 (nút chọn khi bot hỏi lại, D-017)
 
 Ảnh chụp trạng thái hiện tại. **Viết lại** khi có thay đổi, không nối thêm; lịch sử ghi ở
 [LOG.md](LOG.md). Giới hạn: 80 dòng.
 
 ## Tóm tắt
 
+- Nút chọn (D-017, 2026-12-04): widget (`ChoiceButtons`), Quản lý luồng (chip bấm được) và chi tiết hội thoại (chỉ xem) hiện phương án của event `choice`; chỉ có khi backend bật `CHAT_CHOICE_EVENTS_ENABLED`. Test fake; chưa xem trong trình duyệt, chưa có mock.
 - Hiển thị nguồn/ảnh thử trong Quản lý luồng (SourceList, `resolveFlowImage`) đã gỡ 2026-12-02 cùng lớp ảnh thử ở backend; `SourceList`, `RetrievalDocs` và `FlowStudioPage` trở về bản đã commit.
 - Giao diện v1 đã duyệt (mock version 47, Q1–Q27; Q28 khung nguồn version 49).
 - **GĐ 0 xong:** khung app, lớp API, component dùng chung, test.

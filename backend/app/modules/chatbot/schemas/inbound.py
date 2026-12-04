@@ -9,6 +9,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
+from .choice import ChoiceRef
 from .default import (
     SCHEMA_VERSION,
     Branch,
@@ -33,6 +34,7 @@ class MessageUser(SystemModel):
     message_id: Identifier                 # server sinh, trùng chat_history.id
     text: MessageText
     idempotency_key: UUID | None = None    # header Idempotency-Key; hiện chỉ lưu, chưa chống trùng
+    choice_ref: ChoiceRef | None = None    # nút đã bấm (chưa kiểm); service kiểm với lựa chọn đang chờ
 
 
 class SessionInfo(SystemModel):

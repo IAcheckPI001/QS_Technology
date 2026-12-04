@@ -1,10 +1,11 @@
 # Trạng thái chat-platform
-Cập nhật: 2026-12-02 (gỡ lớp ảnh thử; test không đọc `.env`)
+Cập nhật: 2026-12-04 (event SSE `choice`, `message.choice_ref`, D-017, sau cờ tắt)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
 ## Tóm tắt
 
+- Nút chọn khi bot hỏi lại (D-017, 2026-12-04): event SSE `choice` (sau `sources`, trước `done`), `message.choice_ref` tùy chọn, `GET /history` trả `choice`; sau `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt). Không SQL mới, không mã lỗi mới; code + test fake, chưa bật trên dev.
 - Endpoint ảnh thử của Quản lý luồng và signer lịch sử riêng đã gỡ (2026-12-02); `get_asset_signer` chỉ ký ảnh Storage (D-014). Test đặt `APP_ENV_FILE=""` nên không phụ thuộc `.env` máy.
 - Service key theo kênh, session theo principal, lease theo phiên, ghi history 4 trạng thái
   (`completed`, `error`, `blocked`, `cancelled`) và trace trong tiến trình đều có code và test.
@@ -16,7 +17,6 @@ Cập nhật: 2026-12-02 (gỡ lớp ảnh thử; test không đọc `.env`)
 - **WU-17 đợt 2 (2026-11-25, chưa commit, chưa kiểm Supabase thật):** lượt lưu `similarity`, tham chiếu ảnh `assets` và `error`
   trong snapshot; `/history` trả `error` + `cited_sources` (ảnh ký mới mỗi lần đọc), `/retrieval` trả `similarity`, `images`,
   `error`; SSE `done` có `history_id`.
-
 - **Quản lý luồng (D-016), giai đoạn B xong (2026-11-29, chưa commit):** `sql/chat_origin.sql` đã áp trên Supabase;
   lượt ghi `RequestContext.origin` (route thật luôn `live`); Workspace và `/legacy` mặc định bỏ lượt thử; route
   `/workspace/flow-tests/{website,crm}` sau `FLOW_TEST_ENABLED` (tắt), giới hạn 2 lượt/1 mỗi người, phát event SSE `span`

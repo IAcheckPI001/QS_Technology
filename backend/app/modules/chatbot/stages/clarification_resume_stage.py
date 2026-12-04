@@ -29,7 +29,11 @@ class ClarificationResumeStage:
         if pending is None:
             return state
 
-        answer = match_confirmation(state.context.query.origin, pending)
+        # Nút đã bấm (service đã kiểm khớp pending này): dùng thẳng mã, không qua matcher (hết giới hạn thứ tự 1–4).
+        if state.chosen_option is not None:
+            answer = state.chosen_option.key
+        else:
+            answer = match_confirmation(state.context.query.origin, pending)
         if answer is None:
             return state
         state.analysis = build_analysis(

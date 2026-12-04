@@ -43,7 +43,7 @@ widget → widget-backend → POST /chat/website
 | Adapter | `adapters/website.py` | Schema kênh → `InboundRequest` |
 | Security | `stages/security/` (`stage`, `injection_guard`, `content_policy`, `detectors`, `policies/`) | Chặn trước context và provider; không log nội dung thô |
 | Context | `stages/context_loader.py`, `stages/prune_stage.py` | History completed, `ConversationState`, ngân sách token |
-| Làm rõ | `clarification/`, `stages/clarification_resume_stage.py` | Pending, tối đa 2 lần hỏi, `ttl` |
+| Làm rõ | `clarification/`, `stages/clarification_resume_stage.py` | Pending, tối đa 2 lần hỏi, `ttl`. Nút chọn (D-017, cờ `CHAT_CHOICE_EVENTS_ENABLED`): pending `confirm`/`choose` mới ghi `asked_history_id` và phát event `choice` (`source: website_qa`; pending không chặn cần ≥ 2 ứng viên); `message.choice_ref` khớp thì dùng thẳng mã cho `patch_pending`, không qua `match_confirmation` |
 | Phân tích | `stages/analysis_stage.py`, `analysis/analyzer.py`, `analysis/prompt/`, `extraction/registry.py` | Intent, entity, `standalone_query` tiếng Việt, `language` |
 | Thực thi | `stages/execution_stage.py`, `orchestration/{planner,scheduler,handlers,collector}.py` | Một task retrieve mỗi sub-query; giữ sub-query đang chờ làm rõ |
 | Retrieval | `retrieval/retriever.py`, `repositories/doc_chunk_v2_repository.py`, `backend/sql/doc_chunks_v2.sql`; dựng ở `main.py` (`build_doc_repository`, `load_technical_coverage`) | Hybrid search có lọc, fallback, gán `S#`; coverage `technical_docs` nạp từ DB lúc khởi động |

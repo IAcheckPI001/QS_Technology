@@ -6,6 +6,21 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-04 · Nút chọn khi bot hỏi lại ở widget, Quản lý luồng và chi tiết hội thoại (D-017) · loại: thay đổi
+
+- Thay đổi:
+  - `services/chatbot.service.js`: `onChoice` và `choiceRef`.
+  - Widget có `chatbot/ChoiceButtons.jsx`: nút theo nhãn và "Khác…" (focus ô nhập); chỉ lượt bot cuối bấm được, lượt cũ hiện dạng khóa. Lịch sử khôi phục `choice`. Thêm chuỗi i18n vi/en `choiceGroup`, `choiceOther`.
+  - `FlowStudioPage.jsx` (Quản lý luồng): chip chọn dưới câu trả lời, bấm thì gửi `choice_ref` (dùng cho kiểm thật G3).
+  - `ConversationDetailPage.jsx`: "Nút chọn đã gửi" (chỉ xem).
+  - Event chỉ có khi backend bật `CHAT_CHOICE_EVENTS_ENABLED`.
+- Kiểm chứng:
+  - `npm test` 130/131. Lỗi sẵn có ở test status WU-17 trong `Chatbot.test.jsx`. Test mới cho nút chọn đạt; test này giả cả hai hàm stream vì môi trường test có vẻ đặt `VITE_CHATBOT_CHANNEL=crm`, suy ra từ việc hàm website giả không được gọi.
+  - `npm run build` đạt. `npm run lint` 1204 lỗi (bằng trước); eslint các file đã sửa sạch.
+- Chưa kiểm / mở tiếp:
+  - Chưa xem giao diện trong trình duyệt và chưa đối chiếu mock (chưa có mock cho nút chọn).
+  - Chưa thử với backend bật cờ.
+
 ## 2026-12-02 · Gỡ hiển thị ảnh thử ở Quản lý luồng · loại: thay đổi
 
 - `SourceList.jsx`, `api/flowTests.js`, `RetrievalDocs.jsx`, `FlowStudioPage.jsx` trở về bản đã commit (bỏ `resolveFlowImage` và danh sách nguồn trong chat thử), theo quyết định gỡ lớp ảnh thử ([website-qa LOG](../website-qa/LOG.md)).

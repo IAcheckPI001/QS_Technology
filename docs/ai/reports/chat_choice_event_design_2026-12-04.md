@@ -1,7 +1,8 @@
 # Thiết kế: lựa chọn có cấu trúc khi chatbot hỏi lại (event `choice`, `choice_ref`)
 
-Ngày: 2026-12-04. Trạng thái: **đề xuất, chờ Toma duyệt**. Chưa có code. Kế hoạch triển
-khai ở mục 12.
+Ngày: 2026-12-04. Trạng thái: **đã duyệt (D-017), G1 + G2 đã làm sau cờ tắt** (2026-12-04);
+G3 (bật trên dev) và G4 (CRM frontend) chưa làm. Kế hoạch ở mục 12, các lệch nhỏ khi làm ghi ở
+LOG crm-agent.
 Luồng chạm: crm-agent, website-qa, chat-platform (SSE, schema inbound), workspace-ui, widget.
 
 ## 1. Vấn đề

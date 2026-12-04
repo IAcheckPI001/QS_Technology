@@ -86,7 +86,7 @@ export const getWidgetHistory = async ({ signal } = {}) => {
 
 // POST requires fetch (EventSource only supports GET). The backend uses SSE framing.
 // Session hết hạn được widget-backend tự mở lại; trình duyệt không giữ session_id.
-const streamSse = async (path, body, { signal, onChunk, onSources, onStatus } = {}) => {
+const streamSse = async (path, body, { signal, onChunk, onSources, onStatus, onChoice } = {}) => {
     const response = await fetch(`${WIDGET_API_URL}${path}`, {
         method: 'POST',
         credentials: 'include',
@@ -131,6 +131,8 @@ const streamSse = async (path, body, { signal, onChunk, onSources, onStatus } = 
             if (eventName === 'sources' && Array.isArray(payload.items)) onSources?.(payload.items);
             // WU-17 đợt 3A: bước xử lý (mã + số đếm), contract đề xuất; backend chưa phát thì không có event này.
             if (eventName === 'status' && payload && typeof payload.step === 'string') onStatus?.(payload);
+            // D-017: phương án khi bot hỏi lại (cờ CHAT_CHOICE_EVENTS_ENABLED), đến sau delta/sources, trước done.
+            if (eventName === 'choice' && payload && Array.isArray(payload.options) && payload.options.length) onChoice?.(payload);
             if (eventName === 'done') receivedDone = true;
             if (eventName === 'error') throw new ChatStreamError(payload.message || 'Chat service failed.', payload.code);
         } catch (error) {
@@ -176,18 +178,21 @@ const streamSse = async (path, body, { signal, onChunk, onSources, onStatus } = 
     }
 };
 
-export const streamChatbotResponse = (message, options = {}) => streamSse('/api/chat', {
-    message: { text: message },
+// choiceRef ({choice_id, key}): người dùng bấm nút của event `choice`; text là nhãn đã bấm.
+const messageBody = (text, choiceRef) => (choiceRef ? { text, choice_ref: choiceRef } : { text });
+
+export const streamChatbotResponse = (message, { choiceRef, ...options } = {}) => streamSse('/api/chat', {
+    message: messageBody(message, choiceRef),
     client_context: getClientContext(),
 }, options);
 
 // Chỉ để kiểm thử kênh CRM: widget-backend proxy sang /chat/crm (route chỉ bật khi có
 // CHATBOT_CRM_API_KEY). userId là dữ liệu mẫu, không phải nhân viên đã xác thực;
 // crmAccessToken (tùy chọn) là token CRM để tool báo cáo gọi API CRM.
-export const streamCrmChatbotResponse = (message, { userId, crmAccessToken, ...options } = {}) => streamSse('/api/chat/crm', {
+export const streamCrmChatbotResponse = (message, { userId, crmAccessToken, choiceRef, ...options } = {}) => streamSse('/api/chat/crm', {
     user_id: userId,
     ...(crmAccessToken ? { crm_access_token: crmAccessToken } : {}),
-    message: { text: message },
+    message: messageBody(message, choiceRef),
 }, options);
 
 export const checkSession = async () => {

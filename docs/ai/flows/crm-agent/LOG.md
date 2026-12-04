@@ -8,6 +8,39 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-04 · Nút chọn khi hỏi lại: event SSE `choice`, `message.choice_ref` (D-017, G1 + G2) · loại: quyết định, thay đổi
+
+- Quyết định: Toma duyệt theo đề xuất (D-017). Q1: `choice_id` = `history_id`. Q2: crm-agent đưa phương án vào `<session_state>`. Q3: pending không chặn của website hiện nút khi có ≥ 2 ứng viên. Q5: một cờ chung `CHAT_CHOICE_EVENTS_ENABLED`, mặc định tắt. Q4 (CRM frontend) để G4.
+- Thay đổi backend:
+  - `schemas/choice.py`: `ChoiceRef`, `ChoiceOut`, `ChoiceOptionOut`. `ChatMessageIn.choice_ref` tùy chọn, sai dạng thì bỏ (không 422). `MessageUser.choice_ref`, hai adapter chuyển tiếp.
+  - `PendingChoice` và `PendingClarification` thêm `asked_history_id`. `RunState.chosen_option`.
+  - `clarification/choice.py` (hàm thuần): `waiting_choice` (kiểm chủ facts), `resolve_choice_ref` (`absent`/`disabled`/`accepted`/`stale`/`unknown_key`), `choice_matches_answer`, `turn_choice_out`, `website_options` (nhãn bằng `display_name`).
+  - `chat_service.py`: `_resolve_choice` trước pipeline/agent; `_collect_choice` sau khi trả lời. Ghi `turn_choice` và `snapshot["choice"]`. Trace gốc ghi `choice_ref_status`, `choice_options`, `choice_suppressed`.
+  - `sse.py`: phát `choice` sau `sources`, trước `done`.
+  - website: `ClarificationResumeStage` dùng `chosen_option.key`, không qua matcher. crm-agent: `render_session_state(chosen=…)` in dòng "đã bấm chọn"; `_clarify_limit` bỏ qua khi đã chọn; `merge_facts(history_id, chosen)`.
+  - GET /history: trường `choice` (`turn_choice_info`).
+- Thay đổi client:
+  - `streamSse` thêm `onChoice`; `choiceRef` cho cả hai hàm stream.
+  - Widget có `ChoiceButtons` (nút, "Khác…", chỉ lượt cuối bấm được, lượt cũ khóa); khôi phục `choice` từ lịch sử.
+  - widget-backend `readChoiceRef` chuyển ref đúng dạng.
+  - Quản lý luồng có nút chọn để chạy G3. Chi tiết hội thoại hiện "Nút chọn đã gửi" (chỉ xem).
+- Tài liệu: `api_guidelines.md` (event, inbound, history, trace), `decisions.md` D-017, `deploy-rules.md` (cờ), README crm-agent và website-qa, thiết kế.
+- Kiểm chứng:
+  - `tests/chatbot/test_choice_events.py`: 17 test. Gồm schema, các trạng thái ref, nhãn, luật khớp câu trả lời, chỉ phát cho câu hỏi của lượt này, snapshot, `session_state`, `attempts`, end-to-end agent (Astro 6A → bấm 6AV), website (bấm phương án thứ 5 không gọi LLM; ref cũ hoặc cờ tắt đi đường văn bản), cờ tắt giữ SSE cũ.
+  - `pytest tests` (backend): 1458 đạt, 15 bỏ qua.
+  - widget-backend `npm test`: 23/23 (thêm test `choice_ref`).
+  - `npm test` (gốc): 130/131. Lỗi sẵn có ở `Chatbot.test.jsx` (WU-17 status). Test nút chọn mới đạt sau khi giả cả hai hàm stream. Nguyên nhân suy ra (chưa đọc `.env`): môi trường test có `VITE_CHATBOT_CHANNEL=crm`, nên widget gọi `streamCrmChatbotResponse` thay vì hàm test WU-17 giả.
+  - `npm run build` đạt. `npm run lint`: 1204 lỗi, bằng trước, file đã sửa không có lỗi mới.
+- Lệch so với thiết kế:
+  - Chưa thêm luật prompt "liệt kê đúng thứ tự `n`" (dựa vào `answer_rules` sẵn có, và `choice_matches_answer` chặn nút lệch).
+  - Pending không chặn chưa có kiểu nút nhỏ hơn vì payload không mang `blocking`.
+  - Chi tiết hội thoại ở Workspace chỉ hiện nhãn, không có nút.
+- Chưa kiểm / mở tiếp:
+  - Chưa bật cờ trên dev, chưa xem giao diện bằng trình duyệt (G3).
+  - CRM frontend chưa biết contract (G4).
+  - Chưa có ca eval.
+  - Chưa commit.
+
 ## 2026-12-04 · Kế hoạch triển khai nút chọn khi hỏi lại; so với dừng rồi chạy tiếp · loại: đề xuất, kế hoạch
 
 - Vấn đề: cần chốt cách làm cho thiết kế event `choice` / `choice_ref` (mục ngay dưới) và đánh giá có nên dừng tiến trình để hỏi rồi chạy tiếp hay không.

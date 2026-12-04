@@ -24,6 +24,8 @@ from app.modules.chatbot.clarification import (
     update_agent_conversation_state,
     update_conversation_state,
 )
+from app.modules.chatbot.clarification.choice import resolve_choice_ref, turn_choice_out, waiting_choice
+from app.modules.chatbot.schemas.choice import ChoiceOut
 from app.modules.chatbot.orchestration import select_direct_response_code
 from app.modules.chatbot.prompts.direct_responses import get_direct_response
 from app.modules.chatbot.providers.handoff import DisabledHandoffProvider, HandoffProvider
@@ -75,6 +77,7 @@ class ChatbotService:
         *,
         website_test_analysis: AnalysisStage | None = None,
         website_test_composer: AnswerComposer | None = None,
+        choice_events: bool | None = None,
     ) -> None:
         self._provider = provider
         self._history_repository = history_repository
@@ -105,6 +108,10 @@ class ChatbotService:
         self._asset_signer = asset_signer
         self._source_images_max = source_images_max
         self.turn_sources: list[SourceItem] = []
+        # Nút chọn khi bot hỏi lại (cờ CHAT_CHOICE_EVENTS_ENABLED); router phát thành event SSE `choice`
+        # sau `sources`. None khi cờ tắt hoặc lượt không hỏi lại kèm phương án.
+        self._choice_events = settings.chat_choice_events_enabled if choice_events is None else choice_events
+        self.turn_choice: ChoiceOut | None = None
 
     async def stream_reply(
         self,
@@ -113,6 +120,7 @@ class ChatbotService:
         request_context: RequestContext,
     ) -> AsyncIterator[str]:
         started_at = perf_counter()
+        self.turn_choice = None
         message = inbound.message.text
         session_id = UUID(inbound.session.session_id)
         locale = inbound.client_context.locale if inbound.client_context else None
@@ -197,10 +205,14 @@ class ChatbotService:
                 finalized = True
                 return
 
+            agent_turn = self._agent_runner is not None and request_context.channel is ChannelType.CRM
+            self._resolve_choice(state, conversation_state, agent=agent_turn)
+
             # Mọi lỗi sau khi đã nạp context (analysis, execution, compose, stream)
             # đều để lại một bản ghi status='error' rồi mới ném tiếp cho router.
             try:
-                if self._agent_runner is not None and request_context.channel is ChannelType.CRM:
+                if agent_turn:
+                    assert self._agent_runner is not None
                     set_root(flow="agent")
                     # Kênh CRM: agent tự gọi tool tra cứu. Conversation state chỉ cập nhật
                     # ngữ cảnh model (không pending, không handoff sang người thật).
@@ -274,6 +286,7 @@ class ChatbotService:
 
             answer = "".join(answer_parts)
             await self._collect_sources(state, answer)
+            self._collect_choice(next_state, inbound.message.message_id, answer, agent=agent_turn)
             set_root(history_status="completed")
             with span("history.write", "db", history_status="completed"):
                 await self._history_repository.create(
@@ -286,7 +299,9 @@ class ChatbotService:
                     channel=channel,
                     **turn_ids,
                     normalized_query=_normalized_query(state),
-                    **self._turn_record(state, message, answer, next_state.model_dump(mode="json")),
+                    **self._turn_record(
+                        state, message, answer, next_state.model_dump(mode="json"), choice=self.turn_choice,
+                    ),
                 )
             finalized = True
         except (asyncio.CancelledError, GeneratorExit):
@@ -303,6 +318,40 @@ class ChatbotService:
                     started_at=started_at,
                 )
             raise
+
+    def _resolve_choice(self, state: RunState, conversation: ConversationState, *, agent: bool) -> None:
+        """Kiểm nút đã bấm (`message.choice_ref`) với lựa chọn đang chờ; khớp thì gắn `state.chosen_option`.
+
+        Không khớp (cờ tắt, lựa chọn cũ, mã lạ) thì lượt đi theo đường văn bản như trước. Trace chỉ ghi trạng thái.
+        """
+        asked_history_id, options = waiting_choice(
+            conversation, agent=agent, owner=state.principal.acting_user_id,
+        )
+        resolution = resolve_choice_ref(
+            state.input.message.choice_ref,
+            enabled=self._choice_events,
+            asked_history_id=asked_history_id,
+            options=options,
+        )
+        if resolution.status != "absent":
+            set_root(choice_ref_status=resolution.status)
+        state.chosen_option = resolution.option
+
+    def _collect_choice(self, next_state: ConversationState, history_id: str, answer: str, *, agent: bool) -> None:
+        """Dựng `turn_choice` khi lượt này hỏi lại kèm phương án. Lỗi ở đây không làm hỏng câu trả lời đã stream."""
+        self.turn_choice = None
+        if not self._choice_events:
+            return
+        try:
+            choice, suppressed = turn_choice_out(next_state, agent=agent, history_id=history_id, answer=answer)
+        except Exception:
+            logger.exception("building choice failed history_id=%s", history_id)
+            return
+        if suppressed:
+            set_root(choice_suppressed=True)
+        if choice is not None:
+            set_root(choice_options=len(choice.options))
+            self.turn_choice = choice
 
     async def _collect_sources(self, state: RunState, answer: str) -> None:
         """Dựng `turn_sources` từ chunk được trích dẫn. Lỗi ở đây không được làm hỏng câu trả lời đã stream."""
@@ -485,6 +534,7 @@ class ChatbotService:
         answer: str,
         conversation_state: dict | None = None,
         error: BaseException | None = None,
+        choice: ChoiceOut | None = None,
     ) -> dict:
         """Snapshot tra cứu (kèm chi tiết usage), các cột token/chi phí và cờ B2 cho một dòng
         chat_history. `conversation_state` chỉ có ở lượt completed và cũng được ghi vào dòng.
@@ -496,6 +546,9 @@ class ChatbotService:
             snapshot["error"] = turn_error(error)
         if snapshot is not None:
             snapshot["usage"] = usage.detail()
+            if choice is not None:
+                # Nút chọn của lượt: GET /history dựng lại khi mở hội thoại (không cần SQL mới).
+                snapshot["choice"] = choice.model_dump(mode="json")
         record = {"retrieval_snapshot": snapshot, **usage.columns(), **turn_flags(snapshot, conversation_state)}
         if conversation_state is not None:
             record["conversation_state"] = conversation_state

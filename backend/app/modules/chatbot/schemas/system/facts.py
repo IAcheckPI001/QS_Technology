@@ -72,6 +72,7 @@ class PendingChoice(SystemModel):
     options: list[ChoiceOption] = Field(min_length=1, max_length=MAX_CHOICE_OPTIONS)
     asked_turn: int = 0                    # lượt (SessionFacts.turn) hỏi gần nhất
     attempts: int = 1                      # số lượt liên tiếp đã hỏi lại cùng tập lựa chọn
+    asked_history_id: str | None = None    # history_id của lượt hỏi = `choice_id` của event `choice`
 
     def same_options(self, other: "PendingChoice") -> bool:
         return self.kind == other.kind and {item.key for item in self.options} == {item.key for item in other.options}

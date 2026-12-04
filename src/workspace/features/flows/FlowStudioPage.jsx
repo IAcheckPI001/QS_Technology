@@ -52,6 +52,7 @@ export default function FlowStudioPage() {
   const [format, setFormat] = useState('table');
   const [sheetOpen, setSheetOpen] = useState(false);
   const controller = useRef(null);
+  const inputRef = useRef(null);
   const runKey = useRef(0);
   const running = run.status === 'running';
   const clock = useRunClock(running);
@@ -86,13 +87,15 @@ export default function FlowStudioPage() {
     setSelected(null);
   };
 
-  const send = async (input) => {
+  // choiceRef: bấm nút của event `choice` (D-017); input là nhãn đã bấm.
+  const send = async (input, choiceRef) => {
     const question = (input ?? draft).trim() || S.flows.samples[flowKey][0];
     if (running) return;
     const { channel } = FLOWS[flowKey];
+    const message = choiceRef ? { text: question, choice_ref: choiceRef } : { text: question };
     const body = channel === 'crm'
-      ? { user_id: CRM_TEST_USER_ID, ...(CRM_TEST_TOKEN ? { crm_access_token: CRM_TEST_TOKEN } : {}), message: { text: question } }
-      : { message: { text: question } };
+      ? { user_id: CRM_TEST_USER_ID, ...(CRM_TEST_TOKEN ? { crm_access_token: CRM_TEST_TOKEN } : {}), message }
+      : { message };
     if (sessionId) body.session_id = sessionId;
     const abort = new AbortController();
     controller.current = abort;
@@ -106,6 +109,7 @@ export default function FlowStudioPage() {
     setMessages((list) => [...list, { role: 'user', text: question }]);
     if (compact) setTab('chat');
     let text = '';
+    let choice = null;
     let finished = false;
     const current = () => runKey.current === key;
     try {
@@ -116,13 +120,14 @@ export default function FlowStudioPage() {
           if (!current()) return;
           if (name === 'span') setRun((value) => applySpan(value, data));
           else if (name === 'delta') { text += data.text || ''; setAnswer(text); }
+          else if (name === 'choice' && Array.isArray(data?.options) && data.options.length) choice = data;
           else if (name === 'done') {
             finished = true;
             const at = clock.elapsed();
             setSessionId(data.session_id);
             setTurns((value) => value + 1);
             setRun((value) => finishRun(value, 'done', { at }));
-            setMessages((list) => [...list, { role: 'bot', text, meta: S.flows.doneMeta(formatDurationShort(at)), link: `/conversations/${data.session_id}/turns/${data.history_id}/trace` }]);
+            setMessages((list) => [...list, { role: 'bot', text, choice, meta: S.flows.doneMeta(formatDurationShort(at)), link: `/conversations/${data.session_id}/turns/${data.history_id}/trace` }]);
             setAnswer('');
           } else if (name === 'error') {
             finished = true;
@@ -225,6 +230,24 @@ export default function FlowStudioPage() {
         {messages.map((message, index) => (
           <div key={index} className={message.role === 'user' ? styles.rowUser : styles.rowBot}>
             <div className={`${styles.bubble} ${message.role === 'user' ? styles.bubUser : message.error || message.stopped ? styles.bubMuted : styles.bubBot}`}>{message.text}</div>
+            {message.choice && (
+              <div className={`${styles.chips} ${styles.choiceChips}`} role="group" aria-label={S.flows.choiceGroup}>
+                {message.choice.options.map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={styles.chip}
+                    disabled={running || index !== messages.length - 1}
+                    onClick={() => send(option.label, { choice_id: message.choice.choice_id, key: option.key })}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+                <button type="button" className={styles.chip} disabled={running || index !== messages.length - 1} onClick={() => inputRef.current?.focus()}>
+                  {S.flows.choiceOther}
+                </button>
+              </div>
+            )}
             {message.meta && (
               <span className={styles.msgMeta}>
                 {message.meta}
@@ -247,6 +270,7 @@ export default function FlowStudioPage() {
       <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); send(); }}>
         <label htmlFor="flow-q" className={styles.srOnly}>{S.flows.inputLabel}</label>
         <textarea
+          ref={inputRef}
           id="flow-q"
           rows={1}
           placeholder={S.flows.placeholder}

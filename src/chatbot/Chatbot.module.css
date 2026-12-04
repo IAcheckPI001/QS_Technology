@@ -183,6 +183,47 @@
     border-top: 1px solid #e8edf1;
 }
 
+/* D-017: nút chọn khi bot hỏi lại. */
+.choiceGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.choiceButton {
+    max-width: 100%;
+    padding: 5px 11px;
+    border: 1px solid #b9d9de;
+    border-radius: 999px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    text-align: left;
+    color: #10606c;
+    background: #f2f9fa;
+}
+
+.choiceButton:hover:not(:disabled) {
+    border-color: #58a9b2;
+    background: #e3f2f4;
+}
+
+.choiceButton:focus-visible {
+    outline: 2px solid #58a9b2;
+    outline-offset: 1px;
+}
+
+.choiceButton:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.choiceOther {
+    border-style: dashed;
+    color: #5b6b76;
+    background: transparent;
+}
+
 .sourceTitle {
     margin: 0;
     font-size: 12.5px;

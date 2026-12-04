@@ -8,6 +8,18 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-04 · Nút chọn cho câu hỏi model (D-017) · loại: thay đổi
+
+- Thay đổi:
+  - `PendingClarification.asked_history_id` được ghi khi lượt tạo pending mới (`update_conversation_state`).
+  - Service phát event `choice` (`source: website_qa`, `kind: model`) cho pending `confirm`/`choose`; pending không chặn cần ≥ 2 ứng viên; nhãn bằng `display_name`.
+  - `message.choice_ref` khớp (cùng `choice_id`, mã có trong ứng viên) thì `ClarificationResumeStage` dùng thẳng mã cho `patch_pending`, không qua `match_confirmation` (hết giới hạn thứ tự 1–4).
+  - Widget hiện nút và ô "Khác…"; widget-backend chuyển `choice_ref`.
+  - Sau cờ `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt).
+  - Chi tiết chung ở [LOG crm-agent](../crm-agent/LOG.md) và [thiết kế](../../reports/chat_choice_event_design_2026-12-04.md).
+- Kiểm chứng: `tests/chatbot/test_choice_events.py`: phát `choice` confirm cho F84; bấm phương án thứ 5 nối lại không gọi LLM; ref cũ hoặc cờ tắt đi đường văn bản. `pytest tests` 1458 đạt; widget-backend 23/23.
+- Chưa kiểm / mở tiếp: chưa bật cờ và chưa thử ca "bộ điều khiển A10" trên dev (G3).
+
 ## 2026-12-04 · Thiết kế nút chọn khi hỏi lại model (event `choice`, `choice_ref`) · loại: đề xuất
 
 - Vấn đề: lượt hỏi lại model (VD "bộ điều khiển A10") chỉ có câu hỏi văn bản. `match_confirmation` chỉ hiểu số thứ tự 1–4.

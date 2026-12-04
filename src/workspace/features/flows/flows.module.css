@@ -67,6 +67,10 @@
 .chip { min-height: 32px; padding: 6px 10px; border: 1px solid var(--ws-border-strong); border-radius: 999px; background: var(--ws-surface); font: inherit; font-size: 12px; color: var(--ws-text-2); cursor: pointer; }
 .chip:hover { background: var(--ws-bg); }
 .chip:focus-visible { outline: none; box-shadow: var(--ws-focus); }
+.chip:disabled { cursor: default; opacity: 0.55; }
+.chip:disabled:hover { background: var(--ws-surface); }
+/* D-017: nút chọn dưới câu hỏi lại của bot, canh trái theo bong bóng. */
+.choiceChips { justify-content: flex-start; max-width: 86%; }
 .warnText { font-size: 12px; color: var(--ws-warning); line-height: 1.5; }
 .rowUser, .rowBot { display: flex; flex-direction: column; gap: 4px; }
 .rowUser { align-items: flex-end; }

@@ -132,6 +132,9 @@ WU-17 đợt 2 (2026-11-25), mỗi lượt thêm (chỉ thêm khoá, client cũ 
   `CHAT_SOURCES_ENABLED` tắt: vẫn có tiêu đề/trang, `images: []`. Lượt ghi trước 2026-11-25 không lưu tham chiếu ảnh
   nên không có ảnh; lượt ghi trước 2026-11-18 không có `source_id` nên `cited_sources: []`. widget-backend chuyển
   tiếp nguyên văn (`/api/chat/history`).
+- `choice` (2026-12-04): nút chọn của lượt, cùng dạng payload event SSE `choice`, dựng lại từ
+  `retrieval_snapshot.choice`; `null` khi lượt không hỏi lại kèm phương án, cờ `CHAT_CHOICE_EVENTS_ENABLED` tắt lúc ghi,
+  hoặc bản ghi cũ. Client chỉ cho bấm ở lượt bot cuối; nút của lượt cũ server coi là `stale`.
 
 ### `GET /chatbot/conversations`
 
@@ -562,6 +565,13 @@ Body của `/chat/crm` khác website (field lạ, kể cả `client_context` và
   (xem `widget-backend/README.md`).
 
 - `message.text`: 1–4.000 ký tự sau khi strip.
+- `message.choice_ref` (2026-12-04, tùy chọn, cả hai endpoint): `{"choice_id": "<uuid>", "key": "<1–128 ký tự>"}`, gửi khi
+  người dùng bấm một nút của event `choice`; `choice_id` = `choice_id` của event (= `history_id` của lượt đã hỏi),
+  `key` = `options[].key` đã bấm. `text` vẫn bắt buộc: gửi đúng `label` đã bấm. Sai dạng thì bị bỏ (không 422). Server
+  kiểm với lựa chọn đang chờ của phiên; chỉ khi khớp (`accepted`) mới dùng `key` (website: nối lại câu hỏi model bằng mã
+  này, không qua bộ khớp văn bản; crm-agent: báo LLM phương án đã chọn trong `<session_state>`). Không khớp (lựa chọn
+  đã hết hạn hoặc bị thay, mã lạ) hoặc cờ `CHAT_CHOICE_EVENTS_ENABLED` tắt: bỏ `choice_ref`, xử lý `text` như cũ;
+  không có mã lỗi. Trace gốc ghi `choice_ref_status` (`disabled` | `accepted` | `stale` | `unknown_key`).
 - `message_id` do server sinh (trùng `chat_history.id`); `message_id` hay
   `channel` client gửi bị bỏ qua.
 - `session_id`: phải là UUID (sai định dạng → 422). Thiếu → server tạo session
@@ -633,6 +643,9 @@ data: {"items":[{"source_id":"S1","title":"...","doc_id":"...","pages":"23","ima
 event: status
 data: {"id":"retrieval:task-retrieve-q1","step":"retrieval","state":"done","target":"F54","count":4,"score":0.75,"docs":["f54-installation-en"]}
 
+event: choice
+data: {"choice_id":"...","kind":"model","source":"website_qa","question_type":"choose","options":[{"n":1,"label":"Astro 6AH","key":"6AH"}],"allow_free_text":true}
+
 event: done
 data: {"request_id":"...", "session_id":"...", "history_id":"..."}
 
@@ -661,6 +674,22 @@ ngược; widget-backend chuyển tiếp nguyên văn.
 - Nguồn: `services/status_events.py` ánh xạ mốc mở/đóng span của tracing (`core.tracing.listen`); bước lồng trong
   tool (pipeline của `product_docs_ask`) gộp vào dòng của tool. Client cũ bỏ qua event lạ; widget-backend chuyển
   tiếp nguyên văn.
+
+`choice` (2026-12-04, D-017): các phương án khi lượt kết thúc bằng câu hỏi lại, để client hiện nút. **Chỉ phát khi
+`CHAT_CHOICE_EVENTS_ENABLED=true`** (mặc định tắt); đến sau mọi `delta` và `sources`, trước `done`, tối đa một lần, chỉ
+ở lượt thành công. Câu hỏi dạng văn bản vẫn nằm đủ trong `delta`.
+- `choice_id`: `history_id` của lượt này (trùng `done.history_id`); client gửi lại trong `message.choice_ref`.
+- `kind`: `model` | `person`; `source`: `website_qa` (câu hỏi model của pipeline, cả `/chat/crm` khi
+  `CRM_CHAT_FLOW=pipeline`) | `crm_agent` (lượt agent kết thúc `ambiguous`, LC-20).
+- `question_type`: `confirm` (một phương án) | `choose`. Câu hỏi không có ứng viên (`open`) không phát.
+- `options`: 1–6 phần tử `{n, label, key}`; `label` là tên hiển thị (model: tên kèm mã; nhân viên: họ tên),
+  `key` là mã model, username hoặc user_id. Không có email, số điện thoại.
+- `allow_free_text`: luôn `true`; client có ô "Khác…" để tự nhập.
+- Website: câu hỏi model ở cuối câu trả lời chung (không chặn) chỉ phát khi có ít nhất 2 ứng viên. crm-agent: chỉ phát
+  khi câu trả lời của LLM chứa nhãn hoặc mã của ít nhất 2 phương án (1 khi chỉ có 1); không đạt thì trace gốc ghi
+  `choice_suppressed=true`. Trace gốc ghi `choice_options` khi phát.
+- Lưu vào `retrieval_snapshot.choice`; `GET /history` trả lại trong trường `choice`. Client cũ bỏ qua event lạ;
+  widget-backend chuyển tiếp nguyên văn.
 
 `span` (D-016 B4, 2026-11-29): **chỉ phát trên `/workspace/flow-tests/*`** (`stream_chat(span_events=True)`); `/chat/website`,
 `/chat/crm` không bao giờ phát. Mỗi mốc mở/đóng của một span trong trace của lượt (sau khi stream bắt đầu; không có span gốc

@@ -39,6 +39,8 @@ class PendingClarification(_Model):
     # False: câu hỏi model ở cuối câu trả lời chung; chỉ nhận mã/alias/số thứ tự,
     # không nhận "ok/đúng" để tránh kích hoạt tra cứu ngoài ý muốn.
     blocking: bool = True
+    # history_id của lượt đã hỏi = `choice_id` của event `choice`; None ở state ghi trước khi có trường.
+    asked_history_id: str | None = None
 
 
 class ConversationState(_Model):

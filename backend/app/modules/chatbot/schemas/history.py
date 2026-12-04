@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .choice import ChoiceOut
+
 ChatChannel = Literal["website", "crm"]
 ChatStatus = Literal["completed", "blocked", "error", "cancelled"]
 # Nguồn câu trả lời của một lượt (FRONTEND_REQUIREMENTS 19.14):
@@ -120,6 +122,9 @@ class ChatHistoryItem(BaseModel):
     # Nguồn được trích dẫn kèm ảnh (URL ký mới mỗi lần đọc); rỗng khi lượt ghi trước 2026-11-25 không
     # lưu tiêu đề/ảnh, hoặc khi CHAT_SOURCES_ENABLED tắt (không có ảnh).
     cited_sources: list[SourceItem] = Field(default_factory=list)
+    # Nút chọn của lượt (event SSE `choice`, cờ CHAT_CHOICE_EVENTS_ENABLED); None khi lượt không hỏi lại kèm
+    # phương án hoặc bản ghi cũ. Client chỉ cho bấm ở lượt bot cuối; server vẫn kiểm lại khi nhận choice_ref.
+    choice: ChoiceOut | None = None
 
 
 # Bộ lọc trạng thái hội thoại: trạng thái lượt mới nhất, hoặc `handoff` = phiên có chuyển nhân viên.

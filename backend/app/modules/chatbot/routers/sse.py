@@ -209,6 +209,10 @@ def stream_chat(
             sources = getattr(service, "turn_sources", None)
             if sources:
                 yield sse_event("sources", {"items": [item.model_dump(mode="json") for item in sources]})
+            # Nút chọn khi bot hỏi lại (cờ CHAT_CHOICE_EVENTS_ENABLED): sau mọi delta và sources, trước done.
+            choice = getattr(service, "turn_choice", None)
+            if choice is not None:
+                yield sse_event("choice", choice.model_dump(mode="json"))
             set_outcome(request, "ok")
             # history_id (WU-17 đợt 2): mã lượt vừa ghi, để client mở đúng lượt ở Workspace (`?turn=`).
             yield sse_event(

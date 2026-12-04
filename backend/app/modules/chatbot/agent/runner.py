@@ -359,7 +359,9 @@ class AgentRunner:
             state.request_context.received_at,
             conversation.state.language or guess_reply_language(message),
             specs,
-            session_state=render_session_state(facts, self._count) if facts is not None else None,
+            session_state=(
+                render_session_state(facts, self._count, chosen=state.chosen_option) if facts is not None else None
+            ),
         )
         return [
             {"role": "system", "content": system},
@@ -677,6 +679,9 @@ class AgentRunner:
     def _clarify_limit(state: RunState) -> int | None:
         """LC-20 C: số lần đã hỏi khi lượt này lại hỏi đúng các lựa chọn đã hỏi đủ MAX_CHOICE_ASKS lần; None = còn hỏi được."""
         assert state.agent is not None
+        if state.chosen_option is not None:
+            # Nhân viên đã bấm chọn ở lượt này: lần hỏi lại (nếu có) là câu hỏi mới, không cộng dồn.
+            return None
         facts = _session_facts(state)
         previous = facts.pending_choice if facts is not None else None
         current = turn_choice(state.agent.memory)

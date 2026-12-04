@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, LoaderCircle, Mic, Send, Square, X } from 'lucide-react';
 import Markdown from '../components/Markdown.jsx';
 import SourceList, { Citation } from './SourceList.jsx';
+import ChoiceButtons from './ChoiceButtons.jsx';
 import ActivityTimeline from './activity/ActivityTimeline.jsx';
 import { applyStatus, guessLanguage } from './activity/activityModel.js';
 import { useSpeechInput } from './useSpeechInput.js';
@@ -38,6 +39,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
     const activeControllerRef = useRef(null);
     const endOfMessagesRef = useRef(null);
     const fileInputRef = useRef(null);
+    const messageInputRef = useRef(null);
     const objectUrlsRef = useRef([]);
     const speech = useSpeechInput({
         lang: String(i18n?.language || '').startsWith('en') ? 'en-US' : 'vi-VN',
@@ -61,6 +63,8 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                             role: 'assistant',
                             content: item.answer,
                             sources: Array.isArray(item.cited_sources) ? item.cited_sources : undefined,
+                            // D-017: nút chọn của lượt; chỉ lượt cuối bấm được.
+                            choice: item.choice || undefined,
                         });
                     }
                     return entries;
@@ -133,15 +137,23 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
         else speech.start(text);
     };
 
-    const sendMessage = async (event) => {
+    const sendMessage = (event) => {
         event.preventDefault();
-        const message = text.trim();
+        return sendText(text.trim(), { clearInput: true });
+    };
+
+    // Bấm nút của event `choice`: gửi nhãn làm text kèm choice_ref; server kiểm lại với lựa chọn đang chờ.
+    const pickChoice = (choice, option) => sendText(option.label, {
+        choiceRef: { choice_id: choice.choice_id, key: option.key },
+    });
+
+    const sendText = async (message, { clearInput = false, choiceRef } = {}) => {
         if (!message || isSending || message.length > MAX_REQUEST_LENGTH) return;
         if (speech.listening) speech.stop();
 
         setRequestError('');
         setAttachError('');
-        setText('');
+        if (clearInput) setText('');
         setIsSending(true);
 
         const assistantId = makeMessageId();
@@ -167,6 +179,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
             await stream(message, {
                 userId: IS_CRM_TEST ? CRM_TEST_USER_ID : undefined,
                 crmAccessToken: IS_CRM_TEST ? CRM_TEST_TOKEN : undefined,
+                choiceRef,
                 signal: controller.signal,
                 onStatus: (status) => setActivity((current) => ({ ...current, steps: applyStatus(current.steps, status) })),
                 onChunk: (chunk) => {
@@ -178,6 +191,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                     }));
                 },
                 onSources: (sources) => updateAssistant(assistantId, (item) => ({ ...item, sources })),
+                onChoice: (choice) => updateAssistant(assistantId, (item) => ({ ...item, choice })),
             });
             setActivity((current) => ({ ...current, phase: 'done', endedAt: Date.now() }));
         } catch (error) {
@@ -237,7 +251,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                     </div>
                 )}
 
-                {messages.map((message) => (
+                {messages.map((message, index) => (
                     <article
                         className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}
                         key={message.id}
@@ -254,6 +268,12 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                                             renderCitation={(id) => <Citation key={id} id={id} sources={message.sources} />}
                                         />
                                         <SourceList sources={message.sources} />
+                                        <ChoiceButtons
+                                            choice={message.choice}
+                                            active={index === messages.length - 1 && !isSending}
+                                            onPick={(option) => pickChoice(message.choice, option)}
+                                            onOther={() => messageInputRef.current?.focus()}
+                                        />
                                     </>
                                 ) : !message.activity && isSending && <span className={styles.typingIndicator}>{t('chatbot.thinking')}</span>}
                             </>
@@ -317,6 +337,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                     {t('chatbot.messageLabel')}
                 </label>
                 <input
+                    ref={messageInputRef}
                     id="home-chatbot-input"
                     className={styles.messageInput}
                     type="text"

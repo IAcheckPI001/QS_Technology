@@ -22,6 +22,8 @@
     "sendError": "Your message could not be sent. Please try again.",
     "historyUnavailable": "Chat history could not be loaded. You can still start a new conversation.",
     "footerNote": "Responses may not always be accurate.",
+    "choiceGroup": "Pick an option",
+    "choiceOther": "Other…",
     "source": "Source {{id}}",
     "sourcePage": "p. {{pages}}",
     "voice": "Speak your question",

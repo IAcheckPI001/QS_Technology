@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     asset_url_ttl_s: int = Field(default=900, ge=60, le=3600, alias="ASSET_URL_TTL_S")
     # WU-17 đợt 3A: event SSE `status` (bước xử lý, chỉ mã + số đếm) cho dòng hoạt động AI của widget.
     chat_status_events_enabled: bool = Field(default=False, alias="CHAT_STATUS_EVENTS_ENABLED")
+    # Event SSE `choice` (nút chọn khi bot hỏi lại) và trường gửi lên `message.choice_ref`, chung mọi kênh
+    # (thiết kế docs/ai/reports/chat_choice_event_design_2026-12-04.md). Tắt: bỏ qua choice_ref, không gửi event.
+    chat_choice_events_enabled: bool = Field(default=False, alias="CHAT_CHOICE_EVENTS_ENABLED")
     source_images_max: int = Field(default=3, ge=0, le=10, alias="SOURCE_IMAGES_MAX")
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     openai_model: str = Field(default="gpt-4o-mini", alias="OPENAI_MODEL")

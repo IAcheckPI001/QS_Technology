@@ -7,6 +7,17 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-04 · Event SSE `choice`, `message.choice_ref`, trường `choice` của GET /history (D-017) · loại: thay đổi
+
+- Thay đổi contract dùng chung, sau cờ mới `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt, ghi ở `deploy-rules.md`):
+  - `sse.py` phát `choice` sau `sources`, trước `done`, đọc `service.turn_choice` như `turn_sources`.
+  - `ChatMessageIn.choice_ref` tùy chọn (sai dạng thì bỏ, không 422); `MessageUser.choice_ref`.
+  - `ChatbotService` kiểm ref (`_resolve_choice`) và dựng event (`_collect_choice`), lưu `retrieval_snapshot.choice`. Trace gốc chỉ ghi metadata: `choice_ref_status`, `choice_options`, `choice_suppressed`.
+  - `ChatHistoryItem.choice`. Không có SQL mới, không có mã lỗi mới.
+  - Chi tiết: [LOG crm-agent](../crm-agent/LOG.md), `api_guidelines.md`.
+- Kiểm chứng: `pytest tests` → 1458 đạt, 15 bỏ qua (thêm `tests/chatbot/test_choice_events.py`); cờ tắt giữ nguyên chuỗi event cũ.
+- Chưa kiểm / mở tiếp: chưa bật trên dev.
+
 ## 2026-12-02 · Gỡ endpoint ảnh thử và signer lịch sử riêng · loại: thay đổi
 
 - Cùng quyết định gỡ lớp ảnh thử ([website-qa LOG](../website-qa/LOG.md)): bỏ `GET /workspace/flow-tests/document-images/{sha}` và `get_history_asset_signer`; `dependencies.py`, `routers/flow_tests.py`, `routers/workspace.py` trở về bản commit. `APP_ENV_FILE` và `tests/conftest.py` giữ nguyên.

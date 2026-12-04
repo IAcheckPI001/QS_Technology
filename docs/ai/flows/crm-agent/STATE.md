@@ -1,5 +1,5 @@
 # Trạng thái luồng crm-agent
-Cập nhật: 2026-12-04 (trace đo message tool; code LC-18, LC-19, LC-20 A + C, test fake; thiết kế và kế hoạch event `choice` chờ duyệt)
+Cập nhật: 2026-12-04 (trace đo message tool; code LC-18, LC-19, LC-20 A + C; nút chọn D-017 G1 + G2 sau cờ tắt, test fake, chưa kiểm lượt thật)
 
 Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 
@@ -50,7 +50,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 | LC-15 | Ba chỉ số portal sai ở mọi biến thể: tài khoản 51 (39 hoạt động), chưa liên kết 20 = 14 + 6, khách có portal 31 (R9b/c, C5, 2.6) | Ghi chú `auth_users`: đếm riêng từng chỉ số, không lấy hiệu |
 | LC-17, LC-18 | "Khách trùng đã gộp trong tháng" trả "không có" theo hành động log `customer_merge` không tồn tại (đúng ra "chưa xác định"); liệt kê sales ghép tên `first_name last_name` (ra "Hiếu Nguyễn Ngọc") | LC-17 chờ Toma (kiểm giá trị cột mã, ghi chú gộp khách). LC-18: output có `full_name` ghép sẵn + guide (code + test fake, chưa kiểm lượt thật) |
 | LC-19 | "Lâu chưa liên hệ": phân trang `offset` 0–250 (6 call song song, 3 bị chặn) thay vì lọc ngưỡng 30 ngày và đếm (404); câu lead→official không chạy `crm_query` (`crm_schema` bảng `leads` không có) | Đã làm: `pages_left`, `crm_queries_left`, `paging_hint` (code + test fake, chưa kiểm lượt thật). Chờ Toma: guide đưa ngưỡng vào filter, đếm trước rồi top N |
-| LC-20 | Hỏi lại: không lưu lựa chọn có cấu trúc (model), không giới hạn số lần hỏi, không nêu cách hiểu từ mơ hồ ("khách mới", "tháng này") | A + C đã làm: `facts.pending_choice`, trần 2 lần hỏi (code + test fake, chưa kiểm lượt thật). B (bảng thuật ngữ), D chờ Toma ([LOG](LOG.md)). Nút chọn: [thiết kế event `choice`/`choice_ref`](../../reports/chat_choice_event_design_2026-12-04.md) chờ Toma (Q1–Q5) |
+| LC-20 | Hỏi lại: không lưu lựa chọn có cấu trúc (model), không giới hạn số lần hỏi, không nêu cách hiểu từ mơ hồ ("khách mới", "tháng này") | A + C đã làm: `facts.pending_choice`, trần 2 lần hỏi (code + test fake, chưa kiểm lượt thật). B (bảng thuật ngữ), D chờ Toma ([LOG](LOG.md)). Nút chọn (D-017): event `choice` + `message.choice_ref` sau `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt), code + test fake (G1, G2); chưa bật trên dev (G3) ([thiết kế](../../reports/chat_choice_event_design_2026-12-04.md)) |
 | LC-16 | "Khách của phiếu": 0/9 lần dùng `product_item_id.customer_id` dù ghi chú bảng có (C2) | Chờ r1; kiểm vì sao ghi chú không được dùng |
 | LC-13 | 21/23 lượt tốn bước đầu cho `crm_schema`; LLM chép tay UUID, 7,5–13 s (2.3, 2.6); `crm_schema` 4 bảng → `tool_output_too_large` không có detail, LLM gọi lại y hệt (3.3) | Tóm tắt schema trong prompt; `in` từ kết quả lượt trước; báo cách chia nhỏ khi quá trần |
 | LC-14 | "Ít/nhiều nhất" mất đồng hạng do `limit=1` + `asc` (2.4: chỉ 6AH, bỏ 6AVE cùng 1 máy); model bán 0 và 3 bản ghi chưa rõ model chưa được nêu (10/10 lượt A/B) | Guide: top-N có hòa hạng, đối chiếu `products` với số bán |
@@ -74,7 +74,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 
 1. Toma loại tệp audit `true` (PII, gốc repo) khỏi stage, duyệt danh sách role nội bộ và quy tắc nhân viên (đếm = tra tên), quyết hướng LC-11 (danh mục rút gọn hay tìm bảng phía server) và trần token riêng;
    chốt LC-14 (khách nội bộ có tính vào "bán" không, cách trả đồng hạng khi vượt trần output) rồi agent làm `crm_model_sales`; thêm ca P4 còn thiếu (khách thứ N, đổi nhân viên giữa phiên, UUID người dùng gõ) trước khi bật `enforce`.
-2. Nút chọn khi hỏi lại: Toma chốt Q1–Q5 ([kế hoạch G0–G4](../../reports/chat_choice_event_design_2026-12-04.md)), rồi làm G1 (backend sau cờ); kiểm lượt thật LC-18/19/20 (A + C) và thêm ca eval; Toma quyết LC-8, LC-6, LC-17, LC-19 (guide), LC-20 B; agent làm LC-8; kiểm SCH-2 bằng câu "nhân viên X đã xử lý bao nhiêu tin chờ".
+2. Nút chọn: bật `CHAT_CHOICE_EVENTS_ENABLED` trên dev và chạy G3 ([kế hoạch](../../reports/chat_choice_event_design_2026-12-04.md): trùng tên nhân viên, Astro 6A, đổi câu giữa chừng, nút cũ, "bộ điều khiển A10"; đo nút khớp, `choice_suppressed`, số lượt hỏi lại); kiểm lượt thật LC-18/19/20 (A + C) và thêm ca eval; Toma quyết LC-8, LC-6, LC-17, LC-19 (guide), LC-20 B; agent làm LC-8; kiểm SCH-2 bằng câu "nhân viên X đã xử lý bao nhiêu tin chờ".
 3. Chạy A/B Luna `low`/`medium` trên CRM dev để đo tỷ lệ đạt, p95 và chi phí mỗi ca đạt. Chạy lại `run_crm_agent_eval.py` (G1) và `run_retrieval_eval.py`.
 4. Hỏi CRM: `support_cases.document_id` trỏ bảng nào; khi `product_item_recall_requests` có dữ liệu thì kiểm 4 cột còn lại.
 5. Sau đó: gói B, C4; CMP-1, CMP-2 rồi chốt D-014. Gửi CRM: `timezone`, mô tả `is_current`, dump schema mới (21 bảng lệch).

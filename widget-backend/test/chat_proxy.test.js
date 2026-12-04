@@ -170,6 +170,19 @@ describe('POST /api/chat', () => {
         assert.deepEqual(ai.requests[0].body.client_context, { locale: 'vi' });
     });
 
+    test('valid choice_ref is forwarded with the text, malformed ones are dropped', async () => {
+        const choiceId = '55555555-5555-4555-8555-555555555555';
+        await chat({}, { message: { text: 'Astro 6AV', choice_ref: { choice_id: choiceId, key: ' 6AV ', extra: 1 } } });
+        assert.deepEqual(ai.requests[0].body.message, { text: 'Astro 6AV', choice_ref: { choice_id: choiceId, key: '6AV' } });
+
+        const bad = [{ choice_id: 'nope', key: '6AV' }, { choice_id: choiceId }, { choice_id: choiceId, key: 'x'.repeat(129) }, '6AV'];
+        for (const choice_ref of bad) {
+            const response = await chat({}, { message: { text: 'Astro 6AV', choice_ref } });
+            assert.equal(response.status, 200);
+            assert.deepEqual(ai.requests.at(-1).body.message, { text: 'Astro 6AV' });
+        }
+    });
+
     test('foreign origin is rejected before calling AI', async () => {
         const response = await chat({ Origin: 'https://evil.example' });
 

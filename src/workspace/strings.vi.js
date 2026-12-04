@@ -184,6 +184,7 @@ export const S = {
     customerAsked: (when) => (when ? `Khách hỏi · ${when}` : 'Khách hỏi'),
     botAnswered: (when) => `Chatbot trả lời · ${when}`,
     botNoAnswer: 'Chatbot · không có câu trả lời',
+    choiceOffered: 'Nút chọn đã gửi',
     docsUsed: (n) => `Tài liệu đã dùng (${n})`,
     docsViewing: 'đang xem',
     techShow: 'Chi tiết kỹ thuật',
@@ -551,6 +552,9 @@ export const S = {
     stoppedMeta: (t) => `Đã dừng · ${t}`,
     errorMeta: 'Lỗi',
     viewTrace: 'Xem diễn biến',
+    // D-017: nút chọn khi bot hỏi lại (event `choice`, cờ CHAT_CHOICE_EVENTS_ENABLED).
+    choiceGroup: 'Chọn một phương án',
+    choiceOther: 'Khác…',
     stoppedAnswer: 'Lượt bị dừng trước khi có câu trả lời.',
     errorAnswer: (code) => `Lượt thử lỗi${code ? ` (${code})` : ''}. Xem Nhật ký và sơ đồ để biết bước lỗi.`,
     busy: 'Đang có lượt thử khác chạy (tối đa 2 lượt cùng lúc, mỗi người 1). Chờ lượt đó xong rồi gửi lại.',

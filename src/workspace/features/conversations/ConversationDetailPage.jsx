@@ -335,6 +335,15 @@ function Turn({ turn, no, sessionId, from, phone, perTurn, focused, query, selec
             )}
           />
         )}
+        {turn.choice?.options?.length > 0 && (
+          // D-017: phương án bot đã đưa kèm câu hỏi lại (chỉ xem; người dùng bấm ở widget).
+          <div className={styles.choiceRow} aria-label={S.conv.choiceOffered}>
+            <span className={styles.who}>{S.conv.choiceOffered}</span>
+            {turn.choice.options.map((option) => (
+              <span key={option.key} className={styles.choiceChip}>{option.label}</span>
+            ))}
+          </div>
+        )}
       </div>
       <div className={styles.statusRow}>
         <Badge tone={statusTone(turn.status)}>{statusLabel(turn.status)}</Badge>

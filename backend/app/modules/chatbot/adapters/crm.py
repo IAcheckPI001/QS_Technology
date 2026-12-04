@@ -26,6 +26,7 @@ def crm_to_inbound(
             message_id=message_id,
             text=payload.message.text,
             idempotency_key=idempotency_key,
+            choice_ref=payload.message.choice_ref,
         ),
         session=SessionInfo(session_id=str(session_id)),
         channel=ChannelInfo(type=ChannelType.CRM, branch=request_context.branch),

@@ -11,6 +11,7 @@ from ..security.principal import PrincipalContext, RequestContext
 from .agent import AgentRun
 from .analysis import Analysis
 from .catalog import CatalogMatch
+from .facts import ChoiceOption
 from .orchestration import ExecutionPlan
 from .retrieval import Candidate, RetrievalTrace
 from .run_context import RunContext
@@ -33,6 +34,8 @@ class RunState(SystemModel):
     iteration: NonNegInt = 0
     security: SecurityDecision | None = None
     agent: AgentRun | None = None              # chỉ có ở luồng agent (kênh CRM)
+    # Nút đã bấm (`message.choice_ref`) sau khi service kiểm khớp lựa chọn đang chờ; None = xử lý như văn bản.
+    chosen_option: ChoiceOption | None = None
     # Chỉ RunState con của tool tra cứu (luồng agent):
     # model đã được xác nhận trong lượt agent, guard nhận như bằng chứng;
     evidence_models: list[str] = Field(default_factory=list)

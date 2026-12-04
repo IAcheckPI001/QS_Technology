@@ -15,6 +15,7 @@ import {
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_CRM_TOKEN_CHARS = 4096;
+const MAX_CHOICE_KEY_CHARS = 128;
 
 class HttpError extends Error {
     constructor(status, code, message) {
@@ -152,6 +153,22 @@ export function createRouter({ config, ai, logger = console }) {
         return text;
     }
 
+    // Nút đã bấm của event `choice` (tùy chọn): chỉ chuyển khi đúng dạng, sai dạng thì bỏ (dịch vụ AI cũng bỏ
+    // và xử lý text như tin nhắn thường). Dịch vụ AI tự kiểm ref với lựa chọn đang chờ của phiên.
+    function readChoiceRef(payload) {
+        const ref = payload?.message?.choice_ref;
+        if (!ref || typeof ref !== 'object') return undefined;
+        const key = typeof ref.key === 'string' ? ref.key.trim() : '';
+        if (!isUuid(ref.choice_id) || !key || key.length > MAX_CHOICE_KEY_CHARS) return undefined;
+        return { choice_id: ref.choice_id, key };
+    }
+
+    function readMessage(payload) {
+        const text = readMessageText(payload);
+        const choiceRef = readChoiceRef(payload);
+        return choiceRef ? { text, choice_ref: choiceRef } : { text };
+    }
+
     // Phần chung của các route chat: session theo cookie `cookieName`, `send(sessionId, signal)`
     // gọi endpoint chat tương ứng của dịch vụ AI.
     async function proxyChat(req, res, ctx, { cookieName, send }) {
@@ -200,7 +217,7 @@ export function createRouter({ config, ai, logger = console }) {
         assertOrigin(req);
         ensureVisitor(req, ctx);
         const payload = await readJson(req);
-        const text = readMessageText(payload);
+        const message = readMessage(payload);
         const clientContext = payload.client_context && typeof payload.client_context === 'object'
             ? payload.client_context
             : undefined;
@@ -210,7 +227,7 @@ export function createRouter({ config, ai, logger = console }) {
             cookieName: SESSION_COOKIE,
             send: (sessionId, signal) => ai.chatWebsite({
                 sessionId,
-                message: { text },
+                message,
                 clientContext,
                 idempotencyKey,
                 signal,
@@ -225,7 +242,7 @@ export function createRouter({ config, ai, logger = console }) {
         assertOrigin(req);
         ensureVisitor(req, ctx);
         const payload = await readJson(req);
-        const text = readMessageText(payload);
+        const message = readMessage(payload);
         const userId = typeof payload?.user_id === 'string' ? payload.user_id.trim() : '';
         if (!userId || userId.length > 128) {
             // Chỉ log độ dài, không log giá trị (có thể là token).
@@ -242,7 +259,7 @@ export function createRouter({ config, ai, logger = console }) {
                 sessionId,
                 userId,
                 crmAccessToken,
-                message: { text },
+                message,
                 idempotencyKey,
                 signal,
             }),

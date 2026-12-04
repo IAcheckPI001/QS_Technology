@@ -57,6 +57,48 @@ describe('Widget · dòng hoạt động AI và giọng nói (WU-17 đợt 3A)',
         expect(screen.getByText('Setting').tagName).toBe('STRONG');
     });
 
+    it('event choice hiện nút; bấm gửi nhãn kèm choice_ref; nhóm nút khóa sau khi gửi (D-017)', async () => {
+        const handlers = [];
+        const resolvers = [];
+        // Widget gọi stream website hoặc CRM tùy VITE_CHATBOT_CHANNEL của môi trường chạy test: giả cả hai.
+        const streams = [service.streamChatbotResponse, service.streamCrmChatbotResponse];
+        for (const stream of streams) {
+            stream.mockReset();
+            stream.mockImplementation((message, options) => {
+                handlers.push(options);
+                return new Promise((r) => { resolvers.push(r); });
+            });
+        }
+        const lastCall = () => streams.flatMap((stream) => stream.mock.calls).at(-1);
+        render(<Chatbot closeWinChatbot={() => {}} />);
+        await act(async () => {});
+        fireEvent.change(screen.getByLabelText('Tin nhắn của bạn'), { target: { value: 'Bộ điều khiển A10' } });
+        fireEvent.submit(screen.getByLabelText('Tin nhắn của bạn').closest('form'));
+        await screen.findByText('Bộ điều khiển A10');
+
+        const choice = {
+            choice_id: '11111111-1111-1111-1111-111111111111', kind: 'model', source: 'website_qa',
+            question_type: 'choose', allow_free_text: true,
+            options: [{ n: 1, label: 'Astro 6AH', key: '6AH' }, { n: 2, label: 'Astro 6AV', key: '6AV' }],
+        };
+        await act(async () => {
+            handlers[0].onChunk('Bạn dùng Astro 6AH hay Astro 6AV?');
+            handlers[0].onChoice(choice);
+            resolvers[0]();
+        });
+        const group = screen.getByRole('group', { name: 'Chọn một phương án' });
+        expect(group).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Khác…' })).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Astro 6AV' }));
+        const [text, options] = lastCall();
+        expect(text).toBe('Astro 6AV');
+        expect(options.choiceRef).toEqual({ choice_id: choice.choice_id, key: '6AV' });
+        await act(async () => { resolvers[1](); });
+        // Lượt cũ: nút vẫn hiện nhưng đã khóa.
+        expect(screen.getByRole('button', { name: 'Astro 6AH' }).disabled).toBe(true);
+    });
+
     it('nút micro: bấm để nghe, chữ nhận được vào ô nhập (không tự gửi), bấm lần nữa để dừng', async () => {
         service.streamChatbotResponse.mockReset();
         render(<Chatbot closeWinChatbot={() => {}} />);

@@ -37,13 +37,15 @@ def update_conversation_state(state: RunState) -> ConversationState:
     ]
 
     general = _general_pending(state)
+    # Câu hỏi mới của lượt này mang history_id của lượt: `choice_id` của event `choice` và của nút bấm lượt sau.
+    asked = {"asked_history_id": state.input.message.message_id}
     if held_raws:
-        pending = _pending(state, held_ids, held_raws)
+        pending = _pending(state, held_ids, held_raws).model_copy(update=asked)
         attempts = current.clarify_attempts + 1 if analysis.resumed else 1
     elif general is not None:
         # The general answer ended by asking for a model: a reply like "F86"
         # re-runs the question for that model. It is not an attempt.
-        pending, attempts = general, 0
+        pending, attempts = general.model_copy(update=asked), 0
     elif analysis.resumed or current.pending is None:
         pending, attempts = None, 0
     else:
@@ -80,6 +82,8 @@ def update_agent_conversation_state(state: RunState, turn_models: list[str]) -> 
     if state.agent is not None:
         update["facts"] = merge_facts(
             current.facts, state.agent.memory, state.principal.acting_user_id, state.agent.final_reason,
+            history_id=state.input.message.message_id,
+            chosen=state.chosen_option is not None,
         )
     return current.model_copy(update=update)
 
@@ -93,8 +97,14 @@ def merge_facts(
     memory: list[ToolMemory],
     owner: str | None,
     final_reason: str | None,
+    *,
+    history_id: str | None = None,
+    chosen: bool = False,
 ) -> SessionFacts:
     """facts sau một lượt agent (Đợt 1 gói A, L2). Hàm thuần.
+
+    `history_id`: lượt hiện tại (ghi vào lựa chọn mới hỏi); `chosen`: lượt này nhận nút bấm hợp lệ, nên lần hỏi
+    lại (nếu có) không cộng dồn `attempts` với lựa chọn trước.
 
     - Đổi nhân viên của phiên: bỏ facts cũ.
     - Danh sách mới (tool trả list có dòng): xoá ordinal của mọi mục cũ, nên "câu N" luôn là dòng
@@ -128,7 +138,9 @@ def merge_facts(
         entities=entities,
         lookups=lookups,
         pending_reason=final_reason if final_reason in _PENDING_REASONS else None,
-        pending_choice=next_choice(facts.pending_choice, memory, final_reason, turn),
+        pending_choice=next_choice(
+            None if chosen else facts.pending_choice, memory, final_reason, turn, history_id=history_id,
+        ),
     )
 
 
@@ -137,6 +149,8 @@ def next_choice(
     memory: list[ToolMemory],
     final_reason: str | None,
     turn: int,
+    *,
+    history_id: str | None = None,
 ) -> PendingChoice | None:
     """LC-20: lựa chọn đang chờ chỉ sống một lượt; lượt kết thúc bằng hỏi lại (`ambiguous`) thì ghi lựa chọn mới.
 
@@ -146,7 +160,7 @@ def next_choice(
     if choice is None:
         return None
     attempts = previous.attempts + 1 if previous is not None and previous.same_options(choice) else 1
-    return choice.model_copy(update={"asked_turn": turn, "attempts": attempts})
+    return choice.model_copy(update={"asked_turn": turn, "attempts": attempts, "asked_history_id": history_id})
 
 
 def _model_context(current: ConversationState, turn_models: list[str]) -> dict:
