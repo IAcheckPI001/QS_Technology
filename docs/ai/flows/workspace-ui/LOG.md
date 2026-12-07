@@ -6,6 +6,17 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-07 · Giảm tải lúc mở trang dev (`npm run dev`) · loại: thay đổi
+
+- Đo: Vite sẵn sàng sau ~0,2 s; chậm nằm ở trình duyệt tải ~130 module (~5,7 MB, `DOMContentLoaded` ~2,65 s lần đầu). `AuthProvider` gọi `/workspace/auth/me`, trang hội thoại gọi `/chatbot/conversations` và `/metrics` (bị gọi hai lần ở dev do `StrictMode`); không có polling hay SSE.
+- Thay đổi:
+  - `App.jsx`: `SupportWorkspace` (route `/legacy`) tải lười.
+  - `AppShell.jsx`: `ChatbotWidget` tải lười (`Suspense` fallback rỗng), không kéo `src/chatbot` vào lần tải đầu.
+  - `vite.config.js`: `optimizeDeps.include` cho `react-markdown`, `remark-gfm`, `@xyflow/react`, `dompurify`, `react-i18next`, `i18next`.
+- Kết quả đo lại: 126 request, ~4,3 MB (trước 130, ~5,7 MB); `DOMContentLoaded` lần đầu ~2,57 s (gần như không đổi), lần tải lại có cache ~1,5 s. Phần còn lại là ~100 module `src/workspace` và barrel `lucide-react` (~1 MB, 23 file import); chưa đổi vì phải sửa import ở nhiều file.
+- Kiểm chứng: `npm test` 130/131 (lỗi sẵn có `Chatbot.test.jsx`, chạy lại không có thay đổi này vẫn lỗi); `npm run build` đạt; `npm run lint` 1204 lỗi (bằng trước).
+- Chưa kiểm / mở tiếp: chưa đối chiếu mock; chưa đo bản build production.
+
 ## 2026-12-04 · Nút chọn khi bot hỏi lại ở widget, Quản lý luồng và chi tiết hội thoại (D-017) · loại: thay đổi
 
 - Thay đổi:

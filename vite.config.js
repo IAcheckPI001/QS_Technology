@@ -6,6 +6,11 @@ const AI_SERVICE = 'http://localhost:8000'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: {
+    // Pre-bundle sẵn các dependency dùng ở route tải lười để Vite không phát hiện muộn
+    // rồi pre-bundle lại và reload trang giữa chừng.
+    include: ['react-markdown', 'remark-gfm', '@xyflow/react', 'dompurify', 'react-i18next', 'i18next'],
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,

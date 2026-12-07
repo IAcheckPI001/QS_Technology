@@ -1,9 +1,8 @@
 // Khung app (Q22, mục 17): sidebar desktop + thanh trên/thanh dưới điện thoại + nút chat thử.
 
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';
 import { ChevronsLeft, ChevronsRight, LogOut } from 'lucide-react';
-import ChatbotWidget from '../../components/ChatbotWidget.jsx';
 import logo from '../assets/qs-logo.png';
 import { S } from '../strings.vi.js';
 import { useAuth } from '../auth/useAuth.js';
@@ -13,7 +12,10 @@ import { Button, IconButton } from '../components/ui.jsx';
 import { FLOWS_PATH, NAV_ITEMS } from './navItems.js';
 import styles from './AppShell.module.css';
 
-const navClass = ({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`;
+// Widget chat thử kéo theo cả src/chatbot (markdown, activity, speech…): tải lười để màn chính hiện trước.
+const ChatbotWidget = lazy(() => import('../../components/ChatbotWidget.jsx'));
+
+const navClass =({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`;
 const tabClass = ({ isActive }) => `${styles.tabLink} ${isActive ? styles.tabActive : ''}`;
 
 export default function AppShell() {
@@ -98,7 +100,9 @@ export default function AppShell() {
 
       {!onFlows && (
         <div className={styles.chatSlot}>
-          <ChatbotWidget />
+          <Suspense fallback={null}>
+            <ChatbotWidget />
+          </Suspense>
         </div>
       )}
     </div>

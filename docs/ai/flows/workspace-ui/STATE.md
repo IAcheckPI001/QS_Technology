@@ -1,17 +1,17 @@
 # Trạng thái luồng workspace-ui
 
-Cập nhật: 2026-12-04 (nút chọn khi bot hỏi lại, D-017)
+Cập nhật: 2026-12-07 (giảm tải lúc mở trang dev)
 
 Ảnh chụp trạng thái hiện tại. **Viết lại** khi có thay đổi, không nối thêm; lịch sử ghi ở
 [LOG.md](LOG.md). Giới hạn: 80 dòng.
 
 ## Tóm tắt
 
+- Tải trang dev (2026-12-07): `/legacy` và `ChatbotWidget` tải lười, `optimizeDeps.include` thêm; ~5,7 → ~4,3 MB, `DOMContentLoaded` lần đầu vẫn ~2,6 s (còn ~100 module `src/workspace` và barrel `lucide-react`), có cache ~1,5 s.
 - Nút chọn (D-017, 2026-12-04): widget (`ChoiceButtons`), Quản lý luồng (chip bấm được) và chi tiết hội thoại (chỉ xem) hiện phương án của event `choice`; chỉ có khi backend bật `CHAT_CHOICE_EVENTS_ENABLED`. Test fake; chưa xem trong trình duyệt, chưa có mock.
 - Hiển thị nguồn/ảnh thử trong Quản lý luồng (SourceList, `resolveFlowImage`) đã gỡ 2026-12-02 cùng lớp ảnh thử ở backend; `SourceList`, `RetrievalDocs` và `FlowStudioPage` trở về bản đã commit.
 - Giao diện v1 đã duyệt (mock version 47, Q1–Q27; Q28 khung nguồn version 49).
-- **GĐ 0 xong:** khung app, lớp API, component dùng chung, test.
-- **GĐ 1 xong phần giao diện:** đăng nhập, đổi và đặt lại mật khẩu; chỉ chạy với dữ liệu giả, chờ B1.
+- **GĐ 0 xong** (khung app, lớp API, component dùng chung, test); **GĐ 1 xong phần giao diện** (đăng nhập, đổi và đặt lại mật khẩu; dữ liệu giả, chờ B1).
 - **GĐ 2 xong phần đọc trên B2, B3, B5** (D-011, D-012, D-013): Lịch sử hội thoại có bộ lọc, tìm không dấu, phân trang
   ở máy chủ; Chi tiết mở đúng lượt khớp; nguồn câu trả lời theo lượt; chi phí thật. Đã kiểm duyệt với dữ liệu thật.
 - **Diễn biến dạng sơ đồ (WU-18, 2026-11-29, chưa commit):** mock 4e/M4e; mặc định Sơ đồ (`@xyflow/react`, tải lười),
@@ -71,7 +71,7 @@ cần thêm `FLOW_TEST_ENABLED=true` ở backend và `VITE_CRM_TEST_TOKEN` ở `
 | 2026-11-29 | `npm test`; `npx eslint src/workspace`; `npm run build` | 130/130; 0 lỗi; đạt (`FlowStudioPage` 18 kB) |
 | 2026-11-29 (WU-18) | `npm test`; `npx eslint src/workspace`; `npm run build` | 123/124 (lỗi widget do `.env` kênh CRM, ép website thì đạt); 0 lỗi; đạt, chunk `TraceGraph` 194 kB |
 | 2026-11-29 | Playwright MCP, dev 5173 + backend 8000 | Sơ đồ lượt CRM thật 28/11 và lượt lỗi website dựng lại: kéo bước/nền, chi tiết 3 cột, điện thoại 390 không tràn |
-| 2026-11-26 | `vitest src/workspace`; eslint documents; build | 99 đạt; sạch; đạt |
+| 2026-12-07 | Playwright MCP đo tải trang dev; `npm test`; `npm run build` | 126 request, ~4,3 MB; 130/131 (lỗi sẵn có `Chatbot.test.jsx`); đạt; lint 1204 lỗi bằng trước |
 
 ## Bước tiếp theo
 
