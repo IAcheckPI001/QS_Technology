@@ -12,6 +12,7 @@ from app.api.middleware.request_context import RequestContextMiddleware
 from app.core.config import settings
 from app.core.logging import configure_logging
 from app.modules.chatbot.agent.setup import build_agent_runner
+from app.modules.chatbot.providers.anthropic import AnthropicProvider
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.providers.supabase_storage import AssetSigner
 from app.modules.chatbot.extraction.registry import extend_technical_coverage
@@ -64,7 +65,19 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     agent_runner = None
     agent_provider = None
     if provider is not None and settings.crm_chat_flow == "agent":
-        if (settings.effective_agent_model != settings.openai_model
+        if settings.agent_provider == "anthropic":
+            if settings.agent_max_completion_tokens < 4000:
+                logger.warning(
+                    "AGENT_MAX_COMPLETION_TOKENS=%d quá thấp cho Claude: thinking tính vào trần đầu ra, nên đặt từ 4000",
+                    settings.agent_max_completion_tokens,
+                )
+            agent_provider = AnthropicProvider(
+                api_key=settings.anthropic_api_key,
+                model=settings.agent_model,
+                reasoning_effort=settings.agent_reasoning_effort or None,
+                tool_call_timeout_s=settings.agent_request_timeout_s,
+            )
+        elif (settings.effective_agent_model != settings.openai_model
                 or settings.agent_openai_api == "responses" or settings.agent_reasoning_effort):
             # Model riêng cho vòng lặp agent; luồng website và stage phân tích giữ OPENAI_MODEL.
             agent_provider = OpenAIProvider(
@@ -78,8 +91,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         # Provider/tool không đủ điều kiện thì ToolConfigurationError dừng khởi động.
         agent_runner = build_agent_runner(provider, retriever, settings, agent_provider=agent_provider)
         logger.info(
-            "CRM chat flow: agent (model=%s, api=%s, tools=%s)",
-            agent_runner.model, settings.agent_openai_api, ", ".join(agent_runner.tool_names),
+            "CRM chat flow: agent (provider=%s, model=%s, api=%s, tools=%s)",
+            settings.agent_provider, agent_runner.model,
+            "anthropic_messages" if settings.agent_provider == "anthropic" else settings.agent_openai_api,
+            ", ".join(agent_runner.tool_names),
         )
     # Dùng chung một client HTTP cho mọi request; đóng khi tắt dịch vụ.
     asset_signer = AssetSigner.from_settings(settings)

@@ -93,6 +93,11 @@ class Settings(BaseSettings):
     # Model riêng cho vòng lặp agent (kênh CRM); rỗng = OPENAI_MODEL. Stage phân tích trong tool
     # product_docs_ask và luồng website vẫn dùng OPENAI_MODEL.
     agent_model: str = Field(default="", alias="AGENT_MODEL")
+    # Nhà cung cấp của vòng lặp agent. "anthropic" cần ANTHROPIC_API_KEY và AGENT_MODEL là model Claude
+    # (vd claude-sonnet-5-5); AGENT_REASONING_EFFORT khi đó thành `output_config.effort` (low/medium/high)
+    # và AGENT_MAX_COMPLETION_TOKENS nên từ 4000 (thinking tính vào trần đầu ra).
+    agent_provider: Literal["openai", "anthropic"] = Field(default="openai", alias="AGENT_PROVIDER")
+    anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
     agent_openai_api: Literal["chat_completions", "responses"] = Field(
         default="chat_completions", alias="AGENT_OPENAI_API",
     )
@@ -173,7 +178,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "openai_api_key", "openai_model", "ollama_base_url", "ollama_model", "agent_model",
-        "agent_reasoning_effort", mode="before",
+        "agent_reasoning_effort", "anthropic_api_key", mode="before",
     )
     @classmethod
     def _strip(cls, value: str) -> str:
@@ -245,6 +250,15 @@ class Settings(BaseSettings):
         if value and value not in {"none", "minimal", "low", "medium", "high"}:
             raise ValueError("AGENT_REASONING_EFFORT must be one of none, minimal, low, medium, high")
         return value
+
+    @model_validator(mode="after")
+    def _anthropic_agent_configured(self) -> "Settings":
+        if self.agent_provider == "anthropic":
+            if not self.anthropic_api_key:
+                raise ValueError("AGENT_PROVIDER=anthropic requires ANTHROPIC_API_KEY")
+            if not self.agent_model:
+                raise ValueError("AGENT_PROVIDER=anthropic requires AGENT_MODEL (a Claude model id)")
+        return self
 
     @property
     def agent_request_timeout_s(self) -> float:

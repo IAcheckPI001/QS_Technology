@@ -8,7 +8,8 @@ from ..default import NonEmptyStr, NonNegInt, SystemModel
 from .facts import ToolMemory
 from .orchestration import ExecutionPlan
 
-SchemaDialect = Literal["openai_strict", "json_schema_basic"]
+# json_schema_full: JSON Schema thường, cho phép union (anyOf); dùng cho provider nhận tool không strict (Claude).
+SchemaDialect = Literal["openai_strict", "json_schema_basic", "json_schema_full"]
 ToolChoice = Literal["auto", "none", "required"]
 # Lý do lượt agent kết thúc (Đợt 1 gói C): answered = LLM tự trả lời; limit = hết bước, lượt gọi
 # tool hoặc thời gian; plateau = tool rỗng/lỗi hai bước liên tiếp; ambiguous = tool báo mơ hồ;

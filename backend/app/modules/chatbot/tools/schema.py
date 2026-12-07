@@ -18,6 +18,7 @@ _DROP_KEYS: dict[str, frozenset[str]] = {
         "minProperties", "maxProperties", "uniqueItems",
     }),
     "json_schema_basic": frozenset({"title", "examples"}),
+    "json_schema_full": frozenset({"title", "examples"}),
 }
 
 

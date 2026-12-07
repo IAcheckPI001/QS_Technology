@@ -27,6 +27,12 @@ DEFAULT_PRICES: dict[str, ModelPrice] = {
     "gpt-4.1-mini": ModelPrice(input=0.40, cached_input=0.10, output=1.60),
     "gpt-4.1": ModelPrice(input=2.00, cached_input=0.50, output=8.00),
     "gpt-6-luna": ModelPrice(input=0.10, cached_input=0.01, output=0.50),
+    # Claude (bảng giá của skill claude-api, 2026-11-03). Chưa tính phí ghi cache (1,25 lần giá vào), nên
+    # chi phí hơi thấp; Haiku chưa có giá đọc cache nên tính như input thường.
+    "claude-sonnet-5-5": ModelPrice(input=2.00, cached_input=0.10, output=10.00),
+    "claude-opus-5-5": ModelPrice(input=4.00, cached_input=0.20, output=20.00),
+    "claude-fable-5-2": ModelPrice(input=8.00, cached_input=0.20, output=40.00),
+    "claude-haiku-5-5": ModelPrice(input=0.10, output=0.50),
     "text-embedding-3-small": ModelPrice(input=0.02),
     "text-embedding-3-large": ModelPrice(input=0.13),
 }

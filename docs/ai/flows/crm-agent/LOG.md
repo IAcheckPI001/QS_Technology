@@ -8,6 +8,36 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-05 · So sánh Luna và Sonnet trên CRM thật: độ đúng ngang nhau (78% so với 77%), Sonnet đắt gấp ~34 lần mỗi lượt (LC-21) · loại: đánh giá, thay đổi
+
+- Vấn đề: cần số đo trước khi chọn model cho vòng lặp agent. Hai cấu hình: `gpt-6-luna` Responses `medium` và `claude-sonnet-5-5` `medium`, cùng trần 40000 token lượt.
+- Phương pháp: 43 câu rút từ 53 lượt thử `origin=test` (loại câu lặp), 45 lượt chạy kể cả chuỗi hỏi tiếp; 3 vòng, mỗi model 135 lượt; chấm mù 258 câu trả lời theo đáp án chuẩn từ CRM gọi thẳng. Chi tiết, bảng từng câu và cách tái lập: [báo cáo](../../reports/crm_model_compare_luna_sonnet_2026-12-05.md).
+- Số đo: `dung` Luna 100/129, Sonnet 99/129; thêm `dung_so_co_van_de` 85% so với 88%; chi phí mỗi câu đúng 0,0015 so với 0,052 USD. Sonnet dừng `budget`/`plateau` 12/135 lượt (lặp ở t04, t22, t09, t29), Luna 0; token vào 23,7k so với 41,0k. Cả hai không lượt nào lỗi hạ tầng. Chấm chỉ do Claude, 43 câu: khác biệt vài điểm phần trăm nằm trong sai số.
+- Phát hiện cho các vấn đề mở: LC-19 (khoảng ngày `last_contact_at` bị `compile_raw` đổi nên cả hai không đếm được "quá 30 ngày"); LC-6 (3 tin `waiting` đều đã bị nhân viên ẩn, cả hai model trả 3); LC-15 (Sonnet đếm portal bằng nguồn `Website/Account` ra 9, đúng là 40 theo `auth_users.ref_id`); t42 (cả hai nói khách chưa có số điện thoại vì chỉ xem `main_phone`). Cả hai hay ghi nhầm năm 2025.
+- File: mới `evals/run_crm_model_compare.py` (run/sheet/report), `evals/crm_model_compare_cases.json`, `evals/crm_ground_truth.py` (21 nhóm truy vấn tay, chỉ đọc); test `tests/chatbot/test_crm_model_compare.py`, `test_crm_ground_truth.py` (14 ca, dữ liệu giả); `.gitignore` thêm `**/data/model_compare/` (trước đó `backend/data/` chưa bị ignore, file kết quả có tên khách).
+- Kiểm chứng: 14 test mới đạt; chạy thật trên CRM `erp.qstcnc.com` bằng token của một tài khoản nhân viên (Toma chạy trong terminal, kết quả ở `backend/data/model_compare/`, không commit). Chưa chạy `pytest tests` đầy đủ sau khi thêm script.
+- Ảnh hưởng contract/API/schema/cấu hình: không (chỉ script eval và `.gitignore`).
+- Chưa kiểm / mở tiếp: người chấm thứ hai; guide `crm_query` chưa chỉnh cho Claude (Sonnet dò nhiều bước hơn); chưa đo `effort` khác hoặc model Claude khác; câu t18 (bảng `stock`) chưa có đáp án chuẩn; Toma/CRM xác nhận việc gửi dữ liệu CRM sang Anthropic (đợt này đã gửi khi chạy Sonnet trên CRM thật). Chọn model cho production: chờ Toma.
+
+## 2026-12-05 · Đính chính LC-21: backend không khởi động với `AGENT_PROVIDER=anthropic` do dialect schema · loại: sự cố, thay đổi
+
+- Vấn đề: lần khởi động đầu với cấu hình Claude, `registry.validate_for` ném `ToolConfigurationError: crm_query: RawQuery.filters[].value: union types are not supported by json_schema_basic`. Provider Claude khai báo nhầm dialect `json_schema_basic` (cấm union), trong khi tool Claude không strict nhận union. Test fake của mục LC-21 trước không dựng registry thật nên không bắt được lỗi này.
+- Sửa: thêm dialect `json_schema_full` (chỉ bỏ `title`, `examples`; cho phép `anyOf`); `AnthropicProvider` khai báo dialect này. OpenAI giữ `openai_strict`, dialect `json_schema_basic` không đổi.
+- File: `schemas/system/agent.py`, `tools/schema.py`, `providers/anthropic.py`; test `test_anthropic_provider.py::test_real_crm_query_schema_is_accepted_by_claude_dialect` (dùng `RawQuery` thật, kiểm cả việc dialect basic vẫn từ chối).
+- Kiểm chứng: `pytest tests` → 1472 passed, 15 skipped. Chưa khởi động lại backend sau sửa, chưa gọi API Claude thật.
+- Ảnh hưởng contract/API/schema/cấu hình: không đổi API; chỉ thêm một giá trị `SchemaDialect` nội bộ. Hành vi OpenAI không đổi.
+- Chưa kiểm / mở tiếp: khởi động backend với Claude và chạy một lượt thật (lỗi khác có thể còn nằm ở lần gọi API đầu, ví dụ tên model hoặc tham số `thinking`/`output_config`).
+
+## 2026-12-05 · Vòng lặp agent chạy được bằng model Claude (`AGENT_PROVIDER=anthropic`) (LC-21) · loại: quyết định, thay đổi
+
+- Vấn đề: vòng lặp agent chỉ có `OpenAIProvider`; Toma muốn thử model Claude bằng API key riêng. Đây là bước 1 của kế hoạch chọn model theo người dùng (bước 2, 3: danh mục model và chọn theo request, chưa làm).
+- Quyết định: Toma đồng ý thêm dependency `anthropic` (TR-08, 2026-12-05). Cấu hình cho cả server, chưa chọn theo người dùng. Mức thinking đi qua `thinking: adaptive` + `output_config.effort`, không dùng `budget_tokens` (model Claude đời mới trả 400 khi nhận `budget_tokens`; căn cứ: tài liệu skill claude-api). Chọn model nào để thử trước: chưa chốt, `AGENT_MODEL` để người vận hành đặt.
+- File: `providers/anthropic.py` (mới: dịch message, `tool_use`/`tool_result`, giữ nguyên block thinking trong `continuation`, `cache_control` tự động, ánh xạ lỗi sang `TimeoutError`/`ProviderTransientError`); `core/config.py` (`AGENT_PROVIDER`, `ANTHROPIC_API_KEY`, kiểm khi khởi động); `main.py`; `core/pricing.py` (giá Claude); `schemas/system/run_context.py` (`ModelProvider.ANTHROPIC`); `requirements.txt`; test `tests/chatbot/test_anthropic_provider.py` (13 ca, client giả).
+- Hành vi cần biết: `tool_choice="required"` thành `auto` (model đời mới từ chối `any`/`tool`; runner vẫn kèm ghi chú ép gọi tool). Ghi chú `system` giữa lượt thành message `user` có tiền tố. `usage.input_tokens` cộng cả phần đọc/ghi cache để `AGENT_TURN_INPUT_BUDGET` và bảng giá hiểu như với OpenAI. Chi phí chưa tính phí ghi cache (1,25 lần) nên hơi thấp. Chưa hỗ trợ Haiku 4.5 trở xuống (cần `budget_tokens`).
+- Kiểm chứng: `pytest tests` (từ `backend/`, venv) → 1471 passed, 15 skipped; riêng `test_anthropic_provider.py` 13 passed. Chưa gọi API Anthropic thật, chưa chạy lượt CRM.
+- Ảnh hưởng contract/API/schema/cấu hình: không đổi API; hai biến môi trường mới, mặc định `AGENT_PROVIDER=openai` nên hành vi hiện tại không đổi. Dữ liệu CRM sẽ tới Anthropic khi bật; chờ Toma/CRM xác nhận. Cần `AGENT_MAX_COMPLETION_TOKENS` từ 4000 (backend log cảnh báo nếu thấp hơn). `backend/.env.example` chưa thêm biến mới (đang có thay đổi chưa commit của người khác).
+- Chưa kiểm / mở tiếp: chạy lượt thật và `run_crm_agent_eval.py` với Claude; đo token/lượt (số p50 18k hiện có đo trên gpt-4.1-mini); guide `crm_query` chưa chỉnh cho Claude; bước 2, 3 (danh mục model, chọn theo request, frontend).
+
 ## 2026-12-04 · Nút chọn khi hỏi lại: event SSE `choice`, `message.choice_ref` (D-017, G1 + G2) · loại: quyết định, thay đổi
 
 - Quyết định: Toma duyệt theo đề xuất (D-017). Q1: `choice_id` = `history_id`. Q2: crm-agent đưa phương án vào `<session_state>`. Q3: pending không chặn của website hiện nút khi có ≥ 2 ứng viên. Q5: một cờ chung `CHAT_CHOICE_EVENTS_ENABLED`, mặc định tắt. Q4 (CRM frontend) để G4.

@@ -1,11 +1,10 @@
 # Trạng thái luồng crm-agent
-Cập nhật: 2026-12-04 (trace đo message tool; code LC-18, LC-19, LC-20 A + C; nút chọn D-017 G1 + G2 sau cờ tắt, test fake, chưa kiểm lượt thật)
+Cập nhật: 2026-12-05 (so sánh Luna và Sonnet trên CRM thật; trước đó: provider Claude, LC-18, LC-19, LC-20 A + C, nút chọn D-017 G1 + G2 sau cờ tắt)
 
 Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 
 ## Tóm tắt
 
-- Lớp ảnh thử của Quản lý luồng (caption, ảnh nguồn qua `product_docs_ask`) đã gỡ 2026-12-02; output tool trở về contract trước đó. Hướng tiếp theo: [chunk `figure`](../../reports/figure_chunk_pilot_f54.md).
 - **Thử nghiệm.** Mặc định `CRM_REPORT_ENABLED=false`, agent chỉ có `product_docs_ask`; bật thì có thêm `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010).
 - `product_docs_ask` dùng danh mục chung với [website-qa](../website-qa/STATE.md). Astro 10i → `10iV`. Astro 6A có các lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`, nhận diện cả tên có ngoặc như `Astro-6A (V)`. Khung phân tích của `product_docs_ask` dùng `v2` như [Website](../website-qa/STATE.md).
 - Nhánh triển khai chính `feature/deploy_ai_service`. Commit `af97b82` thêm Responses API. Luna `medium` đã gọi thành công tool mẫu với OpenAI thật. Trace ghi API và mức suy luận đã gửi. Chưa có lượt kiểm dữ liệu CRM dev. Có Đợt 0 và
@@ -33,6 +32,8 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 | `facts` của phiên (L2) + lịch sử theo lượt (L1), gói A | có; kiểm thật | UUID qua lượt và "khách thứ N" đúng; thiếu nhãn khi không chọn cột tên (LC-8) |
 | Usage, chi phí, cached tokens | có; kiểm thật | `usage.source=trace` |
 | Responses API + A/B Luna `low`/`medium` | có code và test mô phỏng; chờ chạy CRM dev | `AGENT_OPENAI_API=responses` để bật; mặc định `chat_completions`. Xem [lệnh đo](README.md#test-và-eval) |
+| Provider Claude (`AGENT_PROVIDER=anthropic`, LC-21) | có; kiểm thật 135 lượt Sonnet `medium` trên CRM thật, không lỗi hạ tầng; độ đúng ngang Luna ([báo cáo](../../reports/crm_model_compare_luna_sonnet_2026-12-05.md)) | Mặc định tắt (`openai`). Dữ liệu CRM tới Anthropic khi bật: chờ Toma/CRM xác nhận. Chọn model theo người dùng: chưa làm |
+| So sánh model: `evals/run_crm_model_compare.py`, `crm_ground_truth.py` | có; chạy thật 2026-12-05 | Thủ công; một người chấm (Claude); kết quả `backend/data/model_compare/` (gitignore, có PII) |
 | Giám sát query (trace, audit `CRM_QUERY_AUDIT_LOG`) | có, test bằng fake | Chưa xem log server thật |
 | Kiểm lượt CRM: `scripts/audit_crm_turns.py` | tầng 1 chạy thật (50 lượt, 18 cần người xem); tầng 2 có code + test fake, chưa chạy (cần file `CRM_QUERY_AUDIT_FILE` sau khi restart backend + token) | Tầng 3 (đúng câu hỏi) chưa có |
 | Kiểm nguồn gốc giá trị (B), fan-out `split_by` (C4) | chưa có | Theo kế hoạch Đợt 1 |
@@ -66,7 +67,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 
 ## Kết quả kiểm gần nhất
 
-- 2026-11-28 (harness ngoài repo, `gpt-4.1-mini`, 30000 token, 5 bước): 23 câu 14 đúng/5 lệch/4 sai; sau LC-9/10 hai lần 16/4/3 và 13/4/6; ~25k token vào/lượt; 0/94 lượt `repair_at=plateau`.
+- 2026-12-05 CRM thật, trần 40000, 43 câu × 3 vòng ([báo cáo](../../reports/crm_model_compare_luna_sonnet_2026-12-05.md)): Luna đúng 78% (0,0011 USD/lượt, 23,7k token vào, 0 lượt dừng sớm), Sonnet 77% (0,038 USD/lượt, 41,0k token, 12/135 lượt `budget`/`plateau`); chưa chỉnh guide cho Claude.
 - 2026-12-04 đối chiếu 18 lượt thử Quản lý luồng (`origin=test`, CRM dev) với CRM gọi thẳng: 14 đúng hoàn toàn, 2 đúng số nhưng có vấn đề (LC-18, LC-19), 2 kết luận thiếu căn cứ (LC-17, lead→official); bảng LLM chọn đúng 16/18 ([LOG](LOG.md)).
 - 2026-12-04 thống kê 82 lượt test + 121 live kênh CRM: `answered` 74/82 (test); token/lượt p50 17,5–19,7k, p90 ~30k, max 44,5k; ~8k/lần gọi nên trần 40000 chặn câu 4–5 bước (`budget` 2 test, 6 live); trần bước/lượt gọi hiếm khi chạm; span tool nay có `output_tokens`/`truncated` (chưa có số đo thật). Chưa chạy: phát lại 2.6→2.7, hồi quy LC-13, Luna trên CRM dev.
 
@@ -75,6 +76,5 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 1. Toma loại tệp audit `true` (PII, gốc repo) khỏi stage, duyệt danh sách role nội bộ và quy tắc nhân viên (đếm = tra tên), quyết hướng LC-11 (danh mục rút gọn hay tìm bảng phía server) và trần token riêng;
    chốt LC-14 (khách nội bộ có tính vào "bán" không, cách trả đồng hạng khi vượt trần output) rồi agent làm `crm_model_sales`; thêm ca P4 còn thiếu (khách thứ N, đổi nhân viên giữa phiên, UUID người dùng gõ) trước khi bật `enforce`.
 2. Nút chọn: bật `CHAT_CHOICE_EVENTS_ENABLED` trên dev và chạy G3 ([kế hoạch](../../reports/chat_choice_event_design_2026-12-04.md): trùng tên nhân viên, Astro 6A, đổi câu giữa chừng, nút cũ, "bộ điều khiển A10"; đo nút khớp, `choice_suppressed`, số lượt hỏi lại); kiểm lượt thật LC-18/19/20 (A + C) và thêm ca eval; Toma quyết LC-8, LC-6, LC-17, LC-19 (guide), LC-20 B; agent làm LC-8; kiểm SCH-2 bằng câu "nhân viên X đã xử lý bao nhiêu tin chờ".
-3. Chạy A/B Luna `low`/`medium` trên CRM dev để đo tỷ lệ đạt, p95 và chi phí mỗi ca đạt. Chạy lại `run_crm_agent_eval.py` (G1) và `run_retrieval_eval.py`.
-4. Hỏi CRM: `support_cases.document_id` trỏ bảng nào; khi `product_item_recall_requests` có dữ liệu thì kiểm 4 cột còn lại.
-5. Sau đó: gói B, C4; CMP-1, CMP-2 rồi chốt D-014. Gửi CRM: `timezone`, mô tả `is_current`, dump schema mới (21 bảng lệch).
+3. Toma/CRM xác nhận gửi dữ liệu CRM tới Anthropic và chọn model production; tuỳ chọn: người chấm thứ hai, guide `crm_query` cho Claude (Sonnet dò nhiều bước, `budget` 12/135), đo Luna `low` và Sonnet `low`/`high`. Chạy lại `run_crm_agent_eval.py` (G1) và `run_retrieval_eval.py`.
+4. Hỏi CRM: `support_cases.document_id` trỏ bảng nào; `product_item_recall_requests` có dữ liệu thì kiểm 4 cột còn lại; gửi `timezone`, mô tả `is_current`, dump schema mới (21 bảng lệch). Sau đó: gói B, C4; CMP-1, CMP-2 rồi chốt D-014; danh mục model và chọn theo request (bước 2, 3 của LC-21).

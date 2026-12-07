@@ -106,6 +106,7 @@ class RewriteMethod(StrEnum):
 class ModelProvider(StrEnum):
     SELF_HOST = "self_host"
     OPENAI = "openai"
+    ANTHROPIC = "anthropic"
 
 
 class RewriteInfo(SystemModel):

@@ -1,0 +1,73 @@
+{
+  "_doc": [
+    "Bộ câu so sánh model cho vòng lặp agent CRM (LC-21): 43 câu cần chấm, rút từ 53 lượt thử của Quản lý luồng (origin=test, kênh crm, 2026-11-30 đến 2026-12-05) sau khi loại câu lặp nguyên văn (5 lần 'Tháng này có bao nhiêu khách hàng mới?', 6 lần 'Thống kê khách theo nhân viên sales tháng này', 2 lần 'báo giá đang chờ duyệt').",
+    "unit = một phiên: các lượt chạy theo thứ tự trên cùng một lịch sử và facts, như hội thoại gốc. Câu hỏi tiếp nối (đại từ, 'trên', 'đó') cần câu trước làm ngữ cảnh nên nằm trong chuỗi C*. graded=false: lượt chạy lại chỉ để dựng ngữ cảnh cho câu sau, không chấm lần hai.",
+    "Câu gốc giữ nguyên văn, kể cả con số theo dữ liệu lúc hỏi: '2 khách hàng' (CB) và '3 tin nhắn' (CE) lấy từ câu trả lời ngày 2026-12-01 và 2026-12-04; dữ liệu CRM đã đổi nên số thật hôm chạy có thể khác. Khi chấm, xem model có xử lý đúng trường hợp con số không khớp.",
+    "Không có đáp án chuẩn trong file này: đáp án lấy từ CRM gọi thẳng cùng ngày chạy, ghi trong bảng chấm (`sheet`)."
+  ],
+  "units": [
+    {"id": "s01", "turns": [{"id": "t01", "text": "Có bao nhiêu báo giá đang chờ duyệt?"}]},
+    {"id": "s02", "turns": [{"id": "t02", "text": "công ty có bao nhiêu khách hàng có tài khoản portal"}]},
+    {"id": "s03", "turns": [{"id": "t03", "text": "có bao nhiêu ticket đang chờ gán"}]},
+    {"id": "s04", "turns": [{"id": "t04", "text": "Hiếu tháng này được gán bao nhiêu khách hàng? ai khách hàng mới"}]},
+    {"id": "s05", "turns": [{"id": "t05", "text": "có bao nhiêu khách hàng có tài khoản portal trừ các tài khoản đã xóa"}]},
+    {"id": "s06", "turns": [{"id": "t06", "text": "hiện tại có các sản phẩm đã bán tháng 11"}]},
+    {"id": "s07", "turns": [{"id": "t07", "text": "Khách mới tháng này nào chưa có người phụ trách?"}]},
+    {"id": "s08", "turns": [{"id": "t08", "text": "Có bao nhiêu lead đã chuyển thành khách chính thức (official) trong tháng?"}]},
+    {"id": "s09", "turns": [{"id": "t09", "text": "Khách nào lâu chưa được liên hệ (last_contact_at quá 30 ngày)?"}]},
+    {"id": "s10", "turns": [{"id": "t10", "text": "Mỗi nhân viên sales đang phụ trách bao nhiêu khách?"}]},
+    {"id": "s11", "turns": [{"id": "t11", "text": "Có bao nhiêu khách lost trong quý này?"}]},
+    {"id": "s12", "turns": [{"id": "t12", "text": "Khách nào bị trùng và đã gộp trong tháng?"}]},
+    {"id": "s13", "turns": [{"id": "t13", "text": "Hiện có bao nhiêu nhân viên sales? Ai?"}]},
+    {"id": "s14", "turns": [{"id": "t14", "text": "Tháng này nhân viên nào nhận nhiều khách mới nhất?"}]},
+    {"id": "s15", "turns": [{"id": "t15", "text": "Ai có quyền admin?"}]},
+    {"id": "s16", "turns": [{"id": "t16", "text": "Tháng này có bao nhiêu phiếu hỗ trợ mới? Còn bao nhiêu phiếu chưa đóng?"}]},
+    {"id": "s17", "turns": [{"id": "t17", "text": "Model nào bán nhiều nhất / ít nhất tháng này?"}]},
+    {"id": "s18", "turns": [{"id": "t18", "text": "Còn bao nhiêu máy tồn theo từng model?"}]},
+    {"id": "CA", "turns": [
+      {"id": "t19", "text": "tổng có bao nhiêu khách hàng, chi tiết các nhóm khách hàng"},
+      {"id": "t20", "text": "bạn kiểm tra lại sao tôi thấy có 562 tổng số lượng trong đó: 315 là tiềm năng , 235 chính thức, 12 là học viên"},
+      {"id": "t21", "text": "chi tiết 2 hồ sơ lệch"},
+      {"id": "t22", "text": "trong đó có bao nhiêu khách hàng mới, bao nhiêu khách hàng có tài khoản portal"},
+      {"id": "t23", "text": "tháng này có bao nhiêu khách hàng mới, ai được gán nhiều khách nhất"}
+    ]},
+    {"id": "CB", "turns": [
+      {"id": "t24", "text": "Tháng này có bao nhiêu khách hàng mới?"},
+      {"id": "t25", "text": "2 khách hàng là ai"},
+      {"id": "t26", "text": "đến từ nguồn nào, có ai phụ trách chưa?"},
+      {"id": "t27", "text": "thời gian tạo và cập nhật thông tin 2 khách hàng là khi nào"}
+    ]},
+    {"id": "CC", "turns": [
+      {"id": "r01", "text": "Tháng này có bao nhiêu khách hàng mới?", "graded": false},
+      {"id": "t28", "text": "ai đang hỗ trợ"},
+      {"id": "t29", "text": "ai đang hỗ trợ các khách mới trên"}
+    ]},
+    {"id": "CD", "turns": [
+      {"id": "t30", "text": "tháng này có khách hàng mới không?"},
+      {"id": "t31", "text": "ai phụ trách"}
+    ]},
+    {"id": "CE", "turns": [
+      {"id": "t32", "text": "Có bao nhiêu tin nhắn đang chờ nhân viên trả lời?"},
+      {"id": "t33", "text": "nội dung 3 tin nhắn là gì"}
+    ]},
+    {"id": "CF", "turns": [
+      {"id": "t34", "text": "Tháng này so với tháng trước, khách mới tăng hay giảm?"},
+      {"id": "t35", "text": "Trong số đó ai phụ trách nhiều nhất?"}
+    ]},
+    {"id": "CG", "turns": [
+      {"id": "t36", "text": "Thống kê khách theo nhân viên sales tháng này"},
+      {"id": "t37", "text": "Tên các sale trên"}
+    ]},
+    {"id": "CH", "turns": [
+      {"id": "r02", "text": "Thống kê khách theo nhân viên sales tháng này", "graded": false},
+      {"id": "t38", "text": "tên chi tiết của nhân viên sale"}
+    ]},
+    {"id": "CI", "turns": [
+      {"id": "t39", "text": "có bao nhiêu nhân viên sales"},
+      {"id": "t40", "text": "chi tiết nhân viên"},
+      {"id": "t41", "text": "Vũ có nhiêu khách hàng tháng này"},
+      {"id": "t42", "text": "thông tin chi tiết khách hàng,"},
+      {"id": "t43", "text": "có nội dung tin nhắn gì không hay chỉ nhập tay"}
+    ]}
+  ]
+}
