@@ -78,6 +78,8 @@
 .bubble { max-width: 86%; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubUser { background: var(--ws-brand); color: #fff; border-bottom-right-radius: 4px; }
 .bubBot { background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border); border-bottom-left-radius: 4px; }
+/* Câu trả lời Markdown: bỏ pre-wrap (Markdown tự xuống dòng), bảng được cuộn ngang trong bong bóng. */
+.bubMd { white-space: normal; min-width: 0; max-width: 100%; }
 .bubMuted { background: var(--ws-bg); color: var(--ws-text-2); border: 1px solid var(--ws-border); }
 .msgMeta { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ws-text-muted); }
 .typing { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ws-text-muted); }

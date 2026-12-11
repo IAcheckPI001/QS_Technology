@@ -1,10 +1,10 @@
 # Trạng thái luồng website-qa
-Cập nhật: 2026-12-04 (nút chọn cho câu hỏi model, D-017, sau cờ tắt)
+Cập nhật: 2026-12-07 (cấu hình `OPENAI_REASONING_EFFORT`, `OPENAI_API` để chuyển chat website sang Luna)
 
 ## Tóm tắt
 
+- Model chat website (2026-12-07): `OPENAI_MODEL` có thêm `OPENAI_REASONING_EFFORT` và `OPENAI_API` (mặc định giữ hành vi cũ). Chuyển sang `gpt-6-luna` effort `medium` cần `OPENAI_API=responses`; code + test, chưa chạy lượt thật. Đếm token cho Luna dùng `o200k_base` (sửa `ContextBudgetError`); `Prune` rút gọn lượt cuối quá dài thay vì báo lỗi (hết kẹt phiên); đề xuất `CONTEXT_TOKEN_BUDGET=4000`.
 - Nút chọn (D-017, 2026-12-04): câu hỏi model `confirm`/`choose` phát event `choice`; bấm nút gửi `message.choice_ref`, khớp thì nối lại bằng mã, không qua matcher. Sau `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt); code + test fake, chưa bật trên dev ([thiết kế](../../reports/chat_choice_event_design_2026-12-04.md)).
-
 - Lớp ảnh thử của Quản lý luồng (bộ chọn regex, endpoint ảnh thử, chế độ `display`/`vision`) đã gỡ 2026-12-02: trên 15 câu F54 mới chỉ đạt 5/15. Đường hiển thị ảnh của chat là D-014 (`sources`, `[S#]`, ký URL Storage). Hướng tiếp theo: ảnh thành chunk `figure` tìm bằng embedding (thử 9/15, chưa có cơ chế chặn). [Báo cáo](../../reports/figure_chunk_pilot_f54.md).
 - Chạy trọn luồng: security → context → làm rõ → analysis → retrieve → stream câu trả lời. Astro 10i mặc định tra `10iV`. Astro 6A có bốn lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`. Bộ nhận diện hỗ trợ tên có ngoặc và ưu tiên mã có hậu tố được nêu rõ.
 - **Chat đã chuyển hẳn sang `doc_chunks_v2`** (D-009 bước 6, 2026-11-19; đã nằm trong `feature/deploy_ai_service`, nhánh triển khai chính, HEAD `846b5fe` trùng `origin`): `main.py` dựng `DocChunkV2Repository(MatchV2Options(approved_only=RETRIEVAL_APPROVED_ONLY))` cho cả luồng website lẫn tool `product_docs_ask`; `DocChunkRepository` đã xoá, bảng cũ `doc_chunks` chỉ giữ để đối chiếu. Coverage `technical_docs` nạp từ DB lúc khởi động.

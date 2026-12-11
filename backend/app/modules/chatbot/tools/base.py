@@ -1,6 +1,5 @@
 """Contract của một tool agent: spec, context, kết quả invoke."""
 
-import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Literal, TypeVar
@@ -10,6 +9,7 @@ from pydantic import BaseModel
 from app.modules.chatbot.schemas.default import SystemModel
 from app.modules.chatbot.schemas.system import AgentRun, RunState, ToolMemory, ToolTurnState
 from app.modules.chatbot.stages.execution_stage import SourceAllocator
+from app.util.json_text import to_json
 
 # Mã lỗi khi call vượt trần riêng của tool trong lượt (runner áp `max_calls_per_turn`, tool có thể
 # áp trần riêng khác); call này không trừ trần chung của lượt.
@@ -163,14 +163,14 @@ class ToolOutcome:
             payload: dict[str, Any] = {"error": self.error_code}
             if self.error_detail:
                 payload["detail"] = self.error_detail
-            text = _j({**payload, **extra})
+            text = to_json({**payload, **extra})
             return ToolMessage(text, count(text))
-        reserve = count(_j(extra)) if extra else 0
+        reserve = count(to_json(extra)) if extra else 0
         payload = self.output.to_llm(budget_tokens - reserve, count)
-        text = _j({**payload, **extra})
+        text = to_json({**payload, **extra})
         tokens = count(text)
         if tokens > budget_tokens:
-            text = _j({"error": "tool_output_too_large", **extra})
+            text = to_json({"error": "tool_output_too_large", **extra})
             return ToolMessage(text, count(text), truncated=True, too_large=True)
         return ToolMessage(text, tokens, truncated=payload.get("truncated") is True)
 
@@ -191,5 +191,3 @@ class ToolMessage:
         return attributes
 
 
-def _j(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False)

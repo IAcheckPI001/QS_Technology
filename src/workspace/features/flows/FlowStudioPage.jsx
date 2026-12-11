@@ -5,6 +5,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bot, ChevronLeft, ChevronRight, Globe, Plus, SendHorizontal, Square } from 'lucide-react';
+import Markdown from '../../../components/Markdown.jsx';
 import { flowTestsApi } from '../../api/flowTests.js';
 import { useAuth } from '../../auth/useAuth.js';
 import Modal from '../../components/Modal.jsx';
@@ -229,7 +230,10 @@ export default function FlowStudioPage() {
         )}
         {messages.map((message, index) => (
           <div key={index} className={message.role === 'user' ? styles.rowUser : styles.rowBot}>
-            <div className={`${styles.bubble} ${message.role === 'user' ? styles.bubUser : message.error || message.stopped ? styles.bubMuted : styles.bubBot}`}>{message.text}</div>
+            {message.role === 'user' || message.error || message.stopped
+              ? <div className={`${styles.bubble} ${message.role === 'user' ? styles.bubUser : styles.bubMuted}`}>{message.text}</div>
+              // Câu trả lời render Markdown + bảng GFM như widget và Chi tiết hội thoại.
+              : <Markdown text={message.text} className={`${styles.bubble} ${styles.bubMd} ${styles.bubBot}`} />}
             {message.choice && (
               <div className={`${styles.chips} ${styles.choiceChips}`} role="group" aria-label={S.flows.choiceGroup}>
                 {message.choice.options.map((option) => (
@@ -259,7 +263,7 @@ export default function FlowStudioPage() {
         {running && (
           answer ? (
             <div className={styles.rowBot}>
-              <div className={`${styles.bubble} ${styles.bubBot}`}>{answer}</div>
+              <Markdown text={answer} className={`${styles.bubble} ${styles.bubMd} ${styles.bubBot}`} />
               <span className={styles.msgMeta}>{S.flows.answering}</span>
             </div>
           ) : (

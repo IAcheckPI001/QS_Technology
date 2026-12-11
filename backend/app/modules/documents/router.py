@@ -15,7 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.session import get_db_session
-from app.modules.chatbot.dependencies import get_asset_signer
+from app.modules.chatbot.dependencies import get_asset_signer, request_id_of
+from app.modules.chatbot.routers.sse import error_response
 from app.modules.documents import service
 from app.modules.documents.crm_tree import CrmDocumentTree, CrmTreeError
 from app.modules.documents.repository import DocumentRepository
@@ -37,23 +38,19 @@ def get_crm_tree(request: Request) -> CrmDocumentTree:
     return tree
 
 
-def _error(status: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse(status_code=status, content={"detail": {"code": code, "message": message}})
-
-
-def _db_down(what: str) -> JSONResponse:
-    logger.exception("documents %s failed", what)
-    return _error(503, "database_unavailable", "Document data could not be loaded. Please try again.")
+def _db_down(request: Request, what: str) -> JSONResponse:
+    logger.exception("documents %s failed (request_id=%s)", what, request_id_of(request))
+    return error_response(request, 503, "database_unavailable", "Document data could not be loaded. Please try again.")
 
 
 @router.get("", response_model=DocumentTreeResponse)
-async def list_documents(repository: DocumentRepository = Depends(get_document_repository)):
+async def list_documents(request: Request, repository: DocumentRepository = Depends(get_document_repository)):
     """Cây nhóm › thư mục › tài liệu với trạng thái rút gọn và số đoạn (đã duyệt / chờ duyệt)."""
     try:
         rows = await repository.documents()
         stats = await repository.stats([row["doc_id"] for row in rows if row.get("doc_id")])
     except SQLAlchemyError:
-        return _db_down("list")
+        return _db_down(request, "list")
     return service.tree(rows, stats)
 
 
@@ -66,30 +63,31 @@ async def _document(repository: DocumentRepository, doc_id: str):
 
 
 @router.get("/{doc_id}", response_model=DocumentDetail)
-async def get_document(doc_id: str, repository: DocumentRepository = Depends(get_document_repository)):
+async def get_document(request: Request, doc_id: str, repository: DocumentRepository = Depends(get_document_repository)):
     try:
         row, stats = await _document(repository, doc_id)
     except SQLAlchemyError:
-        return _db_down("detail")
+        return _db_down(request, "detail")
     if row is None:
-        return _error(404, "document_not_found", "No document with this doc_id.")
+        return error_response(request, 404, "document_not_found", "No document with this doc_id.")
     return service.detail(row, stats)
 
 
 @router.get("/{doc_id}/outline", response_model=OutlineResponse)
-async def get_outline(doc_id: str, repository: DocumentRepository = Depends(get_document_repository)):
+async def get_outline(request: Request, doc_id: str, repository: DocumentRepository = Depends(get_document_repository)):
     try:
         row, stats = await _document(repository, doc_id)
         if row is None:
-            return _error(404, "document_not_found", "No document with this doc_id.")
+            return error_response(request, 404, "document_not_found", "No document with this doc_id.")
         paths = await repository.section_paths(doc_id, stats.doc_version) if stats and stats.doc_version else []
     except SQLAlchemyError:
-        return _db_down("outline")
+        return _db_down(request, "outline")
     return OutlineResponse(doc_id=doc_id, total=sum(n for _, n in paths), nodes=service.outline(paths))
 
 
 @router.get("/{doc_id}/chunks", response_model=ChunkPage)
 async def list_chunks(
+    request: Request,
     doc_id: str,
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
@@ -104,20 +102,21 @@ async def list_chunks(
     try:
         row, stats = await _document(repository, doc_id)
         if row is None:
-            return _error(404, "document_not_found", "No document with this doc_id.")
+            return error_response(request, 404, "document_not_found", "No document with this doc_id.")
         if not stats or not stats.doc_version:
             return ChunkPage(doc_id=doc_id, total=0, offset=offset, limit=limit, items=[])
         total, rows = await repository.chunks(
             doc_id, stats.doc_version, offset=offset, limit=limit, status=status, has_images=has_images,
             q=(q or "").strip() or None, section=section or None)
     except SQLAlchemyError:
-        return _db_down("chunks")
+        return _db_down(request, "chunks")
     items = await service.chunk_items(rows, signer, max_images=settings.source_images_max)
     return ChunkPage(doc_id=doc_id, total=total, offset=offset, limit=limit, items=items)
 
 
 @router.get("/{doc_id}/pdf")
 async def open_pdf(
+    request: Request,
     doc_id: str,
     mode: Literal["view", "download"] = Query(default="view"),
     repository: DocumentRepository = Depends(get_document_repository),
@@ -127,13 +126,13 @@ async def open_pdf(
     try:
         row = await repository.document(doc_id)
     except SQLAlchemyError:
-        return _db_down("pdf")
+        return _db_down(request, "pdf")
     if row is None:
-        return _error(404, "document_not_found", "No document with this doc_id.")
+        return error_response(request, 404, "document_not_found", "No document with this doc_id.")
     try:
         url = await crm_tree.pdf_url(row["crm_id"], mode)
     except CrmTreeError:
-        return _error(502, "crm_unavailable", "The CRM document service could not be reached.")
+        return error_response(request, 502, "crm_unavailable", "The CRM document service could not be reached.")
     if url is None:
-        return _error(404, "pdf_not_found", "This document is no longer available on the CRM.")
+        return error_response(request, 404, "pdf_not_found", "This document is no longer available on the CRM.")
     return RedirectResponse(url, status_code=307)

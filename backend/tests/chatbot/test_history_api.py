@@ -92,6 +92,7 @@ def test_history_endpoint_returns_404_for_unknown_session():
 
     assert response.status_code == 404
     assert response.json()["detail"]["code"] == "session_not_found"
+    assert response.json()["detail"]["request_id"] == response.headers["X-Request-ID"]
 
 
 def test_history_endpoint_maps_database_failure():

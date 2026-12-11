@@ -41,7 +41,7 @@ Các thành phần liên quan hiện có:
 
 | Thành phần | Trạng thái hiện tại | Tác động |
 |---|---|---|
-| `backend/app/modules/chatbot/stages/default.py` | Có protocol/pipeline scaffold, chưa có executor thực tế | Cần chuẩn hóa contract và điểm chạy stage |
+| `backend/app/modules/chatbot/stages/default.py` | Đã xóa (scaffold không ai dùng); contract stage nằm ở `stages/security/` | Không còn |
 | `backend/app/modules/chatbot/schemas/system/run_state.py` | Có `RunState` cho pipeline tương lai | Có thể thêm security result typed |
 | `backend/app/util/normalize.py` | Có NFC, casefold và accent-fold views | Cần bỏ `print` raw text và mở rộng test |
 | `backend/app/modules/chatbot/service.py` | Gọi provider trực tiếp và ghi history | Cần gọi security pipeline trước provider |
@@ -374,7 +374,6 @@ người dùng hoặc nội dung rule động.
 | `docs/ai/architecture.md` | Có thể cập nhật | Ghi SecurityStage vào kiến trúc nếu đã triển khai |
 | `docs/ai/current-state.md` | Có thể cập nhật | Trạng thái thực tế và known risks |
 | `docs/ai/decisions.md` | Có thể cập nhật | Quyết định policy/authorization/retention |
-| `backend/app/modules/chatbot/stages/default.py` | Sửa scaffold | Stage protocol, result và executor |
 | `backend/app/modules/chatbot/stages/security/` | Mới | Normalize adapter, InjectionGuard, ContentPolicy, SecurityStage |
 | `backend/app/modules/chatbot/stages/security/policies/` | Mới | Versioned injection rule và response catalog |
 | `backend/app/modules/chatbot/schemas/system/run_state.py` | Sửa | Lưu security result typed |

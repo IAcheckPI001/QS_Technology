@@ -68,6 +68,7 @@ def test_unknown_session_returns_404():
 
     assert res.status_code == 404
     assert res.json()["detail"]["code"] == "session_not_found"
+    assert res.json()["detail"]["request_id"] == res.headers["X-Request-ID"]
 
 
 def test_missing_ollama_configuration_returns_503():

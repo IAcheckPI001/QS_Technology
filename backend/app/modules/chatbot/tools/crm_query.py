@@ -7,7 +7,6 @@ tham số hoá và giới hạn dữ liệu theo token của nhân viên. 400 c�
 (`crm_query_invalid`) để sửa. Danh sách chạy thêm một query `count` song song để có tổng.
 """
 
-import json
 import logging
 from collections.abc import Callable, Collection
 from datetime import tzinfo
@@ -61,6 +60,8 @@ from .base import (
     ToolSpec,
 )
 from .crm_common import crm_credential, query_all
+from app.util.json_text import to_json
+from app.util.timing import elapsed_ms
 
 CRM_QUERY_TOOL_NAME = "crm_query"
 IDENTIFIER_UNVERIFIED = "crm_identifier_unverified"   # P4: filter định danh không có nguồn hoặc sai loại (enforce)
@@ -163,7 +164,7 @@ class QueryOutput(ToolOutput):
         rows = payload["rows"]
         budget = budget_tokens - TRUNCATION_MARGIN_TOKENS
         kept = len(rows)
-        while kept and count(_j({**payload, "rows": rows[:kept]})) > budget:
+        while kept and count(to_json({**payload, "rows": rows[:kept]})) > budget:
             kept -= 1
         if kept < len(rows):
             payload["rows"] = rows[:kept]
@@ -520,7 +521,7 @@ def build_crm_query_tool(
             _finish_attempt(context, failed)
             audit.record(
                 **sent, outcome=failed, error_code=error.code, error_detail=error.detail,
-                latency_ms=_elapsed_ms(started_at),
+                latency_ms=elapsed_ms(started_at),
             )
             raise
         output = _output(compiled, arguments.dataset, tz, pages[0].rows, pages[0].totals,
@@ -547,7 +548,7 @@ def build_crm_query_tool(
         )
         audit.record(
             **sent, outcome=outcome, returned=output.returned, total=output.total,
-            latency_ms=_elapsed_ms(started_at),
+            latency_ms=elapsed_ms(started_at),
         )
         return output
 
@@ -701,14 +702,6 @@ def _user_texts(state: RunState) -> list[str]:
     if state.context is not None:
         texts += [item.content for item in state.context.conversation.history if item.role == "user"]
     return texts
-
-
-def _j(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False)
-
-
-def _elapsed_ms(started_at: float) -> int:
-    return round((perf_counter() - started_at) * 1000)
 
 
 __all__ = ["CRM_QUERY_TOOL_NAME", "QueryOutput", "QueryTurnState", "build_crm_query_tool"]

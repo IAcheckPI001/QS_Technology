@@ -457,7 +457,9 @@ ngoài cùng app: sinh `request_id` (UUID) cho mỗi HTTP request, gắn vào
 dòng log) và header response `X-Request-ID` (kể cả 500). ID client gửi chỉ được
 dùng khi `TRUST_PROXY_REQUEST_ID=true` (reverse proxy luôn ghi đè header) và
 khớp `^[A-Za-z0-9._-]{8,64}$`. Mọi `request_id` trong body lỗi và SSE trùng
-với header. Dòng log `http_request_finished` có `outcome=` do route ghi
+với header. Mọi route (chat, workspace, documents, learning) trả lỗi JSON qua
+`routers/sse.error_response`: `{"detail": {"code", "message", "request_id"}}` + header
+`X-Request-ID`; route workspace và documents trước đây thiếu `request_id` (2026-12-11, thêm trường, tương thích ngược). Dòng log `http_request_finished` có `outcome=` do route ghi
 (`ok`, mã lỗi SSE/HTTP, hoặc `client_disconnected`) vì SSE luôn trả HTTP 200.
 
 ## Xác thực theo kênh

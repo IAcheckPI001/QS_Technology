@@ -8,6 +8,66 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-11 · Đo sau khi tách `<now>`: bước 1 trúng prompt cache 17/20 lượt, lượt ấm 2,6–3,4 s; câu theo giờ chỉ lọc được theo ngày (LC-23) · loại: kiểm chứng
+
+- Vấn đề: kiểm chứng mục tách `<now>` bên dưới trên CRM thật (10 câu × 2 vòng, Luna `responses`/`medium`, mỗi câu một phiên mới).
+- Tốc độ: bước LLM 1 có `cached_input_tokens` ≈ 5554/5570 ở 17/20 lượt kể cả khi qua phút mới (trước: trượt mỗi khi sang phút); 3 lượt trượt (lượt đầu lạnh, 2 lượt rải rác phía nhà cung cấp). Lượt ấm C1–C4, Y1: 2,6–3,4 s (lần đo trước 3,1–3,8 s); C1 lạnh 9,3 s (schema 1,3 s + bước 1 không cache 4,0 s). `crm_query` 10–56 ms, đôi khi ~0,7–0,8 s phía CRM.
+- Năm: Y1 "tháng 10" → 2026-10-01…31 cả hai vòng (37 khách); không lỗi năm khi ngày đứng trước guide và giờ ở cuối.
+- Câu theo giờ (H1 "10 giờ trước có khách liên hệ", H2 "sáng nay khách mới", H3 "2 tiếng qua"): agent dùng `date_range` theo ngày (H1: 10–11/12; H2, H3: 11/12), kết quả đều rỗng nên kết luận "không có" đúng. Chưa thấy trường hợp có dòng cần lọc theo giờ, nên chưa kiểm được LLM dùng `<now>` ở cuối để cắt mốc. H1 vòng 1 nói rõ "chỉ lọc được theo ngày"; H3 vòng 1 dừng `plateau` và hỏi lại dù kết quả ngày hôm nay rỗng đã đủ trả lời "không". H1 vòng 1 mất 39,4 s: bước 2 15,6 s và một lần gọi treo 19 s không trả token rồi thử lại (giống LC-2).
+- Khác: P1 "tiềm năng" giờ hỏi lại ngay không gọi tool (3,0–3,2 s; lần trước 18–26 s). Số liệu C1–C4, P2 khớp lần đo trước.
+- File: không đổi code; kết quả ngoài repo (có dữ liệu khách).
+- Chưa kiểm / mở tiếp: câu theo giờ có dữ liệu thật trong khung (cần ngày có liên hệ/khách mới); CRM chưa lọc được theo giờ (`date_range` chỉ ngày, ranh giới UTC) nên lọc giờ phụ thuộc LLM đọc thời điểm từng dòng; luật cho trường hợp rỗng cả ngày thì trả "không" (H3).
+
+## 2026-12-11 · Tách `<now>`: ngày trước guide, giờ:phút cuối prompt, theo giờ Việt Nam (LC-23 b) · loại: thay đổi
+
+- Vấn đề: `<now>` tới phút đứng trước guide làm phần đầu prompt đổi mỗi phút, bước LLM 1 trượt prompt cache (đo: 2,2 s so với 0,9 s). Bỏ hẳn giờ thì câu "10 giờ trước", "sáng nay" không tính được mốc (`date_range` chỉ theo ngày, LLM tự lọc dòng theo thời điểm). Toma duyệt phương án tách đôi.
+- Đã làm: `build_system_prompt` ghi `<today>YYYY-MM-DD UTC+07:00</today>` ở vị trí cũ (chống lỗi năm 2026-11-12) và `<now>…T HH:MM+07:00</now>` ở cuối system prompt. Sửa thêm: `received_at` là UTC nên trước đây `<now>` in giờ UTC (từ 00:00 đến 07:00 giờ Việt Nam ra ngày hôm trước) trong khi dữ liệu CRM trả về theo giờ Việt Nam; nay runner đổi sang `CRM_REPORT_TIMEZONE` (`AgentLimits.timezone`). Mô tả filter (`values.py`) trỏ `<today>`.
+- File: `agent/prompts.py`, `agent/runner.py`, `reporting/raw/values.py`; test `test_agent_runner.py` (sửa), `test_agent_prompt_time.py` (mới).
+- Kiểm chứng: `pytest tests` → 1491 passed, 15 skipped. Chưa đo lượt thật.
+- Ảnh hưởng contract/API/schema/cấu hình: không (prompt; dùng lại `CRM_REPORT_TIMEZONE`).
+- Chưa kiểm / mở tiếp: đo lại 6 câu cũ + câu theo giờ (H1–H3) + câu năm (Y1): bước 1 trúng cache qua các phút, model đọc được `<now>` ở cuối, không lỗi năm.
+
+## 2026-12-11 · Đo lại 6 câu tốc độ trên CRM thật sau khi dùng chung client: `crm_query` còn 11–62 ms, lượt ấm 3,1–3,8 s (LC-23) · loại: kiểm chứng
+
+- Vấn đề: kiểm chứng mục cùng ngày bên dưới bằng lượt chạy mới (Toma cấp token; script trong tiến trình, cấu hình `.env`: Luna `responses`/`medium`, mỗi câu một phiên mới, 2 vòng).
+- Kết quả (vòng 1 / vòng 2): C1 bán nhiều nhất 10,1 / 4,7 s; C2 khách mới trong tháng 3,6 / 3,1 s; C3 bán ít nhất 3,8 / 3,7 s; C4 khách mới tháng trước 3,5 / 3,7 s; P1 "tiềm năng" 26,0 / 18,1 s; P2 "có khách nào mới" 5,0 / 6,8 s. Mọi lượt `answered`; số liệu nhất quán giữa hai vòng và giữa C2/P2 (10 khách tháng 12, 24 khách tháng 11; F54 3, 6AH 2, F86 1 máy).
+- `crm_query` 11–62 ms (trước 300–700 ms), `query.fetch` bằng `http.crm_report`: xác nhận nguyên nhân (a). Lượt lạnh C1: `crm_schema` 1,1 s (`http.crm_datasets` 1,1 s song song 2 × `http.crm_schema` 0,9 s), bước LLM 1 không cache 4,3 s. Lượt ấm: LLM ~95% thời gian (3 bước ~0,9–1,1 + 1,2–2,0 + 1,0–1,5 s).
+- Prompt cache bước 1 trúng (5537 token) khi các lượt cùng phút, trượt khi sang phút mới (r1 C1, r2 P2: 2,2 s so với 0,9 s): xác nhận nguyên nhân (b).
+- P1 không có cache, và câu này không cùng ý C1: agent hỏi lại tiêu chí "tiềm năng" (hợp lý). Vòng 1 có một lần gọi LLM treo 19 s không trả token (giống LC-2, rồi thử lại); vòng 2 gọi nhầm `product_docs_ask` (9,2 s) trước khi chuyển CRM. P2 không dùng lại kết quả C2: tool dựng `list` thay vì `aggregate` và liệt kê 10 khách, nên chậm hơn C2.
+- File: không đổi code; script và kết quả ở ngoài repo (có dữ liệu khách).
+- Chưa kiểm / mở tiếp: quyết (b) `<now>` chỉ ngày, (c) bỏ bước `crm_schema`; định tuyến câu "tiềm năng" sang CRM thay vì `product_docs_ask`.
+
+## 2026-12-11 · Độ trễ lượt CRM: 3 bước LLM chiếm ~75%; client CRM dùng chung bỏ ~175 ms CPU mỗi lần gọi; không có cache câu hỏi diễn giải (LC-23) · loại: đánh giá, thay đổi
+
+- Vấn đề: Toma yêu cầu đo độ trễ từng bước và tối ưu tốc độ với các câu "tháng này sản phẩm nào bán nhiều/ít nhất", "số khách hàng mới trong tháng/tháng trước", và xác nhận có cache cho câu cùng ý khác lời ("sản phẩm nào tiềm năng trong tháng này", "có khách nào mới trong tháng không").
+- Số đo (trace đã lưu `chat_traces`, 10 lượt Luna `responses`/`medium` cùng dạng câu, 2026-11-27 → 12-10; chưa chạy lượt mới vì không có token CRM trong phiên): tổng p50 8,6 s (5,0–15,7 s). Mỗi lượt đúng 3 bước LLM tuần tự: (1) chọn `crm_schema` ~1,8–3,4 s (6,4 s một lần), (2) dựng `crm_query` ~1,3–2,3 s, (3) viết trả lời ~1,1–2,0 s; LLM Σ p50 6,7 s = 78% lượt. `crm_schema` p50 1,4 s (0 ms khi trúng cache 600 s; `http.crm_schema` 0,7–2,2 s/bảng, `http.crm_datasets` 0,5–1,3 s). `crm_query` p50 0,7 s, trong đó `http.crm_report` chỉ 30–60 ms. Trước agent ~0,3 s (lease ~0,15 s, context ~0,08 s), sau agent ~0,2 s (lease release ~0,14 s).
+- Nguyên nhân: (a) `CrmReportClient` tạo `httpx.AsyncClient` mới mỗi lần gọi: dựng client tốn ~175 ms CPU (nạp chứng chỉ TLS, đo trên máy dev: 5 lần 876 ms) và chặn event loop, cộng bắt tay TLS lại; khớp khoảng trống ~300–350 ms trước span `http.*` trong trace. (b) Bước 1 luôn `cached_input_tokens=0`: `<now>` ghi tới phút nằm trước guide ~3k token trong system prompt nên tiền tố đổi mỗi phút, kể cả hai lượt cách nhau 36 s; bước 2–3 trúng cache ~99%. (c) Bước `crm_schema` là một vòng LLM riêng cho bảng quen thuộc (`product_ownerships`, `customers`), đúng LC-13. (d) Không có cache câu trả lời/ý định: câu "tiềm năng" chạy đủ 3 bước + 2 `crm_query` (13,6 s); cache duy nhất là schema/mô tả/known_values (`CrmSchemaCache`, theo bảng, 600 s, trong tiến trình) và prompt cache của nhà cung cấp.
+- Đã làm (a): `CrmReportClient` giữ một `AsyncClient` dùng chung (tạo lần đầu dùng, `aclose()`), token theo header từng request, cookie jar không nhận cookie để phiên CRM của người này không lọt sang người khác. Ước lượng: bỏ ~0,7–1,0 s mỗi lượt có schema chưa cache (4–6 lần gọi CRM), chưa đo trên CRM thật.
+- Chưa làm, cần Toma quyết: (b) `<now>` chỉ ghi ngày + múi giờ (giữ vị trí trước guide vì lỗi năm 2026-11-12) hoặc tách phút ra sau guide; ước lợi ~0,3–0,5 s và giảm chi phí bước 1. (c) Đưa tóm tắt cột của vài bảng hay dùng vào guide hoặc cho `crm_query` chạy thẳng (đã kiểm cột theo schema sống, LC-4) để bỏ một bước LLM: ước ~2–3,5 s/lượt (35–45%). (d) Không đề xuất cache câu trả lời theo độ giống câu hỏi: "tiềm năng" không cùng ý "bán nhiều nhất", và dữ liệu phụ thuộc quyền theo token và thời điểm; nếu cần, cache kết quả CRM theo body đã compile + token trong thời gian ngắn (câu khác lời ra cùng query thì bỏ được ~0,3 s, không bỏ bước LLM).
+- File: `backend/app/modules/chatbot/providers/crm_api.py`; test mới `backend/tests/chatbot/test_crm_api_client.py`.
+- Kiểm chứng: `pytest tests\chatbot` → 896 passed. Script đo 6 câu (trong tiến trình, CRM thật, 2 vòng để thấy cache schema) để ngoài repo, chờ token.
+- Ảnh hưởng contract/API/schema/cấu hình: không.
+- Chưa kiểm / mở tiếp: đo lại 6 câu sau sửa (a) với token CRM; quyết (b), (c); `CrmReportClient.aclose()` chưa gọi trong `lifespan` (client sống theo tiến trình).
+
+## 2026-12-11 · Gom helper `_j` và `_elapsed_ms` về `app/util` · loại: thay đổi
+
+- Vấn đề: `_j` (json.dumps không escape tiếng Việt) lặp 4 bản và `_elapsed_ms` 4 bản trong `answer_composer`, `tools/{base,crm_query,product_docs,registry}`, `agent/runner`, `learning_ai/ingestion/service`.
+- File: thêm `app/util/json_text.py` (`to_json`) và `app/util/timing.py` (`elapsed_ms`); các file trên dùng chung, bỏ bản riêng và import `json` thừa. Giữ `_j` của `registry_render.py` vì nó dùng `separators` gọn, khác định dạng.
+- Kiểm chứng: `pytest tests` → 1488 passed, 15 skipped. Hành vi đổi duy nhất: `learning_ai` log `elapsed_ms` làm tròn thay vì cắt phần thập phân.
+- Chưa kiểm / mở tiếp: chuẩn hóa phản hồi lỗi router, gom `documents._assets` với `sources.chunk_assets`, `parseSse`/`streamSse` ở frontend.
+
+## 2026-12-07 · Sandbox `crm_analyze`: có thiết kế, nhưng 66 lượt kiểm không có lượt sai nào cần tới nó; đề xuất làm trước ba việc rẻ hơn (LC-22) · loại: tài liệu, đánh giá
+
+- Vấn đề: các câu cần anti-join, lọc ngưỡng trên cột ngày, top-N có đồng hạng hoặc tính trên > 50 dòng (LC-14, LC-15, LC-19, "khách chưa có máy") vượt khả năng của Reporting API (AND, join con → cha, `limit` ≤ 50, 4 lần gửi CRM mỗi lượt). Toma đề nghị xem có áp dụng được sandbox theo kiến trúc `run_code` của dự án MyAI không.
+- Đề xuất (chưa duyệt): tool `crm_analyze { queries: 1–3 RawQuery, code }`. Mỗi query đi qua compile/policy/P4/audit như `crm_query`; host đếm trước rồi lật trang bằng token nhân viên, quá `CRM_SANDBOX_MAX_ROWS` thì từ chối (không cắt bớt); cache trong lượt để lần sửa code không gửi lại CRM. Code chạy trong container dùng một lần (`--network none`, `--read-only`, user không root, `cap-drop ALL`); dữ liệu qua stdin, không bind mount, không ghi đĩa host. Sau cờ `CRM_SANDBOX_ENABLED` (mặc định tắt). Interface `SandboxRunner` ở `providers/`; dev dùng `LocalDockerRunner` (subprocess trong thread, vì `uvicorn --reload` trên Windows dùng selector loop); production không mount `docker.sock` vào backend, runner chưa chốt. Chi tiết, mã lỗi mới, cấu hình, kế hoạch G0–G4: [thiết kế](../../reports/crm_sandbox_design_2026-12-07.md).
+- Đối chiếu kiểm thử (báo cáo 2026-11-28, 2026-12-05, LOG 2026-12-04; mục 1 của thiết kế): đáp án chuẩn của cả 21 nhóm trong `crm_ground_truth.py` lấy được bằng `aggregate`/`list` thường (phức tạp nhất là `in` ≤ 100 id). Lượt sai do: luật ngày `compile_raw` đổi khoảng `last_contact_at` (t09, LC-19), chọn sai nguồn hoặc khoá (t02/t22 LC-15, LC-11), sai cột (t42), định nghĩa chưa chốt (LC-6, LC-17), trần token (2.7), chép UUID (2.3, 2.6, LC-13). Sandbox chỉ giúp được LC-13, mà LC-13 có cách tất định rẻ hơn. Bảng lớn nhất đã thấy `customers` ~570 dòng nên trần dòng hạ từ 5000 xuống 2000. Đề xuất (chờ Toma, Q0): chưa làm sandbox; làm trước sửa luật ngày "quá N ngày", guide portal `auth_users count_distinct:ref_id` + top-N đồng hạng, cho query tham chiếu tập id của query trước trong lượt.
+- Dữ liệu tải về chỉ nằm trong RAM backend và tmpfs container; LLM chỉ nhận mô tả dataset, stdout và `result` trong trần `AGENT_TOOL_OUTPUT_TOKENS`, nên dữ liệu tới nhà cung cấp LLM không tăng so với `crm_query` (≤ 50 dòng mỗi lần).
+- Loại một dòng: tách `crm_query(save_as)` + `run_code` tốn thêm một bước LLM (~8k token) trong khi trần token lượt đang bị chạm; xuất file (FileStore của MyAI) để giai đoạn 2 vì đổi contract.
+- File: mới `docs/ai/reports/crm_sandbox_design_2026-12-07.md`; STATE (LC-22, bước tiếp theo). Không đổi code.
+- Kiểm chứng: chỉ đọc code (`tools/base.py`, `crm_query.py`, `crm_common.py`, `crm_api.py`, `agent/setup.py`, `schemas/system/agent.py`: `tool_states` không vào snapshot); máy dev có Docker 29.10.1. `check_ai_docs.py` → đạt.
+- Ảnh hưởng contract/API/schema/cấu hình: không (chỉ tài liệu). Khi làm: tool, mã lỗi trả LLM và cờ `CRM_SANDBOX_*` mới; không đổi route/SSE ở giai đoạn 1.
+- Chưa kiểm / mở tiếp: Q0 (làm sandbox bây giờ hay sau) chờ Toma; nếu làm thì Q1–Q6 chờ Toma/CRM (giữ tới 2000 dòng trong RAM, trần `limit`/`offset` và tốc độ của CRM, runner production, model, bằng chứng P4 từ dữ liệu đã tải, hướng rẻ hơn không chạy code tuỳ ý). Chưa đo thời gian khởi động container trên máy dev.
+
 ## 2026-12-05 · So sánh Luna và Sonnet trên CRM thật: độ đúng ngang nhau (78% so với 77%), Sonnet đắt gấp ~34 lần mỗi lượt (LC-21) · loại: đánh giá, thay đổi
 
 - Vấn đề: cần số đo trước khi chọn model cho vòng lặp agent. Hai cấu hình: `gpt-6-luna` Responses `medium` và `claude-sonnet-5-5` `medium`, cùng trần 40000 token lượt.

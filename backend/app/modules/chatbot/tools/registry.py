@@ -15,6 +15,7 @@ from app.modules.chatbot.schemas.system import LLMCapabilities, SchemaDialect, T
 
 from .base import ToolContext, ToolOutcome, ToolOutput, ToolRejected, ToolSpec
 from .schema import to_provider_schema
+from app.util.timing import elapsed_ms
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +133,7 @@ class ToolRegistry:
                 name=call.name,
                 error_code=code,
                 error_detail=detail,
-                latency_ms=_elapsed_ms(started_at),
+                latency_ms=elapsed_ms(started_at),
             )
 
         spec = self._specs.get(call.name)
@@ -182,7 +183,7 @@ class ToolRegistry:
             tool_call_id=call.id,
             name=call.name,
             output=output,
-            latency_ms=_elapsed_ms(started_at),
+            latency_ms=elapsed_ms(started_at),
         )
 
     def _schema(self, spec: ToolSpec, dialect: SchemaDialect) -> dict[str, Any]:
@@ -200,5 +201,3 @@ def _summarize(error: ValidationError) -> str:
     )
 
 
-def _elapsed_ms(started_at: float) -> int:
-    return round((perf_counter() - started_at) * 1000)

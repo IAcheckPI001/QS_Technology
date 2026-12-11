@@ -202,9 +202,12 @@ def build_system_prompt(
     tools: Sequence[GuidedTool] = (),
     session_state: str | None = None,
 ) -> str:
-    # <now> đứng trước guide (khoảng 2-3k token): đặt cuối thì model nhỏ hay bỏ qua và tự điền năm
-    # sai (eval crm_query 2026-11-12: "tháng 10" → 2023).
-    parts = [AGENT_SYSTEM_PROMPT, f"<now>{now.isoformat(timespec='minutes')}</now>"]
+    # Ngày đứng trước guide (khoảng 2-3k token): đặt cuối thì model nhỏ hay bỏ qua và tự điền năm
+    # sai (eval crm_query 2026-11-12: "tháng 10" → 2023). Giờ:phút đứng cuối: phần trước nó chỉ đổi
+    # theo ngày nên prompt cache của nhà cung cấp trúng giữa các lượt (LC-23, 2026-12-11).
+    offset = now.strftime("%z")
+    zone = f" UTC{offset[:3]}:{offset[3:]}" if offset else ""
+    parts = [AGENT_SYSTEM_PROMPT, f"<today>{now.date().isoformat()}{zone}</today>"]
     guides = [
         f'<tool_guide name="{tool.name}">\n{tool.guide.strip()}\n</tool_guide>'
         for tool in tools
@@ -216,4 +219,5 @@ def build_system_prompt(
         parts.append(f"<session_state>\n{session_state}\n</session_state>")
     if language:
         parts.append(f"<language_hint>{language}</language_hint>")
+    parts.append(f"<now>{now.isoformat(timespec='minutes')}</now>")
     return "\n".join(parts)

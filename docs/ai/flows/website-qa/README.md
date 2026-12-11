@@ -92,6 +92,7 @@ widget → widget-backend → POST /chat/website
 | Biến | Mặc định | Tác dụng |
 |---|---|---|
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `EMBEDDING_MODEL` | rỗng, `gpt-4o-mini`, `text-embedding-3-small` | Thiếu key: không có provider, chat trả `provider_not_configured` |
+| `OPENAI_REASONING_EFFORT`, `OPENAI_API` | rỗng, `chat_completions` | Effort (`none`…`high`) và API của provider `OPENAI_MODEL`: luồng website, stage phân tích của `product_docs_ask`, agent khi `AGENT_MODEL` trống. Effort chỉ áp cho model suy luận. `gpt-6-luna` với effort khác `none` bắt buộc `OPENAI_API=responses` (sai thì dừng khởi động). Quản lý luồng → Website ở `baseline` dùng cùng cấu hình này |
 | `CONTEXT_TOKEN_BUDGET` | 2048 | Ngân sách Prune |
 | `RETRIEVAL_VECTOR_CANDIDATE_K`, `RETRIEVAL_FTS_CANDIDATE_K`, `RETRIEVAL_RRF_K` | 20, 20, 60 | Giá trị khởi đầu, chưa tối ưu |
 | `RETRIEVAL_FINAL_CHUNK_TOP_K`, `RETRIEVAL_MAX_CONTEXT_PARENTS`, `RETRIEVAL_MIN_SIMILARITY`, `RETRIEVAL_SPEC_BOOST` | 6, 5, 0,25, 0,005 | |

@@ -59,25 +59,16 @@ def _database_unavailable(
     log_message: str,
     *args: object,
 ) -> JSONResponse:
-    request_id = request_id_of(request)
-    logger.exception(f"{log_message} (request_id=%s)", *args, request_id)
-    return error_response(request, 503, "database_unavailable", message, request_id)
+    logger.exception(f"{log_message} (request_id=%s)", *args, request_id_of(request))
+    return error_response(request, 503, "database_unavailable", message)
 
 
 def _invalid_query(request: Request, error: ConversationQueryError) -> JSONResponse:
-    return error_response(request, 422, error.code, error.message, request_id_of(request))
+    return error_response(request, 422, error.code, error.message)
 
 
-def _session_not_found() -> JSONResponse:
-    return JSONResponse(
-        status_code=404,
-        content={
-            "detail": {
-                "code": "session_not_found",
-                "message": "No chat history found for this session.",
-            }
-        },
-    )
+def _session_not_found(request: Request) -> JSONResponse:
+    return error_response(request, 404, "session_not_found", "No chat history found for this session.")
 
 
 @router.get("/chatbot/sessions/{session_id}/history", response_model=ChatHistoryResponse)
@@ -112,7 +103,7 @@ async def get_chat_history(
         )
 
     if not history and before is None:
-        return _session_not_found()
+        return _session_not_found(request)
 
     messages = [
         history_item(item, settings.usd_to_vnd_rate, turn_number=first_number + index, has_trace=item.id in traced)
@@ -275,7 +266,7 @@ async def get_conversation(
             session_id,
         )
     if row is None:
-        return _session_not_found()
+        return _session_not_found(request)
     return conversation_detail(row, settings.usd_to_vnd_rate)
 
 
@@ -304,25 +295,9 @@ async def get_retrieval_snapshot(
             session_id,
         )
     if row is None and history_id is not None:
-        return JSONResponse(
-            status_code=404,
-            content={
-                "detail": {
-                    "code": "history_not_found",
-                    "message": "No conversation turn found for this session.",
-                }
-            },
-        )
+        return error_response(request, 404, "history_not_found", "No conversation turn found for this session.")
     if row is None:
-        return JSONResponse(
-            status_code=404,
-            content={
-                "detail": {
-                    "code": "retrieval_not_found",
-                    "message": "No retrieval result found for this session.",
-                }
-            },
-        )
+        return error_response(request, 404, "retrieval_not_found", "No retrieval result found for this session.")
     return await attach_chunk_images(
         retrieval_view(session_id, row), row, signer, max_images=settings.source_images_max)
 
@@ -345,15 +320,7 @@ async def get_chat_trace(
             session_id,
         )
     if row is None:
-        return JSONResponse(
-            status_code=404,
-            content={
-                "detail": {
-                    "code": "trace_not_found",
-                    "message": "No trace found for this conversation turn.",
-                }
-            },
-        )
+        return error_response(request, 404, "trace_not_found", "No trace found for this conversation turn.")
     payload = row.trace
     return ChatTraceResponse(
         session_id=session_id,

@@ -6,6 +6,22 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-11 · Xóa 31 file website cũ không còn đường vào · loại: thay đổi
+
+- Vấn đề: quét import từ `src/main.jsx` ra 32 file không chạm tới (website cũ Blogs/Home/Services, `src/auth/*`, hook `useEffectGet*`, `components/notification/*`, hai bản `LimitText`/`ExplainText`); gây nhầm khi tìm code.
+- Thay đổi: `git rm` 31 file trong `src/{pages,components,hooks,auth}` (kể cả `Notification.module.css` và 3 ảnh png đi kèm). Đã grep: chỉ chính các file này tham chiếu nhau, không có test hay cấu hình nào dùng.
+- Giữ lại: `/legacy/*` (`pages/SupportWorkspace.jsx`, còn route, xóa ở GĐ 6) và `workspace/components/ConfirmDialog.jsx` (có test riêng, dành cho màn Khóa/Tài liệu).
+- Kiểm chứng: `npm test` 131/131 khi đặt `VITE_CHATBOT_CHANNEL=website`; để nguyên thì 130/131, lỗi `Chatbot.test.jsx` có sẵn do `.env` gốc đặt kênh CRM (WU-18), đã thử lại trên worktree HEAD sạch có `.env` thì không xảy ra; `npm run build` đạt; `eslint src` còn 1 lỗi có sẵn (`i18n.js`: `changeLanguage` không dùng).
+- Ảnh hưởng contract/API/cấu hình: không. `package.json` giữ nguyên; có thể còn dependency chỉ website cũ dùng, chưa kiểm (cần Toma duyệt mới gỡ).
+- Chưa kiểm / mở tiếp: dọn dependency không dùng; `i18n.js` còn khóa dịch của trang cũ.
+
+## 2026-12-07 · Quản lý luồng render câu trả lời bằng Markdown chung · loại: thay đổi
+
+- Vấn đề: khung chat thử của Quản lý luồng in chữ thô (bảng GFM hiện dạng `| --- |`), khác widget và Chi tiết hội thoại.
+- Thay đổi: `FlowStudioPage.jsx` dùng `src/components/Markdown.jsx` (component chung của widget và Chi tiết hội thoại) cho câu trả lời đã xong và câu đang stream; tin người dùng, lỗi, dừng giữ dạng chữ. `flows.module.css` thêm `.bubMd` (bỏ `pre-wrap`, rộng hết khung).
+- Kiểm chứng: `vitest src/workspace` 115/115; eslint `features/flows` sạch; build đạt. Playwright trên dev 5173, CRM thật: câu "Liệt kê 3 khách hàng mới nhất dạng bảng" hiện bảng 4 cột, 3 dòng, không còn ký tự `|---`, bảng vừa khung (332 px).
+- Chưa kiểm / mở tiếp: huy hiệu `[S#]` ở Quản lý luồng chỉ hiện số (không có event `sources`); chưa kiểm khổ điện thoại.
+
 ## 2026-12-07 · Giảm tải lúc mở trang dev (`npm run dev`) · loại: thay đổi
 
 - Đo: Vite sẵn sàng sau ~0,2 s; chậm nằm ở trình duyệt tải ~130 module (~5,7 MB, `DOMContentLoaded` ~2,65 s lần đầu). `AuthProvider` gọi `/workspace/auth/me`, trang hội thoại gọi `/chatbot/conversations` và `/metrics` (bị gọi hai lần ở dev do `StrictMode`); không có polling hay SSE.

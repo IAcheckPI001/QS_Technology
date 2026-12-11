@@ -86,6 +86,43 @@ def test_prune_reports_invalid_budget_and_mandatory_overflow():
         Prune(1, token_counter=lambda _context, _model: 2).execute(context, "gpt-4o-mini")
 
 
+def _long_turn_context(answer: str):
+    from app.modules.chatbot.schemas.system import (
+        Conversation, ConversationMessage, QueryInfo, RetrievalScope, RunContext,
+    )
+    return RunContext(
+        conversation=Conversation(history=[
+            ConversationMessage(role="user", content="của cả 8 khách trên", message_id="1:user"),
+            ConversationMessage(role="assistant", content=answer, message_id="1:assistant"),
+        ]),
+        query=QueryInfo(origin="Báo cáo hiện tại có bao nhiêu ticket"),
+        retrieval_scope=RetrievalScope(collections=["crm-technical"]),
+    )
+
+
+def test_prune_truncates_long_last_answer_instead_of_failing():
+    from app.modules.chatbot.stages.prune_stage import TRUNCATED_MARK
+    prune = Prune(200)
+    context = _long_turn_context("| Khách | Sale | Trạng thái |\n" + "| Nguyễn Văn A | Bình | mới |\n" * 300)
+    assert prune.estimate_context_tokens(context, "gpt-6-luna") > 200
+
+    pruned = prune.execute(context, "gpt-6-luna")
+
+    assert prune.estimate_context_tokens(pruned, "gpt-6-luna") <= 200
+    user, assistant = pruned.conversation.history
+    assert user.content == "của cả 8 khách trên"
+    assert assistant.content.startswith("| Khách | Sale |") and assistant.content.endswith(TRUNCATED_MARK)
+    assert pruned.query.origin == "Báo cáo hiện tại có bao nhiêu ticket"
+
+
+def test_prune_drops_history_when_only_query_fits():
+    prune = Prune(12)
+    context = _long_turn_context("trả lời " * 50)
+    pruned = prune.execute(context, "gpt-6-luna")
+    assert prune.estimate_context_tokens(pruned, "gpt-6-luna") <= 12
+    assert all(not message.content or message.content.endswith("rút gọn]") for message in pruned.conversation.history)
+
+
 def test_website_searches_every_collection():
     assert ContextLoader.resolve_retrieval_scope(request(str(uuid4()))).collections == [
         "crm-technical", "crm-sale"

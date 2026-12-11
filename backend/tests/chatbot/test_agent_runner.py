@@ -133,10 +133,12 @@ def test_history_and_current_message_are_sent_after_system_prompt():
     _run(agent_runner(provider, ToolRegistry([echo_tool()])), crm_state("6AV", history=history))
 
     messages = provider.calls[0].messages
-    assert messages[0]["role"] == "system" and "<now>" in messages[0]["content"]
-    # <now> trước guide của tool: đặt cuối prompt thì model hay bỏ qua và tự điền năm sai.
+    assert messages[0]["role"] == "system"
     system = messages[0]["content"]
-    assert "<tool_guides>" not in system or system.index("<now>") < system.index("<tool_guides>")
+    # Ngày trước guide của tool: đặt cuối prompt thì model hay bỏ qua và tự điền năm sai.
+    assert "<tool_guides>" not in system or system.index("<today>") < system.index("<tool_guides>")
+    # Giờ:phút ở cuối để phần đầu prompt chỉ đổi theo ngày (prompt cache, LC-23).
+    assert system.rstrip().endswith("</now>")
     assert [m["content"] for m in messages[1:]] == [
         "Lắp đặt Astro 6A?", "Astro 6AH hay Astro 6AV?", "6AV",
     ]

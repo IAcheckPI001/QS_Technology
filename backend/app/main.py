@@ -57,7 +57,14 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             api_key=settings.openai_api_key,
             model=settings.openai_model,
             embedding_model=settings.embedding_model,
+            reasoning_effort=settings.openai_reasoning_effort or None,
             tool_call_timeout_s=settings.agent_request_timeout_s,
+            chat_api=settings.openai_api,
+            tool_api=settings.openai_api,
+        )
+        logger.info(
+            "OpenAI provider: model=%s, api=%s, reasoning_effort=%s",
+            settings.openai_model, settings.openai_api, settings.openai_reasoning_effort or "default",
         )
         repository = build_doc_repository()
         retriever = build_retriever(provider, repository)

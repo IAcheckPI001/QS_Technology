@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     source_images_max: int = Field(default=3, ge=0, le=10, alias="SOURCE_IMAGES_MAX")
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     openai_model: str = Field(default="gpt-4o-mini", alias="OPENAI_MODEL")
+    # Provider chung của OPENAI_MODEL: luồng website (phân tích, trả lời), stage phân tích trong product_docs_ask,
+    # và vòng lặp agent khi AGENT_MODEL trống. Effort chỉ áp cho model suy luận (gpt-5…, gpt-6-luna); rỗng = mặc
+    # định của provider. Luna với effort khác none cần OPENAI_API=responses.
+    openai_reasoning_effort: str = Field(default="", alias="OPENAI_REASONING_EFFORT")
+    openai_api: Literal["chat_completions", "responses"] = Field(default="chat_completions", alias="OPENAI_API")
     usd_to_vnd_rate: float = Field(default=26000, alias="USD_TO_VND_RATE")
     # Ghi đè bảng giá model (USD / 1 triệu token) dùng để tính chi phí thật của lượt (B3,
     # core/pricing.py), dạng JSON {"model": {"input": .., "cached_input": .., "output": ..}}.
@@ -178,7 +183,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "openai_api_key", "openai_model", "ollama_base_url", "ollama_model", "agent_model",
-        "agent_reasoning_effort", "anthropic_api_key", mode="before",
+        "agent_reasoning_effort", "anthropic_api_key", "openai_reasoning_effort", mode="before",
     )
     @classmethod
     def _strip(cls, value: str) -> str:
@@ -244,12 +249,20 @@ class Settings(BaseSettings):
             raise ValueError("Agent limits and turn lease must be greater than zero")
         return value
 
-    @field_validator("agent_reasoning_effort")
+    @field_validator("agent_reasoning_effort", "openai_reasoning_effort")
     @classmethod
-    def _validate_reasoning_effort(cls, value: str) -> str:
+    def _validate_reasoning_effort(cls, value: str, info) -> str:
         if value and value not in {"none", "minimal", "low", "medium", "high"}:
-            raise ValueError("AGENT_REASONING_EFFORT must be one of none, minimal, low, medium, high")
+            raise ValueError(f"{info.field_name.upper()} must be one of none, minimal, low, medium, high")
         return value
+
+    @model_validator(mode="after")
+    def _luna_effort_needs_responses(self) -> "Settings":
+        name = self.openai_model.lower()
+        luna = name == "gpt-6-luna" or name.startswith("gpt-6-luna-")
+        if luna and self.openai_reasoning_effort not in ("", "none") and self.openai_api != "responses":
+            raise ValueError("OPENAI_MODEL=gpt-6-luna with OPENAI_REASONING_EFFORT requires OPENAI_API=responses")
+        return self
 
     @model_validator(mode="after")
     def _anthropic_agent_configured(self) -> "Settings":

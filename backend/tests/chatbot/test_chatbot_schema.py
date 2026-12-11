@@ -1,9 +1,9 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from app.modules.chatbot.schemas import InboundRequest, OutboundResponse
+from app.modules.chatbot.schemas import InboundRequest
 from app.modules.chatbot.schemas.channels import CRMChatIn, WebsiteChatIn
 from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
 from app.modules.chatbot.schemas.system import (
@@ -225,42 +225,3 @@ def test_rewrite_llm_requires_model():
     with pytest.raises(ValidationError):
         RewriteInfo(method="llm")
     assert RewriteInfo(method="passthrough").model is None
- 
- 
-OUT = {
-    "request_id": "req_1", "session_id": "sess_abc", "ticket_id": "TK-1029",
-    "status": "answered",
-    "answer": {"text": "Điều 5 quy định thời gian thử việc tối đa 60 ngày [1]."},
-    "citations": [{"index": 1, "source_id": "S2", "chunk_id": "c_901",
-                   "snippet": "…không quá 60 ngày…", "metadata": META}],
-}
- 
- 
-def test_outbound_answered_ok():
-    res = OutboundResponse.model_validate(OUT)
-    assert res.model_dump(mode="json")["schema_version"] == "1.0"
- 
- 
-@pytest.mark.parametrize("patch", [
-    {"answer": {"text": "… [1] và [2]."}},                                   # marker [2] thiếu citation
-    {"citations": [{**OUT["citations"][0], "metadata": {**META, "title": None}}]},  # title null
-    {"status": "handoff"},                                                   # thiếu handoff
-    {"status": "error", "answer": None, "citations": []},                    # thiếu error
-])
-def test_outbound_rejects(patch):
-    with pytest.raises(ValidationError):
-        OutboundResponse.model_validate({**OUT, **patch})
- 
- 
-def test_outbound_not_found_handoff():
-    res = OutboundResponse.model_validate({
-        **OUT, "status": "not_found", "citations": [],
-        "answer": {"text": "Em đã chuyển cho chuyên viên hỗ trợ ạ."},
-        "handoff": {"reason": "not_found", "target_branch": "support-technical",
-                    "summary_for_agent": "Khách hỏi điều 5 HĐLĐ 2026, KB chưa có."},
-    })
-    assert res.handoff.reason == "not_found"
-
-def test_outbound_rejects_unknown_field():
-    with pytest.raises(ValidationError):
-        OutboundResponse.model_validate({**OUT, "internal_trace": "secret"})

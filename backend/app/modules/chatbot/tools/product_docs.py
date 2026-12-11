@@ -10,7 +10,6 @@ Backend kiểm soát dữ liệu, agent quyết định bước tiếp:
   kết quả tìm của lượt, hoặc nguồn agent trích qua `based_on_sources`).
 """
 
-import json
 import re
 from collections.abc import Callable, Sequence
 from typing import Any, Literal
@@ -38,6 +37,7 @@ from app.modules.chatbot.stages.catalog_lookup_stage import AWAITING_MODELS
 from app.modules.chatbot.stages.retrieval_pipeline import RetrievalPipeline
 
 from .base import TRUNCATION_MARGIN_TOKENS, Progress, ToolArgumentError, ToolContext, ToolOutput, ToolRejected, ToolSpec
+from app.util.json_text import to_json
 
 PRODUCT_DOCS_TOOL_NAME = "product_docs_ask"
 
@@ -177,13 +177,13 @@ class ProductDocsAskOutput(ToolOutput):
         groups = payload.pop("sources", [])
         payload["sources"] = []
         budget = budget_tokens - TRUNCATION_MARGIN_TOKENS
-        used = count(_j(payload))
+        used = count(to_json(payload))
         omitted = 0
         truncated = False
         full = False    # hết budget: mọi nguồn sau (rank thấp hơn) đều bị lược
         for group in groups:
             kept = {**group, "sources": []}
-            group_cost = count(_j(kept))
+            group_cost = count(to_json(kept))
             if full or used + group_cost > budget:
                 full = True
                 omitted += len(group["sources"])
@@ -194,18 +194,18 @@ class ProductDocsAskOutput(ToolOutput):
                 if full:
                     omitted += 1
                     continue
-                cost = count(_j(source)) + 1
+                cost = count(to_json(source)) + 1
                 if used + cost <= budget:
                     kept["sources"].append(source)
                     used += cost
                     continue
                 full = True
-                room = budget - used - count(_j({**source, "content": ""})) - 1
+                room = budget - used - count(to_json({**source, "content": ""})) - 1
                 content = _cut_at_sentence(source["content"], room, count)
                 if content:
                     shortened = {**source, "content": content}
                     kept["sources"].append(shortened)
-                    used += count(_j(shortened)) + 1
+                    used += count(to_json(shortened)) + 1
                     truncated = True
                 else:
                     omitted += 1
@@ -515,5 +515,3 @@ def _cut_at_sentence(text: str, max_tokens: int, count: Callable[[str], int]) ->
     return None
 
 
-def _j(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False)

@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.tracing import STATUS_OK, Trace, activate, listen, span
 from app.modules.chatbot.agent import AgentError
 from app.modules.chatbot.analysis.analyzer import AnalysisError
+from app.modules.chatbot.dependencies import request_id_of
 from app.modules.chatbot.repositories.trace_repository import TraceRepository
 from app.modules.chatbot.schemas.inbound import InboundRequest
 from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
@@ -43,8 +44,10 @@ def error_response(
     status_code: int,
     code: str,
     message: str,
-    request_id: str,
+    request_id: str | None = None,
 ) -> JSONResponse:
+    """Phản hồi lỗi JSON chuẩn của mọi route: `{"detail": {code, message, request_id}}` + `X-Request-ID`."""
+    request_id = request_id or request_id_of(request)
     set_outcome(request, code)
     return JSONResponse(
         status_code=status_code,

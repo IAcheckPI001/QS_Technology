@@ -1,4 +1,3 @@
-import json
 from collections.abc import AsyncIterator
 from contextlib import aclosing
 from typing import Any
@@ -9,6 +8,7 @@ from app.modules.chatbot.orchestration import collect_results
 from app.modules.chatbot.prompts.answer import ANSWER_PROMPTS
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.schemas.system import RunState
+from app.util.json_text import to_json
 
 
 class AnswerCompositionError(RuntimeError):
@@ -17,10 +17,6 @@ class AnswerCompositionError(RuntimeError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
-
-
-def _j(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False)
 
 
 def _pages(start: int | None, end: int | None) -> str | None:
@@ -131,10 +127,10 @@ class AnswerComposer:
         parts = [
             f"<language>{state.context.query.language}</language>",
             f"<query>{state.context.query.origin}</query>",
-            f"<task_results>{_j(task_results)}</task_results>",
+            f"<task_results>{to_json(task_results)}</task_results>",
         ]
         if sources:
-            parts.append(f"<sources>{_j(sources)}</sources>")
+            parts.append(f"<sources>{to_json(sources)}</sources>")
         clarification = state.analysis.clarification
         if clarification is not None:
             payload = clarification.model_dump(mode="json")
@@ -142,7 +138,7 @@ class AnswerComposer:
                 key: [display_name(model) for model in models]
                 for key, models in clarification.candidates.items()
             }
-            parts.append(f"<clarification>{_j(payload)}</clarification>")
+            parts.append(f"<clarification>{to_json(payload)}</clarification>")
 
         history = [
             {"role": message.role, "content": message.content}

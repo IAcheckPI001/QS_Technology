@@ -88,7 +88,7 @@ def _date_filter(item: dict[str, Any], kind: str | None, date_range_field: str |
         return item
     raise ValueRuleError(
         f"{field} is a date column: put the period in date_range (preset, month/year or custom), not "
-        "filters; a month or year the question does not state is year=null (latest, see <now>). Only "
+        "filters; a month or year the question does not state is year=null (latest, see <today>). Only "
         "is_null/not_null, or contains \"YYYY-MM\" on a second date column other than "
         "date_range.field, are allowed in filters",
     )

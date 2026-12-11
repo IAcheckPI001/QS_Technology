@@ -7,6 +7,22 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-11 · Mọi route trả lỗi JSON qua `sse.error_response` (có `request_id`) · loại: thay đổi
+
+- Vấn đề: lỗi của `documents/router.py` và vài chỗ trong `workspace.py` (`session_not_found`, `history_not_found`, `retrieval_not_found`, `trace_not_found`) không có `request_id`/`X-Request-ID`; `learning_ai/router.py` tự dựng `_error` và sinh UUID riêng, lệch với ID của middleware.
+- File: `routers/sse.py` (`error_response` nhận `request_id` tùy chọn, mặc định `request_id_of(request)`), `routers/workspace.py`, `documents/router.py`, `learning_ai/router.py` (bỏ `_error` và `uuid4`; handler thêm tham số `request`); test thêm assert `request_id` trùng header ở 3 route; `api_guidelines.md` mục Request ID.
+- Kiểm chứng: `pytest tests` → 1488 passed, 15 skipped.
+- Ảnh hưởng contract: thêm `detail.request_id` và header `X-Request-ID` vào lỗi workspace/documents (tương thích ngược). Learning: `request_id` giờ là ID của middleware thay vì UUID tự sinh trong route.
+- Chưa kiểm / mở tiếp: `crm_query` và tool CRM không đổi; chưa chạy server thật.
+
+## 2026-12-11 · Xóa scaffold `stages/default.py` và schema `OutboundResponse` không ai dùng · loại: thay đổi
+
+- Vấn đề: `stages/default.py` (`Stage`, `Pipeline`, `StageAction`) không được import ở đâu; `schemas/outbound.py` chỉ được `schemas/__init__.py` re-export và test, trong khi regex trích dẫn `[1]` lệch với `[S1]` đang dùng (`sources.py`).
+- File: xóa `stages/default.py`, `schemas/outbound.py`; sửa `schemas/__init__.py`; bỏ 5 test `test_outbound_*` và hằng `OUT` trong `tests/chatbot/test_chatbot_schema.py`; `docs/ai/security-stage-pipeline.md` ghi `default.py` đã xóa.
+- Kiểm chứng: `pytest tests` → 1488 passed, 15 skipped.
+- Ảnh hưởng contract/API/schema/cấu hình: không (`OutboundResponse` không phải contract HTTP đang chạy; SSE `done` và `/history` dùng schema khác).
+- Chưa kiểm / mở tiếp: gom các helper trùng (`_j`, `_elapsed_ms`), chuẩn hóa phản hồi lỗi router.
+
 ## 2026-12-04 · Event SSE `choice`, `message.choice_ref`, trường `choice` của GET /history (D-017) · loại: thay đổi
 
 - Thay đổi contract dùng chung, sau cờ mới `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt, ghi ở `deploy-rules.md`):

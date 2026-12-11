@@ -29,6 +29,7 @@ from collections.abc import AsyncIterator, Callable, Sequence
 from dataclasses import dataclass
 from time import perf_counter
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.core.config import Settings
 from app.core.tracing import NON_ERROR_STATUSES, current_trace, error_detail_items, set_root, span
@@ -50,6 +51,7 @@ from app.modules.chatbot.stages.execution_stage import SourceAllocator
 from app.modules.chatbot.tools import ToolContext, ToolOutcome, ToolRegistry, ToolSpec
 from app.modules.chatbot.tools.base import TOOL_CALL_LIMIT, ToolMessage
 from app.util.normalize import guess_reply_language
+from app.util.timing import elapsed_ms
 from app.util.token_counter import count_tokens
 
 from .deadline import Deadline
@@ -94,6 +96,7 @@ class AgentLimits:
     history_turns: int = 3             # số lượt (hỏi + đáp) gần nhất đưa vào prompt
     max_answer_tokens: int = 1200
     turn_input_budget: int = 40000     # 0 = tắt
+    timezone: str = "Asia/Ho_Chi_Minh"  # giờ trong prompt (<today>, <now>) theo múi giờ của dữ liệu CRM
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "AgentLimits":
@@ -110,6 +113,7 @@ class AgentLimits:
             history_turns=settings.agent_history_turns,
             max_answer_tokens=settings.agent_max_completion_tokens,
             turn_input_budget=settings.agent_turn_input_budget,
+            timezone=settings.crm_report_timezone,
         )
 
 
@@ -356,7 +360,7 @@ class AgentRunner:
         ]
         facts = _session_facts(state)
         system = build_system_prompt(
-            state.request_context.received_at,
+            state.request_context.received_at.astimezone(ZoneInfo(self._limits.timezone)),
             conversation.state.language or guess_reply_language(message),
             specs,
             session_state=(
@@ -431,18 +435,18 @@ class AgentRunner:
         except TimeoutError:
             state.agent.add_step(AgentStep(
                 step=step, kind="llm", name=tool_choice, status="llm_timeout",
-                latency_ms=_elapsed_ms(started_at),
+                latency_ms=elapsed_ms(started_at),
             ))
             logger.warning("agent llm step timed out step=%d tool_choice=%s", step, tool_choice)
             raise
         except ProviderTransientError as error:
             state.agent.add_step(AgentStep(
                 step=step, kind="llm", name=tool_choice, status=f"llm_{error.reason}"[:64],
-                latency_ms=_elapsed_ms(started_at),
+                latency_ms=elapsed_ms(started_at),
             ))
             logger.warning("agent llm step failed step=%d reason=%s", step, error.reason)
             raise
-        latency_ms = _elapsed_ms(started_at)
+        latency_ms = elapsed_ms(started_at)
         state.agent.add_step(AgentStep(
             step=step, kind="llm", name=tool_choice, status="ok",
             latency_ms=latency_ms, finish_reason=turn.finish_reason,
@@ -834,5 +838,3 @@ def _assistant_message(turn: AssistantTurn) -> dict[str, Any]:
     return message
 
 
-def _elapsed_ms(started_at: float) -> int:
-    return round((perf_counter() - started_at) * 1000)

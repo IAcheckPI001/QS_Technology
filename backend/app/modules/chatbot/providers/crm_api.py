@@ -12,6 +12,7 @@ phía dịch vụ AI, không do LLM), còn lại → `crm_unavailable`.
 
 import logging
 from dataclasses import dataclass, field
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Any, Literal
 
 import httpx
@@ -99,6 +100,28 @@ class CrmReportClient:
         self._timeout_s = timeout_s
         self._path = path
         self._transport = transport
+        self._http: httpx.AsyncClient | None = None
+
+    def _client(self) -> httpx.AsyncClient:
+        """Một `AsyncClient` dùng chung cho mọi lần gọi, tạo lần đầu dùng.
+
+        Tạo mới mỗi lần tốn ~230 ms CPU (nạp chứng chỉ TLS, chặn event loop) và bắt tay TLS lại
+        (đo 2026-12-11). Token đi theo header của từng request; jar không nhận cookie nào nên
+        cookie CRM trả về không lọt sang request của người dùng khác.
+        """
+        if self._http is None:
+            self._http = httpx.AsyncClient(
+                base_url=self._base_url,
+                timeout=self._timeout_s,
+                transport=self._transport,
+                cookies=CookieJar(policy=DefaultCookiePolicy(allowed_domains=[])),
+            )
+        return self._http
+
+    async def aclose(self) -> None:
+        if self._http is not None:
+            await self._http.aclose()
+            self._http = None
 
     async def query(
         self,
@@ -109,17 +132,11 @@ class CrmReportClient:
     ) -> ReportPage:
         dataset = str(request.get("dataset"))
         try:
-            async with httpx.AsyncClient(
-                base_url=self._base_url,
-                headers=_headers(token),
-                timeout=self._timeout_s,
-                transport=self._transport,
-            ) as client:
-                with span("http.crm_report", "http", dataset=dataset) as http_span:
-                    response = await client.post(self._path, json=request)
-                    http_span.set(status_code=response.status_code)
-                    if response.status_code != 200:
-                        http_span.fail(f"http_{response.status_code}")
+            with span("http.crm_report", "http", dataset=dataset) as http_span:
+                response = await self._client().post(self._path, json=request, headers=_headers(token))
+                http_span.set(status_code=response.status_code)
+                if response.status_code != 200:
+                    http_span.fail(f"http_{response.status_code}")
         except httpx.TimeoutException:
             logger.warning("crm report timed out dataset=%s", dataset)
             raise CrmApiError("crm_unavailable", "CRM did not respond in time") from None
@@ -163,17 +180,11 @@ class CrmReportClient:
         """Cột và quan hệ của một bảng; bảng CRM không cho dùng (404) → `crm_query_invalid`."""
         path = f"{REPORT_TABLES_PATH}/{table}"
         try:
-            async with httpx.AsyncClient(
-                base_url=self._base_url,
-                headers=_headers(token),
-                timeout=self._timeout_s,
-                transport=self._transport,
-            ) as client:
-                with span("http.crm_schema", "http", table=table) as http_span:
-                    response = await client.get(path)
-                    http_span.set(status_code=response.status_code)
-                    if response.status_code != 200:
-                        http_span.fail(f"http_{response.status_code}")
+            with span("http.crm_schema", "http", table=table) as http_span:
+                response = await self._client().get(path, headers=_headers(token))
+                http_span.set(status_code=response.status_code)
+                if response.status_code != 200:
+                    http_span.fail(f"http_{response.status_code}")
         except httpx.TimeoutException:
             logger.warning("crm schema timed out table=%s", table)
             raise CrmApiError("crm_unavailable", "CRM did not respond in time") from None
@@ -234,17 +245,11 @@ class CrmReportClient:
         như `get_table`; nơi gọi coi mô tả là phần phụ.
         """
         try:
-            async with httpx.AsyncClient(
-                base_url=self._base_url,
-                headers=_headers(token),
-                timeout=self._timeout_s,
-                transport=self._transport,
-            ) as client:
-                with span("http.crm_datasets", "http") as http_span:
-                    response = await client.get(REPORT_DATASETS_PATH)
-                    http_span.set(status_code=response.status_code)
-                    if response.status_code != 200:
-                        http_span.fail(f"http_{response.status_code}")
+            with span("http.crm_datasets", "http") as http_span:
+                response = await self._client().get(REPORT_DATASETS_PATH, headers=_headers(token))
+                http_span.set(status_code=response.status_code)
+                if response.status_code != 200:
+                    http_span.fail(f"http_{response.status_code}")
         except httpx.TimeoutException:
             logger.warning("crm datasets timed out")
             raise CrmApiError("crm_unavailable", "CRM did not respond in time") from None

@@ -102,6 +102,7 @@ def test_detail_outline_and_unknown_document() -> None:
     assert unknown["title"] == service.UNKNOWN_SECTION and unknown["children"][0]["title"] == "4.11 Wi-Fi"
     missing = client.get("/workspace/documents/nope")
     assert missing.status_code == 404 and missing.json()["detail"]["code"] == "document_not_found"
+    assert missing.json()["detail"]["request_id"] == missing.headers["X-Request-ID"]
 
 
 def test_chunks_page_passes_filters_and_signs_images() -> None:

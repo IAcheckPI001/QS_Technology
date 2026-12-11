@@ -8,6 +8,28 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-07 · Prune rút gọn lượt cuối thay vì báo lỗi (phiên CRM kẹt) · loại: sự cố, thay đổi
+
+- Vấn đề: phiên CRM `cc6f30b7` (85 lượt) lỗi ở mọi lượt mới. Lượt cuối (bảng chi tiết 8 khách) cùng câu hỏi mới là 1.139 token, vượt `CONTEXT_TOKEN_BUDGET=800` của môi trường dev; `Prune` luôn giữ 2 tin cuối nên ném `ContextBudgetError`, lượt lỗi không được ghi nên phiên kẹt mãi. Áp cho cả hai kênh.
+- Thay đổi: `stages/prune_stage.py` sau khi bỏ lượt cũ mà vẫn vượt thì rút gọn nội dung (câu trả lời trước, rồi câu hỏi), giữ phần đầu, thêm dấu ` …[đã rút gọn]`; chỉ còn câu hỏi hiện tại mà vẫn vượt thì mới báo lỗi. Test trong `tests/chatbot/test_context_pipeline.py`.
+- Kiểm chứng: `pytest tests` 1495 đạt, 15 bỏ qua. Chưa chạy lại phiên `cc6f30b7` trên backend thật.
+- Chưa kiểm / mở tiếp: đề xuất `CONTEXT_TOKEN_BUDGET=4000` (khớp 3 lượt của agent CRM; một lượt có bảng ~1.100 token), chưa đo trên dữ liệu thật.
+
+## 2026-12-07 · Sửa đếm token cho gpt-6-luna (ContextBudgetError sau khi chuyển sang Luna) · loại: sự cố, thay đổi
+
+- Vấn đề: sau khi đặt `OPENAI_MODEL=gpt-6-luna`, lượt chat lỗi `ContextBudgetError: mandatory context exceeds token budget` ở `Prune`. tiktoken không biết `gpt-6-luna` nên `count_tokens` rơi về `cl100k_base`; cùng đoạn tiếng Việt đo 2121 token so với 1382 của `o200k_base` (+53%), vượt `CONTEXT_TOKEN_BUDGET` 2048. Ảnh hưởng cả kênh CRM (Prune dùng model của provider chung).
+- Thay đổi: `app/util/token_counter.py` dùng `o200k_base` cho model OpenAI tiktoken chưa biết có tiền tố `gpt-4o`, `gpt-4.1`, `gpt-5`, `gpt-6`, `o1`/`o3`/`o4`; model khác giữ `cl100k_base`. Test `tests/chatbot/test_token_counter.py`.
+- Kiểm chứng: `pytest tests` 1493 đạt, 15 bỏ qua. Chưa chạy lại lượt thật sau khi sửa. Tokenizer chính thức của Luna chưa xác minh, `o200k_base` là giả định theo họ model đời mới.
+- Chưa kiểm / mở tiếp: phiên có 2 tin cuối quá dài vẫn lỗi mãi (2 tin cuối không bị cắt), có từ trước; nên cắt nội dung thay vì báo lỗi.
+
+## 2026-12-07 · Cấu hình effort và API cho OPENAI_MODEL (chuyển chat website sang Luna) · loại: thay đổi
+
+- Vấn đề: chat website thật dùng `OPENAI_MODEL=gpt-4.1-mini`; cần chuyển sang `gpt-6-luna` effort `medium`, nhưng provider `OPENAI_MODEL` không có cấu hình effort/API (chỉ agent và lượt thử Quản lý luồng có).
+- Thay đổi: `config.py` thêm `OPENAI_REASONING_EFFORT`, `OPENAI_API` (mặc định giữ hành vi cũ) và kiểm Luna + effort phải đi với `responses`; `main.py` truyền vào provider chung (`chat_api`, `tool_api`) và log cấu hình lúc khởi động; test trong `tests/chatbot/test_config.py`.
+- Ảnh hưởng: provider chung còn phục vụ stage phân tích của `product_docs_ask` và agent CRM khi `AGENT_MODEL` trống; Quản lý luồng → Website ở `baseline` cũng theo cấu hình này nên đồng bộ với widget.
+- Kiểm chứng: `pytest tests` 1487 đạt, 15 bỏ qua. Chưa chạy lượt thật với Luna `medium` trên widget; `.env` do người dùng sửa.
+- Chưa kiểm / mở tiếp: độ trễ và chi phí của Luna `medium` trên website; chưa đo chất lượng so với gpt-4.1-mini.
+
 ## 2026-12-04 · Nút chọn cho câu hỏi model (D-017) · loại: thay đổi
 
 - Thay đổi:
