@@ -1,0 +1,22 @@
+{
+  "A": [
+    "Liệt kê 50 khách hàng mới nhất kèm đầy đủ thông tin",
+    "Xem tiếp danh sách vừa rồi",
+    "Người cuối cùng trong danh sách trước là ai?"
+  ],
+  "B": [
+    "Liệt kê 50 khách hàng mới nhất với mã, họ tên, công ty, email, điện thoại, số điện thoại chính, website, nguồn, username người phụ trách, ngày tạo và cập nhật. Dùng id làm khóa phụ khi trùng ngày, không hiện id.",
+    "Xem tiếp",
+    "Tiếp đi"
+  ],
+  "C": [
+    "Liệt kê 10 khách hàng mới nhất, cho xem mã và họ tên.",
+    "Liệt kê 10 khách hàng mới nhất chưa có người phụ trách, cho xem mã và họ tên.",
+    "Quay lại danh sách 10 khách hàng mới nhất ban đầu, bỏ điều kiện người phụ trách, cho xem mã và họ tên."
+  ],
+  "D": [
+    "Liệt kê 10 khách hàng mới nhất kèm mã, họ tên, email và số điện thoại.",
+    "Người đầu tiên trong danh sách vừa rồi là ai, mã và số điện thoại là gì?",
+    "Người cuối cùng trong danh sách vừa rồi là ai, mã và số điện thoại là gì?"
+  ]
+}

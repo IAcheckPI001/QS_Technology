@@ -24,14 +24,14 @@ nghiệm**. Phần chung của lượt chat (service key, session, lease, ghi hi
 ## Pipeline
 
 ```text
-ChatbotService (security → session/lease → context → prune: chat-platform)
+ChatbotService (session/lease → security → context → prune: chat-platform)
  └─ AgentRunner.run (agent/runner.py)
      ├─ chờ slot (AGENT_MAX_CONCURRENT_RUNS), Deadline(AGENT_TURN_TIMEOUT_S)
      ├─ lặp ≤ AGENT_MAX_STEPS: provider.chat_complete_tools(tool_choice="auto"), hết giờ/429/5xx thử lại 1 lần
      │    ├─ ToolRegistry.invoke → tool (song song ≤ AGENT_PARALLEL_TOOLS khi read_only + concurrency_safe)
      │    └─ message tool kèm turn_budget; dừng sớm theo ToolSpec.progress; lỗi repairable_errors mà LLM trả lời ngay → bắt sửa 1 lần
      ├─ bước cuối tool_choice="none" (hết bước/lượt tool/giờ, dừng sớm: kèm khung đã xác minh / chưa lấy được / hỏi lại; rỗng lần đầu)
-     └─ bỏ [S#] không thuộc nguồn của lượt → một SSE delta → history completed
+     └─ bỏ [S#] không thuộc nguồn đã gửi → một SSE delta → xác nhận commit completed → SSE done
 ```
 
 | Vùng | File | Vai trò |
@@ -51,22 +51,20 @@ ChatbotService (security → session/lease → context → prune: chat-platform)
 | `crm_schema` | `CRM_REPORT_ENABLED` | Mô tả bảng và cột của CRM, quan hệ (kèm 1-1, tuỳ chọn), bảng con, nghĩa của `deleted_at`, giá trị hợp lệ, `known_values` (giá trị thật của bảng tra cứu) của 1–4 bảng; cột bị chặn không trả về | 2 |
 | `crm_query` | như trên | `RawQuery`: `mode=list` (`select`) hoặc `aggregate` (`dimensions`/`metrics`), `filters` ≤ 20 (AND), `date_range` (preset tương đối, `month`/`year` do code tính, `custom`; giờ Việt Nam), `order_by`, `limit` ≤ 100, `offset` ≤ 1000, `include_inactive` (bỏ filter mặc định). Giá trị filter được kiểm theo kiểu cột (`reporting/raw/values.py`). Filter mặc định theo dataset (`hints.DEFAULT_FILTERS`: `user_roles` chỉ tài khoản còn dùng, `customers` không tính khách spam) được thêm khi LLM không tự lọc cột đó, ghi "(mặc định: …)" trong `applied.filters`. Danh sách chạy thêm query `count` song song để có `total`. Output: chọn cả `<tiền tố>first_name` và `<tiền tố>last_name` thì có thêm `<tiền tố>full_name` = "last_name first_name" ngay sau cặp đó, trừ khi đã chọn cột cùng tên (LC-18, `with_full_names`); `has_more` thì có `pages_left`, `crm_queries_left`, và `paging_hint` khi số trang còn lại vượt số lần gửi CRM còn lại (LC-19, `with_paging`; khoá rỗng không gửi LLM) | 6 lần thử, trong đó 4 lần tới CRM |
 
-Tên bảng (`crm_schema.tables`, `crm_query.dataset`) kiểm trong code theo `QUERYABLE_TABLES`, không
-là enum trong JSON schema; tên lạ trả `tool_invalid_args` kèm gợi ý. Trần `crm_query` (2026-11-12):
-runner áp 6 lần thử; `run()` từ chối lần gửi CRM thứ 5 bằng `tool_call_limit`; lần bị compile chặn
-không tốn lượt CRM. Call bị `tool_call_limit` không trừ trần chung `AGENT_MAX_TOOL_CALLS`.
+Tên bảng (`crm_schema.tables`, `crm_query.dataset`) kiểm trong code theo `QUERYABLE_TABLES`, không là enum trong JSON schema; tên lạ trả `tool_invalid_args` kèm gợi ý. Trần `crm_query` (2026-11-12): runner áp 6 lần thử; `run()` từ chối lần gửi CRM thứ 5 bằng `tool_call_limit`; lần bị compile chặn không tốn lượt CRM. Call bị `tool_call_limit` không trừ trần chung `AGENT_MAX_TOOL_CALLS`.
+
+Sau khi cắt, `returned` và `next_offset` tính theo số dòng model thấy. Runner chỉ dùng phần đã gửi cho progress, facts và bằng chứng. Xem [phân trang, trần và schema rút gọn](../../reports/chat_p0_2026-12-14.md). Với P0-02.1/2, `reporting/raw/paging.py` kiểm phiên, chữ ký, TTL và truy vấn. `table.py` dựng bảng từ kết quả duy nhất đã gửi, ký bảng trong lịch sử rồi mới cấp offset. Câu hỏi vị trí rõ ràng đọc lại đúng bảng trước khi gọi model. [Cách kiểm 36 lượt](../../reports/crm_pages_p0_2026-12-14.md).
 
 `ToolSpec.progress` (Đợt 1 gói C): `product_docs_ask` `needs_clarification`/`no_docs` → `ambiguous`/`empty`; `crm_query` 0 dòng → `empty`, tra `user_profiles` theo tên (`contains`) ra > 1 người còn hoạt động → `ambiguous`. `final_reason`: `ambiguous`; `plateau` (một tool rỗng/lỗi 2 bước liên tiếp); `budget` (nửa `AGENT_MAX_TOOL_CALLS` chưa có kết quả `ok`, hoặc token vào của vòng lặp > `AGENT_TURN_INPUT_BUDGET`); `limit`; `answered`; `no_answer`. LC-9 (2026-11-28): khi sắp `plateau` mà lỗi vừa rồi là lỗi argument sửa được (`ToolSpec.repairable_errors`), runner cho thêm đúng một lần sửa (`tool_choice=required` + `REPAIR_NOTE`, root span `repair_at=plateau`), dùng chung cờ với ép sửa sau câu trả lời bỏ qua lỗi (mỗi lượt tối đa một lần) và chỉ khi còn bước (`step < max_steps - 1`), token và thời gian. Bước chốt của `limit`/`plateau`/`budget` có luật "chỉ dùng kết quả áp đủ điều kiện câu hỏi (`applied`)". Hỏi lại (LC-20 A + C, 2026-12-04): output `ambiguous` để lại `ToolMemory.choice` (`PendingChoice`: `kind` model/person, `source_tool`, ≤ 6 `options` gồm `n`, `label`, `key`): `product_docs_ask` lấy `clarification.candidates` (tên hiển thị, mã model), `crm_query` lấy người còn hoạt động (họ tên, username hoặc user_id). Lượt kết thúc `ambiguous` thì `merge_facts` ghi `facts.pending_choice` (chỉ sống một lượt; hỏi lại đúng tập lựa chọn cũ thì `attempts` + 1); `<session_state>` liệt kê lựa chọn và luật "khớp số/tên/mã → gọi lại tool với mã; không khớp → câu hỏi mới". Lượt lại `ambiguous` với đúng tập lựa chọn đã hỏi `MAX_CHOICE_ASKS` (2) lần thì runner chèn `CLARIFY_LIMIT_NOTE` sau chỉ dẫn bước chốt: không hỏi nữa, liệt kê lựa chọn kèm mã. Nút chọn (D-017, 2026-12-04, sau `CHAT_CHOICE_EVENTS_ENABLED`, mặc định tắt; hàm thuần ở `clarification/choice.py`): lựa chọn mới ghi `asked_history_id` = `history_id` của lượt. Lượt kết thúc `ambiguous` mà câu trả lời chứa nhãn hoặc mã của ≥ 2 phương án (`choice_matches_answer`) thì service phát event SSE `choice` (`source: crm_agent`) và lưu `snapshot["choice"]`; không đạt thì không phát (`choice_suppressed`). Lượt sau có `message.choice_ref` khớp lựa chọn đang chờ (cùng `choice_id`, `key` có trong `options`, cùng chủ facts) thì `state.chosen_option` được đặt: `<session_state>` in "đã bấm chọn phương án N … (mã K)" thay danh sách, runner bỏ `CLARIFY_LIMIT_NOTE`, `merge_facts(chosen=True)` không cộng dồn `attempts`. LLM vẫn tự gọi tool với mã đó (không gọi tool từ code). Ref sai thì lượt đi đường văn bản như trên.
 
-Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô tả `crm_query` cho LLM nằm ở
-`CRM_QUERY_DESCRIPTION`; nhóm bảng theo nghiệp vụ ở `reporting/raw/hints.py`.
+Phương án C (D-005) dùng `CRM_QUERY_DESCRIPTION` và `reporting/raw/hints.py` (D-010).
 
 ## Contract
 
 - Route, SSE, mã lỗi stream (`agent_error`): [api_guidelines.md](../../api_guidelines.md)
   mục "`POST /chat/website` và `POST /chat/crm`" và "Response và SSE contract".
 - Snapshot và trace của lượt agent (`agent_steps`, `final_reason`, `tool_errors`): api_guidelines.md mục
-  "Support chat history".- Mã lỗi trả lại LLM (không lộ ra client):
+  "Support chat history". Mã lỗi trả lại LLM (không lộ ra client):
 
 | Nhóm | Mã |
 |---|---|
@@ -111,6 +109,8 @@ Phương án C (D-005) là bộ tool CRM duy nhất từ 2026-11-16 (D-010). Mô
 | `CRM_CHAT_FLOW` | `agent` | `pipeline`: CRM chạy luồng website-qa (rollback) |
 | `CRM_REPORT_ENABLED` | `false` | Bật `crm_schema` + `crm_query`; bắt buộc `CRM_API_BASE_URL`, múi giờ IANA. `CRM_TOOLS`, `CRM_REPORT_MAX_ITEMS` đã bỏ (D-010), còn sót thì bị bỏ qua |
 | `CRM_SCHEMA_CACHE_S` | 600 | Cache schema sống của bảng CRM (dùng chung giữa người dùng) |
+| `CRM_PAGINATION_GUARD` / `CRM_PAGINATION_TTL_S` | `off` / `600` | `log` chỉ ghi dấu kiểm tra. `enforce` xác minh offset, thời hạn tính từ trang đầu. Chỉ cấp trang tiếp khi có bảng do backend dựng |
+| `CRM_DETERMINISTIC_TABLES` | `false` | Bật cùng `enforce` cho danh sách đơn và câu hỏi vị trí. Không có bằng chứng thì không cấp offset |
 | `CRM_IDENTIFIER_GUARD` | `log` | P4 (2026-11-28): kiểm filter `eq`/`in` trên cột uuid và `username` của `crm_query` (`reporting/raw/provenance.py`). Giá trị phải có nguồn ở trường định danh có cấu trúc của output `crm_query` trong lượt, `facts`, hoặc UUID/username người dùng gõ trong tin nhắn của lượt này, và loại nguồn (bảng mà id trỏ tới) phải khớp loại của cột đích (`support_cases.id` không dùng cho `customers.id`; `user_profiles.user_id` dùng được cho cột trỏ `auth_users`); loại chưa biết chỉ cần có nguồn. `off` = không kiểm; `log` = ghi `identifier_check` (cột, vị trí, lý do; không giá trị) vào audit và `crm_identifier_violations` vào root span, không chặn; `enforce` = chặn bằng `crm_identifier_unverified`. Chưa đặt `enforce` mặc định (Toma, 2026-11-28); `ToolSpec.final_note` nhắc LLM "chưa xác định được, không diễn giải thành không có dữ liệu" nếu còn query bị chặn chưa tra lại |
 | `CRM_QUERY_AUDIT_LOG` | `false` | Audit `crm_query` có giá trị filter và body gửi CRM (có thể là PII) vào logger `app.crm_query.audit` và file JSONL `CRM_QUERY_AUDIT_FILE` (mặc định `data/crm_audit/query_audit.jsonl` từ gốc repo, rỗng = chỉ console; `data/` chưa trong `.gitignore`); chỉ bật có thời hạn |
 | `CRM_API_TIMEOUT_S`, `CRM_REPORT_TIMEZONE`; `AGENT_MAX_STEPS`, `AGENT_MAX_TOOL_CALLS` | 10, `Asia/Ho_Chi_Minh`; 6, 8 | |

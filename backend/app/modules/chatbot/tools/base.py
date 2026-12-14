@@ -1,8 +1,8 @@
 """Contract của một tool agent: spec, context, kết quả invoke."""
 
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
-from typing import Any, Literal, TypeVar
+from dataclasses import dataclass, field, replace
+from typing import Any, ClassVar, Literal, TypeVar
 
 from pydantic import BaseModel
 
@@ -14,6 +14,7 @@ from app.util.json_text import to_json
 # Mã lỗi khi call vượt trần riêng của tool trong lượt (runner áp `max_calls_per_turn`, tool có thể
 # áp trần riêng khác); call này không trừ trần chung của lượt.
 TOOL_CALL_LIMIT = "tool_call_limit"
+TOOL_OUTPUT_TOO_LARGE = "tool_output_too_large"
 
 # Biên an toàn (token) cho các trường truncated/omitted_sources tool thêm vào sau khi cắt output.
 TRUNCATION_MARGIN_TOKENS = 32
@@ -46,6 +47,23 @@ class ToolArgumentError(ToolRejected):
 
 class ToolOutput(SystemModel):
     """Output có kiểu của tool; `to_llm` quyết định cách cắt khi vượt budget token."""
+
+    size_hint: ClassVar[str | None] = None
+
+    def for_turn(self, state: RunState) -> "ToolOutput":
+        """Cập nhật metadata sau cả lô call song song hoặc khi dùng lại output."""
+        return self
+
+    def visible_output(self, payload: dict[str, Any]) -> "ToolOutput":
+        """Dữ liệu dùng cho progress, bằng chứng và facts sau khi giới hạn kích thước."""
+        return self
+
+    def delivery_metrics(self, *, dropped: bool = False) -> dict[str, int]:
+        return {}
+
+    def fit(self, budget_tokens: int, count: Callable[[str], int], extra: dict[str, Any]) -> dict[str, Any]:
+        reserve = count(to_json(extra)) if extra else 0
+        return self.to_llm(budget_tokens - reserve, count)
 
     def to_llm(self, budget_tokens: int, count: Callable[[str], int]) -> dict[str, Any]:
         # Mặc định không cắt: registry trả tool_output_too_large nếu vượt budget.
@@ -103,6 +121,9 @@ class ToolSpec:
     # Tin nhắn của người dùng mà tool này phải được gọi trước khi trả lời (vd nhắc mã model):
     # lượt trả lời không gọi tool nào thì runner chạy lại một bước, bắt buộc gọi tool.
     requires_call: Callable[[str], bool] | None = None
+    # Theo state của lượt (không chỉ tin nhắn): tool này phải được gọi trước khi trả lời, kể cả khi
+    # lượt đã gọi tool khác; runner xử lý như requires_call.
+    requires_attempt: Callable[[RunState], bool] | None = None
     # Tín hiệu tiến độ của output thành công; None = mọi output thành công là "ok".
     progress: Callable[[Any], Progress] | None = None
 
@@ -111,9 +132,19 @@ class ToolSpec:
     repairable_errors: frozenset[str] = frozenset({"tool_invalid_args"})
     # Định danh output để lại cho phiên (Đợt 1 gói A, facts L2); None = tool không ghi gì.
     remember: Callable[[Any], ToolMemory | None] | None = None
+    # Bằng chứng cho các call sau chỉ được lấy từ phần đã gửi cho model.
+    on_visible: Callable[[RunState, str, Any], None] | None = None
     # Chỉ dẫn thêm cho LLM khi tool còn điều chưa giải quyết của lượt (vd định danh bị chặn mà chưa tra lại được):
     # runner chèn trước bước chốt, và nhắc một lần nếu LLM trả lời khi còn điều đó. None/"" = không có.
     final_note: Callable[[Any], str | None] | None = None
+    # Chỉ dẫn riêng của lượt, nối vào system prompt trước bước LLM đầu. "" = không thêm.
+    turn_guide: Callable[[RunState], str] | None = None
+    # Câu hỏi chỉ cần trích dữ liệu đã xác minh trong phiên. None để chạy agent như thường.
+    answer_from_context: Callable[[RunState], str | None] | None = None
+    # Message system chèn sau lô call có kết quả ok của tool này. "" = không chèn.
+    delivery_note: Callable[[RunState], str] | None = None
+    # Hậu xử lý câu trả lời cuối; runner gọi với mọi tool được phép, kể cả tool không chạy trong lượt.
+    compose_answer: Callable[[RunState, str], str] | None = None
 
     def progress_of(self, output: ToolOutput) -> Progress:
         return self.progress(output) if self.progress is not None else "ok"
@@ -160,19 +191,37 @@ class ToolOutcome:
         """
         extra = extra or {}
         if self.output is None:
-            payload: dict[str, Any] = {"error": self.error_code}
-            if self.error_detail:
-                payload["detail"] = self.error_detail
-            text = to_json({**payload, **extra})
+            text = _error_text(self.error_code, self.error_detail, extra, budget_tokens, count)
             return ToolMessage(text, count(text))
-        reserve = count(to_json(extra)) if extra else 0
-        payload = self.output.to_llm(budget_tokens - reserve, count)
+        payload = self.output.fit(budget_tokens, count, extra)
         text = to_json({**payload, **extra})
         tokens = count(text)
-        if tokens > budget_tokens:
-            text = to_json({"error": "tool_output_too_large", **extra})
-            return ToolMessage(text, count(text), truncated=True, too_large=True)
-        return ToolMessage(text, tokens, truncated=payload.get("truncated") is True)
+        if tokens > budget_tokens or payload.get("error") == TOOL_OUTPUT_TOO_LARGE:
+            text = _error_text(TOOL_OUTPUT_TOO_LARGE, self.output.size_hint, extra, budget_tokens, count)
+            return ToolMessage(text, count(text), truncated=True, too_large=True,
+                               metrics=self.output.delivery_metrics(dropped=True))
+        visible = self.output.visible_output(payload)
+        return ToolMessage(text, tokens, truncated=payload.get("truncated") is True,
+                           visible=visible, metrics=visible.delivery_metrics())
+
+    def delivered(self, message: "ToolMessage") -> "ToolOutcome":
+        if message.too_large:
+            return replace(self, output=None, error_code=TOOL_OUTPUT_TOO_LARGE)
+        return replace(self, output=message.visible)
+
+
+def _error_text(
+    code: str | None, detail: str | None, extra: dict[str, Any], budget_tokens: int, count: Callable[[str], int],
+) -> str:
+    """Bỏ dần detail rồi extra cho tới khi vừa budget; mã lỗi luôn còn."""
+    candidates = [{"error": code, **extra}, {"error": code}]
+    if detail:
+        candidates.insert(0, {"error": code, "detail": detail, **extra})
+    for payload in candidates[:-1]:
+        text = to_json(payload)
+        if count(text) <= budget_tokens:
+            return text
+    return to_json(candidates[-1])
 
 
 @dataclass(frozen=True)
@@ -183,11 +232,14 @@ class ToolMessage:
     tokens: int
     truncated: bool = False      # tool đã lược bớt output (dòng, nguồn) cho vừa budget
     too_large: bool = False      # lược rồi vẫn quá budget: LLM chỉ nhận tool_output_too_large
+    visible: ToolOutput | None = field(default=None, repr=False)
+    metrics: dict[str, int] = field(default_factory=dict)
 
     def trace_attributes(self) -> dict[str, object]:
         attributes: dict[str, object] = {"output_tokens": self.tokens, "truncated": self.truncated}
         if self.too_large:
             attributes["output_too_large"] = True
+        attributes.update(self.metrics)
         return attributes
 
 

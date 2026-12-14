@@ -1,5 +1,5 @@
 # Trạng thái luồng crm-agent
-Cập nhật: 2026-12-11 (đo độ trễ lượt CRM, client CRM dùng chung, LC-23; trước đó: thiết kế `crm_analyze` sandbox, LC-22, chờ duyệt; so sánh Luna và Sonnet trên CRM thật, provider Claude, LC-18–LC-20, nút chọn D-017)
+Cập nhật: 2026-12-14 (P0-02.1 và P0-02.2, phân trang và hiển thị bảng CRM)
 
 Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 
@@ -7,9 +7,8 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 
 - **Thử nghiệm.** Mặc định `CRM_REPORT_ENABLED=false`, agent chỉ có `product_docs_ask`; bật thì có thêm `crm_schema` + `crm_query` (phương án C, D-005; phương án A đã xoá, D-010).
 - `product_docs_ask` dùng danh mục chung với [website-qa](../website-qa/STATE.md). Astro 10i → `10iV`. Astro 6A có các lựa chọn `6AV`, `6AH`, `6AVE`, `6AHE`, nhận diện cả tên có ngoặc như `Astro-6A (V)`. Khung phân tích của `product_docs_ask` dùng `v2` như [Website](../website-qa/STATE.md).
-- Nhánh triển khai chính `feature/deploy_ai_service`. Commit `af97b82` thêm Responses API. Luna `medium` đã gọi thành công tool mẫu với OpenAI thật. Trace ghi API và mức suy luận đã gửi. Chưa có lượt kiểm dữ liệu CRM dev. Có Đợt 0 và
-  Đợt 1 bước 1–3: so sánh 1 lần gọi (E), ép tra nguồn (D), dừng sớm + `final_reason` (C1–C3), `facts` + lịch sử theo lượt (A),
-  sửa LC-2 (thử lại LLM), LC-4 (kiểm cột, ép sửa), LC-7 (trần token lượt, chỉ dẫn bước chốt).
+- Nhánh `feature/deploy_ai_service`. Có Responses API, ép tra nguồn, dừng sớm, facts và sửa LC-2/4/7.
+- P0-01 ghi trước `done`. [P0-02](../../reports/chat_p0_2026-12-14.md) dùng dữ liệu thực gửi. [P0-02.1/2](../../reports/crm_pages_p0_2026-12-14.md) kiểm trang đã dựng và đọc lại dòng có chữ ký. Đã kiểm CRM thật, Supabase và Luna. Hai cờ vẫn tắt mặc định.
 - Kiểm thật 2026-11-28 (23 câu, CRM dev, [báo cáo](../../reports/crm_agent_run_2026-11-28.md)): số liệu khớp CRM gọi thẳng,
   14 đúng/5 lệch/4 sai (LC-9–LC-13). LC-9 có code + test fake (chưa commit). `shape` của LC-10 đã gỡ theo quyết định của Toma: làm 1.3 bỏ tool 5/5
   so với 0/5, không lợi ở 2.4 ([báo cáo](../../reports/crm_agent_shape_ab_2026-11-28.md)); facts về mức trước LC-10 (5 lookup, in 2, 500 token).
@@ -36,7 +35,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 | Giám sát query (trace, audit `CRM_QUERY_AUDIT_LOG`) | có, test bằng fake | Chưa xem log server thật |
 | Kiểm lượt CRM: `scripts/audit_crm_turns.py` | tầng 1 chạy thật (50 lượt, 18 cần người xem); tầng 2 có code + test fake, chưa chạy (cần file `CRM_QUERY_AUDIT_FILE` sau khi restart backend + token) | Tầng 3 (đúng câu hỏi) chưa có |
 | Kiểm nguồn gốc giá trị (B), fan-out `split_by` (C4) | chưa có | Theo kế hoạch Đợt 1 |
-| Phân quyền tool theo role/scope; SSE tiến trình | chưa có | Điểm gắn `required_scope` |
+| Phân quyền tool theo role/scope và SSE tiến trình | chưa có phân quyền theo scope, có SSE sau cờ | Điểm gắn `required_scope`, sự kiện `status` sau `CHAT_STATUS_EVENTS_ENABLED` |
 
 ## Vấn đề mở
 
@@ -54,7 +53,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 | LC-23 | Độ trễ: lượt CRM p50 8,6 s, 3 bước LLM tuần tự = ~78%; bước 1 không trúng prompt cache vì `<now>` tới phút đứng trước guide; bước `crm_schema` riêng (~2–3,5 s); không có cache câu hỏi cùng ý ([LOG](LOG.md) 2026-12-11) | Đã làm: client CRM dùng chung; đo CRM thật: `crm_query` 11–62 ms (trước 300–700), lượt ấm 3,1–3,8 s, lạnh 10 s. Tách `<now>` (ngày trước guide, giờ cuối, giờ Việt Nam): đo thật: bước 1 trúng cache 17/20, lượt ấm 2,6–3,4 s, năm đúng; câu theo giờ chỉ lọc theo ngày. Chờ Toma: `<now>` chỉ ngày, bỏ bước schema cho bảng quen; không làm cache câu trả lời theo độ giống câu |
 | LC-22 | Sandbox Python cho câu cần tính ngoài khả năng Reporting API | Có [thiết kế](../../reports/crm_sandbox_design_2026-12-07.md) `crm_analyze` (Docker không mạng, sau `CRM_SANDBOX_ENABLED`), chưa có code. Đối chiếu 66 lượt kiểm: không lượt sai nào cần sandbox; đáp án chuẩn cả 21 nhóm lấy được bằng query thường; bảng lớn nhất ~570 dòng. Đề xuất làm trước: luật ngày "quá N ngày" (t09), định tuyến portal, query tham chiếu tập id lượt (LC-13). Chờ Toma (Q0) |
 | LC-16 | "Khách của phiếu": 0/9 lần dùng `product_item_id.customer_id` dù ghi chú bảng có (C2) | Chờ r1; kiểm vì sao ghi chú không được dùng |
-| LC-13 | 21/23 lượt tốn bước đầu cho `crm_schema`; LLM chép tay UUID, 7,5–13 s (2.3, 2.6); `crm_schema` 4 bảng → `tool_output_too_large` không có detail, LLM gọi lại y hệt (3.3) | Tóm tắt schema trong prompt; `in` từ kết quả lượt trước; báo cách chia nhỏ khi quá trần |
+| LC-13 | Chi phí bước schema, chép UUID, schema 4 bảng quá trần | P0-02 có schema rút gọn và hướng dẫn chia nhỏ. Chưa đo lại CRM thật. Còn mở hướng dùng tập ID của lượt trước |
 | LC-14 | "Ít/nhiều nhất" mất đồng hạng do `limit=1` + `asc` (2.4: chỉ 6AH, bỏ 6AVE cùng 1 máy); model bán 0 và 3 bản ghi chưa rõ model chưa được nêu (10/10 lượt A/B) | Guide: top-N có hòa hạng, đối chiếu `products` với số bán |
 | LC-6 | "Hộp tin nhắn chờ": 18 tin (mọi tin) hay 7 (`staff_deleted_at` null); 2026-11-28: 3 tin `waiting`, cả 3 đã bị nhân viên ẩn, agent trả 3 | Chờ Toma/CRM chốt |
 | LC-5, LC-7, LC-2, LC-1 | Khách của tin nhắn: `customer_id` là ID tài khoản (SCH-2, chưa kiểm lượt thật); trần token lượt và chỉ dẫn bước chốt; gpt-4.1-mini đôi khi treo 19–20 s; tra tên ra nhiều người → hỏi lại | LC-7: code đã merge, chỉnh theo kiểm thử (thống kê 04/12: môi trường thử có vẻ chạy 40000); thử lại cứu được LC-2; LC-1 đo bằng eval |
@@ -69,7 +68,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 ## Kết quả kiểm gần nhất
 
 - 2026-12-05 CRM thật, trần 40000, 43 câu × 3 vòng ([báo cáo](../../reports/crm_model_compare_luna_sonnet_2026-12-05.md)): Luna đúng 78% (0,0011 USD/lượt, 23,7k token vào, 0 lượt dừng sớm), Sonnet 77% (0,038 USD/lượt, 41,0k token, 12/135 lượt `budget`/`plateau`); chưa chỉnh guide cho Claude.
-- 2026-12-04 đối chiếu 18 lượt thử Quản lý luồng (`origin=test`, CRM dev) với CRM gọi thẳng: 14 đúng hoàn toàn, 2 đúng số nhưng có vấn đề (LC-18, LC-19), 2 kết luận thiếu căn cứ (LC-17, lead→official); bảng LLM chọn đúng 16/18 ([LOG](LOG.md)).
+- 2026-12-14 kiểm CRM thật 36/36 câu trả lời đúng theo đối chứng, 2 lượt hỏi lại phát sinh thử truy vấn thừa. Đã chặn bằng xử lý tại backend, kiểm lại A/D đạt 6/6. Còn nguy cơ dữ liệu đổi mà tổng giữ nguyên, câu ngoài mẫu và trần token lượt. [Báo cáo](../../reports/crm_pages_p0_2026-12-14.md).
 
 ## Bước tiếp theo
 

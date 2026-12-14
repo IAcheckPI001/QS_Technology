@@ -134,6 +134,7 @@ class TurnResult:
     tool_calls: int = 0
     tools: list[str] = field(default_factory=list)
     datasets: list[str] = field(default_factory=list)
+    previous_cursor: int | None = None
     queries: list[dict[str, Any]] = field(default_factory=list)   # bản ghi audit crm_query
 
 
@@ -321,6 +322,11 @@ def _check(result: TurnResult, expect: dict[str, Any]) -> list[str]:
             need(result.tool_calls >= value, f"tool calls {result.tool_calls} < {value}")
         elif key == "tool_calls_max":
             need(result.tool_calls <= value, f"tool calls {result.tool_calls} > {value}")
+        elif key == "next_page_exact":
+            sent = [r["body"].get("offset", 0) for r in result.queries
+                    if r.get("phase") == "sent" and (r.get("body") or {}).get("select")]
+            need(result.previous_cursor is not None and sent == [result.previous_cursor],
+                 f"offset gửi CRM {sent}, cursor trước {result.previous_cursor}")
         elif key == "queries_any":
             need(
                 any(_query_matches(record, pattern) for record in result.queries for pattern in value),
@@ -359,18 +365,29 @@ async def run_case(
     except KeyError as missing:
         print(f"\n[{case['id']}] bỏ qua: thiếu biến môi trường {missing}")
         return [f"thiếu biến môi trường {missing}"]
+    session_id = str(uuid4())
+    cursor = None
     for index, text in enumerate(turns):
         state = _state(text, history, conversation)
+        state.input.session.session_id = session_id
+        provider.last_messages = []  # Trả lời bằng bảng đã ký có thể không gọi provider.
         audit.take()
         answer = "".join([part async for part in runner.run(state)])
         result = _collect(provider, answer)
+        result.previous_cursor = cursor
+        cursor = None
+        for message in provider.last_messages:
+            if message["role"] == "tool":
+                payload = json.loads(message["content"])
+                if payload.get("applied", {}).get("mode") == "list":
+                    cursor = payload.get("next_offset")
         result.queries = audit.take()   # chỉ lượt cuối, như các trường khác của result
         conversation = update_agent_conversation_state(state, [
             model for plan in product_docs_plans(state.agent) for model in plan.product_models
         ])
         history += [
-            ConversationMessage(role="user", content=text, message_id=f"t{index}:user"),
-            ConversationMessage(role="assistant", content=answer, message_id=f"t{index}:assistant"),
+            ConversationMessage(role="user", content=text, message_id=f"{state.input.message.message_id}:user"),
+            ConversationMessage(role="assistant", content=answer, message_id=f"{state.input.message.message_id}:assistant"),
         ]
     print(f"\n[{case['id']}] {case['turns'][-1]}")
     print(f"  questions : {result.questions}")

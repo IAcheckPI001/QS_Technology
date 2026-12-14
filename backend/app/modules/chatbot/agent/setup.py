@@ -67,6 +67,9 @@ def build_agent_runner(
             timeout_s=settings.agent_tool_timeout_s,
             audit=QueryAudit(settings.crm_query_audit_log, file=audit_file_path(settings.crm_query_audit_file)),
             identifier_guard=settings.crm_identifier_guard,
+            pagination_guard=settings.crm_pagination_guard,
+            pagination_ttl_s=settings.crm_pagination_ttl_s,
+            deterministic_tables=settings.crm_deterministic_tables,
         ))
 
     registry = ToolRegistry(tools)

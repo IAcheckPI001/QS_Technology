@@ -36,7 +36,10 @@ from app.modules.chatbot.stages.answer_composer import serialize_turn
 from app.modules.chatbot.stages.catalog_lookup_stage import AWAITING_MODELS
 from app.modules.chatbot.stages.retrieval_pipeline import RetrievalPipeline
 
-from .base import TRUNCATION_MARGIN_TOKENS, Progress, ToolArgumentError, ToolContext, ToolOutput, ToolRejected, ToolSpec
+from .base import (
+    TOOL_OUTPUT_TOO_LARGE, TRUNCATION_MARGIN_TOKENS, Progress,
+    ToolArgumentError, ToolContext, ToolOutput, ToolRejected, ToolSpec,
+)
 from app.util.json_text import to_json
 
 PRODUCT_DOCS_TOOL_NAME = "product_docs_ask"
@@ -163,12 +166,25 @@ class DocsClarification(SystemModel):
 
 
 class ProductDocsAskOutput(ToolOutput):
+    size_hint = "Hỏi một nội dung hoặc một model mỗi lần. Chưa có nguồn nào hiển thị."
     status: DocsStatus
     task_results: list[DocsTaskResult] = Field(default_factory=list)
     sources: list[DocsSourceGroup] = Field(default_factory=list)
     clarification: DocsClarification | None = None
     handoff_reason: str | None = None
     catalog_match: CatalogMatch | None = None
+
+    def fit(self, budget_tokens: int, count: Callable[[str], int], extra: dict[str, Any]) -> dict[str, Any]:
+        payload = super().fit(budget_tokens, count, extra)
+        if self.status == "answered" and not any(group["sources"] for group in payload["sources"]):
+            return {"error": TOOL_OUTPUT_TOO_LARGE}
+        return payload
+
+    def visible_output(self, payload: dict[str, Any]) -> "ProductDocsAskOutput":
+        if not payload.get("truncated"):
+            return self
+        groups = [DocsSourceGroup.model_validate(group) for group in payload["sources"]]
+        return self.model_copy(update={"sources": groups})
 
     def to_llm(self, budget_tokens: int, count: Callable[[str], int]) -> dict[str, Any]:
         """Cắt theo cấu trúc: luôn giữ status/clarification/task_results/catalog_match, thêm nguồn
@@ -223,6 +239,8 @@ def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0
         check_question_models(arguments.question, evidence)
         child = child_state(parent, arguments.question, evidence)
         await pipeline.run(child, context.sources)
+        assert parent.agent is not None
+        parent.agent.budgeted_source_ids.update(child.sources())
         for trace in child.retrieval_traces:
             parent.add_trace(trace)
         output = build_output(child)
@@ -232,27 +250,33 @@ def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0
             source_groups=len(output.sources),
             sources=sum(len(group.sources) for group in output.sources),
         )
-        assert parent.agent is not None     # turn_state đã tạo
-        parent.agent.add_source_texts({
-            source.source_id: source.content
-            for group in output.sources
-            for source in group.sources
-            if source.source_id
-        })
-        match = child.catalog_match
-        if match is not None and match.next_action == "lookup_each":
-            # Chỉ khi backend cho tra tiếp; vượt ngưỡng thì nhân viên phải chọn trước.
-            turn.discovered_models = list(dict.fromkeys(
-                [*turn.discovered_models, *(model.code for model in match.models)]
-            ))
         if child.plan is not None:
             turn.plans = [*turn.plans, AgentToolPlan(
                 tool_call_id=context.tool_call_id,
                 question=arguments.question,
                 plan=child.plan,
-                product_models=answered_models(child),
             )]
         return output
+
+    def on_visible(state: RunState, call_id: str, output: ProductDocsAskOutput) -> None:
+        assert state.agent is not None
+        turn = state.agent.ensure_tool_state(ProductDocsTurnState)
+        for plan in turn.plans:
+            if plan.tool_call_id == call_id:
+                plan.product_models = list(dict.fromkeys(
+                    model for group in output.sources if group.sources for model in group.product_models
+                ))
+                break
+        state.agent.add_source_texts({
+            source.source_id: source.content
+            for group in output.sources for source in group.sources if source.source_id
+        })
+        match = output.catalog_match
+        if match is not None and match.next_action == "lookup_each":
+            # Chỉ khi backend cho tra tiếp; vượt ngưỡng thì nhân viên phải chọn trước.
+            turn.discovered_models = list(dict.fromkeys(
+                [*turn.discovered_models, *(model.code for model in match.models)]
+            ))
 
     return ToolSpec(
         name=PRODUCT_DOCS_TOOL_NAME,
@@ -268,6 +292,7 @@ def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0
         requires_call=lambda message: bool(models_in_text(message)),
         progress=docs_progress,
         remember=docs_memory,
+        on_visible=on_visible,
     )
 
 
@@ -365,23 +390,6 @@ def _cited_texts(parent: RunState, based_on_sources: list[str]) -> list[str]:
             "source_id values returned by earlier calls in this turn"
         )
     return [known[source_id] for source_id in dict.fromkeys(based_on_sources)]
-
-
-def answered_models(state: RunState) -> list[str]:
-    """Model của các sub-query có nguồn (task retrieve có hit)."""
-    if state.analysis is None or state.plan is None:
-        return []
-    sub_queries = {sub_query.id: sub_query for sub_query in state.analysis.sub_queries}
-    models: list[str] = []
-    for task in state.plan.tasks:
-        result = task.result
-        if task.kind is not TaskKind.RETRIEVE or result is None or result.retrieval is None:
-            continue
-        for sub_result in result.retrieval.results:
-            sub_query = sub_queries.get(sub_result.sub_query_id)
-            if sub_result.hits and sub_query is not None:
-                models.extend(sub_query.entities.product_models)
-    return list(dict.fromkeys(models))
 
 
 def child_state(parent: RunState, question: str, evidence: list[str] | None = None) -> RunState:

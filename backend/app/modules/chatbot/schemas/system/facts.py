@@ -9,7 +9,7 @@ của câu hỏi lại cùng loại dữ liệu đó (nhãn và mã/username/id)
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from ..default import SystemModel
 
@@ -85,6 +85,27 @@ class ToolMemory(SystemModel):
     lookup: SessionLookup | None = None
     is_list: bool = False                  # output là danh sách có thứ tự (ordinal hợp lệ)
     choice: PendingChoice | None = None    # output cần nhân viên chọn (asked_turn/attempts do merge_facts đặt)
+
+
+class CrmPage(SystemModel):
+    """Chỉ metadata của bảng đã trình bày. Không lưu filter, credential hoặc dòng CRM."""
+
+    version: Literal[1] = 1
+    history_id: str
+    started_at: AwareDatetime
+    dataset: str = Field(pattern=r"^[a-z_][a-z0-9_]*$")
+    columns: list[str] = Field(min_length=1, max_length=12)
+    order: list[str] = Field(max_length=3)
+    fingerprint: str = Field(pattern="^[a-f0-9]{64}$")
+    offset: int = Field(ge=0, le=1000)
+    displayed_rows: int = Field(ge=1, le=50)
+    page_size: int = Field(ge=1, le=50)
+    target: int | None = Field(default=None, gt=0)
+    total: int | None = Field(default=None, ge=0)
+    next_offset: int | None = Field(default=None, ge=1, le=1000)
+    status: Literal["ready", "end", "unsafe_order", "offset_limit"]
+    table_digest: str = Field(default="", pattern="^[a-f0-9]{64}$")
+    signature: str = Field(default="", pattern="^[a-f0-9]{64}$")
 
 
 class SessionFacts(SystemModel):

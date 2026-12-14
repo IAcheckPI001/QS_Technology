@@ -34,6 +34,7 @@ from typing import Any
 from app.modules.chatbot.schemas.system.raw_query import (
     CUSTOM_RANGE,
     MAX_IN_VALUES,
+    MAX_ORDER,
     MAX_RAW_FILTERS,
     MAX_SELECT,
     MONTH_RANGE,
@@ -53,6 +54,7 @@ from .policy import (
     PathError,
     RelationTarget,
     check_path,
+    column_blocked,
     column_kind,
     static_column_type,
     static_relation,
@@ -130,6 +132,55 @@ class CompiledRaw:
     limit: int
     offset: int
     ignored: tuple[str, ...] = ()       # phần argument bị bỏ qua (báo lại cho LLM)
+    stable_order: bool = True
+
+
+# Khóa chính khác id của các bảng nghiệp vụ (database-structure.sql). Chỉ dùng khi
+# các cột vẫn tồn tại và được phép, không suy ra tính duy nhất của một cột join.
+_PAGING_KEYS = {
+    "chat_participants": ("conversation_id", "user_id"),
+    "company_doc_node_products": ("node_id", "product_id"),
+    "customer_business_fields": ("customer_id", "business_field_id"),
+    "customer_customer_groups": ("customer_id", "customer_group_id"),
+    "customer_new_interactions": ("customer_id",),
+    "material_suppliers": ("material_id", "supplier_id"),
+    "product_support_limits": ("product_id",),
+    "role_permissions": ("role_id", "permission_id"),
+    "roles_owner_scope_rollback": ("role_id",),
+    "support_waiting_message_helpers": ("message_id", "user_id"),
+    "support_waiting_message_views": ("message_id", "user_id"),
+    "user_organizations": ("user_id", "organization_id"),
+    "user_permissions": ("user_id", "permission_id"),
+    "user_roles": ("user_id", "role_id"),
+}
+
+
+def _stabilize_order(
+    body: dict[str, Any], order: list[dict[str, str]], known_columns: KnownColumns | None,
+) -> bool:
+    """Giữ thứ tự người dùng, phá hòa bằng khóa gốc hoặc toàn bộ chiều nhóm."""
+    dataset = body["dataset"]
+    if "select" in body:
+        keys = _PAGING_KEYS.get(dataset, ("id",))
+        live = known_columns(dataset) if known_columns else None
+        for key in keys:
+            exists = key in live if live is not None else static_column_type(dataset, key) is not None
+            if not exists or column_blocked(dataset, key):
+                return False
+    else:
+        keys = body.get("dimensions", ())
+    missing = [key for key in keys if not any(item["field"] == key for item in order)]
+    if len(order) + len(missing) > MAX_ORDER:
+        return False
+    if "select" in body:
+        # Reporting API chỉ cho order_by trên cột đã chọn. Cột phụ không vào
+        # CompiledRaw.columns nên không tới LLM, facts hay bằng chứng định danh.
+        extra = [key for key in missing if key not in body["select"]]
+        if len(body["select"]) + len(extra) > MAX_SELECT:
+            return False
+        body["select"].extend(extra)
+    order.extend({"field": key, "dir": "asc"} for key in missing)
+    return True
 
 
 def compile_raw(
@@ -267,6 +318,7 @@ def compile_raw(
         if dimensions and metrics:
             body["totals"] = True
         count_body = None
+    stable_order = _stabilize_order(body, order_by, known_columns)
     if order_by:
         body["order_by"] = order_by
     body["limit"] = limit
@@ -274,7 +326,7 @@ def compile_raw(
         body["offset"] = query.offset
     return CompiledRaw(
         mode=query.mode, body=body, count_body=count_body, columns=columns, filters=tuple(labels),
-        date_range=date_range, limit=limit, offset=query.offset, ignored=tuple(ignored),
+        date_range=date_range, limit=limit, offset=query.offset, ignored=tuple(ignored), stable_order=stable_order,
     )
 
 
@@ -585,5 +637,5 @@ def count_of(rows: Sequence[dict[str, Any]]) -> int | None:
         return None
     try:
         return int(float(rows[0].get("count")))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None

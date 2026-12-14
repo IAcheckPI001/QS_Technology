@@ -8,8 +8,9 @@ tham số hoá và giới hạn dữ liệu theo token của nhân viên. 400 c�
 """
 
 import logging
+from dataclasses import replace
 from collections.abc import Callable, Collection
-from datetime import tzinfo
+from datetime import datetime, tzinfo
 from time import perf_counter
 from typing import Any, Literal
 
@@ -28,7 +29,7 @@ from app.modules.chatbot.reporting.raw.compile import (
     map_rows,
     map_totals,
 )
-from app.modules.chatbot.reporting.raw import provenance
+from app.modules.chatbot.reporting.raw import paging, provenance, table
 from app.modules.chatbot.reporting.raw.policy import (
     column_blocked,
     static_column_type,
@@ -47,11 +48,11 @@ from app.modules.chatbot.schemas.system import (
     ToolTurnState,
 )
 from app.modules.chatbot.schemas.system.facts import MAX_CHOICE_OPTIONS, MAX_LIST_ROWS, clip
-from app.modules.chatbot.schemas.system.raw_query import RawQuery
+from app.modules.chatbot.schemas.system.raw_query import MAX_QUERY_OFFSET, RawQuery
 
 from .base import (
     TOOL_CALL_LIMIT,
-    TRUNCATION_MARGIN_TOKENS,
+    TOOL_OUTPUT_TOO_LARGE,
     Progress,
     ToolArgumentError,
     ToolContext,
@@ -116,7 +117,7 @@ Quy trình:
 
 Đọc output:
 - applied.filters có "(mặc định: ...)": điều kiện hệ thống tự thêm (vd không tính khách spam); nêu trong câu trả lời, không tự đặt lại filter đó; cần tính cả phần bị loại thì include_inactive=true. applied.ignored: phần bị bỏ hoặc sửa; kiểm kết quả vẫn đúng ý câu hỏi.
-- Danh sách: nêu total; has_more thì đề nghị xem tiếp (gọi lại với offset = next_offset). Có paging_hint: làm theo, không gửi thêm trang (kể cả song song) vì crm_queries_left không đủ cho pages_left. Thống kê: totals là tổng toàn bộ.
+- Chỉ dùng rows đã thấy. returned là số dòng thấy, fetched_rows là số dòng CRM gửi, total là tổng nếu biết. has_more hoặc truncated thì nói rõ chưa đủ. Xem tiếp chỉ khi có next_offset, giữ nguyên truy vấn và dùng đúng offset đó, không tự cộng limit hoặc gọi các trang song song. Có paging_hint thì làm theo. Thống kê: totals là tổng toàn bộ, không phải số nhóm. tool_output_too_large: giảm cột, không kết luận rỗng.
 - rows rỗng: không có dữ liệu thỏa điều kiện; kiểm lại filter (tên vào cột uuid? sai giá trị? thừa date_range?) trước khi kết luận.
 - Cuối câu trả lời ghi ngắn: bảng, kỳ đã dùng có tháng/năm (vd "tháng 12/2025"), điều kiện lọc chính và giả định nghiệp vụ (vd "bán được" = thiết bị giao cho khách; "nhân viên sales" = người có vai trò sales, tài khoản còn dùng). Không nói "hiện tại" nếu chưa lọc trạng thái hiện tại.
 - Chưa hỗ trợ OR/NOT, so sánh >/<, HAVING, join cha → con: tách nhiều query rồi tổng hợp (vd "khách chưa có máy": danh sách khách, rồi product_items dimensions=[customer_id], so hai danh sách khi cả hai không has_more), hoặc nói rõ chưa làm được.
@@ -142,6 +143,7 @@ class AppliedRawQuery(SystemModel):
 
 
 class QueryOutput(ToolOutput):
+    size_hint = "Giảm số cột hoặc độ dài trường, giữ điều kiện lọc. Chưa có dòng nào hiển thị."
     applied: AppliedRawQuery
     columns: list[str]
     rows: list[dict[str, Any]] = Field(default_factory=list)
@@ -154,23 +156,97 @@ class QueryOutput(ToolOutput):
     pages_left: int | None = None
     crm_queries_left: int | None = None
     paging_hint: str | None = None
+    stable_order: bool = Field(default=True, exclude=True)
+    page_fingerprint: str = Field(default="", exclude=True)
+    page_columns: list[str] = Field(default_factory=list, exclude=True)
+    page_started: datetime | None = Field(default=None, exclude=True)
+    page_target: int | None = Field(default=None, exclude=True)
+    remaining_queries: int | None = Field(default=None, exclude=True)
+    verified_filters: list[str] = Field(default_factory=list, exclude=True)
+    fetched_rows: int = 0
+    visible_rows: int = 0
+    omitted_rows: int = 0
+
+    def for_turn(self, state: RunState) -> "QueryOutput":
+        turn = state.agent.tool_state(QueryTurnState) if state.agent else None
+        if turn is None:
+            return self
+        return with_paging(self, MAX_CRM_QUERIES_PER_TURN - turn.crm_queries)
+
+    def delivery_metrics(self, *, dropped: bool = False) -> dict[str, int]:
+        if dropped:
+            return {"fetched_rows": len(self.rows), "visible_rows": 0, "omitted_rows": len(self.rows)}
+        return {"fetched_rows": self.fetched_rows, "visible_rows": self.visible_rows,
+                "omitted_rows": self.omitted_rows}
+
+    def visible_output(self, payload: dict[str, Any]) -> "QueryOutput":
+        return self.model_copy(update={
+            **{key: payload[key] for key in ("rows", "returned", "fetched_rows", "visible_rows",
+                                            "omitted_rows", "has_more", "next_offset")},
+            **{key: payload.get(key) for key in ("pages_left", "crm_queries_left", "paging_hint")},
+        })
+
+    def _page(self, kept: int) -> dict[str, Any]:
+        fetched = len(self.rows)
+        more = kept < fetched or self.has_more
+        page = self.model_copy(update={
+            "rows": self.rows[:kept], "returned": kept, "fetched_rows": fetched,
+            "visible_rows": kept, "omitted_rows": fetched - kept, "has_more": more,
+            "next_offset": self.applied.offset + kept if more and kept else None,
+        })
+        page = with_paging(page, self.remaining_queries)
+        if self.page_target and self.applied.offset + kept >= self.page_target:
+            page.next_offset = None
+            page.pages_left = None
+            page.paging_hint = "Đã đủ số dòng được yêu cầu."
+        payload = page.model_dump(mode="json")
+        for key in ("pages_left", "crm_queries_left", "paging_hint"):
+            if payload[key] is None:
+                payload.pop(key)
+        if kept < fetched:
+            payload["truncated"] = True
+        return payload
 
     def to_llm(self, budget_tokens: int, count: Callable[[str], int]) -> dict[str, Any]:
-        """Giữ phần mô tả; bỏ dòng cuối tới khi vừa budget."""
-        payload = self.model_dump(mode="json")
-        for key in ("pages_left", "crm_queries_left", "paging_hint"):
-            if payload.get(key) is None:
-                payload.pop(key, None)
-        rows = payload["rows"]
-        budget = budget_tokens - TRUNCATION_MARGIN_TOKENS
-        kept = len(rows)
-        while kept and count(to_json({**payload, "rows": rows[:kept]})) > budget:
-            kept -= 1
-        if kept < len(rows):
-            payload["rows"] = rows[:kept]
-            payload["truncated"] = True
-            payload["omitted_rows"] = len(rows) - kept
-        return payload
+        return self.fit(budget_tokens, count, {})
+
+    def fit(self, budget_tokens: int, count: Callable[[str], int], extra: dict[str, Any]) -> dict[str, Any]:
+        """Đo đúng JSON gửi model, kể cả turn_budget. Thử nguyên trang trước."""
+        def fits(page: dict[str, Any]) -> bool:
+            return count(to_json({**page, **extra})) <= budget_tokens
+
+        full = self._page(len(self.rows))
+        if fits(full):
+            return full
+        best = {"error": TOOL_OUTPUT_TOO_LARGE}
+        # Kích thước không tăng đều: thêm dòng có thể làm biến mất paging_hint
+        # hoặc thay chỉ dẫn ở trần offset. Tìm nhị phân riêng trong từng khoảng.
+        starts = {1, MAX_QUERY_OFFSET + 1 - self.applied.offset}
+        if self.total is not None and self.remaining_queries is not None:
+            pages = 1 + self.remaining_queries
+            starts.add(-(-(self.total - self.applied.offset) // pages))
+        high = len(self.rows) - 1
+        for start in sorted(starts, reverse=True):
+            if not 1 <= start <= high:
+                continue
+            # Nếu dòng đầu khoảng không vừa, bỏ cả khoảng chỉ sau một phép đo.
+            if start != 1:
+                candidate = self._page(start)
+                if not fits(candidate):
+                    high = start - 1
+                    continue
+                best = candidate
+            low = start + 1 if start != 1 else start
+            while low <= high:
+                kept = (low + high) // 2
+                page = self._page(kept)
+                if fits(page):
+                    best = page
+                    low = kept + 1
+                else:
+                    high = kept - 1
+            break
+        return best
 
 
 class QueryTurnState(ToolTurnState):
@@ -185,6 +261,10 @@ class QueryTurnState(ToolTurnState):
     identifier_ids: dict[str, list[str]] = Field(default_factory=dict)
     identifier_usernames: list[str] = Field(default_factory=list)
     identity_blocked: list[str] = Field(default_factory=list)
+    # Output list đã gửi LLM, theo tool_call_id; chỉ sống trong lượt, không serialize vào history/trace.
+    candidates: dict[str, QueryOutput] = Field(default_factory=dict, exclude=True, repr=False)
+    page_claimed: bool = False
+    order_repair: bool = False
 
 
 def identity_final_note(state: RunState) -> str | None:
@@ -295,7 +375,8 @@ def query_memory(output: QueryOutput) -> ToolMemory:
         for index, row in enumerate(output.rows[:MAX_LIST_ROWS], start=1):
             if (entity := _row_entity(applied.dataset, row, index)) is not None:
                 entities.append(entity)
-    total = output.total if output.total is not None else output.returned
+    # Số dòng thấy được (đặc biệt số nhóm) không phải tổng số bản ghi của lần tra.
+    total = output.total if applied.mode == "list" else None
     return ToolMemory(
         entities=entities,
         lookup=SessionLookup(tool=CRM_QUERY_TOOL_NAME, summary=clip(summary, 200), total=total),
@@ -336,11 +417,15 @@ def build_crm_query_tool(
     timeout_s: float = 20.0,
     audit: QueryAudit | None = None,
     identifier_guard: Literal["off", "log", "enforce"] = "off",
+    pagination_guard: Literal["off", "log", "enforce"] = "off",
+    pagination_ttl_s: int = 600,
+    deterministic_tables: bool = False,
 ) -> ToolSpec:
     """audit: ghi cả giá trị query (sau cờ CRM_QUERY_AUDIT_LOG); None = tắt.
 
     identifier_guard (P4): off = không kiểm; log = ghi vi phạm vào audit/trace, không chặn; enforce = chặn."""
     audit = audit or QueryAudit(enabled=False)
+    enforce = pagination_guard == "enforce"
 
     def relation_target(table: str, column: str) -> str | None:
         """Bảng đích của khoá ngoại: schema sống đã cache (nếu có) trước, rồi index tĩnh."""
@@ -427,15 +512,34 @@ def build_crm_query_tool(
             "arguments": arguments.model_dump(mode="json"),
         }
         years = stated_years(_user_texts(state), state.request_context.received_at, tz)
+        text = state.input.message.text
+        turn = context.turn_state(QueryTurnState)
+        prior = None
+        started = state.request_context.received_at
+        if deterministic_tables and arguments.mode == "list" and paging.list_request(text):
+            arguments = paging.contact_columns(text, arguments)
 
         def compile_now(columns: KnownColumns | None) -> CompiledRaw:
             return compile_raw(
-                arguments, now=state.request_context.received_at, tz=tz,
+                arguments, now=started, tz=tz,
                 relation_target=relation_target, column_type=column_type,
                 stated_years=years, known_columns=columns,
             )
 
         try:
+            if pagination_guard != "off":
+                try:
+                    prepared, previous = paging.prepare(state, arguments, pagination_ttl_s)
+                    if prepared.offset != arguments.offset:
+                        current_span().set(pagination_adjusted=True)
+                    if enforce:
+                        arguments, prior = prepared, previous
+                        if prior:
+                            started = prior.started_at
+                except RawQueryError:
+                    current_span().set(pagination_rejected=True)
+                    if enforce:
+                        raise
             # Lỗi hình dạng, bảng/cột bị chặn, sai kiểu giá trị: chặn trước, không gọi CRM lần nào.
             try:
                 compiled = compile_now(None)
@@ -457,6 +561,27 @@ def build_crm_query_tool(
                 except Exception:        # noqa: BLE001
                     logger.info("crm_query schema prefetch failed dataset=%s", arguments.dataset)
             compiled = compile_now(known_columns)
+            if deterministic_tables and compiled.mode == "list" and paging.list_request(text):
+                # ID vẫn có trong body để phân trang, không đi vào output, facts hoặc bảng khi chỉ là khóa phụ.
+                if ("id" in compiled.columns and paging.matches_subject(text, arguments.dataset)
+                        and paging.hide_key(text, prior)):
+                    if len(compiled.columns) == 1:
+                        raise RawQueryError("Chọn ít nhất một cột hiển thị ngoài khóa phụ id.")
+                    compiled = replace(compiled, columns=tuple(k for k in compiled.columns if k != "id"))
+            if enforce and compiled.mode == "list":
+                if prior and (not compiled.stable_order or paging.fingerprint(state, compiled) != prior.fingerprint):
+                    raise RawQueryError("Điều kiện hoặc thứ tự đã thay đổi. Không xem tiếp bằng truy vấn này.")
+                if compiled.offset and not compiled.stable_order:
+                    raise RawQueryError("Không thể dùng offset khi thiếu khóa sắp xếp ổn định.")
+                if not compiled.stable_order and paging.list_request(text) and not turn.order_repair:
+                    turn.order_repair = True
+                    raise RawQueryError("Thiếu chỗ cho khóa phân trang. Giảm cột không bắt buộc (tối đa 11 "
+                                        "với khóa đơn), giữ các trường người dùng yêu cầu và thứ tự sắp xếp.")
+                if prior:
+                    if turn.page_claimed:
+                        raise RawQueryError("Chỉ được lấy một trang tiếp theo mỗi lượt.")
+                    turn.page_claimed = True
+                    current_span().set(pagination_verified=True, effective_offset=compiled.offset)
         except RawQueryError as error:
             _finish_attempt(context, "rejected")
             logger.info(
@@ -526,18 +651,25 @@ def build_crm_query_tool(
             raise
         output = _output(compiled, arguments.dataset, tz, pages[0].rows, pages[0].totals,
                          pages[1].rows if len(pages) > 1 else None)
+        if compiled.mode == "list" and (enforce or deterministic_tables):
+            if prior and prior.total is not None and output.total is not None and prior.total != output.total:
+                _finish_attempt(context, "rejected")
+                detail = "Tổng dữ liệu CRM đã thay đổi. Hãy mở lại danh sách từ đầu."
+                audit.record(**sent, outcome="rejected", error_code="tool_invalid_args", error_detail=detail)
+                raise ToolArgumentError(detail)
+            output.page_fingerprint = paging.fingerprint(state, compiled)
+            output.page_columns = list(compiled.columns)
+            output.page_started = started
+            if enforce:
+                output.page_target = prior.target if prior else (None if compiled.offset else paging.requested_size(text))
         # Đọc sau khi chờ CRM: call song song cùng bước đã tăng bộ đếm, nên số còn lại là số thật.
         output = with_paging(output, MAX_CRM_QUERIES_PER_TURN - turn.crm_queries)
         if output.paging_hint:
             current_span().set(pages_left=output.pages_left, crm_queries_left=output.crm_queries_left)
         outcome: QueryOutcome = "ok" if output.returned else "empty"
         if identifier_guard != "off":
-            _remember_identifiers(turn, provenance.rows_evidence(
-                arguments.dataset, compiled.columns, output.rows, relation_target, column_type,
-            ))
-            # Truy vấn đã gửi mà không còn vi phạm ở các cột này: điều đã chặn trước đó coi như được tra lại.
             sent_keys = {f"{arguments.dataset}:{item.field}" for item in arguments.filters}
-            turn.identity_blocked = [key for key in turn.identity_blocked if key not in sent_keys or key in violated]
+            output.verified_filters = sorted(sent_keys - violated)
         _finish_attempt(context, outcome)
         current_span().set(returned=output.returned, total=output.total, has_more=output.has_more)
         logger.info(
@@ -551,6 +683,115 @@ def build_crm_query_tool(
             latency_ms=elapsed_ms(started_at),
         )
         return output
+
+    def on_visible(state: RunState, call_id: str, output: QueryOutput) -> None:
+        assert state.agent is not None
+        turn = state.agent.ensure_tool_state(QueryTurnState)
+        if deterministic_tables and output.applied.mode == "list" and output.returned and query_progress(output) == "ok":
+            turn.candidates[call_id] = output
+        if identifier_guard == "off":
+            return
+        _remember_identifiers(turn, provenance.rows_evidence(
+            output.applied.dataset, output.columns, output.rows, relation_target, column_type,
+        ))
+        # Query đã gửi không còn vi phạm ở các cột này: điều bị chặn trước đó coi như đã tra lại.
+        turn.identity_blocked =[key for key in turn.identity_blocked if key not in output.verified_filters]
+
+    def answer_from_context(state: RunState) -> str | None:
+        text = state.input.message.text
+        if table.position(text) is None or not state.context or not state.context.conversation.state.crm_page:
+            return None
+        page = paging.previous(state, pagination_ttl_s)
+        if not page:
+            return "Không thể xác nhận bảng đã hiển thị. Vui lòng mở lại danh sách."
+        assert state.agent is not None
+        state.agent.next_page = page
+        return table.recall(state, page, text)
+
+    def turn_guide(state: RunState) -> str:
+        text = state.input.message.text
+        if not paging.list_request(text):
+            return ""
+        hints = []
+        if enforce:
+            hints.append("Danh sách: để chỗ cho khóa phụ, chọn tối đa 11 cột nếu khóa đơn; giữ cột được yêu cầu. "
+                         "Backend tự thêm khóa id khi cần, không chọn id hay order_by id trừ khi người dùng muốn hiển thị. "
+                         "Mỗi lượt chỉ lấy một trang, không tự tính offset.")
+            if "đầy đủ" in text.lower() and "khách" in text.lower() and not paging.continuing(text):
+                hints.append("Hồ sơ khách đầy đủ mặc định dùng code, full_name, company_name, email, phone, "
+                             "main_phone, website, source, assigned_sales_id.username, created_at, updated_at. "
+                             "Tránh UUID nội bộ khi không được hỏi.")
+            if paging.continuing(text):
+                page = paging.previous(state, pagination_ttl_s)
+                if not page or page.status != "ready":
+                    return "Không có trang an toàn để xem tiếp. Không gọi lại, đề nghị mở danh sách mới."
+                hints.append(f"Gọi crm_query list {page.dataset}, giữ nguyên bộ lọc và thứ tự {page.order}, "
+                             f"offset={page.next_offset}. Backend khôi phục các cột của trang trước.")
+        if deterministic_tables and paging.matches_subject(text):
+            hints.append("Phải gọi crm_query trước. Chỉ sau khi nhận kết quả, backend sẽ dựng bảng, "
+                         "không chép lại dữ liệu. Email và điện thoại của khách là email, phone.")
+        return " ".join(hints)
+
+    def table_candidate(state: RunState) -> tuple[str, QueryOutput] | None:
+        """Kết quả duy nhất backend được tự dựng thành bảng. delivery_note và compose dùng chung
+        để không bảo LLM trả [[CRM_TABLE]] khi compose sẽ không dựng bảng."""
+        turn = state.agent.tool_state(QueryTurnState) if state.agent else None
+        text = state.input.message.text
+        if not (turn and deterministic_tables and paging.list_request(text) and len(turn.candidates) == 1):
+            return None
+        call_id, result = next(iter(turn.candidates.items()))
+        # Còn kết quả thành công khác (ngoài crm_schema) thì không biết nguồn nào là câu trả lời.
+        competing = any(step.kind == "tool" and step.status == "ok" and step.name != "crm_schema"
+                        and step.tool_call_id != call_id for step in state.agent.steps)
+        # Bảng trung gian (vd tra nhân viên để lọc khách) không phải đối tượng người dùng hỏi.
+        selected = paging.matches_subject(text, result.applied.dataset)
+        if competing or turn.identity_blocked or not result.page_started or not selected:
+            return None
+        return call_id, result
+
+    def delivery_note(state: RunState) -> str:
+        if table_candidate(state) is None:
+            return ""
+        return ("Bảng đã sẵn sàng. Nếu đủ dữ liệu cho trang này chỉ trả [[CRM_TABLE]]. "
+                "Backend tự trình bày toàn bộ dòng đã nhận và ghi rõ còn trang. Không sao chép bảng.")
+
+    def requires_attempt(state: RunState) -> bool:
+        if not paging.continuing(state.input.message.text):
+            return False
+        page = paging.previous(state, pagination_ttl_s)
+        return page is not None and page.status == "ready"
+
+    def compose(state: RunState, answer: str) -> str:
+        assert state.agent is not None
+        turn = state.agent.tool_state(QueryTurnState)
+        text = state.input.message.text
+        if (candidate := table_candidate(state)) is not None:
+            _, result = candidate
+            page = paging.make_page(
+                state, dataset=result.applied.dataset, columns=result.page_columns, order=result.applied.order_by,
+                fingerprint=result.page_fingerprint, offset=result.applied.offset, count=result.returned,
+                total=result.total, more=result.has_more, stable=result.stable_order,
+                target=result.page_target, started=result.page_started, page_size=result.applied.limit,
+            )
+            response = table.render(result, page, can_continue=enforce)
+            if enforce:
+                page.table_digest = paging.table_digest(state, response)
+                page.signature = paging.sign_page(state, page)
+                state.agent.next_page = page
+            set_root(displayed_rows=page.displayed_rows, page_status=page.status,
+                     display_offset=page.offset, table_rendered=True)
+            return response
+        if enforce and paging.continuing(text):
+            page = paging.previous(state, pagination_ttl_s)
+            if page and page.status == "end":
+                return "Đã hết danh sách hoặc đã hiển thị đủ số dòng yêu cầu."
+            return "Không thể xác nhận trang kế tiếp an toàn. Vui lòng mở lại danh sách từ đầu."
+        if enforce and not turn and state.agent.answered_without_tools:
+            if "danh sách" in text.lower() and not paging.list_request(text):
+                state.agent.next_page = paging.previous(state, pagination_ttl_s)
+        if deterministic_tables and "[[CRM_TABLE]]" in answer:
+            return "Chưa xác định được một bảng kết quả duy nhất. Vui lòng chọn lại danh sách cần xem."
+        return answer
 
     return ToolSpec(
         name=CRM_QUERY_TOOL_NAME,
@@ -566,6 +807,12 @@ def build_crm_query_tool(
         on_invalid_args=on_invalid_args,
         progress=query_progress,
         remember=query_memory,
+        on_visible=on_visible if identifier_guard != "off" or deterministic_tables else None,
+        turn_guide=turn_guide if enforce or deterministic_tables else None,
+        answer_from_context=answer_from_context if enforce and deterministic_tables else None,
+        requires_attempt=requires_attempt if enforce else None,
+        delivery_note=delivery_note if deterministic_tables else None,
+        compose_answer=compose if enforce or deterministic_tables else None,
         final_note=identity_final_note,
         # 400 của query do LLM dựng (cột/quan hệ sai): sửa được như tool_invalid_args. Định danh bị P4 chặn
         # cũng sửa được bằng cách tra lại định danh đúng.
@@ -597,27 +844,36 @@ def query_paths(query: RawQuery) -> list[str]:
 
 
 PAGING_HINT = (
-    "Còn {rows_left} dòng ({pages_left} trang) nhưng lượt chỉ còn {queries_left} lần gửi CRM: không phân trang "
-    "tiếp. Câu hỏi cần con số thì đếm bằng mode aggregate; cần danh sách thì thêm điều kiện lọc hoặc date_range "
-    "đúng điều kiện câu hỏi để thu hẹp, và order_by theo thứ tự có nghĩa. Trả lời bằng total và các dòng đã có, "
-    "nói rõ danh sách chưa đầy đủ."
+    "Còn {rows_left} dòng ({pages_left} trang) nhưng lượt chỉ còn {queries_left} lần gửi CRM. "
+    "Dừng phân trang, dùng aggregate để đếm hoặc nêu rõ danh sách chưa đủ."
 )
 
 
-def with_paging(output: QueryOutput, queries_left: int) -> QueryOutput:
-    """LC-19: danh sách còn trang thì nêu số trang và số lần gửi CRM còn lại; không đủ lấy hết thì kèm chỉ dẫn."""
-    if not output.has_more or output.total is None or output.next_offset is None:
-        return output
-    limit = max(output.applied.limit, 1)
-    rows_left = max(output.total - output.next_offset, 0)
-    pages_left = -(-rows_left // limit)
-    queries_left = max(queries_left, 0)
-    hint = None
-    if pages_left > queries_left:
-        hint = PAGING_HINT.format(rows_left=rows_left, pages_left=pages_left, queries_left=queries_left)
-    return output.model_copy(update={
-        "pages_left": pages_left, "crm_queries_left": queries_left, "paging_hint": hint,
+def with_paging(output: QueryOutput, queries_left: int | None) -> QueryOutput:
+    """LC-19: ước lượng từ số dòng thực sự đọc được. Không phát offset đứng yên hoặc vượt trần."""
+    remaining = max(queries_left, 0) if queries_left is not None else None
+    page = output.model_copy(update={
+        "remaining_queries": remaining, "pages_left": None, "crm_queries_left": None, "paging_hint": None,
     })
+    if not page.has_more:
+        return page
+    page.crm_queries_left = remaining
+    cursor = page.applied.offset + page.returned
+    if not page.returned or not page.stable_order or cursor > MAX_QUERY_OFFSET:
+        page.next_offset = None
+        page.paging_hint = "Không thể xem tiếp an toàn. Thu hẹp bộ lọc hoặc giảm số cột và khóa sắp xếp."
+        return page
+    page.next_offset = cursor
+    if page.total is not None:
+        rows_left = max(page.total - cursor, page.omitted_rows)
+        page.pages_left = -(-rows_left // page.returned)
+        if remaining is not None and page.pages_left > remaining:
+            page.paging_hint = PAGING_HINT.format(
+                rows_left=rows_left, pages_left=page.pages_left, queries_left=remaining,
+            )
+    elif remaining == 0:
+        page.paging_hint = "Đã hết lượt gửi CRM. Nêu rõ chưa xác nhận đủ dữ liệu."
+    return page
 
 
 FULL_NAME_COLUMN = "full_name"
@@ -670,10 +926,12 @@ def _output(
     returned = len(items)
     if compiled.mode == "list":
         total = count_of(count_rows or [])
-        has_more = total is not None and compiled.offset + returned < total
+        if total is not None and (total < 0 or (returned and total < compiled.offset + returned)):
+            total = None  # count và select chạy riêng, dữ liệu có thể thay đổi giữa hai lần đọc
+        has_more = compiled.offset + returned < total if total is not None else returned >= compiled.limit
     else:
         total = None
-        has_more = returned >= compiled.limit
+        has_more = bool(compiled.body.get("dimensions")) and returned >= compiled.limit
     date_range = None
     if compiled.date_range is not None:
         date_range = AppliedDateRange(
@@ -689,10 +947,13 @@ def _output(
         columns=columns,
         rows=items,
         returned=returned,
+        fetched_rows=returned,
+        visible_rows=returned,
+        stable_order=compiled.stable_order,
         total=total,
         totals=map_totals(compiled.columns, totals),
         has_more=has_more,
-        next_offset=compiled.offset + returned if has_more else None,
+        next_offset=compiled.offset + returned if has_more and returned else None,
     )
 
 

@@ -302,10 +302,11 @@
     {
       "id": "f1_list_next_page_next_turn",
       "group": "crm_query",
-      "note": "Hỏi tiếp qua lượt: lượt sau không có argument của lượt trước (history chỉ có văn bản). Cần > 20 khách mới trong năm để lượt 1 có has_more (CRM test: >360).",
+      "note": "Dùng cùng phiên. Bắt buộc offset gửi đi bằng cursor thật của trang trước. Cần dữ liệu nhiều hơn một trang.",
       "turns": ["Liệt kê khách hàng mới năm nay", "xem tiếp"],
       "expect": {"tools_any": ["crm_query"], "tool_calls_max": 4,
-                 "queries_any": [{"dataset": "customers", "mode": "list", "date_field": "created_at", "offset_min": 1}],
+                 "next_page_exact": true,
+                 "queries_any": [{"dataset": "customers", "mode": "list", "date_field": "created_at"}],
                  "final_query_outcome_any": ["ok"]}
     },
     {

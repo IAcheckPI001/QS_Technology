@@ -186,6 +186,9 @@ def _run(registry, state, queries, trace=None):
             context = ToolContext(parent_state=state, sources=SourceAllocator.for_state(state), tool_call_id=f"p{index}")
             call = ToolCallRequest(id=f"p{index}", name="crm_query", arguments_raw=json.dumps(arguments))
             out.append(await registry.invoke(call, context, allowed=registry.names, timeout_s=10))
+            visible = registry.get(call.name).on_visible
+            if visible and out[-1].ok:
+                visible(state, call.id, out[-1].output)  # ca này gửi nguyên output
         return out
 
     if trace is None:

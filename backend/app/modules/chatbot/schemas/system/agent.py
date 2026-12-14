@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar
 from pydantic import Field
 
 from ..default import NonEmptyStr, NonNegInt, SystemModel
-from .facts import ToolMemory
+from .facts import CrmPage, ToolMemory
 from .orchestration import ExecutionPlan
 
 # json_schema_full: JSON Schema thường, cho phép union (anyOf); dùng cho provider nhận tool không strict (Claude).
@@ -98,6 +98,8 @@ class AgentRun(SystemModel):
     steps: list[AgentStep] = Field(default_factory=list)
     # S# -> nội dung nguồn mọi tool đã trả cho agent trong lượt (kiểm tra citation).
     source_texts: dict[str, str] = Field(default_factory=dict)
+    # Nguồn của tool có thể bị lược khi render: chỉ được trích nếu đã có trong source_texts.
+    budgeted_source_ids: set[str] = Field(default_factory=set)
     # [S#] trong câu trả lời cuối không phải nguồn của lượt: đã bị bỏ khỏi câu trả lời.
     invalid_citations: list[NonEmptyStr] = Field(default_factory=list)
     # State riêng theo tool, khóa là tên class state (mỗi class thuộc một tool).
@@ -105,6 +107,7 @@ class AgentRun(SystemModel):
     final_reason: FinalReason | None = None
     # Phần output tool để lại cho phiên (facts), theo thứ tự call; state_update gộp vào ConversationState.
     memory: list[ToolMemory] = Field(default_factory=list)
+    next_page: CrmPage | None = Field(default=None, exclude=True)
 
     def add_step(self, step: AgentStep) -> None:
         self.steps = [*self.steps, step]

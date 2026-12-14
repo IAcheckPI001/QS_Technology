@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Literal
 from pydantic import Field, model_validator, ConfigDict
 
-from .facts import SessionFacts
+from .facts import CrmPage, SessionFacts
 from ..default import (
     SystemModel,
     Identifier,
@@ -58,6 +58,7 @@ class ConversationState(_Model):
     ticket_id: str | None = None
     # Luồng agent (Đợt 1 gói A): định danh do tool trả trong các lượt gần đây.
     facts: SessionFacts = Field(default_factory=SessionFacts)
+    crm_page: CrmPage | None = None
 
     def for_llm(self) -> dict:
         data: dict = {}

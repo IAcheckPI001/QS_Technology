@@ -239,7 +239,8 @@ def test_list_mode_has_count_query_with_same_filters():
         "date_range": {"field": "created_at", "from": "2026-10-01", "to": "2026-10-31"},
     }
     assert compiled.body == {
-        "dataset": "customers", "select": ["code", "full_name", "assigned_sales_id.username"],
+        "dataset": "customers", "select": ["code", "full_name", "assigned_sales_id.username", "id"],
+        "order_by": [{"field": "id", "dir": "asc"}],
         **common, "limit": 20,
     }
     assert compiled.count_body == {"dataset": "customers", "metrics": ["count"], **common}
@@ -268,7 +269,8 @@ def test_aggregate_mode_matches_crm_doc_example_and_adds_totals():
                    order_by=[{"field": "count", "dir": "desc"}], limit=10)
     assert top.body == {
         "dataset": "customers", "filters": [NO_SPAM], "dimensions": ["assigned_sales"], "metrics": ["count"],
-        "totals": True, "order_by": [{"field": "count", "dir": "desc"}], "limit": 10,
+        "totals": True, "order_by": [{"field": "count", "dir": "desc"},
+                                      {"field": "assigned_sales", "dir": "asc"}], "limit": 10,
     }
     assert top.count_body is None
 
@@ -305,7 +307,7 @@ def test_fields_of_the_other_mode_and_stray_order_by_are_ignored_not_rejected():
         "order_by created_at (not among the chosen columns)",
     )
     listing = _compile(mode="list", select=["code"], metrics=["count"])
-    assert listing.body["select"] == ["code"] and "metrics" not in listing.body
+    assert listing.body["select"] == ["code", "id"] and "metrics" not in listing.body
     assert listing.ignored == ("dimensions/metrics (mode=list)",)
 
 
@@ -595,8 +597,8 @@ def test_calendar_preset_needs_month_and_reports_stray_fields():
 def test_order_by_on_an_unselected_column_is_added_to_select_in_list_mode():
     compiled = _compile(select=["full_name", "phone"], order_by=[{"field": "created_at", "dir": "desc"}],
                         limit=5)
-    assert compiled.body["select"] == ["full_name", "phone", "created_at"]
-    assert compiled.body["order_by"] == [{"field": "created_at", "dir": "desc"}]
+    assert compiled.body["select"] == ["full_name", "phone", "created_at", "id"]
+    assert compiled.body["order_by"] == [{"field": "created_at", "dir": "desc"}, {"field": "id", "dir": "asc"}]
     assert compiled.columns == ("full_name", "phone", "created_at") and compiled.ignored == ()
     full = _compile(select=[f"c{i}" for i in range(12)], order_by=[{"field": "created_at", "dir": "desc"}])
     assert "order_by" not in full.body and full.ignored == ("order_by created_at (not among the chosen columns)",)
@@ -643,7 +645,7 @@ def test_relation_added_on_the_root_table_by_crm_is_loaded_before_rejecting():
     assert outcome.ok, outcome.error_detail
     assert outcome.output.rows == [{"code": "KH1", "partner_id.name": "Đại lý A"}]
     assert api.gets() == ["/api/v1/reports/tables/customers"]
-    assert api.bodies()[0]["select"] == ["code", "partner_id.name"]
+    assert api.bodies()[0]["select"] == ["code", "partner_id.name", "id"]
 
 
 def test_relation_added_on_a_joined_table_is_followed_through_live_schemas():

@@ -26,7 +26,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import AsyncIterator, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import perf_counter
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -49,7 +49,7 @@ from app.modules.chatbot.schemas.system import (
 from app.modules.chatbot.schemas.system.facts import MAX_CHOICE_ASKS, turn_choice
 from app.modules.chatbot.stages.execution_stage import SourceAllocator
 from app.modules.chatbot.tools import ToolContext, ToolOutcome, ToolRegistry, ToolSpec
-from app.modules.chatbot.tools.base import TOOL_CALL_LIMIT, ToolMessage
+from app.modules.chatbot.tools.base import TOOL_CALL_LIMIT, TOOL_OUTPUT_TOO_LARGE, ToolMessage
 from app.util.normalize import guess_reply_language
 from app.util.timing import elapsed_ms
 from app.util.token_counter import count_tokens
@@ -147,6 +147,9 @@ class AgentRunner:
                 await self._run_slots.acquire()
             try:
                 answer = await self._run(state)
+                for spec in self._registry.allowed(state.principal):
+                    if spec.compose_answer:
+                        answer = spec.compose_answer(state, answer)
             finally:
                 self._run_slots.release()
                 if state.agent is not None:
@@ -183,6 +186,13 @@ class AgentRunner:
         deadline = Deadline(limits.turn_timeout_s, self._clock)
         state.agent = AgentRun()
         specs = self._registry.allowed(state.principal)
+        for spec in specs:
+            if spec.answer_from_context:
+                answer = spec.answer_from_context(state)
+                if answer is not None:
+                    self._finish(state, "answered")
+                    set_root(answer_from_context=spec.name)
+                    return answer
         allowed = {spec.name for spec in specs}
         capabilities = self._provider.capabilities
         tools = self._registry.provider_tools(specs, capabilities.schema_dialect)
@@ -286,8 +296,21 @@ class AgentRunner:
                 "steps_left": max(limits.max_steps - step, 0),
                 "tool_calls_left": max(limits.max_tool_calls - tool_calls_used, 0),
             }}
-            for outcome in outcomes:
+            for index, outcome in enumerate(outcomes):
+                if outcome.output is not None:
+                    outcome = replace(outcome, output=outcome.output.for_turn(state))
                 rendered = outcome.render_message(limits.tool_output_tokens, self._count, turn_budget)
+                delivered = outcome.delivered(rendered)
+                outcomes[index] = delivered
+                if rendered.too_large:
+                    # Span và AgentStep đã được tạo khi invoke, trước khi biết ngân sách của cả lô.
+                    for recorded in reversed(state.agent.steps):
+                        if recorded.kind == "tool" and recorded.tool_call_id == outcome.tool_call_id:
+                            recorded.status = TOOL_OUTPUT_TOO_LARGE
+                            break
+                spec = self._registry.get(outcome.name)
+                if delivered.output is not None and spec is not None and spec.on_visible is not None:
+                    spec.on_visible(state, delivered.tool_call_id, delivered.output)
                 _trace_tool_message(outcome.tool_call_id, rendered)
                 messages.append({
                     "role": "tool",
@@ -295,6 +318,11 @@ class AgentRunner:
                     "content": rendered.content,
                 })
             self._remember(state, outcomes)
+            # Chỉ nhắc sau khi đã đóng đủ tool_call_id của batch (kể cả call lỗi).
+            for spec in specs:
+                if spec.delivery_note and any(o.name == spec.name and o.ok for o in outcomes):
+                    if note := spec.delivery_note(state):
+                        messages.append({"role": "system", "content": note})
             self._track_repairs(outcomes, unrepaired)
             if skipped or tool_calls_used >= limits.max_tool_calls:
                 break
@@ -367,6 +395,9 @@ class AgentRunner:
                 render_session_state(facts, self._count, chosen=state.chosen_option) if facts is not None else None
             ),
         )
+        for spec in specs:
+            if spec.turn_guide and (guide := spec.turn_guide(state)):
+                system += "\n" + guide
         return [
             {"role": "system", "content": system},
             *history,
@@ -697,6 +728,10 @@ class AgentRunner:
         """Lượt chưa gọi tool nào mà câu trả lời cần nguồn: LLM trích nguồn không có trong lượt,
         hoặc một tool khai báo `requires_call` cho tin nhắn này (vd nhắc mã model)."""
         assert state.agent is not None
+        executed = {step.name for step in state.agent.steps if step.kind == "tool"}
+        if any(spec.name not in executed and spec.requires_attempt and spec.requires_attempt(state)
+               for spec in specs):
+            return True
         if any(step.kind == "tool" for step in state.agent.steps):
             return False
         if state.agent.invalid_citations:
@@ -707,7 +742,8 @@ class AgentRunner:
     def _drop_unknown_citations(self, state: RunState, answer: str) -> str:
         """Bỏ [S#] không phải nguồn đã trả cho agent trong lượt (LLM bịa hoặc nhớ nhầm)."""
         assert state.agent is not None
-        valid = set(state.sources()) | set(state.agent.source_texts)
+        # retrieval_traces còn giữ cả nguồn đã lược khỏi message tool.
+        valid = (set(state.sources()) - state.agent.budgeted_source_ids) | set(state.agent.source_texts)
         invalid: list[str] = []
 
         def keep(match: re.Match[str]) -> str:
@@ -780,6 +816,8 @@ def _trace_tool_message(tool_call_id: str, message: ToolMessage) -> None:
     for item in reversed(trace.spans):
         if item.kind == "tool" and item.attributes.get("tool_call_id") == tool_call_id:
             item.set(**message.trace_attributes())
+            if message.too_large:
+                item.fail(TOOL_OUTPUT_TOO_LARGE)
             return
 
 

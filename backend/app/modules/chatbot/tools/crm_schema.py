@@ -10,7 +10,8 @@ schema sống của CRM.
 
 import asyncio
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from pydantic import Field
 
@@ -32,6 +33,7 @@ from app.modules.chatbot.reporting.raw.schema import (
 from app.modules.chatbot.reporting.raw.schema_index import TABLES
 from app.modules.chatbot.schemas.default import SystemModel
 from app.modules.chatbot.schemas.system.raw_query import SchemaRequest
+from app.util.json_text import to_json
 
 from .base import ToolContext, ToolOutput, ToolRejected, ToolSpec
 from .crm_common import crm_credential
@@ -142,7 +144,36 @@ def _person_filter_without_fk(columns: list[str]) -> str:
 
 
 class SchemaOutput(ToolOutput):
+    size_hint = "Chỉ hỏi một bảng cần thiết, không lặp lại cả nhóm bảng."
     tables: list[TableDescription] = Field(default_factory=list)
+
+    def visible_output(self, payload: dict[str, Any]) -> "SchemaOutput":
+        if not payload.get("truncated"):
+            return self
+        # Mức tổng quan chỉ có tên bảng và số cột, chưa dùng được để dựng query.
+        return SchemaOutput(tables=[row for row in payload["tables"] if "columns" in row])
+
+    def to_llm(self, budget_tokens: int, count: Callable[[str], int]) -> dict[str, Any]:
+        full = self.model_dump(mode="json")
+        if count(to_json(full)) <= budget_tokens:
+            return full
+        # Không cắt giữa một tên cột hay giá trị enum. Mức 1 giữ luật nghiệp vụ và quan hệ.
+        compact = {
+            "tables": [
+                {**table.model_dump(mode="json", exclude_none=True, exclude={"description", "referenced_by"}),
+                 "columns": [column.split(" — ", 1)[0] for column in table.columns]}
+                for table in self.tables
+            ],
+            "truncated": True,
+            "detail": "Đã lược mô tả và bảng con. Cần chi tiết thì hỏi riêng một bảng.",
+        }
+        if count(to_json(compact)) <= budget_tokens:
+            return compact
+        overview = {
+            "tables": [{"table": table.table, "column_count": len(table.columns)} for table in self.tables],
+            "truncated": True, "detail": "Chưa có chi tiết cột. " + self.size_hint,
+        }
+        return overview
 
 
 def tables_text() -> str:
@@ -255,6 +286,7 @@ def build_crm_schema_tool(cache: CrmSchemaCache, *, timeout_s: float = 20.0) -> 
         description=f"{CRM_SCHEMA_DESCRIPTION}\nBảng theo nhóm:\n{tables_text()}",
         input_model=SchemaRequest,
         output_model=SchemaOutput,
+        progress=lambda output: "ok" if output.tables else "empty",
         run=run,
         read_only=True,
         concurrency_safe=True,

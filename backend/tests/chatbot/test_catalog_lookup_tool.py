@@ -46,7 +46,10 @@ def _call(registry, state, arguments, call_id="c1", allocator=None):
     if isinstance(arguments, str):
         arguments = {"question": arguments}
     call = ToolCallRequest(id=call_id, name="product_docs_ask", arguments_raw=json.dumps(arguments))
-    return asyncio.run(registry.invoke(call, context, allowed=registry.names, timeout_s=10))
+    outcome = asyncio.run(registry.invoke(call, context, allowed=registry.names, timeout_s=10))
+    if outcome.ok:
+        registry.get(call.name).on_visible(state, call.id, outcome.output)  # ca này gửi nguyên output
+    return outcome
 
 
 def _ask(analysis_outputs, question, *, chunks=None, state=None):

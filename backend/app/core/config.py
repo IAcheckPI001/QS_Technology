@@ -125,6 +125,9 @@ class Settings(BaseSettings):
     # P4: kiểm nguồn gốc và loại định danh trong filter crm_query. off = không kiểm; log = ghi vào audit/trace, không
     # chặn (đo dương tính giả); enforce = chặn (crm_identifier_unverified). Chưa bật enforce mặc định (Toma, 2026-11-28).
     crm_identifier_guard: Literal["off", "log", "enforce"] = Field(default="log", alias="CRM_IDENTIFIER_GUARD")
+    crm_pagination_guard: Literal["off", "log", "enforce"] = Field(default="off", alias="CRM_PAGINATION_GUARD")
+    crm_pagination_ttl_s: int = Field(default=600, ge=1, le=86400, alias="CRM_PAGINATION_TTL_S")
+    crm_deterministic_tables: bool = Field(default=False, alias="CRM_DETERMINISTIC_TABLES")
     crm_api_timeout_s: float = Field(default=10.0, alias="CRM_API_TIMEOUT_S")
     crm_report_timezone: str = Field(default="Asia/Ho_Chi_Minh", alias="CRM_REPORT_TIMEZONE")
     # Lease chống hai lượt chạy song song trên cùng phiên; hết hạn tự giải phóng nếu tiến trình chết.

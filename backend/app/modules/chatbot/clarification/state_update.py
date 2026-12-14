@@ -80,6 +80,8 @@ def update_agent_conversation_state(state: RunState, turn_models: list[str]) -> 
     current = state.context.conversation.state
     update = _model_context(current, turn_models)
     if state.agent is not None:
+        # Chỉ lượt đã ghép bảng mới có quyền tiến cursor.
+        update["crm_page"] = state.agent.next_page
         update["facts"] = merge_facts(
             current.facts, state.agent.memory, state.principal.acting_user_id, state.agent.final_reason,
             history_id=state.input.message.message_id,

@@ -8,6 +8,29 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-14 · Rà trước commit P0-02.x: dùng chung điều kiện dựng bảng, gộp helper lỗi tool · loại: thay đổi
+
+- Vấn đề: `delivery_note` bảo LLM chỉ trả `[[CRM_TABLE]]` theo điều kiện lỏng hơn `compose` (thiếu kiểm kết quả cạnh tranh, `identity_blocked`), nên người dùng có thể nhận "Chưa xác định được một bảng" thay cho câu trả lời.
+- Thay đổi: `table_candidate` trong `tools/crm_query.py` dùng chung cho hai hook; `_error_text` trong `tools/base.py` thay hai đoạn thu nhỏ JSON lỗi; đổi tên regex `_POSITION` trùng tên ở `paging.py`/`table.py`; bổ sung comment cho các hook `ToolSpec`. Không đổi contract.
+- Kiểm chứng: `pytest tests` (không gồm doc_ingest) đạt; `check_ai_docs` đạt.
+- Chưa kiểm / mở tiếp: tách hook phân trang khỏi `crm_query.py`, gom nhận diện ý câu tiếng Việt về một module có bỏ dấu.
+
+## 2026-12-14 · Phân trang theo bảng đã xác minh và đọc lại dòng (P0-02.1/2) · loại: thay đổi, kiểm chứng
+
+- X07 có thể đoán offset và bảng do model viết lại có thể sai liên hệ. Đã ký metadata, dựng bảng từ output đã giao và xác minh bảng trong lịch sử khi hỏi theo vị trí.
+- `reporting/raw/{paging,table}.py`, `tools/{base,crm_query}.py`, runner, setup, state, cấu hình và eval. Cờ `CRM_PAGINATION_GUARD` và `CRM_DETERMINISTIC_TABLES` tắt mặc định. Không đổi HTTP, SSE hay SQL.
+- Kiểm chứng bằng 52 ca backend, test Markdown và [đối chứng thật](../../reports/crm_pages_p0_2026-12-14.md). 36/36 đúng dữ liệu, hai lượt hỏi lại phát sinh truy vấn thừa. Sau sửa kiểm A/D đạt 6/6, ba lượt hỏi lại không dùng model hay CRM.
+- Chưa kiểm / mở tiếp gồm biến động giữ nguyên tổng, câu ngoài mẫu và tải thực tế. Chưa deploy hay chuyển sang P0-03.
+
+## 2026-12-14 · Trang tiếp nối từ dòng model đã thấy và loại bằng chứng bị cắt (P0-02) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: trang CRM bị rút gọn sau khi tính offset, agent có thể bỏ qua dòng và ghi cả ID bị lược.
+- Thay đổi theo yêu cầu P0-02: phá hòa khi còn chỗ, tách output gốc và phần gửi, tính lại phân trang và ngân sách mỗi lô. Schema lớn có bản rút gọn. ID và nguồn đã lược không cấp bằng chứng cho agent.
+- File: `reporting/raw/compile.py`, `tools/{base,crm_query,crm_schema,product_docs}.py`, `agent/runner.py`, `schemas/system/agent.py`, `test_tool_delivery.py` và test truy vấn, guard, catalog, trace.
+- Kiểm chứng: 30 ca mới đạt. `pytest tests` có PostgreSQL tạm đạt 1.542, bỏ qua 15. [Báo cáo P0-01/02, cách đo và số liệu](../../reports/chat_p0_2026-12-14.md).
+- Contract: message `crm_query` gửi LLM có số dòng lấy về, hiển thị, lược. `returned` trên message là số dòng hiển thị. Giữ schema đầu vào và các mã lỗi. Kết thúc lượt theo [P0-01](../chat-platform/LOG.md).
+- Chưa kiểm / mở tiếp: CRM dev và model thật, dữ liệu thay đổi giữa trang, khóa ghép, độ trễ toàn lượt. Chưa commit hoặc deploy.
+
 ## 2026-12-11 · Đo sau khi tách `<now>`: bước 1 trúng prompt cache 17/20 lượt, lượt ấm 2,6–3,4 s; câu theo giờ chỉ lọc được theo ngày (LC-23) · loại: kiểm chứng
 
 - Vấn đề: kiểm chứng mục tách `<now>` bên dưới trên CRM thật (10 câu × 2 vòng, Luna `responses`/`medium`, mỗi câu một phiên mới).

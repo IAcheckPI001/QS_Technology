@@ -69,7 +69,9 @@ def test_rendered_message_reports_tokens_and_truncation():
 
     cut = full.render_message(600, len)
     assert cut.truncated and not cut.too_large and json.loads(cut.content)["truncated"] is True
-    assert cut.trace_attributes() == {"output_tokens": len(cut.content), "truncated": True}
+    kept = len(json.loads(cut.content)["rows"])
+    assert cut.trace_attributes() == {"output_tokens": len(cut.content), "truncated": True,
+                                      "fetched_rows": 30, "visible_rows": kept, "omitted_rows": 30 - kept}
 
     too_large = full.render_message(20, len)
     assert too_large.too_large and json.loads(too_large.content) == {"error": "tool_output_too_large"}

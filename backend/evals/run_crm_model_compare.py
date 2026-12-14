@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -174,6 +175,7 @@ class TurnMeter(cmp.MeteredProvider):
 
     def reset(self) -> None:
         super().reset()
+        self.last_messages = []
         self.cached_tokens = 0
 
     async def chat_complete_tools(self, messages, tools, **options):
@@ -235,6 +237,7 @@ async def run_unit(
     conversation = ev.ConversationState()
     records: list[dict[str, Any]] = []
     aborted = False
+    session_id = str(uuid4())
     for index, turn in enumerate(unit["turns"]):
         record: dict[str, Any] = {
             "config": spec.label, "rep": rep, "unit": unit["id"], "turn": turn["id"], "index": index,
@@ -248,6 +251,7 @@ async def run_unit(
         audit.outcomes, audit.reject_reasons = [], []
         audit.take()
         state = ev._state(turn["text"], history, conversation)
+        state.input.session.session_id = session_id
         trace = Trace(request_id=f"cmp-{spec.label}-{rep}-{turn['id']}", started_at=time.perf_counter())
         started = time.perf_counter()
         answer, error = "", None
@@ -288,8 +292,8 @@ async def run_unit(
             model for plan in ev.product_docs_plans(state.agent) for model in plan.product_models
         ])
         history += [
-            ev.ConversationMessage(role="user", content=turn["text"], message_id=f"t{index}:user"),
-            ev.ConversationMessage(role="assistant", content=answer, message_id=f"t{index}:assistant"),
+            ev.ConversationMessage(role="user", content=turn["text"], message_id=f"{state.input.message.message_id}:user"),
+            ev.ConversationMessage(role="assistant", content=answer, message_id=f"{state.input.message.message_id}:assistant"),
         ]
     return records
 
