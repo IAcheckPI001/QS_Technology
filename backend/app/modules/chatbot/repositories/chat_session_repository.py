@@ -15,8 +15,12 @@ _LEASE_LOCK_TIMEOUT = text("SET LOCAL lock_timeout = '3s'")
 
 
 class ChatSessionRepository:
-    def __init__(self, db: AsyncSession) -> None:
+    def __init__(self, db: AsyncSession, *, lease_s: int) -> None:
         self.db = db
+        self._lease_s = lease_s
+
+    async def commit(self) -> None:
+        await self.db.commit()
 
     async def get_by_id(self, session_id: UUID) -> ChatSession | None:
         return await self.db.get(ChatSession, session_id)
@@ -38,6 +42,8 @@ class ChatSessionRepository:
             tenant_id=tenant_id,
             acting_user_id=acting_user_id,
             channel=channel,
+            # X-Session-ID có thể tới client ngay từ đầu stream. Tạo và giữ lease nguyên tử.
+            turn_lease_until=func.now() + timedelta(seconds=self._lease_s),
         )
         self.db.add(session)
         await self.db.flush()
@@ -47,10 +53,8 @@ class ChatSessionRepository:
 class ChatTurnLeaseRepository(SessionFactoryMixin):
     """Lease "đang có lượt chạy" của phiên.
 
-    Mỗi thao tác mở session DB riêng và commit ngay: request khác phải thấy lease
-    trước khi request hiện tại kết thúc (transaction của request chỉ commit ở cuối).
-    Vì vậy transaction của request không được UPDATE dòng chat_sessions của phiên
-    đã có: khóa dòng đó giữ tới cuối stream sẽ chặn chính lease của request.
+    Mỗi thao tác mở session DB riêng và commit ngay. Phiên mới đã có lease từ INSERT.
+    Không giữ khóa dòng chat_sessions trong lúc stream.
     `last_activity_at` được cập nhật ở đây, cùng câu chiếm lease.
     """
 

@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.request_context import current_request_id
 from app.core.security.service_key import InvalidServiceKey, ServiceKeyChannelMismatch
-from app.db.session import get_db_session
+from app.db.session import get_chat_db_session, get_db_session
 from app.modules.chatbot.repositories.chat_session_repository import (
     ChatSessionRepository,
     ChatTurnLeaseRepository,
@@ -34,6 +34,7 @@ from app.modules.chatbot.services import (
 )
 from app.modules.chatbot.stages.execution_stage import ExecutionStage
 from app.modules.chatbot.stages.prune_stage import Prune
+from app.modules.chatbot.services.turn_history import TurnHistory
 
 logger = logging.getLogger(__name__)
 
@@ -50,9 +51,13 @@ def get_conversation_repository(
     return ConversationRepository(db)
 
 
+def get_turn_history() -> TurnHistory:
+    return TurnHistory()
+
+
 def get_chatbot_service(
     request: Request,
-    history_repository: HistoryRepository = Depends(get_history_repository),
+    history_repository: TurnHistory = Depends(get_turn_history),
 ) -> ChatbotService | None:
     provider = getattr(request.app.state, "chatbot_provider", None)
     if provider is None:
@@ -74,9 +79,9 @@ def get_chatbot_service(
 
 
 def get_session_access_service(
-    db: AsyncSession = Depends(get_db_session),
+    db: AsyncSession = Depends(get_chat_db_session),
 ) -> SessionAccessService:
-    return SessionAccessService(ChatSessionRepository(db))
+    return SessionAccessService(ChatSessionRepository(db, lease_s=settings.chat_turn_lease_s))
 
 
 def get_trace_repository() -> TraceRepository | None:
@@ -99,7 +104,7 @@ def get_turn_lease() -> SessionTurnLease:
 
 
 def get_service_auth_service(
-    db: AsyncSession = Depends(get_db_session),
+    db: AsyncSession = Depends(get_chat_db_session),
 ) -> ServiceAuthService:
     return ServiceAuthService(ServiceKeyRepository(db))
 

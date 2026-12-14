@@ -63,12 +63,6 @@ class FakeHistoryRepository:
         self.existing.add(data["session_id"])
         return data
 
-    async def create_blocked(self, **data):
-        data.update(status="blocked", model=None)
-        self.created.append(data)
-        self.existing.add(data["session_id"])
-        return data
-
 
 def collect_stream(service, message, session_id):
     return collect_reply(service, message, session_id)
@@ -168,9 +162,13 @@ def test_analysis_error_saves_error_history_before_any_answer():
 
 
 def _app() -> FastAPI:
+    from app.modules.chatbot.dependencies import get_turn_lease
+    from tests.chatbot.test_session_access import FakeTurnLeaseStore
+
     app = FastAPI()
     app.include_router(router)
     app.dependency_overrides[get_website_principal] = make_principal
+    app.dependency_overrides[get_turn_lease] = FakeTurnLeaseStore
     return app
 
 
@@ -221,6 +219,12 @@ class RecordingSession:
         self.added = []
         self.calls = []
 
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
     def add(self, obj):
         self.added.append(obj)
 
@@ -244,24 +248,15 @@ class RecordingSession:
         self.calls.append("rollback")
 
 
-def test_error_history_from_failed_stream_is_committed_not_rolled_back():
-    from app.db.session import get_db_session
+def test_error_history_from_failed_stream_is_committed_not_rolled_back(monkeypatch):
+    from app.db import session as db_session
 
     session = RecordingSession()
-
-    async def recording_db_session():
-        # Cùng cấu trúc với app.db.session.get_db_session.
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
+    monkeypatch.setattr(db_session, "AsyncSessionFactory", lambda: session)
 
     app = _app()
     app.state.chatbot_provider = FakeProvider(["partial"], RuntimeError("stream broke"))
     app.state.chatbot_retriever = None
-    app.dependency_overrides[get_db_session] = recording_db_session
 
     response = TestClient(app).post(
         "/chat/website",
@@ -272,7 +267,7 @@ def test_error_history_from_failed_stream_is_committed_not_rolled_back():
     history = [row for row in session.added if isinstance(row, ChatHistory)]
     assert [row.status for row in history] == ["error"]
     assert history[0].answer == "partial"
-    assert session.calls[-1] == "commit"
+    assert session.calls == ["flush", "commit", "flush", "commit"]
     assert "rollback" not in session.calls
 
 

@@ -1,11 +1,12 @@
 
 import logging
+from typing import Protocol
 from uuid import UUID
 
 from pydantic import ValidationError
 
+from app.db.models.history import ChatHistory
 from app.modules.chatbot.extraction.validate_registry import resolve_models
-from app.modules.chatbot.repositories.history_repository import HistoryRepository
 from app.modules.chatbot.schemas.system import (
     Conversation,
     ConversationMessage,
@@ -25,10 +26,14 @@ __all__ = ["ContextBudgetError", "ContextConfigurationError", "ContextLoader", "
 log = logging.getLogger(__name__)
 
 
+class ContextHistory(Protocol):
+    async def list_for_context(self, *, session_id: UUID, limit: int | None = None) -> list[ChatHistory]: ...
+
+
 class ContextLoader:
     name = "context_loader"
 
-    def __init__(self, history_repository: HistoryRepository, history_turns: int | None = None) -> None:
+    def __init__(self, history_repository: ContextHistory, history_turns: int | None = None) -> None:
         """history_turns: chỉ đọc chừng này lượt hoàn tất gần nhất (CONTEXT_HISTORY_TURNS); None = cả phiên."""
         self._history_repository = history_repository
         self._history_turns = history_turns

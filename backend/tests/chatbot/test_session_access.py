@@ -23,6 +23,9 @@ class FakeSessionStore:
         self.rows = {}
         self.calls = []
 
+    async def commit(self):
+        pass
+
     async def get_by_id(self, session_id):
         self.calls.append(("get_by_id", session_id))
         return self.rows.get(session_id)

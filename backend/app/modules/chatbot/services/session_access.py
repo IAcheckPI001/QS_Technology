@@ -31,6 +31,8 @@ class SessionRecord(Protocol):
 
 
 class SessionStore(Protocol):
+    async def commit(self) -> None: ...
+
     async def get_by_id(self, session_id: UUID) -> SessionRecord | None: ...
 
     async def create(
@@ -46,12 +48,7 @@ class SessionStore(Protocol):
 
 
 class SessionAccessService:
-    """Tạo hoặc kiểm tra quyền dùng lại phiên, trong transaction của request.
-
-    Không UPDATE dòng chat_sessions của phiên đã có ở đây: transaction của request
-    chỉ commit sau khi stream xong, nên khóa dòng sẽ chặn lease theo phiên (chạy
-    trên connection riêng). `last_activity_at` do SessionTurnLease cập nhật.
-    """
+    """Kết thúc transaction auth/phiên trước khi lấy lease riêng hoặc bắt đầu stream."""
 
     def __init__(self, repository: SessionStore) -> None:
         self._repository = repository
@@ -72,6 +69,8 @@ class SessionAccessService:
                 acting_user_id=principal.acting_user_id,
                 channel=channel.value,
             )
+            # INSERT đã kèm lease. Lượt blocked/cancelled cũng phải có phiên đã commit.
+            await self._repository.commit()
             return session_id
 
         session = await self._repository.get_by_id(requested_session_id)
@@ -79,6 +78,7 @@ class SessionAccessService:
         # tồn tại nhưng thuộc người khác: mọi trường hợp đều là SessionNotFound.
         if session is None or not _accessible(session, principal, channel):
             raise SessionNotFound()
+        await self._repository.commit()
         return requested_session_id
 
 

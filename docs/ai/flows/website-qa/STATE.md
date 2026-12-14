@@ -1,5 +1,5 @@
 # Trạng thái luồng website-qa
-Cập nhật: 2026-12-07 (cấu hình `OPENAI_REASONING_EFFORT`, `OPENAI_API` để chuyển chat website sang Luna)
+Cập nhật: 2026-12-14 (P0-01, xác nhận lưu lượt trước done)
 
 ## Tóm tắt
 
@@ -68,7 +68,7 @@ Kết quả đo (prompt `v1`, luật `r0`, gpt-4.1-mini, 3 lần mỗi câu; th�
 ## Kết quả kiểm gần nhất
 
 Eval tra cứu: số đo gần nhất 2026-11-16 (bảng R-1), chưa chạy lại sau khi chat chuyển v2 (11-19) và thêm `audience` (11-21). **Nhãn chunk của bộ cũ đã lệch DB sau khi nạp lại (đối chiếu 2026-11-25, chunk `expected` khớp: `sample_f54_f86` 0/24, `diverse_40` 3/84, `scope_f54` 0/23, `dual_source` 8/25; chỉ `catalog_f54_astro` 24/24)** → số đo cũ không tái lập, phải gắn nhãn lại. Kế hoạch đo mới (bản tối thiểu, không LLM-judge): [báo cáo](../../reports/website_qa_retrieval_eval_plan_2026-11-25.md) §9; GD0 (công cụ) xong 11-25 — smoke trên 3 câu chạy được, `pytest tests\chatbot tests\api` 700 đạt, 1 lỗi có sẵn `test_sources` (phụ thuộc `.env` cục bộ); GD1 đang làm: bản nháp 18 câu tài liệu kỹ thuật trong `gold_v1.yaml` (Claude soạn, chờ QS duyệt) cho baseline dev: web1 recall@5 0,42, ctx_precision 0,13 — kém catalog (≈1,0) rõ rệt; nguyên nhân thấy được: tên model lệch kho (`10i` so với `10iV` → `no_docs`), chữ chunk bị hỏng khi trích (10iV mất chữ số, F10T mất dấu), INVT bị coi là model. **Đo thăm dò 2026-11-25 (27 câu hợp lệ, không đủ để đổi mặc định): `min_similarity` không tách được đúng/sai (chunk đúng trung vị 0,545 so với chunk sai cao nhất trung vị 0,579; ngưỡng 0,25–0,40 không lọc gì, từ 0,45 recall giảm); `top_k` mới là đòn bẩy (k=6: recall 1,0/precision 0,39; k=4: 0,9/0,51); bước sinh chỉ 1/54 câu bị cờ tự động (chunk chỉ có tiêu đề). Prompt sinh: 14/27 câu real vẫn thêm câu mời chào cuối (quy tắc cấm); câu ngoài tài liệu RC02 bịa quy trình khi ngữ cảnh có 7 chunk không liên quan.**
-2026-11-19 (chuyển v2, worktree nhánh `claude/retrieval-v2-chat`, `DATABASE_URL` giả): `pytest tests\chatbot tests\api` → 594 passed; `pytest tests` → 1077 passed, 14 skipped, 1 failed (`test_f86_baseline_csv_unchanged`: worktree checkout CSV bằng CRLF do `core.autocrlf=true`, blob trong git đúng hash; không liên quan thay đổi); `check_ai_docs` đạt. Chưa smoke trên Supabase thật.
+2026-12-14 P0-01 đã kiểm đường Website với PostgreSQL tạm và provider giả. Chỉ phát `done` sau khi xác nhận lưu, `delta` vẫn phát trong lúc sinh. Xem [báo cáo](../../reports/chat_p0_2026-12-14.md).
 2026-11-26 (WU-17 đợt 3A, chỉ frontend): `npm test` → 106 đạt; build đạt; lint toàn repo còn lỗi có sẵn (file widget 0). Widget có dòng hoạt động AI (chờ event `status` từ backend), giọng nói (Web Speech API), nút thêm ảnh sau `VITE_CHAT_IMAGE_INPUT` (chưa gửi ảnh lên máy chủ).
 
 ## Bước tiếp theo

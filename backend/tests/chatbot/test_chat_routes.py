@@ -357,13 +357,14 @@ def test_lease_is_taken_for_existing_session_and_released_after_stream():
     harness = Harness()
     key = harness.keys.issue()
     session_id = _events(harness.crm_chat(key).text)[-1][1]["session_id"]
-    assert harness.leases.acquired == []        # phiên mới: không cần lease
+    assert harness.leases.acquired == []        # phiên mới giữ lease ngay từ INSERT
+    assert harness.leases.released == [UUID(session_id)]
 
     response = harness.crm_chat(key, body={**CRM_BODY, "session_id": session_id})
 
     assert response.status_code == 200
     assert harness.leases.acquired == [UUID(session_id)]
-    assert harness.leases.released == [UUID(session_id)]
+    assert harness.leases.released == [UUID(session_id)] * 2
     assert harness.leases.held == set()
 
 

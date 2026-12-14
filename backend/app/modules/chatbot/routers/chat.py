@@ -200,9 +200,8 @@ async def _chat_traced(
             request_id,
         )
 
-    # Phiên mới chưa ai khác biết id nên không cần lease (và chưa commit để chiếm được).
-    leased = requested_session_id is not None
-    if leased:
+    # Phiên mới đã giữ lease ngay từ INSERT, trước khi gửi header X-Session-ID.
+    if requested_session_id is not None:
         try:
             with span("session.lease_acquire", "db"):
                 await turn_lease.acquire(session_id)
@@ -230,8 +229,7 @@ async def _chat_traced(
     try:
         inbound = to_inbound(session_id, str(uuid4()))
     except BaseException:
-        if leased:
-            await release_lease()
+        await release_lease()
         raise
     # Chỉ metadata: không log nội dung tin nhắn, page_url hay timezone (có thể chứa PII).
     logger.debug(
@@ -255,7 +253,7 @@ async def _chat_traced(
         inbound,
         principal,
         request_context,
-        on_finish=release_lease if leased else None,
+        on_finish=release_lease,
         trace=trace,
         trace_store=trace_store,
         span_events=span_events,

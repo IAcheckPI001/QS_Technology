@@ -8,6 +8,12 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-14 · Website chỉ nhận done khi đã lưu lượt (P0-01) · loại: thay đổi, kiểm chứng
+
+- Luồng dùng chung của [chat-platform](../chat-platform/LOG.md) xác nhận commit sau delta, trước done. P0-02 giới hạn trích dẫn của tool tài liệu ở kênh CRM. Giữ nguyên retrieval Website.
+- Kiểm chứng: `pytest tests` đạt 1.542, bỏ qua 15. `npm test` gốc đạt 131, widget-backend đạt 23, build đạt, lint còn 47 lỗi nền. [Báo cáo](../../reports/chat_p0_2026-12-14.md).
+- Chưa kiểm / mở tiếp: lượt Website trên Supabase và nhà cung cấp thật. Chưa deploy.
+
 ## 2026-12-07 · Prune rút gọn lượt cuối thay vì báo lỗi (phiên CRM kẹt) · loại: sự cố, thay đổi
 
 - Vấn đề: phiên CRM `cc6f30b7` (85 lượt) lỗi ở mọi lượt mới. Lượt cuối (bảng chi tiết 8 khách) cùng câu hỏi mới là 1.139 token, vượt `CONTEXT_TOKEN_BUDGET=800` của môi trường dev; `Prune` luôn giữ 2 tin cuối nên ném `ContextBudgetError`, lượt lỗi không được ghi nên phiên kẹt mãi. Áp cho cả hai kênh.

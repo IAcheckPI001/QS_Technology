@@ -30,11 +30,13 @@ Router không tự khởi tạo provider hay repository.
 ```text
 RequestContextMiddleware (request_id) → dependency: RequestContext, ServiceAuthService (key đúng kênh), Idempotency-Key
  → router parse schema kênh (WebsiteChatIn / CRMChatIn); CRM: principal.acting_for(user_id)
- → SessionAccessService: tạo session của principal hoặc dùng lại session cùng chủ, cùng kênh (khác → 404)
- → SessionTurnLease (session đã có): UPDATE nguyên tử chat_sessions.turn_lease_until; đang chạy → 409 session_busy
+ → SessionAccessService: INSERT phiên mới kèm lease hoặc kiểm quyền phiên cũ (khác → 404), commit
+ → SessionTurnLease (phiên cũ): UPDATE nguyên tử chat_sessions.turn_lease_until, đang chạy → 409 session_busy
+ → header X-Session-ID, TurnHistory đọc context bằng giao dịch riêng nếu qua security
  → ChatbotService.stream_reply: luồng website-qa hoặc crm-agent
- → HistoryRepository ghi chat_history (completed | error; blocked, cancelled ghi bằng session riêng)
- → routers/sse.py: delta…, done {request_id, session_id} | error; header X-Session-ID
+ → routers/sse.py phát delta trong lúc sinh
+ → TurnHistory ghi chat_history qua HistoryRepository và xác nhận commit
+ → sources?, choice?, done {request_id, session_id, history_id} | error
  → giải phóng lease, đóng trace (log chat_trace, lưu chat_traces khi bật)
 ```
 
@@ -43,7 +45,7 @@ RequestContextMiddleware (request_id) → dependency: RequestContext, ServiceAut
 | App, middleware | `main.py`, `api/middleware/request_context.py`, `core/request_context.py`, `core/logging.py` | Request ID, access log, log stdout có `[request_id]` |
 | Route | `chatbot/routers/chat.py`, `sse.py`, `workspace.py`; `api/v1/health.py` | `POST /chat/*`, ánh xạ lỗi SSE, GET Support Workspace, health |
 | Dependency | `chatbot/dependencies.py` | Service, repository, auth theo kênh, `Idempotency-Key` |
-| Service | `chatbot/services/chat_service.py`, `session_access.py`, `service_auth.py` | Điều phối lượt, session + lease, xác thực key |
+| Service | `chatbot/services/chat_service.py`, `session_access.py`, `service_auth.py`, `turn_history.py` | Điều phối lượt, session + lease, xác thực key, giao dịch đọc context và ghi lượt |
 | Repository | `chatbot/repositories/history_repository.py`, `chat_session_repository.py`, `trace_repository.py` | `chat_history`, `chat_sessions`, `chat_traces` |
 | Service key | `core/security/service_key.py`, `chatbot/service_keys_cli.py` | Băm, cấp, thu hồi key theo kênh |
 | Tracing | `core/tracing.py` | Cây span trong tiến trình, chỉ metadata |
@@ -67,8 +69,18 @@ RequestContextMiddleware (request_id) → dependency: RequestContext, ServiceAut
   dòng; nguyên nhân khác cần xét: phiên bản FastAPI (STATE), cạn pool kết nối DB.
 - Lease được giải phóng khi stream kết thúc vì bất kỳ lý do gì (shield trước cancel của
   anyio); tự hết hạn sau `CHAT_TURN_LEASE_S` (phải lớn hơn `AGENT_TURN_TIMEOUT_S`).
-- Context chỉ đọc history `completed`; `blocked`, `cancelled` ghi bằng session DB riêng, commit
-  ngay. `conversation_state` hỏng field nào thì bỏ field đó, không reset toàn bộ.
+- `get_chat_db_session` chỉ phục vụ auth và mở phiên. Phiên mới có lease ngay từ INSERT,
+  commit trước header để lượt ngắt sớm vẫn có phiên. Có thể còn phiên rỗng nếu ghi lượt thất bại.
+  Phiên cũ kết thúc giao dịch đọc trước khi lấy lease. Không giữ kết nối đọc context khi đợi model.
+- Context chỉ đọc history `completed`. `conversation_state` hỏng field nào thì bỏ field đó. Trường [`crm_page`](../../reports/crm_pages_p0_2026-12-14.md) tùy chọn chỉ giữ metadata của bảng, không nhân bản hàng CRM.
+  `TurnHistory` ghi cả bốn trạng thái bằng giao dịch ngắn độc lập, không dựa vào cleanup của FastAPI.
+  Chỉ gửi `done` sau commit `completed`. Lỗi commit thì mở giao dịch mới kiểm tra một lần theo
+  `session_id`, `history_id` và trạng thái. Không ghi lại. Không xác nhận được thì phát
+  `provider_error` nếu còn kết nối. Trace có `history.verify`, `history_commit_recovered` khi
+  xác nhận được, hoặc `history_status=write_failed` khi thất bại.
+- Ngắt trước khi bắt đầu ghi thì ghi `cancelled` kèm phần đã sinh. Ngắt trong lúc ghi thì chờ
+  giao dịch đang chạy kết thúc, không ghi thêm `cancelled`. Nhả lease trong finally sau đó.
+  Trace lưu sau khi nhả lease, có thể chưa đọc được ngay khi nhận `done`.
 - Trace và log chỉ chứa metadata: không có nội dung tin nhắn, prompt, argument/output tool,
   câu trả lời hay `crm_access_token`. Ngoại lệ duy nhất (2026-11-11) là audit `crm_query`, nằm sau `CRM_QUERY_AUDIT_LOG` (mặc định tắt):
   - ghi argument và body query vào logger riêng `app.crm_query.audit`;
@@ -101,7 +113,10 @@ SQL áp tay (`backend/sql/`): `chat_sessions.sql`, `service_keys.sql`,
 
 Test riêng: `test_chat_routes`, `test_session_access`, `test_service_key`, `test_chat_history`,
 `test_history_api`, `test_cancelled_turn`, `test_state_loading`, `test_tracing`, `test_config`,
-`tests/api/test_cors.py`, `test_request_context_middleware.py`.
+`tests/api/test_cors.py`, `test_request_context_middleware.py`, `test_turn_history.py`.
+Đặt `QS_TEST_PG_BIN` trỏ tới thư mục chứa `initdb` và `pg_ctl` để chạy thêm
+`tests/chatbot/test_turn_postgres.py` trên PostgreSQL cục bộ. Test tạo cụm tạm riêng trên loopback,
+tạo hai bảng từ ORM và trigger thử lỗi commit, dừng cụm và dọn thư mục khi kết thúc.
 
 ## Log runtime
 

@@ -7,6 +7,20 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-14 · Xác minh lượt CRM trong lịch sử Supabase (P0-02.1/2) · loại: kiểm chứng
+
+- Kiểm chứng 36 + 6 lượt `origin=test` có lịch sử khớp SSE sau `done`, trạng thái hoàn tất, lease đã nhả. Metadata tùy chọn `crm_page` trong JSON hiện có. [Báo cáo CRM](../../reports/crm_pages_p0_2026-12-14.md).
+- Chưa kiểm / mở tiếp gồm proxy và trình duyệt thực. Không thêm SQL, route hay sự kiện.
+
+## 2026-12-14 · Xác nhận commit lịch sử trước done trên cả hai kênh (P0-01) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: flush trong stream, commit trong cleanup của FastAPI. Client có thể nhận done trước một lần rollback.
+- Thay đổi theo yêu cầu P0-01: giao dịch mở phiên kết thúc trước stream, INSERT mới kèm lease. Đọc context và ghi lượt bằng các giao dịch riêng. Mất xác nhận commit thì kiểm lại đúng lượt. Hủy trong lúc ghi không tạo thêm bản ghi.
+- File: `db/session.py`, `dependencies.py`, `services/{turn_history,chat_service,session_access}.py`, repository phiên và history, context loader, router chat và SSE. Thêm `test_turn_history.py`, `test_turn_postgres.py` và cập nhật test cũ.
+- Kiểm chứng: 20 ca service/ASGI và 1 ca PostgreSQL 18 đạt. Toàn bộ `pytest tests` với `QS_TEST_PG_BIN` đạt 1.542, bỏ qua 15, 1 cảnh báo. Venv ingest đạt 465. [Báo cáo chung](../../reports/chat_p0_2026-12-14.md).
+- Contract: giữ mã SSE `provider_error` khi không xác nhận được bản ghi, không phát done. Không đổi SQL, endpoint, dependency hoặc cờ chạy ứng dụng.
+- Chưa kiểm / mở tiếp: Supabase và tải thực. Có thể còn phiên rỗng, lease chưa có mã chủ, chưa chống trùng theo idempotency key. Chưa commit hoặc deploy.
+
 ## 2026-12-11 · Mọi route trả lỗi JSON qua `sse.error_response` (có `request_id`) · loại: thay đổi
 
 - Vấn đề: lỗi của `documents/router.py` và vài chỗ trong `workspace.py` (`session_not_found`, `history_not_found`, `retrieval_not_found`, `trace_not_found`) không có `request_id`/`X-Request-ID`; `learning_ai/router.py` tự dựng `_error` và sinh UUID riêng, lệch với ID của middleware.

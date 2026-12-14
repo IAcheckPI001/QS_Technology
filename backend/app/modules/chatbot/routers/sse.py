@@ -22,6 +22,7 @@ from app.modules.chatbot.schemas.security.principal import PrincipalContext, Req
 from app.modules.chatbot.services import ChatbotService
 from app.modules.chatbot.services.span_events import SpanEmitter
 from app.modules.chatbot.services.status_events import StatusEmitter
+from app.modules.chatbot.services.turn_history import HistoryWriteFailed
 from app.modules.chatbot.stages.answer_composer import AnswerCompositionError
 from app.modules.chatbot.stages.context_loader import ContextBudgetError, ContextConfigurationError
 from app.modules.chatbot.stages.execution_stage import ExecutionError
@@ -191,7 +192,7 @@ def stream_chat(
         finally:
             if not task.done():
                 task.cancel()
-                with suppress(asyncio.CancelledError):
+                with anyio.CancelScope(shield=True), suppress(asyncio.CancelledError):
                     await task
 
     async def _events() -> AsyncIterator[str]:
@@ -268,6 +269,8 @@ def stream_chat(
                 "agent_error",
                 "The assistant could not complete the request. Please try again.",
             )
+        except HistoryWriteFailed:
+            yield error_event("provider_error", "Chat history could not be confirmed. Please check the conversation.")
         except Exception:
             logger.exception("Chat provider failed (request_id=%s)", request_id)
             yield error_event(

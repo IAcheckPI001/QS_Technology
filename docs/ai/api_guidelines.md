@@ -374,8 +374,10 @@ trace mới nhất của phiên. Đọc `public.chat_traces`; chỉ có dữ li�
   `cột op`, `filter_value_counts`, `date_field`, `date_preset`, `limit`, `offset`),
   `ignored`, `date_from`/`date_to` (ngày đã đổi ra), `path_schemas` (chỉ khi lần biên dịch đầu
   báo thiếu quan hệ: bảng đã tải schema sống dọc đường dẫn, SCH-1), rồi `returned`, `total`, `has_more`,
-  và `pages_left`/`crm_queries_left` khi số trang còn lại vượt số lần gửi CRM còn lại (LC-19);
-  span con `query.fetch` (`queries`) → `http.crm_report`×N (`dataset`, `status_code`).
+  và `pages_left`/`crm_queries_left` khi số trang còn lại vượt số lần gửi CRM còn lại (LC-19).
+  Các trường trên phản ánh lần đọc CRM. Sau khi dựng message, trace đầy đủ thêm
+  `fetched_rows`, `visible_rows`, `omitted_rows` (số dòng lấy về, gửi model, bị lược).
+  Span con `query.fetch` (`queries`) → `http.crm_report`×N (`dataset`, `status_code`).
 - Mọi span `tool.*` của lượt agent (kể cả call lỗi) có `output_tokens` (token của message role=tool
   gửi lại LLM) và `truncated` (tool đã lược dòng/nguồn cho vừa `AGENT_TOOL_OUTPUT_TOKENS`); thêm
   `output_too_large: true` khi lược rồi vẫn quá trần (LLM nhận `tool_output_too_large`). Span tool
@@ -701,7 +703,7 @@ ngược; widget-backend chuyển tiếp nguyên văn.
 Xen giữa `status`/`delta`, luôn trước `done`; client đọc trace đầy đủ bằng `history_id` của `done`. Nguồn:
 `services/span_events.py` qua `core.tracing.listen`, gắn theo từng request.
 
-`done.history_id` (WU-17 đợt 2, 2026-11-25): mã lượt vừa ghi (= `message.message_id` của request, = `id` của lượt
+`done.history_id` (WU-17 đợt 2, P0-01): mã lượt đã xác nhận commit `completed` (= `message.message_id` của request, = `id` của lượt
 trong `/history`), để client mở đúng lượt ở Workspace (`/conversations/{session_id}?turn={history_id}`). Chỉ thêm
 khoá; widget-backend chỉ gỡ `session_id`, giữ `history_id`.
 
@@ -727,22 +729,22 @@ công khi nhận `done`, và xử lý `error` theo `code`. Các mã lỗi chính
   quyền với dataset, vd thiếu `auth.manage_roles`), `crm_report_contract_error`
   (Reporting API trả 400 cho query do code dựng, vd lấy `known_values`; chi tiết chỉ ghi
   log ERROR), `crm_unavailable` (timeout, 5xx, body lạ), `tool_invalid_args` (argument
-  sai kiểu, tên bảng lạ kèm gợi ý, đường dẫn bị policy/compile chặn kèm lý do),
+  sai kiểu, tên bảng lạ kèm gợi ý, đường dẫn bị policy/compile chặn kèm lý do, hoặc yêu cầu phân trang không hợp lệ khi `CRM_PAGINATION_GUARD=enforce`),
   `crm_identifier_unverified` (chỉ `crm_query` khi `CRM_IDENTIFIER_GUARD=enforce`: filter `eq`/`in` trên cột uuid hoặc
   `username` có giá trị không có nguồn trong output tool của lượt, `facts` hay tin nhắn của lượt, hoặc có nguồn nhưng
   sai loại định danh của cột đích; chặn trước khi gọi CRM, LLM tra lại định danh rồi gọi lại; chi tiết nêu cột và vị trí,
   không nêu giá trị).
-- SSE `provider_error`: lỗi trong phần xử lý provider/stream câu trả lời, hoặc
-  lỗi không phân loại.
+- SSE `provider_error`: lỗi trong phần xử lý provider/stream câu trả lời, lỗi không phân loại
+  hoặc không xác nhận được việc lưu lượt. Có thể đã nhận `delta`. Không phát `done` trên nhánh này.
 
 Ánh xạ exception → SSE `code` nằm ở `backend/app/modules/chatbot/routers/sse.py`.
 
-Mọi lỗi sau khi context đã nạp (analysis, execution, compose, stream) đều được
-ghi `chat_history` với `status='error'`, kèm phần câu trả lời đã stream (nếu có).
-Nếu client ngắt kết nối giữa lượt (Starlette đóng generator hoặc huỷ task), lượt
-được ghi `status='cancelled'` kèm phần câu trả lời đã stream, bằng session DB
-riêng và không cập nhật `conversation_state`; log middleware có
-`outcome=client_disconnected`.
+Lỗi xử lý sau khi nạp context (analysis, execution, compose, stream) được ghi
+`chat_history` với `status='error'`, kèm phần câu trả lời đã sinh nếu có và DB ghi được.
+Nếu client ngắt trước khi bắt đầu ghi, backend ghi `status='cancelled'` kèm phần đã sinh,
+không cập nhật `conversation_state`. Ngắt khi đang ghi thì chờ kết quả của giao dịch đã bắt đầu,
+không tạo lượt thứ hai. Phiên được lưu trước khi gửi `X-Session-ID`, có thể chưa có lượt nào.
+Lịch sử có thể đọc từ DB chính khi nhận `done`. Trace vẫn lưu riêng sau khi kết thúc stream.
 
 Thông báo trả client phải tổng quát; không trả detector rule, stack trace,
 secret hoặc nội dung log nội bộ.

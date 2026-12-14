@@ -70,9 +70,7 @@ def test_security_block_does_not_call_provider():
 
     class Repository:
         async def create(self, **data):
-            raise AssertionError("blocked requests must not create history")
-
-        async def create_blocked(self, **data):
+            assert data["status"] == "blocked" and data["model"] is None
             return data
 
     async def collect():

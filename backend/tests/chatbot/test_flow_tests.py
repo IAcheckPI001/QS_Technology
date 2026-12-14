@@ -165,7 +165,7 @@ def test_website_test_overrides_are_isolated_per_stage_and_route(monkeypatch, an
     app.include_router(build_api_router(config))
     app.dependency_overrides.update(harness.client.app.app.dependency_overrides)
     app.dependency_overrides.pop(get_chatbot_service)
-    app.dependency_overrides[dependencies.get_history_repository] = lambda: harness.history
+    app.dependency_overrides[dependencies.get_turn_history] = lambda: harness.history
     app.dependency_overrides[dependencies.get_website_principal] = make_principal
 
     with TestClient(RequestContextMiddleware(app)) as client:

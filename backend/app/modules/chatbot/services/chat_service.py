@@ -17,7 +17,7 @@ from app.modules.chatbot.services.turn_usage import USAGE_SOURCE_ESTIMATE, TurnU
 from app.util.token_counter import count_tokens
 from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
 from app.modules.chatbot.providers.openai import OpenAIProvider
-from app.modules.chatbot.repositories.history_repository import HistoryRepository
+from app.modules.chatbot.services.turn_history import TurnHistory
 from app.modules.chatbot.schemas.inbound import InboundRequest
 from app.modules.chatbot.tools.product_docs import product_docs_plans
 from app.modules.chatbot.clarification import (
@@ -62,7 +62,7 @@ class ChatbotService:
     def __init__(
         self,
         provider: OpenAIProvider,
-        history_repository: HistoryRepository,
+        history_repository: TurnHistory,
         security_stage: SecurityStage | None = None,
         context_loader: ContextLoader | None = None,
         prune: Prune | None = None,
@@ -144,7 +144,9 @@ class ChatbotService:
             reply_language = normalize_locale(locale) if locale else guess_reply_language(message)
             set_root(flow="blocked", history_status="blocked")
             with span("history.write", "db", history_status="blocked"):
-                await self._history_repository.create_blocked(
+                await self._history_repository.create(
+                    status="blocked",
+                    model=None,
                     session_id=session_id,
                     query_origin=message,
                     answer=get_response_message("request_blocked", reply_language),
@@ -157,7 +159,8 @@ class ChatbotService:
         # Theo dõi lượt để ghi status='cancelled' khi client ngắt giữa chừng.
         answer_parts: list[str] = []
         state: RunState | None = None
-        finalized = False
+        # Từ lúc bắt đầu ghi, TurnHistory đợi commit kể cả khi bị ngắt. Không ghi đè bằng cancelled.
+        finalizing = False
         try:
             state = RunState(
                 input=inbound,
@@ -190,6 +193,7 @@ class ChatbotService:
                 yield answer
                 with span("history.write", "db", history_status="completed"):
                     state_json = conversation_state.model_dump(mode="json")
+                    finalizing = True
                     await self._history_repository.create(
                         session_id=session_id,
                         query_origin=message,
@@ -202,7 +206,6 @@ class ChatbotService:
                         **turn_ids,
                         **turn_flags(None, state_json),
                     )
-                finalized = True
                 return
 
             agent_turn = self._agent_runner is not None and request_context.channel is ChannelType.CRM
@@ -269,6 +272,7 @@ class ChatbotService:
                 answer = "".join(answer_parts)
                 set_root(history_status="error")
                 with span("history.write", "db", history_status="error"):
+                    finalizing = True
                     await self._history_repository.create(
                         session_id=session_id,
                         query_origin=message,
@@ -281,7 +285,6 @@ class ChatbotService:
                         normalized_query=_normalized_query(state),
                         **self._turn_record(state, message, answer, error=error),
                     )
-                finalized = True
                 raise
 
             answer = "".join(answer_parts)
@@ -289,6 +292,7 @@ class ChatbotService:
             self._collect_choice(next_state, inbound.message.message_id, answer, agent=agent_turn)
             set_root(history_status="completed")
             with span("history.write", "db", history_status="completed"):
+                finalizing = True
                 await self._history_repository.create(
                     session_id=session_id,
                     query_origin=message,
@@ -303,11 +307,10 @@ class ChatbotService:
                         state, message, answer, next_state.model_dump(mode="json"), choice=self.turn_choice,
                     ),
                 )
-            finalized = True
         except (asyncio.CancelledError, GeneratorExit):
             # Client ngắt kết nối: Starlette huỷ task (CancelledError) hoặc đóng
             # generator (GeneratorExit). Không lọt vào except Exception ở trên.
-            if not finalized:
+            if not finalizing:
                 await self._record_cancelled(
                     state,
                     session_id=session_id,
@@ -468,7 +471,7 @@ class ChatbotService:
         answer: str,
         started_at: float,
     ) -> None:
-        """Ghi lượt bị client ngắt bằng session DB riêng (session của request bị rollback).
+        """Ghi lượt bị client ngắt bằng session DB riêng.
 
         Shield để lệnh ghi không bị huỷ theo task; không ghi conversation_state vì
         lượt chưa hoàn tất. Lỗi ghi chỉ log, không che exception huỷ gốc.
@@ -481,7 +484,7 @@ class ChatbotService:
         set_root(history_status="cancelled")
         try:
             with anyio.CancelScope(shield=True), span("history.write", "db", history_status="cancelled"):
-                await self._history_repository.create_audit(
+                await self._history_repository.create(
                     status="cancelled",
                     session_id=session_id,
                     query_origin=message,

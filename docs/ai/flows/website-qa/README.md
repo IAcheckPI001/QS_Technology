@@ -35,7 +35,7 @@ widget → widget-backend → POST /chat/website
         retrieve: Retriever → embedding → match_doc_chunks_v2 (vector + FTS, RRF; chỉ approved nếu
                   RETRIEVAL_APPROVED_ONLY) → mở rộng chunk cha
  → chỉ chitchat/out_of_scope/handoff: câu cố định (vi, en) | AnswerComposer → stream_chat
- → HandoffProvider (disabled) + update_conversation_state → history completed → SSE done
+ → HandoffProvider (disabled) + update_conversation_state → TurnHistory xác nhận commit completed → SSE done
 ```
 
 | Vùng | File | Vai trò |

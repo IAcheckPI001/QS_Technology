@@ -14,7 +14,9 @@ class AuditingHistoryRepository(FakeHistoryRepository):
         super().__init__()
         self.audited = []
 
-    async def create_audit(self, **data):
+    async def create(self, **data):
+        if data["status"] != "cancelled":
+            return await super().create(**data)
         self.audited.append(data)
         return data
 
