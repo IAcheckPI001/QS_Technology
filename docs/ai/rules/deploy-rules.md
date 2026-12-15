@@ -121,3 +121,4 @@ Dùng [deploy/dev](../../../deploy/dev/) trên host LXC có Caddy, Docker Compos
 Đặt dev-api.env quyền 600 của root và prod-ca-2021.crt tại /etc/qs-technology. DATABASE_URL dùng postgresql+asyncpg, Session Pooler cổng 5432, ssl=verify-full. Truyền OPENAI_API_KEY, OPENAI_MODEL, OPENAI_API, EMBEDDING_MODEL và CRM_REVIEW_EXPERTS ngoài Git.
 Chạy bash repo/deploy/dev/deploy.sh từ /srv/qs-technology. Script pull fast-forward nhánh feature/deploy_ai_service và build từ git archive. Khi Compose không healthy, script thử phục hồi image và compose.yaml của lần trước. Chỉ dùng Caddyfile này cho host DEV riêng.
 Kiểm tra /health/db qua 127.0.0.1:8000, /qs-chat/widget.js qua 127.0.0.1:8787. Chưa mở chat hay review công khai.
+Khi chưa khai báo CRM, Caddy phục vụ trực tiếp ba file tĩnh từ image widget. Iframe và API nhân viên vẫn đóng. Kiểm tra HTTPS sau deploy bằng GET /qs-chat/widget.js.

@@ -20,10 +20,18 @@ if ! deploy "$rev" "$cfg/compose.yaml"; then
   fi
   exit 1
 fi
+assets=$(mktemp -d)
+trap 'rm -rf -- "$assets"' EXIT
+sudo docker cp qs-dev-widget-1:/app/dist/qs-chat "$assets/"
+install -d -m 755 public/qs-chat
+for name in frame.css frame.js widget.js; do
+  test -s "$assets/qs-chat/$name"
+  install -m 644 "$assets/qs-chat/$name" "public/qs-chat/$name"
+done
 sudo install -m 644 "$cfg/Caddyfile" /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 cp "$cfg/compose.yaml" compose.yaml
 printf '%s\n' "$rev" > deployed.rev
 sudo env REV="$rev" docker compose ps
 curl -fsS http://127.0.0.1:8000/health/db
-curl -fsS http://127.0.0.1:8787/qs-chat/widget.js -o /dev/null
+curl -fsS http://127.0.0.1:8787/health

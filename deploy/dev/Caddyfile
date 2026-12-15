@@ -7,9 +7,11 @@ dev-ai.qstechnology.me {
 		rewrite * /health
 		reverse_proxy 127.0.0.1:8787
 	}
-	@assets path /qs-chat/widget.js /qs-chat/frame.js /qs-chat/frame.css /qs-chat/frame.html
+	@assets path /qs-chat/widget.js /qs-chat/frame.js /qs-chat/frame.css
 	handle @assets {
-		reverse_proxy 127.0.0.1:8787
+		root * /srv/qs-technology/public
+		header X-Content-Type-Options nosniff
+		file_server
 	}
 	handle / {
 		respond "QS Technology | DEV | CRM integration pending" 200
