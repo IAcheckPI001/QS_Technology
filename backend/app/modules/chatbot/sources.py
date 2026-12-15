@@ -20,6 +20,7 @@ from app.modules.chatbot.schemas.history import (
     RetrievalSnapshotResponse,
     SourceImage,
     SourceItem,
+    SourceVerified,
 )
 from app.modules.chatbot.schemas.system import ChunkAsset, ChunkHit
 
@@ -43,6 +44,23 @@ class _Source:
     doc_id: str
     pages: str | None
     assets: list[ChunkAsset] = field(default_factory=list)
+    doc_title: str | None = None
+    verified: SourceVerified | None = None
+
+
+def _verified(key: Any, by: Any, version: Any, at: Any) -> SourceVerified | None:
+    """Thông tin duyệt của câu đã xác nhận; thiếu hoặc sai dạng (lượt cũ) thì bỏ qua, không làm hỏng nguồn."""
+    if not key or by not in ("staff", "expert"):
+        return None
+    try:
+        return SourceVerified(approved_by=by, version=int(version), updated_at=at)
+    except (TypeError, ValueError):
+        return None
+
+
+def without_source_ids(answer: str) -> str:
+    """S1… chỉ có nghĩa trong lượt gốc, không nhúng lại vào nội dung đã duyệt."""
+    return _BRACKET.sub("", answer).strip()
 
 
 def cited_source_ids(answer: str) -> list[str]:
@@ -93,7 +111,8 @@ def _items(selected: Sequence[_Source], signed: Mapping[AssetKey, str], max_imag
             if (asset.bucket, asset.path) in signed
         ]
         items.append(SourceItem(
-            source_id=source.source_id, title=source.title, doc_id=source.doc_id, pages=source.pages, images=images))
+            source_id=source.source_id, title=source.title, doc_id=source.doc_id, doc_title=source.doc_title,
+            pages=source.pages, images=images, verified=source.verified))
     return items
 
 
@@ -118,7 +137,9 @@ async def build_sources(
     """Nguồn được trích dẫn trong `answer`. `signer` None → không có ảnh (vẫn trả danh sách nguồn)."""
     selected = _cited(
         (_Source(hit.source_id or "", hit.section_title, hit.doc_id, _page_range(hit.page_start, hit.page_end),
-                 list(hit.assets)) for hit in hits),
+                 list(hit.assets), doc_title=hit.doc_title,
+                 verified=_verified(hit.verified_key, hit.verified_by, hit.doc_version, hit.verified_at))
+         for hit in hits),
         answer,
     )
     if not selected:
@@ -137,8 +158,12 @@ def snapshot_sources(snapshot: Any, answer: str | None) -> list[_Source]:
         source_id, title, doc_id = chunk.get("source_id"), chunk.get("section_title"), chunk.get("doc_id")
         if not (isinstance(source_id, str) and isinstance(title, str) and isinstance(doc_id, str)):
             continue
-        candidates.append(_Source(source_id, title, doc_id, _page_range(chunk.get("page_start"), chunk.get("page_end")),
-                                  chunk_assets(chunk.get("assets"))))
+        doc_title = chunk.get("doc_title")
+        candidates.append(_Source(
+            source_id, title, doc_id, _page_range(chunk.get("page_start"), chunk.get("page_end")),
+            chunk_assets(chunk.get("assets")), doc_title=doc_title if isinstance(doc_title, str) else None,
+            verified=_verified(chunk.get("verified_key"), chunk.get("verified_by"), chunk.get("doc_version"),
+                               chunk.get("verified_at"))))
     return _cited(candidates, answer or "")
 
 

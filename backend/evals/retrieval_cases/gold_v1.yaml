@@ -342,7 +342,7 @@ cases:
   facts:
   - DA.V
   - CN3
-  - re:0\s*-\s*10\s*V
+  - 're:(?<![\d.,+\-−])0\s*[-–—−]\s*10\s*V'
   expected:
   - chunk_key: f86-installation-en:B0003
     content_hash: 98b97b1e56e05c58df4ebc7f7e93c3f69105d7b1b797190129a5903447c21170
@@ -365,7 +365,7 @@ cases:
   expected_intent:
   - guide.installation
   facts:
-  - re:0\s*-\s*10\s*V
+  - 're:(?<![\d.,+\-−])0\s*[-–—−]\s*10\s*V'
   - INVT
   expected:
   - chunk_key: f54-operation-en:B0019

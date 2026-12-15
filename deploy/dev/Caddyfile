@@ -1,0 +1,20 @@
+dev-ai.qstechnology.me {
+	header Cache-Control "no-store"
+	handle /health {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle /widget/health {
+		rewrite * /health
+		reverse_proxy 127.0.0.1:8787
+	}
+	@assets path /qs-chat/widget.js /qs-chat/frame.js /qs-chat/frame.css /qs-chat/frame.html
+	handle @assets {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle / {
+		respond "QS Technology | DEV | CRM integration pending" 200
+	}
+	handle {
+		respond 404
+	}
+}

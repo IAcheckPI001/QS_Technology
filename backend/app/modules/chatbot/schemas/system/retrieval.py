@@ -2,9 +2,10 @@
 
 """RetrievalTrace – ghi lại mỗi lần search_doc được gọi."""
 
-from typing import Annotated
+import hashlib
+from typing import Annotated, Literal
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 
 from ..default import (
     AnswerMode,
@@ -84,6 +85,7 @@ class RetrievalRequest(SystemModel):
     """Một lần tra cứu cho một target (domain + scopes) của sub-query."""
 
     task_id: NonEmptyStr
+    verified_tenant: Identifier | None = None
     domain: NonEmptyStr
     scopes: list[NonEmptyStr] = Field(default_factory=list)
     model_filter: list[NonEmptyStr] | None = None
@@ -111,8 +113,16 @@ class ChunkRecord(SystemModel):
     """Một dòng doc_chunks dùng làm context."""
 
     id: int
+    verified_key: str | None = None
+    # Câu đã duyệt (D-020): ai duyệt bản hiện hành và lúc cập nhật, để widget ghi rõ nguồn.
+    verified_by: Literal["staff", "expert"] | None = None
+    verified_at: AwareDatetime | None = None
     parent_id: int | None = None
     doc_id: NonEmptyStr
+    doc_title: str | None = None
+    doc_version: str | None = None
+    chunk_key: str | None = None
+    content_hash: str | None = None
     section_title: NonEmptyStr
     section_path: list[str] = Field(default_factory=list)
     page_start: int | None = None
@@ -130,10 +140,10 @@ class ChunkMatch(ChunkRecord):
     """Dòng trả về từ match_doc_chunks kèm điểm xếp hạng."""
 
     vector_score: float
+    verified_question: str | None = None
     keyword_score: float | None = None
     fused_score: float
     # Chỉ match_doc_chunks_v2 trả (D-009): khóa, vai trò, loại chunk và điểm/hạng từng nhánh (trace, đánh giá).
-    chunk_key: str | None = None
     chunk_role: str | None = None
     chunk_type: str | None = None
     code_score: float | None = None
@@ -146,8 +156,16 @@ class ChunkHit(SystemModel):
     """Chunk context đã chọn cho sub-query (chunk cha nếu được mở rộng)."""
 
     chunk_id: Identifier
+    verified_key: str | None = None
+    verified_by: Literal["staff", "expert"] | None = None
+    verified_at: AwareDatetime | None = None
     matched_chunk_ids: list[Identifier] = Field(min_length=1)
+    matched_chunk_keys: dict[str, str] = Field(default_factory=dict)
     doc_id: NonEmptyStr
+    doc_title: str | None = None
+    doc_version: str | None = None
+    chunk_key: str | None = None
+    content_hash: str | None = None
     section_title: NonEmptyStr
     section_path: list[str] = Field(default_factory=list)
     page_start: int | None = None
@@ -162,6 +180,13 @@ class ChunkHit(SystemModel):
     # Cosine của chunk con khớp tốt nhất (vector_score), để hiện độ khớp; `score` là điểm xếp hạng gộp.
     similarity: float | None = None
     source_id: SourceId | None = None   # ExecutionStage gán sau khi mọi task chạy xong
+    prompt_chars: int | None = None
+    prompt_sha256: str | None = None
+
+    def mark_prompt_content(self, text: str) -> None:
+        """Dấu vết phần nguồn sau khi áp ngân sách, không giữ thêm một bản nội dung."""
+        self.prompt_chars = len(text)
+        self.prompt_sha256 = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 class RetrievalSubQueryResult(SystemModel):

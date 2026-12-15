@@ -267,13 +267,26 @@ class CaseResult:
     note: str = ""
     expected_scopes: list[str] = field(default_factory=list)   # scope hiện tại của các chunk mong đợi
     run: int = 1                       # lần chạy bước phân tích (--repeat); core luôn 1
-    context_total: int = 0             # số chunk con đưa vào ngữ cảnh LLM (`hits[].matched_chunk_ids`)
+    context_total: int = 0             # số nguồn context phân biệt, sau khi gộp cha
     context_gold: int = 0              # trong đó số chunk đúng (mong đợi hoặc chấp nhận)
     # Mọi ứng viên theo thứ tự hàm tìm trả về: (vector, fused, là chunk đúng) — để phân tích ngưỡng/top-k ngoại tuyến.
     cands: list[tuple[float, float, bool]] = field(default_factory=list)
 
 
-def score_case(case: Case, variant: str, candidates: list[Candidate], hit_ids: set[int],
+def context_groups(hits: list[Any]) -> dict[int, set[int]]:
+    """Mỗi nguồn thực trả chỉ tính một lần, có thể khớp nhãn ở cha hoặc con đã chọn."""
+    groups: dict[int, set[int]] = {}
+    for hit in hits:
+        source = int(hit.chunk_id)
+        groups.setdefault(source, {source}).update(int(c) for c in hit.matched_chunk_ids)
+    return groups
+
+
+def score_context(case: Case, groups: dict[int, set[int]], index: dict[int, ChunkInfo]) -> int:
+    return sum(any(i in index and index[i].gold_key in case.gold for i in ids) for ids in groups.values())
+
+
+def score_case(case: Case, variant: str, candidates: list[Candidate], hit_ids: set[int] | dict[int, set[int]],
                index: dict[int, ChunkInfo], top_n: int = 5) -> CaseResult:
     relevant = [c for c in candidates if c.relevant]
     rank_gold = rank_expected = None
@@ -292,7 +305,9 @@ def score_case(case: Case, variant: str, candidates: list[Candidate], hit_ids: s
             expected_vector = max(expected_vector or 0.0, cand.vector)
         elif key not in case.gold:
             best_wrong = max(best_wrong or 0.0, cand.vector)
-    in_context = any(index.get(i) and index[i].gold_key in case.gold for i in hit_ids)
+    groups = {i: {i} for i in hit_ids} if isinstance(hit_ids, set) else hit_ids
+    context_gold = score_context(case, groups, index)
+    in_context = context_gold > 0
     top = []
     for pos, cand in enumerate(relevant[:top_n], start=1):
         info = index.get(cand.chunk_id)
@@ -310,7 +325,7 @@ def score_case(case: Case, variant: str, candidates: list[Candidate], hit_ids: s
                       expected_scopes=expected_scopes, context_total=len(hit_ids),
                       cands=[(round(c.vector, 4), round(c.fused, 5),
                               bool(index.get(c.chunk_id) and index[c.chunk_id].gold_key in case.gold)) for c in candidates],
-                      context_gold=sum(1 for i in hit_ids if index.get(i) and index[i].gold_key in case.gold))
+                      context_gold=context_gold)
 
 
 @dataclass
@@ -590,7 +605,7 @@ async def run_core(cases: list[Case], index: dict[int, ChunkInfo], embedder: Cac
             result = await retriever.search([request])
             by_id = {m.id: m for m in repo.matches}
             candidates = [c for trace in result.traces for c in _candidates(trace, by_id)]
-            hit_ids = {int(i) for hit in result.hits for i in hit.matched_chunk_ids}
+            hit_ids = context_groups(result.hits)
             scored = score_case(case, f"core:{name}", candidates, hit_ids, index)
             scored.codes = codes if spec.get("use_codes") else []
             results.append(scored)
@@ -684,21 +699,21 @@ async def run_website(cases: list[Case], index: dict[int, ChunkInfo], embedder: 
         line = []
         for name, spec in ({} if case.routing_only or routing_only else WEB_VARIANTS).items():
             candidates: list[Candidate] = []
-            hit_ids: set[int] = set()
+            hits = []
             for targets, fallback in recorder.calls:
                 repo = RecordingRepository(DocChunkV2Repository(_options(spec, [])))
                 result = await Retriever(embedder, repo, config).search(
                     _with_target_boost(targets, spec), _with_target_boost(fallback, spec))
                 by_id = {m.id: m for m in repo.matches}
                 candidates += [c for trace in result.traces for c in _candidates(trace, by_id)]
-                hit_ids |= {int(i) for hit in result.hits for i in hit.matched_chunk_ids}
+                hits.extend(result.hits)
             # Nhiều lần tìm (sub-query/target/fallback): xếp chung theo fused, bỏ trùng giữ điểm cao nhất.
             best: dict[int, Candidate] = {}
             for c in candidates:
                 if c.chunk_id not in best or c.fused > best[c.chunk_id].fused:
                     best[c.chunk_id] = c
             merged = sorted(best.values(), key=lambda c: c.fused, reverse=True)
-            scored = score_case(case, f"{turn}:{name}", merged, hit_ids, index)
+            scored = score_case(case, f"{turn}:{name}", merged, context_groups(hits), index)
             scored.note = note
             scored.run = run
             results.append(scored)

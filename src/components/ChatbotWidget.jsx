@@ -1,18 +1,47 @@
 
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { pickLanguage } from '../i18n.js';
 import Chatbot from '../chatbot/Chatbot.jsx';
 import aiIcon from '../assets/icon/ai-icon.svg';
 import styles from '../chatbot/Chatbot.module.css';
 
-function ChatbotWidget () {
+const TestChat = import.meta.env.DEV ? lazy(() => import('../chatbot/TestChat.jsx')) : null;
+const CrmChat = lazy(() => import('../chatbot/CrmChat.jsx'));
+
+// `lang`: ngôn ngữ giao diện do trang nhúng truyền (Workspace: "vi"; website: ngôn ngữ trang khách đang xem).
+function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange } = {}) {
     const [isOpen, setIsOpen] = useState(false);
     const [hasOpened, setHasOpened] = useState(false);
     const [isThinking, setIsThinking] = useState(false);
     const toggleRef = useRef(null);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
+    useEffect(() => { onOpenChange?.(isOpen); }, [isOpen, onOpenChange]);
+
+    useEffect(() => {
+        if (!lang) return;
+        const wanted = pickLanguage(lang);
+        if (i18n.language !== wanted) i18n.changeLanguage(wanted);
+    }, [lang, i18n]);
+
+    // Điện thoại: khung chat phủ toàn màn hình, khóa cuộn trang phía sau trong lúc mở.
+    useEffect(() => {
+        const phone = window.matchMedia?.('(max-width: 600px)');
+        if (!isOpen || !phone) return undefined;
+        const previous = document.body.style.overflow;
+        const apply = () => { document.body.style.overflow = phone.matches ? 'hidden' : previous; };
+        apply();
+        phone.addEventListener?.('change', apply);
+        return () => {
+            phone.removeEventListener?.('change', apply);
+            document.body.style.overflow = previous;
+        };
+    }, [isOpen]);
+
+    const trial = TestChat && tester && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    const Panel = crmAuth ? CrmChat : trial ? TestChat : Chatbot;
     const closeWidget = () => {
         setIsOpen(false);
         window.requestAnimationFrame(() => toggleRef.current?.focus());
@@ -32,11 +61,16 @@ function ChatbotWidget () {
     return (
         <div className={styles.widgetRoot}>
             {hasOpened && (
-                <Chatbot
-                    hidden={!isOpen}
-                    closeWinChatbot={closeWidget}
-                    onSendingChange={setIsThinking}
-                />
+                <Suspense fallback={null}>
+                    <Panel
+                        tester={tester}
+                        key={crmAuth ? `crm-${crmAuth.user_id}` : 'website'}
+                        crmAuth={crmAuth}
+                        hidden={!isOpen}
+                        closeWinChatbot={closeWidget}
+                        onSendingChange={setIsThinking}
+                    />
+                </Suspense>
             )}
             <button
                 ref={toggleRef}

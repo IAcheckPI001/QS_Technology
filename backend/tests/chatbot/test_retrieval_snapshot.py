@@ -157,6 +157,27 @@ def test_snapshot_records_chunk_source_and_drops_duplicates_keeping_best_score()
     assert chunks[0]["doc_id"] == "f54_operation_v02"
     assert chunks[0]["section_path"] == ["2.3.2.4 Homing switch wiring diagram", "Note"]
     assert chunks[0]["source_id"] == "S1"
+    assert len(chunks[0]["uses"]) == 2
+
+
+def test_snapshot_preserves_versions_children_and_partial_coverage():
+    hit = _sourced_hit(0.7, "10", "S1")
+    hit.doc_version, hit.chunk_key, hit.content_hash = "v2", "parent", "hash10"
+    hit.matched_chunk_ids, hit.matched_chunk_keys = ["11"], {"11": "child"}
+    hit.prompt_chars, hit.prompt_sha256 = 5, "digest"
+    missing = _task(task_id="task-q2", metadata={"no_hits": "true"})
+    missing.result.retrieval.results[0].sub_query_id = "q2"
+    state = SimpleNamespace(input=SimpleNamespace(message=SimpleNamespace(text="q")),
+                            plan=SimpleNamespace(tasks=[_task(hit), missing]), retrieval_traces=[])
+    snapshot = ChatbotService._retrieval_snapshot(SimpleNamespace(_turn_model=lambda state: "fake"), state)
+    assert snapshot["retrieval_status"] == "ok" and snapshot["partial_no_hits"]
+    assert snapshot["missing_queries"] == [["task-q2", "q2"]]
+    [chunk] = snapshot["chunks"]
+    assert (chunk["doc_version"], chunk["chunk_key"], chunk["content_hash"]) == ("v2", "parent", "hash10")
+    [use] = chunk["uses"]
+    assert use["matched_chunk_keys"] == {"11": "child"} and use["matched_chunk_ids"] == ["11"]
+    assert use["truncated"] and use["prompt_chars"] == 5 and use["prompt_sha256"] == "digest"
+    assert "content" not in use
 
 
 def test_snapshot_keeps_hits_without_chunk_id():

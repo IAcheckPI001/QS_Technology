@@ -47,6 +47,31 @@ def test_approval_gate_passes_confirmed_record(make_param_record):
     assert approval_gate(make_param_record()).ok
 
 
+@pytest.mark.parametrize("value,unit,equal", [
+    ("1000.0", "Hz", True), ("1", "kHz", True), ("1", "mHz", False),
+    ("-1", "kHz", False), ("1000", "V", False), ("1,000", "Hz", False),
+])
+def test_compare_quantities_without_guessing_ambiguous_values(make_param_record, reg, value, unit, equal):
+    other = make_param_record(value=value, status=S.APPROVED)
+    other.content.settings[0].unit = unit
+    conflicts, semantic = detect_rule_conflicts(make_param_record(value="1000"), [other], reg)
+    assert (not conflicts and not semantic) is equal
+
+
+def test_ambiguous_condition_requires_review(make_param_record, reg):
+    other = make_param_record(value="20", status=S.APPROVED)
+    other.content.settings[0].condition = "khi tải nhẹ"
+    assert detect_rule_conflicts(make_param_record(), [other], reg) == ([], [other])
+
+
+def test_duplicate_setting_cannot_hide_conflict(make_param_record, reg):
+    record = make_param_record(value="20")
+    other = make_param_record(value="10", status=S.APPROVED)
+    record.content.settings.append(other.content.settings[0].model_copy(deep=True))
+    assert "contradictory_claims" in _codes(approval_gate(record))
+    assert len(detect_rule_conflicts(record, [other], reg)[0]) == 1
+
+
 @pytest.mark.parametrize("applicability, code", [
     (Applicability(scope=ApplicabilityScope.SPECIFIC_MODELS, product_models=["F86"],
                    basis=AssertionBasis.INFERRED), "unconfirmed_inference"),

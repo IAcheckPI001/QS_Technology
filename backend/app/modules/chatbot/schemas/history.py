@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from .choice import ChoiceOut
 
@@ -63,6 +63,16 @@ class SourceImage(BaseModel):
     printed_page: int | None = None
 
 
+class SourceVerified(BaseModel):
+    """Câu trả lời đã duyệt (D-020) dùng làm nguồn: vai trò người duyệt bản hiện hành, không có tên người."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    approved_by: Literal["staff", "expert"]
+    version: int
+    updated_at: AwareDatetime | None = None
+
+
 class SourceItem(BaseModel):
     """Nguồn được câu trả lời trích dẫn (`[S#]`), dùng cho event SSE `sources` và lịch sử (WU-17)."""
 
@@ -71,8 +81,10 @@ class SourceItem(BaseModel):
     source_id: str
     title: str
     doc_id: str
+    doc_title: str | None = None
     pages: str | None = None
     images: list[SourceImage] = []
+    verified: SourceVerified | None = None
 
 
 class TurnError(BaseModel):

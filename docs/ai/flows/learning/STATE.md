@@ -1,19 +1,30 @@
 # Trạng thái luồng learning
 
-Cập nhật: 2026-11-11
+Cập nhật: 2026-12-16
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
+
+ID chuyên gia bổ sung lấy từ CRM_REVIEW_EXPERTS trên máy chủ. Lab dùng ID giả. DEV chưa bật ghi review.
 
 ## Tóm tắt
 
 - `POST /ai/learning` chạy tới hết **privacy**: nạp hội thoại → prefilter → privacy A–D.
-- **Chưa có luồng tới tri thức**: chưa gọi LLM segment/extract, chưa lưu job hay record, chưa
-  có outbox, embedding, vector index.
-- Logic domain cho các bước [4]–[8] có code và test nhưng runtime chưa gọi tới.
-- Route chưa có xác thực, chỉ mount khi `LEARNING_API_ENABLED=true`; chỉ dùng kiểm thử nội bộ.
-- Chưa kiểm với Supabase thật và Ollama thật.
+- Nhánh trích xuất hội thoại hỗ trợ còn dừng ở privacy. Các bước [4]–[8] có logic và test riêng.
+  Các route sau `LEARNING_API_ENABLED` chưa có xác thực.
+- [D-019](README.md) là nhánh phản hồi theo lượt CRM độc lập. Chỉ mount khi `CRM_REVIEW_ENABLED=true`,
+  mặc định tắt. Có xác thực service key và kiểm chủ phiên, UI, hàng chờ, callback, phiên bản,
+  job embedding và truy xuất CRM. [Đã kiểm PostgreSQL 16 cục bộ](../../reports/crm_review_validation_2026-12-15.md).
+- Backend đã theo D-020: Xác nhận/Sửa xuất bản trực tiếp, kiểm câu gần nghĩa khi xuất bản, phân loại
+  bổ sung/mâu thuẫn, bản chuyên gia chỉ chuyên gia thay. Widget hiện nút "Lưu và xác nhận" và lý do
+  khi bị chuyển chuyên gia. Website dùng câu đã duyệt public sau `CRM_REVIEW_WEBSITE_ENABLED`. Tin gửi CRM có lý do và bản hiện hành;
+  quyết định bắt buộc kèm `version` để chặn phát lại quyết định cũ.
+- [D-021](README.md) kiểm quyền chuyên gia theo tenant và user_id. Hai chuyên gia mặc định của
+  qs_technology duyệt trong widget, không dùng callback. Sửa và duyệt ghi actor thật, bản mới kèm vector.
+  Đã áp `crm_reviews.sql` và kiểm API, ghi, tìm lại trên Supabase bằng tenant tạm, provider giả và rollback.
+  [Widget lab](../../reports/crm_widget_embed.md) dùng OpenAI, Supabase và key tạm. Lọc phản hồi theo mẫu, không gọi Ollama. Chưa xác minh token CRM thật hay triển khai máy chủ.
+- Có [kho PostgreSQL tạm cho widget](../../reports/review_lab_2026-12-15.md). Đã kiểm Ollama tại máy. [Bản nhúng](../../reports/crm_widget_embed.md) đã kiểm ghi, duyệt và hỏi lại qua hai vai, provider mẫu.
 
-## Độ chín từng bước
+## Độ chín của trích xuất hội thoại hỗ trợ
 
 | Bước | Trạng thái |
 |---|---|
@@ -22,9 +33,9 @@ Cập nhật: 2026-11-11
 | [2] Segmenter | chỉ có schema |
 | [3] Extractor | chỉ có schema strict; chưa có prompt và lời gọi provider |
 | [4] Ghép draft, [5] validate | có logic, chưa nối runtime |
-| [6] Xung đột | một phần: chỉ luật; chưa so ngữ nghĩa, chưa tra DB |
+| [6] Xung đột | Có so đơn vị, chặn mâu thuẫn cùng điều kiện, trả ứng viên mơ hồ cho review. Chưa so ngữ nghĩa |
 | [7] Duyệt | có logic thuần; chưa persistence, API, UI |
-| [8] Index | một phần: `Embedder`, `SearchIndex` chỉ là Protocol |
+| [8] Index | Có kiểm generation, dùng lại vector, xác thực batch. `Embedder` và `SearchIndex` của KnowledgeRecord là Protocol async, chưa có adapter |
 | [9] Retrieval của chatbot | chưa nối |
 
 ## Vấn đề mở
@@ -35,13 +46,24 @@ Cập nhật: 2026-11-11
 | Chưa có bộ đánh giá tiếng Việt cho Ollama; mặc định `qwen3:1.7b` trong `.env.example` có thể quá nhỏ | Recall privacy chưa đo; đề xuất bắt đầu từ `qwen2.5:7b-instruct` |
 | Bảng `history_support_chat` cần cột `created_at timestamptz not null default now()` | ORM cần cột này; chưa kiểm trên bảng thật |
 | `retry_failed` trong request chưa có tác dụng | Chờ bảng job |
+| Hỏi với câu gần nghĩa mơ hồ: chuyên gia duyệt tạo hàng mới, các câu gần nghĩa vẫn trùng ý | Retrieval bỏ qua cả nhóm cho tới khi gộp tay |
+| Hàng gửi CRM quá 8 lần thử vẫn `pending`; một lỗi HTTP dừng cả đợt | Widget hiện chờ mãi |
 
 ## Kết quả kiểm gần nhất
 
-2026-11-11, từ `backend/`: `.\venv\Scripts\python.exe -m pytest tests` → 938 passed,
-14 skipped (gồm `tests\learning_ai`).
+Sau bước 5 vòng duyệt v2: backend đạt 1.659 test, bỏ qua 16 với `QS_REVIEW_DOCKER=1`;
+hai bài PostgreSQL và pgvector Docker đều đạt. Frontend đạt 141 test khi chạy tuần tự (lần trước, chưa chạy lại).
+Xem [nhật ký](LOG.md) và [cách chạy lại](../../reports/crm_review_validation_2026-12-15.md).
 
-## Bước tiếp theo
+## Bước tiếp theo cho CRM
+
+0. [Kế hoạch vòng duyệt v2](../../reports/crm_review_loop_v2_plan_2026-12-15.md) theo D-020: nhân viên xuất bản,
+   chuyên gia giữ phần tranh chấp, website dùng câu public. Đã xong bước 1–6 (quyết định, phân loại, SQL, repository,
+   `FeedbackService`, tin gửi CRM, website, widget). Tiếp theo: bước 7–8, rà tài liệu và validation tổng.
+1. Chốt API danh tính CRM, cấp key BFF. Đo độ chính xác và chi phí với model thật.
+2. Thử trên staging, xác minh quyền service key, RLS, worker, luồng từ chối và xử lý conflict.
+
+## Bước tiếp theo cho trích xuất hội thoại
 
 1. Thêm key registry còn thiếu, dựng một `RegistrySnapshot` dùng chung với query extraction.
 2. Bộ đánh giá hội thoại CRM tiếng Việt có nhãn; đo recall của Ollama theo loại finding trước

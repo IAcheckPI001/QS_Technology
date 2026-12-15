@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from ..review.conflict_detector import contradictory_claims
 from ..schemas.common import AssertionBasis
 from ..schemas.content import ParameterConfigContent, ProcedureContent, TroubleshootingContent, WiringContent
 from ..schemas.knowledge_record import KnowledgeRecord
@@ -128,9 +129,15 @@ def _codes_used_in_content(record: KnowledgeRecord) -> tuple[set[str], set[str],
     return p, cn, al
 
 
+def validate_consistency(record: KnowledgeRecord, report: ValidationReport) -> None:
+    for path in contradictory_claims(record):
+        report.add("error", "contradictory_claims", path, "nhiều giá trị khác nhau cho cùng điều kiện")
+
+
 def validate_record(record: KnowledgeRecord, sources: dict[str, SourceView],
                     reg: RegistrySnapshot) -> ValidationReport:
     report = ValidationReport()
+    validate_consistency(record, report)
     validate_evidence(record, sources, report)
     validate_registry(record, reg, report)
     if record.provenance.registry_version != reg.version:

@@ -1,12 +1,12 @@
 # Trạng thái luồng workspace-ui
 
-Cập nhật: 2026-12-11 (xóa website cũ không còn đường vào)
+Cập nhật: 2026-12-15 (bộ chọn kênh thử trong widget)
 
 Ảnh chụp trạng thái hiện tại. **Viết lại** khi có thay đổi, không nối thêm; lịch sử ghi ở
 [LOG.md](LOG.md). Giới hạn: 80 dòng.
 
 ## Tóm tắt
-
+- Tài khoản có quyền Quản lý luồng trên localhost dev có thể chuyển Website, CRM – Nhân viên và CRM – Chuyên gia, chọn [học trên PostgreSQL tạm](../../reports/review_lab_2026-12-15.md) và mở phiên mới.
 - Đã xóa 31 file website cũ không còn đường vào (2026-12-11); còn `/legacy` chờ GĐ 6. Quản lý luồng render bằng `Markdown` chung với widget (2026-12-07); `[S#]` chỉ hiện số. Tải trang dev (2026-12-07): `/legacy` và `ChatbotWidget` tải lười, `optimizeDeps.include` thêm; ~5,7 → ~4,3 MB, `DOMContentLoaded` lần đầu vẫn ~2,6 s (còn ~100 module `src/workspace` và barrel `lucide-react`), có cache ~1,5 s.
 - Nút chọn (D-017, 2026-12-04): widget (`ChoiceButtons`), Quản lý luồng (chip bấm được) và chi tiết hội thoại (chỉ xem) hiện phương án của event `choice`; chỉ có khi backend bật `CHAT_CHOICE_EVENTS_ENABLED`. Test fake; chưa xem trong trình duyệt, chưa có mock.
 - Hiển thị nguồn/ảnh thử trong Quản lý luồng (SourceList, `resolveFlowImage`) đã gỡ 2026-12-02 cùng lớp ảnh thử ở backend; `SourceList`, `RetrievalDocs` và `FlowStudioPage` trở về bản đã commit.

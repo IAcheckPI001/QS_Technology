@@ -261,16 +261,20 @@ def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0
     def on_visible(state: RunState, call_id: str, output: ProductDocsAskOutput) -> None:
         assert state.agent is not None
         turn = state.agent.ensure_tool_state(ProductDocsTurnState)
+        visible = {s.source_id: s.content for group in output.sources for s in group.sources if s.source_id}
         for plan in turn.plans:
             if plan.tool_call_id == call_id:
+                for task in plan.plan.tasks:
+                    if task.result and task.result.retrieval:
+                        for sub in task.result.retrieval.results:
+                            for hit in sub.hits:
+                                if hit.source_id in visible:
+                                    hit.mark_prompt_content(visible[hit.source_id])
                 plan.product_models = list(dict.fromkeys(
                     model for group in output.sources if group.sources for model in group.product_models
                 ))
                 break
-        state.agent.add_source_texts({
-            source.source_id: source.content
-            for group in output.sources for source in group.sources if source.source_id
-        })
+        state.agent.add_source_texts(visible)
         match = output.catalog_match
         if match is not None and match.next_action == "lookup_each":
             # Chỉ khi backend cho tra tiếp; vượt ngưỡng thì nhân viên phải chọn trước.

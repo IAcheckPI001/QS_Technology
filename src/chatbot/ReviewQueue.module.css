@@ -1,0 +1,116 @@
+.retry {
+    padding: 9px;
+    color: #10606c;
+    background: #eff8f9;
+    cursor: pointer;
+}
+.tabs {
+    display: flex;
+    flex: none;
+    border-bottom: 1px solid #e4eaf1;
+}
+.tabs button {
+    flex: 1;
+    padding: 8px 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #526574;
+    font-size: 13px;
+    font-weight: 600;
+}
+.tabs button[aria-pressed=true] {
+    border-color: #147e8e;
+    color: #10606c;
+}
+.tabs span {
+    margin-left: 3px;
+    border-radius: 10px;
+    padding: 1px 6px;
+    background: #e2f4f5;
+    color: #10606c;
+    font-size: 12px;
+}
+.tabs button, .queue button { cursor: pointer; }
+.tabs button:focus-visible, .queue button:focus-visible { outline: 2px solid #147e8e; outline-offset: -2px; }
+.queue {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 14px;
+    color: #243744;
+    background: #f8fafc;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.queue [role=status] { color: #10606c; margin-bottom: 8px; }
+.request {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    text-align: left;
+    background: white;
+    color: inherit;
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid #e4eaf1;
+    border-radius: 12px;
+}
+.request + .request { margin-top: 8px; }
+.request small { display: block; color: #10606c; margin-bottom: 3px; }
+.request svg { flex: none; color: #526574; }
+.request:hover, .tabs button:hover { background: #eff8f9; }
+.empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    color: #526574;
+    margin: 32px 0;
+}
+.ticket strong, .ticket small { display: block; }
+.ticket p { margin: 5px 0; white-space: pre-wrap; }
+.ticket textarea {
+    box-sizing: border-box;
+    width: 100%;
+    display: block;
+    border: 1px solid #b7cbd4;
+    border-radius: 8px;
+    background: white;
+    color: inherit;
+    padding: 6px;
+    font: inherit;
+}
+.ticket button {
+    margin: 6px 8px 0 0;
+    background: #107987;
+    color: white;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.ticket button + button { background: #e9eef2; color: #24415a; }
+.ticket button:disabled { opacity: .5; }
+.ticket .reject { background: #a33d2f; }
+.ticket button:not(:disabled):hover { filter: brightness(.92); }
+.ticket textarea:focus-visible { outline: 2px solid #147e8e; outline-offset: 1px; }
+.ticket .back {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: -5px 0 6px;
+    padding-left: 0;
+    color: #10606c;
+    background: transparent;
+}
+.ticket small { margin-top: 6px; }
+.ticket [role=alert] { color: #a33d2f; }
+@media (pointer: coarse), (max-width: 600px) {
+    .tabs button, .ticket button { min-height: 44px; }
+    .ticket textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tabs button, .request { transition: background-color 140ms, color 140ms, border-color 140ms; }
+}

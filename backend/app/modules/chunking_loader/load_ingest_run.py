@@ -27,6 +27,8 @@ from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from app.util.embeddings import vector_literal
+
 TABLE = "public.doc_chunks_v2"
 ROLES = ("parent", "child", "standalone")
 STATUSES = ("draft", "approved")
@@ -141,17 +143,13 @@ def insert_order(rows: Sequence[dict[str, Any]]) -> tuple[list[int], list[int]]:
             [i for i in order if rows[i]["chunk_role"] != "parent"])
 
 
-def _vector_literal(vector: list[float] | None) -> str | None:
-    return None if vector is None else "[" + ",".join(repr(float(x)) for x in vector) + "]"
-
-
 def row_params(row: dict[str, Any], parent_id: int | None, vector: list[float] | None,
                embedding_model: str) -> dict[str, Any]:
     params = {c: row[c] for c in COLUMNS}
     for c in JSON_COLUMNS:
         params[c] = json.dumps(row[c], ensure_ascii=False)
     params["parent_id"] = parent_id
-    params["embedding"] = _vector_literal(vector)
+    params["embedding"] = vector_literal(vector) if vector is not None else None
     params["embedding_model"] = embedding_model if vector is not None else None
     return params
 

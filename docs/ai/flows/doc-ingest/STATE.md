@@ -1,6 +1,6 @@
 # Trạng thái luồng doc-ingest
 
-Cập nhật: 2026-12-02 (chat gỡ lớp ảnh thử; thử chunk `figure` F54)
+Cập nhật: 2026-12-16 (Supabase đã duyệt 1.057 chunk theo yêu cầu, 983 active và 74 inactive. Không thay đổi verdict hoặc quy tắc loader.)
 
 ## Tóm tắt
 
@@ -9,7 +9,7 @@ Cập nhật: 2026-12-02 (chat gỡ lớp ảnh thử; thử chunk `figure` F54)
 - Hai đường tạo chunk nháp: PDF → S0/Docling → chuẩn hoá T-xx/V-01 → `build`; dữ liệu catalog biên soạn → `curated-build` (`source=manual`). Builder không ghi DB; `chunking_loader` nạp run vào `doc_chunks_v2` (draft). Chat đọc `doc_chunks_v2` từ 2026-11-19.
 - Snapshot từ vựng đồng bộ alias mới từ danh mục chat. Build catalog mới gắn tag `10iV` cho Astro 10i và giữ tên trong nội dung chunk. Chat vẫn tra được tag `10i` trên catalog đã nạp. Loader nhận lại JSONL catalogue có tag `10i` và lưu theo mã `10iV`.
 - S0 trang lai, T-22, bỏ asset ảnh lồng và catalog C đã có trong `239d7e2`. Đồng bộ CRM theo id, tái sử dụng PDF khi đủ dấu cấu hình và đối chiếu run có trên nhánh local. Báo cáo duyệt ghi tại run. Lịch lặp và chuyển bản cần lệnh riêng.
-- **DB (Supabase thật, 2026-11-26):** `doc_chunks_v2` 1.057 dòng, 983 active, **0 approved**. 911 chunk CRM `draft` của 10 tài liệu (Installation F54/F86 `crm-1.4-a`, 6AVE/F10T `crm-1.2-a`; Operation F10T `crm-1.2-a`, F86/F54/6AVE `crm-1.6-a`, 6AH/10iV `crm-1.6-b`) + 72 chunk catalog `curated-b2` (active); 37 + 37 catalog inactive (A `curated-a`, B `curated-b3`, dùng đo). 808/983 dòng active có `review_blockers`. Ảnh của run mới chưa `publish-assets`. Sao lưu (ngoài repo): `E:\backups\QS_Technology\doc_chunks_v2_all_2026-11-25.jsonl`.
+- **DB (Supabase thật, 2026-12-16):** `doc_chunks_v2` 1.057 dòng, 983 active, **1.057 approved**. 911 chunk CRM của 10 tài liệu (Installation F54/F86 `crm-1.4-a`, 6AVE/F10T `crm-1.2-a`; Operation F10T `crm-1.2-a`, F86/F54/6AVE `crm-1.6-a`, 6AH/10iV `crm-1.6-b`) + 72 chunk catalog `curated-b2` (active); 37 + 37 catalog inactive (A `curated-a`, B `curated-b3`, dùng đo). 808/983 dòng active có `review_blockers`. Ảnh của run mới chưa `publish-assets`. Sao lưu (ngoài repo): `E:\backups\QS_Technology\doc_chunks_v2_all_2026-11-25.jsonl`.
 - **Verdict (model duyệt, chưa người xác nhận):** run đã nạp 911 chunk = 596 `ok`, 307 `fix`, 8 `pending`; run `crm-1.7-a` (S0 trang lai + T-22, chưa nạp) 925 = 623 / 291 / 8.
 - **Chunk "đạt" ≠ tra cứu tốt (I-61, [báo cáo](../../reports/chunk_pass_vs_retrieval_2026-11-26.md)):** tiêu chí đạt (CQ, mã chặn, verdict, cổng 2b/2c) chỉ đo độ trung thực; 130/786 chunk lá CRM dưới 80 ký tự (phần lớn tiêu đề hình `ok` theo `[image_only_info]`); tài liệu kỹ thuật đo web1 recall@5 0,42 so với catalog ≈ 1,0.
 
@@ -44,7 +44,7 @@ Cập nhật: 2026-12-02 (chat gỡ lớp ảnh thử; thử chunk `figure` F54)
 | ID | Mức | Vấn đề |
 |---|---|---|
 | I-61 | P0 | Không có cổng "tìm được": chunk/tài liệu có thể `approved` mà câu hỏi thật không tìm ra hoặc ngữ cảnh không đủ trả lời; chưa có câu vàng theo tài liệu |
-| I-53 | P0 | Không có cơ chế gỡ mã chặn: 808 dòng active có `review_blockers` → luôn `draft`; `approved` còn cần 2b không tạm và 2c |
+| I-53 | P0 | Trạng thái DB được duyệt thủ công. 808 dòng active còn `review_blockers`. Khi build lại vẫn ra draft nếu chưa xử lý mã chặn, 2b và 2c. |
 | I-55 | P0 | 10iV tr.107–110 mất chữ số (`#0000` → `# `); kiểm S0 đã có, chờ parse lại 10iV bằng OCR ép |
 | I-56 | P0 | Bảng cổng Installation gán sai chân: F54/F86 đã vá (T-21); F10T (X57, CN4/CN5, CN8), 6AVE (CN7+8+9 gộp) chưa |
 | I-51, I-29 | P0 | Bản Operation là ảnh scan; F10T OCR tiếng Anh trên tài liệu Việt (rớt dấu, ≥ 49/147 chunk) |

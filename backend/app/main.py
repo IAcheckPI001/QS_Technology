@@ -137,13 +137,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
     privacy_provider = None
     application.state.learning_privacy_pipeline = None
-    if settings.learning_api_enabled:
+    if settings.learning_api_enabled or settings.crm_review_enabled:
         try:
             pipeline, privacy_provider = create_privacy_pipeline(settings)
             application.state.learning_privacy_pipeline = pipeline
-            logger.info("learning API enabled with Ollama model=%s", settings.ollama_model)
+            logger.info("learning privacy enabled with Ollama model=%s", settings.ollama_model)
         except PrivacyConfigurationError:
-            logger.warning("learning API enabled but Ollama is not configured; requests will return 503")
+            logger.warning("learning privacy unavailable; requests requiring checks will return 503")
     try:
         yield
     finally:

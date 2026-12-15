@@ -7,6 +7,48 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-16 · Docker Compose DEV · loại: triển khai
+
+- Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supabase Session Pooler IPv4 với TLS verify-full.
+- Cấu hình và kiểm tra tại [deploy/dev](../../../../deploy/dev/).
+
+## 2026-12-16 · Tách lịch sử và tri thức localhost khỏi schema public · loại: thay đổi
+
+- Đã áp [widget_lab.sql](../../../../backend/sql/widget_lab.sql) trên Supabase. ORM dịch schema, SQL dùng search_path trong từng transaction. Kiểm bảng trước khi ghi. Không cấp quyền schema cho anon hoặc authenticated. [Kiểm thử](../learning/LOG.md).
+
+## 2026-12-16 · BFF cấp iframe và xóa cookie khi đăng xuất · loại: thay đổi
+
+- [SDK CRM](../website-qa/LOG.md) kiểm origin trang cha bằng allowlist và frame-ancestors. Logout xóa cookie staff. Không đổi key production, không xóa lịch sử. Lab dùng key tạm và tách khỏi máy chủ chính.
+
+## 2026-12-16 · D-021 tách quyền chuyên gia khỏi Agent · loại: thay đổi
+
+- `core/config.py` đọc map tenant → danh sách ID từ `CRM_REVIEW_EXPERTS`. `chatbot/services/crm_widget.py` giữ quyền Agent cũ, không cấp theo danh sách duyệt.
+- Kiểm chứng: [learning](../learning/LOG.md) kiểm phân quyền, tenant và lưu trên Supabase bằng giao dịch rollback.
+- Chưa kiểm / mở tiếp: service key widget và token CRM thật.
+
+## 2026-12-15 · SQL `crm_reviews.sql` thêm cột vòng duyệt v2 (D-020) · loại: thay đổi
+
+- Vấn đề: vòng duyệt v2 cần phân biệt hàng nhân viên xuất bản và hàng chờ chuyên gia, và người duyệt bản hiện hành.
+- File: `backend/sql/crm_reviews.sql`: `crm_reviews.review_route`, `review_reason`, index `crm_reviews_expert_queue` thay `crm_reviews_pending`; `verified_answers.approved_by`. Dùng `add column if not exists`, áp lại được.
+- Kiểm chứng: kho PostgreSQL tạm chạy file hai lần; `python -m pytest tests` với `QS_REVIEW_DOCKER=1` đạt 1.656, bỏ qua 16.
+- Ảnh hưởng: chưa áp Supabase (bước 9 [deploy-rules](../../rules/deploy-rules.md)). Chi tiết ở [LOG learning](../learning/LOG.md).
+
+## 2026-12-15 · Ghi domain và cho phép tiêm AnalysisStage trong kho tạm · loại: thay đổi
+
+- `chat_service.py` ghi domain tra cứu vào snapshot để gắn nguồn bổ sung khi không có hit. `dependencies.py` dùng AnalysisStage được tiêm nếu có.
+- Kiểm chứng: [hai phiên mới](../../reports/review_lab_2026-12-15.md) có nguồn v1. Timeout tăng riêng ở script 8791, giữ nguyên thiết lập app chính.
+
+## 2026-12-15 · Phản hồi theo history_id có kiểm chủ phiên (D-018, D-019) · loại: thay đổi
+
+- Tái dùng service key, session_accessible và done đã commit. Thêm key riêng widget và callback, metadata nguồn trong snapshot. [API](../../api_guidelines.md).
+- Kiểm chứng: [PostgreSQL cục bộ](../../reports/crm_review_validation_2026-12-15.md) qua cả tình huống sai tenant, sai chủ phiên, nhắn tiếp khi chờ và callback trùng.
+- Chưa kiểm / mở tiếp: danh tính CRM và Supabase thật. Chưa phát hành.
+
+## 2026-12-14 · Yêu cầu cách ly phiên widget hai kênh (D-018) · loại: tài liệu
+
+- [Kế hoạch hai kênh](../../reports/widget_crm_website_plan_2026-12-14.md) yêu cầu kiểm quyền trước khi đọc context, lịch sử và khi đổi nhân viên hoặc mức quyền.
+- [Nhật ký website-qa](../website-qa/LOG.md) ghi kết quả BFF chuyển tiếp trường nội bộ trong từng tin. Chưa thay đổi API, schema hoặc cơ chế xác thực.
+
 ## 2026-12-14 · Xác minh lượt CRM trong lịch sử Supabase (P0-02.1/2) · loại: kiểm chứng
 
 - Kiểm chứng 36 + 6 lượt `origin=test` có lịch sử khớp SSE sau `done`, trạng thái hoàn tất, lease đã nhả. Metadata tùy chọn `crm_page` trong JSON hiện có. [Báo cáo CRM](../../reports/crm_pages_p0_2026-12-14.md).

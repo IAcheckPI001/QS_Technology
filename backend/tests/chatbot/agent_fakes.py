@@ -169,8 +169,8 @@ class FakeChunks:
         key = (kwargs["domain"], tuple(kwargs["models"] or ()))
         return list(self.results.get(key, []))
 
-    async def fetch_by_ids(self, ids, audiences=("public",)):
-        return []
+    async def fetch_by_ids(self, ids, audiences=("public",), *, verified_tenant=None):
+        return [row for rows in self.results.values() for row in rows if row.id in ids]
 
 
 def chunk(chunk_id: int, doc_id: str = "f86_installation", vector: float = 0.6,

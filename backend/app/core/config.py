@@ -1,12 +1,16 @@
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.pricing import ModelPrice, parse_price_overrides
+
+
+DEFAULT_CRM_AGENT_ID = "76a12432-5b85-4cc4-ae14-54f085cf4f67"
 
 
 def _env_file() -> Path | None:
@@ -143,6 +147,32 @@ class Settings(BaseSettings):
     ollama_window_tokens: int = Field(default=2500, alias="OLLAMA_WINDOW_TOKENS")
     # Endpoint học tri thức chưa có xác thực: chỉ bật khi kiểm thử nội bộ.
     learning_api_enabled: bool = Field(default=False, alias="LEARNING_API_ENABLED")
+    crm_review_enabled: bool = Field(default=False, alias="CRM_REVIEW_ENABLED")
+    # Tenant có mặt trong map dùng hàng chờ của widget thay cho callback bên CRM.
+    crm_review_experts: dict[str, frozenset[str]] = Field(
+        default_factory=lambda: {
+            "qs_technology": frozenset({DEFAULT_CRM_AGENT_ID}),
+        },
+        alias="CRM_REVIEW_EXPERTS",
+    )
+
+    @field_validator("crm_review_experts", mode="before")
+    @classmethod
+    def parse_review_experts(cls, value):
+        groups = json.loads(value) if isinstance(value, str) else value
+        if not isinstance(groups, dict) or any(
+            not isinstance(tenant, str) or not tenant.strip() or tenant != tenant.strip()
+            or not isinstance(ids, (list, set, frozenset))
+            or any(not isinstance(uid, str) or not uid.strip() or uid != uid.strip() or len(uid) > 128 for uid in ids)
+            for tenant, ids in groups.items()
+        ):
+            raise ValueError("CRM_REVIEW_EXPERTS must map tenant IDs to arrays of CRM user IDs")
+        return groups
+    # D-020: website dùng câu đã duyệt có nguồn public. Chỉ có tác dụng khi CRM_REVIEW_ENABLED cũng bật.
+    crm_review_website_enabled: bool = Field(default=False, alias="CRM_REVIEW_WEBSITE_ENABLED")
+    crm_review_similarity: float = Field(default=0.95, ge=0.0, le=1.0, alias="CRM_REVIEW_SIMILARITY")
+    crm_review_url: str = Field(default="", alias="CRM_REVIEW_URL")
+    crm_review_token: SecretStr = Field(default=SecretStr(""), alias="CRM_REVIEW_TOKEN")
     # B2: GET /chatbot/conversations/metrics và /chatbot/conversations/{id} (chưa có xác thực, TR-16).
     workspace_conversation_api_enabled: bool = Field(default=False, alias="WORKSPACE_CONVERSATION_API_ENABLED")
     # B6 phần đọc (2026-11-26): /workspace/documents (cây tài liệu CRM, mục lục, đoạn, link PDF). Chưa xác thực → tắt.
@@ -166,6 +196,8 @@ class Settings(BaseSettings):
     crm_docs_tree_url: str = Field(
         default="https://erp.qstcnc.com/api/v1/public/company-docs/website-tree", alias="CRM_DOCS_TREE_URL")
     crm_docs_base_url: str = Field(default="https://erp.qstcnc.com", alias="CRM_DOCS_BASE_URL")
+    # Widget mở tài liệu nguồn đúng trang qua GET /chat/docs/{doc_id}/view (key website). Cần crm_documents.
+    chat_doc_links_enabled: bool = Field(default=False, alias="CHAT_DOC_LINKS_ENABLED")
     crm_docs_cache_s: float = Field(default=300.0, ge=0, le=3600, alias="CRM_DOCS_CACHE_S")
     cors_origins: list[str] = Field(
         default_factory=lambda: [

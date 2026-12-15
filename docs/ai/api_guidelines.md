@@ -30,6 +30,68 @@ Các route hiện được include từ `backend/app/api/v1/router.py`:
   `GET /support-chat/sessions/{session_id}/messages`: đọc/tạo hội thoại CRM
   cho giao diện học tri thức, cùng feature flag.
 
+## Widget CRM nhúng
+
+[SDK CRM](reports/crm_widget_embed.md) tải `GET /qs-chat/widget.js` và `GET /qs-chat/frame.html?parent=<origin>` từ BFF. Cờ danh sách trống trả 404. Trang cha ngoài danh sách trả 403 cho iframe. Khung tải `frame.js` và `frame.css` cùng thư mục. `POST /api/chat/staff/logout` không có body, trả 200 `{"status":"ok"}` và xóa cookie staff. Origin bị chặn trả 403, route chưa bật trả 404. Dữ liệu phiên vẫn lưu theo chính sách của AI service.
+
+Riêng lab 8793 nhận `user_id` thử trực tiếp, không cần `crm_access_token` trong yêu cầu duyệt. Cổng 8792 chỉ dùng kho PostgreSQL và service key tạm. BFF thường giữ điều kiện xác minh D-021.
+
+## Duyệt câu trả lời CRM (D-019, thử nghiệm)
+
+Riêng [server localhost 8791](reports/review_lab_2026-12-15.md) dùng lại POST /chat/crm và các
+route dưới đây với mã thử ngẫu nhiên thay xác thực integration. Hai route GET chỉ có ở server này.
+`/lab/reviews` trả tối đa 100 Ticket của kho, gồm câu hỏi, bản gốc, bản đề xuất, quyết định,
+version, indexed và attempts. `/lab/evidence/{history_id}` trả mảng Evidence (question, version,
+exact, similarity) chỉ gồm nguồn duyệt có nội dung trong prompt. Sai origin hoặc mã sai định dạng
+trả 403, lượt ngoài kho trả 404. Không thay đổi auth của ứng dụng chính.
+
+Các route POST chỉ mount khi `CRM_REVIEW_ENABLED=true`. `qs_crm_widget` dùng cho chat, phản hồi,
+tra quyền, hàng chờ và quyết định trên widget. `qs_crm_review` chỉ dùng cho callback cũ của tenant
+ngoài `CRM_REVIEW_EXPERTS`. Website không có quyền. Không đổi event SSE.
+BFF đặt `X-QS-Widget: staff` khi chuyển câu hỏi nhân viên đến `/chat/crm`. Với header
+này, backend từ chối key khác `qs_crm_widget`, kể cả khi BFF cấu hình nhầm key CRM.
+
+| Đường dẫn | Body | Kết quả 200 |
+|---|---|---|
+| `/chat/crm/reviews` | `session_id`, `history_id` UUID, `user_id` đã xác minh, `action` là `ask`, `edit` hoặc `confirm`. Chỉ `edit` có `proposed` 1–8000 ký tự | `history_id`, `status`, `answer` và `version` khi xuất bản, `reason` khi hệ thống chuyển chuyên gia (còn lại `null`) |
+| `/chat/crm/reviews/status` | `session_id`, `user_id`, `history_ids` tối đa 100 UUID | Danh sách kết quả của chính phiên. Mảng rỗng khôi phục 20 lượt có phản hồi gần nhất, thêm `question` và `original` |
+| `/chat/crm/reviews/access` | `user_id` đã được BFF đối chiếu với token CRM | `role` là `staff` hoặc `expert` theo tenant của key và ID |
+| `/chat/crm/reviews/pending` | `user_id` chuyên gia | Tối đa 100 yêu cầu chờ, cũ trước, cùng tenant. Mỗi hàng có `history_id`, `sender_id`, `created_at`, `question`, `original`, `proposed`, `reason`, `current_answer`, `base_version` (0 khi chưa có bản) |
+| `/chat/crm/reviews/{history_id}/resolve` | `user_id` chuyên gia, `decision` là `approve` hoặc `reject`, `version` từ `base_version` đã xem, tùy chọn `correction` 1–8000 ký tự khi duyệt | Cùng kết quả phản hồi. Gửi lại cùng người, phiên bản và quyết định cho cùng kết quả. Phiên bản cũ trả 409 `review_outdated`, người khác đã xử lý trả 409 `review_already_resolved` |
+| `/chat/crm/reviews/{history_id}/decision` | `reviewer_id`, `decision` là `approve` hoặc `reject`, chỉ approve có thể kèm `correction`. `version` (số ≥ 0, bắt buộc) là `current_version` của tin chuyên gia đã xem | Cùng dạng kết quả phản hồi. Cùng quyết định gửi lại trả cùng kết quả. `version` khác mốc hiện tại trả 409 `review_outdated` |
+
+Theo D-021, BFF nhận `action=access|pending|resolve` tại `POST /api/chat/staff/reviews`. Cả ba
+không cần cookie phiên chat, đều cần token và `user_id` hợp lệ. Với `resolve` gửi thêm `history_id`
+và các trường quyết định. Không chuyển `role`, `tenant_id`, `reviewer_id` từ client. Route quyết định
+và hàng chờ tự kiểm quyền, sai quyền trả 403 `reviewer_forbidden` tại FastAPI. Chuyên gia sửa lượt
+của chính mình bằng `edit` tại route phản hồi, chỉ một lần mỗi lượt, không dùng `ask` hoặc `confirm`.
+
+Trạng thái gồm `pending`, `published`, `rejected` và `conflict`. Với nhân viên theo D-020, `confirm` và `edit` xuất bản
+ngay (`published`, giữ phiên bản khi nội dung trùng). Hỏi luôn `pending`. Hệ thống chuyển `confirm`/`edit` sang
+chuyên gia (`pending`) kèm `reason`: `contradiction` (đổi hoặc bỏ mã, con số, từ phủ định/chiều của bản do nhân
+viên duyệt), `expert_owned` (bản do chuyên gia duyệt), `source_changed` (nguồn của bản chuyên gia đổi, hoặc nguồn
+lượt này đã đổi), `ambiguous` (nhiều câu gần nghĩa), `concurrent_update` (thua ghi đồng thời). Quyết định của
+chuyên gia trên bản đã đổi kể từ khi gửi cũng trả `pending` + `concurrent_update` và được gửi lại.
+`conflict` chỉ còn khi chuyên gia duyệt nhưng nguồn của lượt không còn hợp lệ (`reason=source_changed`).
+`/status` trả thêm `reason` với hai trạng thái này. Không ghi đè câu trả lời gốc.
+
+| HTTP | Mã |
+|---|---|
+| 401/403 | Lỗi service key hiện có, `integration_forbidden`, `reviewer_forbidden` |
+| 404 | `review_not_found` kể cả sai quyền sở hữu |
+| 409 | `feedback_already_submitted`, `review_already_resolved`, `review_outdated`, `ambiguous_knowledge` |
+| 422 | Lỗi schema, `turn_not_reviewable`, `unsafe_knowledge` |
+| 503 | `privacy_provider_not_configured`, `privacy_check_unavailable`, `similarity_check_unavailable` (không tính được vector câu hỏi để kiểm câu gần nghĩa; không ghi gì), `database_unavailable` |
+
+Hợp đồng gửi đi **tạm thời để kiểm thử** dùng HTTPS POST Bearer, thành công khi 2xx.
+`request_id` bằng `history_id`. Header `Idempotency-Key` là `{request_id}:{current_version}`: thử lại do lỗi
+mạng giữ khóa, gửi lại với bản hiện hành mới là tin khác. `user_id` là người nhận cố định
+`76a12432-5b85-4cc4-ae14-54f085cf4f67`. Có `sender_id`, `sender` (nhân viên), `model` AI,
+`question`, `answer` gốc, `proposed`, `created_at`, `status`, `reason` (lý do hệ thống chuyển, `null` khi
+nhân viên bấm Hỏi), `current_answer` và `current_version` (bản đã duyệt đang dùng, `null`/0 khi chưa có).
+Một yêu cầu có thể được gửi nhiều lần; chỉ quyết định kèm `version` của tin mới nhất được áp dụng.
+Chưa xác nhận với CRM.
+
 ## Support chat history
 
 Các endpoint này dùng `public.support_chat_test_sessions` và
@@ -235,6 +297,13 @@ Database lỗi → `503 database_unavailable`; `doc_id` không có trong `crm_do
 - `GET /workspace/documents/{doc_id}/pdf?mode=view|download` → `307` tới link `view_pdf_url`/`download_pdf_url` của
   CRM, xin mới mỗi lần (cây CRM cache `CRM_DOCS_CACHE_S`), không lưu URL ký. CRM lỗi → `502 crm_unavailable`; tài
   liệu không còn trên CRM → `404 pdf_not_found`.
+- `GET /chat/docs/{doc_id}/view` (2026-12-16, chỉ mount khi `CHAT_DOC_LINKS_ENABLED=true`): link cố định mở tài liệu
+  nguồn từ số trích dẫn của widget. Xác thực bằng service key kênh website (widget-backend gọi thay trình duyệt qua
+  `GET /api/docs/{doc_id}`). Tra `crm_documents` (`on_crm`), xin link xem PDF mới rồi `307` kèm `Cache-Control: no-store`,
+  `Referrer-Policy: no-referrer`; chỉ chuyển hướng tới đúng máy chủ `CRM_DOCS_BASE_URL` qua https. `doc_id` theo mẫu
+  `^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$` (sai → 422). Không có hoặc đã rút → `404 document_not_found`; CRM lỗi →
+  `502 crm_unavailable`; DB lỗi → `503 database_unavailable`. Widget gắn `#page=N` (`page_start`, trang vật lý của PDF);
+  trình duyệt giữ phần này qua chuyển hướng. Không chạy trong lúc sinh câu trả lời.
 
 ### `GET /chatbot/sessions/{session_id}/retrieval`
 
@@ -662,7 +731,10 @@ data: {"code":"...", "message":"...", "request_id":"..."}
 đến sau mọi `delta` và trước `done`, tối đa một lần. `images[].url` là URL ký của Supabase Storage (bucket private, hết
 hạn sau `ASSET_URL_TTL_S`, mặc định 900 giây), không lưu vào lịch sử; mỗi nguồn tối đa `SOURCE_IMAGES_MAX` ảnh (mặc định
 3), `images` rỗng khi ký lỗi. `pages` là chuỗi ("23" hoặc "23-25"), có thể `null`. Client cũ bỏ qua event lạ nên tương thích
-ngược; widget-backend chuyển tiếp nguyên văn.
+ngược; widget-backend chuyển tiếp nguyên văn. Thứ tự `items` là thứ tự xuất hiện trong câu trả lời; widget đánh số hiển thị
+1, 2, 3… theo thứ tự này thay cho mã `S#`. Từ 2026-12-16 mỗi item có thêm (tùy chọn, có thể `null`): `doc_title` (tên tài
+liệu, để gom nguồn) và `verified` khi nguồn là câu đã duyệt D-020: `{"approved_by": "staff"|"expert", "version", "updated_at"}`
+(vai trò, không có tên người; widget website chỉ hiện nhãn chung). `cited_sources` của `/history` cùng dạng.
 
 `status` (WU-17 đợt 3A, 2026-11-26): bước xử lý của lượt cho dòng hoạt động AI của widget, **chỉ phát khi
 `CHAT_STATUS_EVENTS_ENABLED=true`** (mặc định tắt). Có thể đến nhiều lần, trước và xen giữa `delta`. Mỗi event là

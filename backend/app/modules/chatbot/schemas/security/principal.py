@@ -61,3 +61,5 @@ class RequestContext(SystemModel):
     branch: Branch | None = None
     received_at: AwareDatetime
     origin: TurnOrigin = "live"
+    public_docs_only: bool = False
+    verified_tenant: Identifier | None = None

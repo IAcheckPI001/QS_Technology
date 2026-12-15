@@ -115,6 +115,9 @@
   text-decoration: none;
 }
 button.cite { cursor: pointer; }
+/* Số trích dẫn mở tài liệu nguồn (widget): giữ dáng huy hiệu, không gạch chân. */
+a.cite { cursor: pointer; text-decoration: none; }
+a.cite:hover,
 button.cite:hover,
 .cite[data-active='true'] { background: var(--md-cite-hover, #d3d7de); color: var(--md-cite-text-strong, #161a22); }
 .cite:focus-visible { outline: 2px solid var(--md-link, #5c3810); outline-offset: 1px; }

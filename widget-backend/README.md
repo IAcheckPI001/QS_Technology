@@ -13,8 +13,10 @@ widget-backend ──Authorization: Bearer qsk_… + {session_id, message}──
 - `qs_visitor` định danh khách ẩn danh (log, rate limit sau này); **không** gửi sang
   dịch vụ AI.
 - `qs_chat_session` giữ `session_id` do dịch vụ AI cấp (đọc từ header
-  `X-Session-ID`). Trình duyệt không thấy giá trị này; session gắn với khách vì
-  cookie nằm trong trình duyệt của chính khách.
+  `X-Session-ID`). Cookie HttpOnly và BFF gỡ `session_id` khỏi SSE `done`.
+  **Giới hạn hiện tại** — `GET /api/chat/history` chuyển tiếp nguyên từng phần tử
+  `messages`, có thể chứa `session_id` và chi phí. Cần lọc phản hồi và kiểm quyền
+  sở hữu trước khi mở [widget nhúng cho đối tác](../docs/ai/reports/widget_crm_website_plan_2026-12-14.md).
 
 Node.js ≥ 22, không có dependency.
 
@@ -43,6 +45,7 @@ với trang web (reverse proxy `/api`) và bật `COOKIE_SECURE=true`.
 | `GET /api/chat/history` | `{messages: [...]}` của hội thoại hiện tại; chưa có thì rỗng |
 | `POST /api/chat/crm` `{user_id, crm_access_token?, message: {text}}` | **Chỉ để kiểm thử** kênh CRM (xem dưới) |
 | `POST /api/chat/reset` | Xoá cookie session website và CRM (cuộc trò chuyện mới), 204 |
+| `GET /api/docs/{doc_id}` | Mở tài liệu nguồn (số trích dẫn): gọi `GET /chat/docs/{doc_id}/view` của dịch vụ AI bằng key website, trả `302` tới link PDF đã ký mới (`no-store`); trình duyệt giữ `#page=N`. Không cần Origin hay cookie. Không có tài liệu → trang báo ngắn 404, dịch vụ lỗi → 502. Cần `CHAT_DOC_LINKS_ENABLED=true` ở dịch vụ AI |
 | `GET /health` | `{status: "ok"}` |
 
 Lỗi có dạng `{"detail": {"code", "message", "request_id"}}`:
@@ -55,6 +58,28 @@ Lỗi có dạng `{"detail": {"code", "message", "request_id"}}`:
 | 502 | `chat_unavailable` | Dịch vụ AI từ chối key (401/403) hoặc lỗi 5xx khác 503; chi tiết chỉ ở log server |
 | 502 | `ai_service_unreachable` | Không kết nối được dịch vụ AI |
 | 422/503 | (từ dịch vụ AI) | Chuyển tiếp nguyên mã |
+
+### Widget nhân viên đã xác minh (D-018, D-019)
+
+Thử nghiệm, tắt khi không đặt `CRM_WIDGET_API_KEY`. Dùng service key riêng của integration
+`qs_crm_widget`. Không đặt đồng thời `CHATBOT_CRM_API_KEY`. Chỉ BFF giữ key.
+`CRM_WIDGET_IDENTITY_URL` là endpoint HTTPS tin cậy. Adapter thử gọi GET với Bearer token nhân viên
+và kiểm trường `user_id` trả về. Cần xác nhận hợp đồng này với CRM trước khi bật.
+
+[SDK widget.js và trang thử localhost](../docs/ai/reports/crm_widget_embed.md) dùng `QSChat.init({ user_id, token })`. Để phục vụ SDK, chạy `npm run build:widget` từ gốc repo, cấu hình `CRM_WIDGET_PARENT_ORIGINS` là danh sách origin CRM chính xác, ngăn cách bằng dấu phẩy. Thêm origin chính widget vào `ALLOWED_ORIGINS`. Giữ cả thư mục `dist/qs-chat` ở cấp ngang `widget-backend` trên máy chủ. Trang tích hợp React trực tiếp có thể truyền prop `crmAuth={{user_id, token}}` vào `ChatbotWidget`.
+Đổi người remount khung chat. BFF kiểm lại danh tính trên cả hai POST. Cookie HttpOnly
+`qs_staff_session` tách khỏi website và route kiểm thử. Dùng HTTPS và `COOKIE_SECURE=true`.
+
+- `/api/chat/staff` chuyển tin tới kênh CRM với danh tính đã xác minh. SSE ẩn session, giữ history_id.
+- `/api/chat/staff/reviews` nhận thêm `access`, `pending`, `resolve` cho D-021. BFF xác minh token
+  và đối chiếu `user_id` mỗi lần. Chuyên gia có thể mở hàng chờ khi chưa chat. `resolve` có thêm
+  `history_id`, `version`, `decision` và `correction` tùy chọn khi duyệt. Vai trò do FastAPI cấp.
+  Không cần key callback hay API chuyển ticket ra CRM khi tenant đã dùng D-021.
+- Với action ask/edit/confirm hoặc status, BFF tự lấy phiên
+  từ cookie. Kiểm tra nhóm yêu cầu chờ mỗi 5–60 giây khi panel mở và trang đang hiện.
+  Khi mở lại, lấy tối đa 20 lượt có phản hồi. [API dịch vụ AI](../docs/ai/api_guidelines.md).
+
+Chỉ máy cục bộ, [lab AI thật](../docs/ai/reports/crm_widget_embed.md) dùng lệnh `python -m scripts.widget_lab --supabase` từ backend. BFF 8793 chỉ cho phép trang mẫu 5186 và hai tài khoản thử, không dùng token để duyệt. Dữ liệu thử lưu tại qs_widget_lab.
 
 ### Route kiểm thử `POST /api/chat/crm`
 

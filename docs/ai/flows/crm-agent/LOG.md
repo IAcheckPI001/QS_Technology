@@ -8,6 +8,17 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-15 · Widget chỉ mở agent cho tài khoản chỉ định (D-018, D-019) · loại: thay đổi
+
+- `services/crm_widget.py` kiểm tài khoản, token và runner. `product_docs.py` ghi dấu phần nguồn sau giới hạn token. Chưa đổi hành vi integration cũ.
+- Kiểm chứng: `tests/chatbot/test_crm_agent_flow.py` đạt với fake, gồm thiếu token và nhân viên khác. Xem [learning](../learning/LOG.md).
+- Chưa kiểm / mở tiếp: xác minh với CRM thật, cờ thử nghiệm tắt.
+
+## 2026-12-14 · Phạm vi agent trong widget CRM (D-018) · loại: tài liệu
+
+- [Kế hoạch hai kênh](../../reports/widget_crm_website_plan_2026-12-14.md) yêu cầu chặn agent ngoài tài khoản đã xác minh. Nhân viên khác chỉ truy cập dữ liệu public, kể cả khi agent tắt.
+- Xem [nhật ký website-qa](../website-qa/LOG.md). Chưa thay đổi runner hoặc contract CRM. Chờ cơ chế xác minh danh tính từ CRM.
+
 ## 2026-12-14 · Rà trước commit P0-02.x: dùng chung điều kiện dựng bảng, gộp helper lỗi tool · loại: thay đổi
 
 - Vấn đề: `delivery_note` bảo LLM chỉ trả `[[CRM_TABLE]]` theo điều kiện lỏng hơn `compose` (thiếu kiểm kết quả cạnh tranh, `identity_blocked`), nên người dùng có thể nhận "Chưa xác định được một bảng" thay cho câu trả lời.

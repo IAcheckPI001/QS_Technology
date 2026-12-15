@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /srv/qs-technology
+test "$(git -C repo branch --show-current)" = feature/deploy_ai_service
+test -z "$(git -C repo status --porcelain)"
+git -C repo pull --ff-only
+rev=$(git -C repo rev-parse --short HEAD)
+cfg=repo/deploy/dev
+sudo caddy validate --config "$PWD/$cfg/Caddyfile"
+sudo env REV="$rev" docker compose -f "$cfg/compose.yaml" config -q
+git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker build --network host -t "qs-api:$rev" -
+git -C repo archive HEAD deploy/dev/Dockerfile.widget package.json package-lock.json vite.widget.config.js src widget-backend/src widget-backend/package.json | sudo docker build --network host -f deploy/dev/Dockerfile.widget -t "qs-widget:$rev" -
+deploy() {
+  sudo env REV="$1" docker compose -f "$2" up -d --wait --wait-timeout 100
+}
+prior=$(cat deployed.rev 2>/dev/null || true)
+if ! deploy "$rev" "$cfg/compose.yaml"; then
+  if [[ -n "$prior" && "$prior" != "$rev" ]]; then
+    deploy "$prior" compose.yaml
+  fi
+  exit 1
+fi
+sudo install -m 644 "$cfg/Caddyfile" /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+cp "$cfg/compose.yaml" compose.yaml
+printf '%s\n' "$rev" > deployed.rev
+sudo env REV="$rev" docker compose ps
+curl -fsS http://127.0.0.1:8000/health/db
+curl -fsS http://127.0.0.1:8787/qs-chat/widget.js -o /dev/null

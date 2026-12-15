@@ -2,14 +2,20 @@ import asyncio
 from uuid import UUID
 
 import pytest
+from pydantic import SecretStr
 from starlette.requests import Request
 
 from app.modules.chatbot.agent import AgentError
+from app.core.config import settings
+from app.modules.chatbot.retrieval import Retriever
+from app.modules.chatbot.stages.execution_stage import ExecutionStage
+from app.modules.chatbot.services.crm_widget import REVIEWER_ID, WIDGET_INTEGRATION
 from app.modules.chatbot.routers.sse import stream_chat
 from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.services import ChatbotService
 from tests.chatbot.agent_fakes import (
     FakeChunks,
+    FakeEmbedder,
     ScriptedToolProvider,
     agent_runner,
     analysis_output,
@@ -32,9 +38,9 @@ from tests.chatbot.test_clarification import StoringHistoryRepository
 SESSION_ID = UUID("00000000-0000-0000-0000-0000000000c1")
 
 
-def _send(service, text, channel=ChannelType.CRM):
+def _send(service, text, channel=ChannelType.CRM, principal=None):
     inbound = make_inbound(text, session_id=SESSION_ID, channel=channel)
-    principal = make_service_principal() if channel is ChannelType.CRM else make_principal()
+    principal = principal or (make_service_principal() if channel is ChannelType.CRM else make_principal())
 
     async def collect():
         return [
@@ -71,6 +77,10 @@ def test_crm_turn_runs_agent_and_records_snapshot_without_changing_state():
     assert snapshot["retrieval_status"] == "ok"
     assert [task["task_id"] for task in snapshot["retrieval_tasks"]] == ["c1:task-retrieve-q1"]
     assert [c["rank"] for c in snapshot["chunks"]] == [1, 2]
+    for item in snapshot["chunks"]:
+        [use] = item["uses"]
+        assert use["task_id"] == "c1:task-retrieve-q1"
+        assert use["prompt_chars"] == len(item["content"]) and not use["truncated"]
     assert snapshot["product_models"] == ["F86"]
     assert [(s["kind"], s["name"], s["status"]) for s in snapshot["agent_steps"]] == [
         ("llm", "auto", "ok"), ("tool", "product_docs_ask", "ok"), ("llm", "auto", "ok"),
@@ -97,6 +107,49 @@ def test_website_turn_keeps_pipeline_even_with_agent_runner():
     assert reply == ["pipeline answer"]
     assert provider.calls == []
     assert "agent_steps" not in repository.rows[-1].retrieval_snapshot
+
+
+@pytest.mark.parametrize("employee,token,agent", [
+    ("hieu", "token", False), (REVIEWER_ID, None, False), (REVIEWER_ID, "token", True),
+])
+def test_verified_widget_scopes(monkeypatch, employee, token, agent):
+    monkeypatch.setattr(settings, "crm_review_enabled", True)
+    question = "Hướng dẫn lắp đặt F86"
+    principal = make_service_principal(integration_id=WIDGET_INTEGRATION).acting_for(
+        employee, SecretStr(token) if token else None)
+    provider = ScriptedToolProvider(
+        turns=[calls(ask("c1", question)), answer("agent answer [S1].")],
+        analysis_outputs=[analysis_output(sub_query(question, "guide.installation", ["F86"]))])
+    chunks = FakeChunks({("technical_docs", ("F86",)): [chunk(1)]})
+    repository = StoringHistoryRepository()
+    service = ChatbotService(provider, repository,
+                             execution_stage=ExecutionStage(retriever=Retriever(FakeEmbedder(), chunks)),
+                             agent_runner=agent_runner(provider, docs_registry(provider, chunks)))
+    response = _send(service, question, principal=principal)
+    assert response == (["agent answer [S1]."] if agent else ["pipeline answer"])
+    assert bool(provider.calls) == agent
+    assert chunks.calls[0]["audiences"] == (["public", "internal"] if agent else ["public"])
+    assert chunks.calls[0]["verified_tenant"] == principal.tenant_id
+    assert repository.rows[-1].retrieval_snapshot["public_docs_only"] == (not agent)
+
+
+@pytest.mark.parametrize("review,website,expected", [
+    (True, True, "qs_technology"), (True, False, None), (False, True, None),
+])
+def test_website_reads_verified_answers_only_when_both_flags_are_on(monkeypatch, review, website, expected):
+    monkeypatch.setattr(settings, "crm_review_enabled", review)
+    monkeypatch.setattr(settings, "crm_review_website_enabled", website)
+    question = "Hướng dẫn lắp đặt F86"
+    provider = ScriptedToolProvider(analysis_outputs=[analysis_output(
+        sub_query(question, "guide.installation", ["F86"]))])
+    chunks = FakeChunks({("technical_docs", ("F86",)): [chunk(1)]})
+    service = ChatbotService(provider, StoringHistoryRepository(),
+                             execution_stage=ExecutionStage(retriever=Retriever(FakeEmbedder(), chunks)))
+    principal = make_service_principal(user_id=None, integration_id="qs_website")
+    assert _send(service, question, channel=ChannelType.WEBSITE, principal=principal) == ["pipeline answer"]
+    # D-020: kênh website chỉ tra audience public, kể cả trong kho câu đã duyệt.
+    assert chunks.calls[0]["audiences"] == ["public"]
+    assert chunks.calls[0].get("verified_tenant") == expected
 
 
 def test_crm_without_agent_runner_uses_pipeline_for_rollback():

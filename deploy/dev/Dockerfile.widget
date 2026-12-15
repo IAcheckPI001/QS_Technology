@@ -1,0 +1,14 @@
+FROM node:22-alpine AS build
+WORKDIR /build
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY vite.widget.config.js ./
+COPY src ./src
+RUN npm run build:widget
+
+FROM node:22-alpine
+WORKDIR /app/widget-backend
+COPY widget-backend/package.json ./
+COPY widget-backend/src ./src
+COPY --from=build /build/dist/qs-chat /app/dist/qs-chat
+USER node

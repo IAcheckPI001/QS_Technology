@@ -4,7 +4,7 @@ from app.modules.chatbot.orchestration import (
     build_task_handlers,
 )
 from app.modules.chatbot.retrieval import Retriever
-from app.modules.chatbot.retrieval.audience import audiences_for
+from app.modules.chatbot.retrieval.audience import DEFAULT_AUDIENCES, audiences_for
 from app.modules.chatbot.schemas.system import (
     Candidate,
     RetrievalResult,
@@ -42,9 +42,10 @@ class ExecutionStage:
             raise ExecutionError("analysis_missing", "Execution requires an analysis plan.")
 
         plan = build_execution_plan(state.analysis)
+        context = state.request_context
+        audiences = DEFAULT_AUDIENCES if context.public_docs_only else audiences_for(context.channel)
         scheduler = ExecutionScheduler(
-            # Chốt chặn đối tượng xem: website chỉ tra chunk public, kênh CRM cả internal.
-            build_task_handlers(state.analysis, self._retriever, audiences_for(state.request_context.channel)),
+            build_task_handlers(state.analysis, self._retriever, audiences, verified_tenant=context.verified_tenant),
             max_concurrency=self._max_concurrency,
         )
         state.plan = await scheduler.run(plan)

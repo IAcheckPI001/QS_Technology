@@ -65,7 +65,9 @@ async def oracle_hits(repository: Any, ids: list[int]) -> list[Any]:
         record = records.get(chunk_id)
         if record is None:
             continue
-        context_id = record.parent_id if record.parent_id in parents else record.id
+        parent = parents.get(record.parent_id) or records.get(record.parent_id)
+        context_id = parent.id if parent and (parent.doc_id, parent.doc_version) == (
+            record.doc_id, record.doc_version) else record.id
         groups.setdefault(context_id, []).append(record.id)
     hits = []
     for context_id, children in groups.items():
@@ -156,9 +158,9 @@ async def run_case(case: rre.Case, mode: str, run: int, env: dict[str, Any]) -> 
                              "doc": meta[s["source_id"]].doc_id if s["source_id"] in meta else ""}
             for g in groups for s in g["sources"]}
         index = env["index"]
-        children = {int(c) for h in hits for c in h.matched_chunk_ids}
-        record["context_chunks"] = len(children)
-        record["context_gold"] = sum(1 for c in children if c in index and index[c].gold_key in case.gold)
+        groups_by_id = rre.context_groups([h for h in hits if h.source_id in record["sources"]])
+        record["context_chunks"] = len(groups_by_id)
+        record["context_gold"] = rre.score_context(case, groups_by_id, index)
     except Exception as exc:                      # noqa: BLE001 - lỗi từng câu không dừng cả lượt đo
         from app.modules.chatbot.analysis.analyzer import AnalysisError
 

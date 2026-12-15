@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ImagePlus, LoaderCircle, Mic, Send, Square, X } from 'lucide-react';
 import Markdown from '../components/Markdown.jsx';
 import SourceList, { Citation } from './SourceList.jsx';
+import ImageViewer from './ImageViewer.jsx';
 import ChoiceButtons from './ChoiceButtons.jsx';
+import ReviewActions from './ReviewActions.jsx';
 import ActivityTimeline from './activity/ActivityTimeline.jsx';
 import { applyStatus, guessLanguage } from './activity/activityModel.js';
 import { useSpeechInput } from './useSpeechInput.js';
 import { useTranslation } from 'react-i18next';
-import { getWidgetHistory, streamChatbotResponse, streamCrmChatbotResponse } from '../services/chatbot.service.js';
+import { getWidgetHistory, reviewCrmAnswer, streamChatbotResponse, streamCrmChatbotResponse } from '../services/chatbot.service.js';
 import styles from './Chatbot.module.css';
 
 const MAX_REQUEST_LENGTH = 1500;
+const INPUT_MAX_HEIGHT = 132;
 // Kiểm thử kênh CRM: VITE_CHATBOT_CHANNEL=crm gửi qua /api/chat/crm với user_id mẫu.
 const IS_CRM_TEST = import.meta.env.VITE_CHATBOT_CHANNEL === 'crm';
 const CRM_TEST_USER_ID = import.meta.env.VITE_CRM_TEST_USER_ID || 'employee_test_001';
@@ -27,14 +30,33 @@ function makeMessageId() {
     return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 }
 
-function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
+// Giữ nguyên các nút trích dẫn khi mở nguồn hoặc gõ tin tiếp theo. Nếu dựng lại
+// Markdown, nút dưới con trỏ nhận mouseenter lần nữa và bật lại chú thích vừa đóng.
+const AnswerMarkdown = memo(function AnswerMarkdown({ text, sources, staff, messageId, setSourceFocus }) {
+    return <Markdown text={text} renderCitation={(id) => (
+        <Citation key={id} id={id} sources={sources} staff={staff}
+            onActivate={(sourceId) => setSourceFocus({ messageId, id: sourceId, at: Date.now() })} />
+    )} />;
+});
+
+function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, trial, toolbar,
+    reviewRole = 'staff', showQueue = trial?.showQueue }) {
     const { t, i18n } = useTranslation();
-    const [messages, setMessages] = useState([]);
+    const [messages, setMessages] = useState(() => trial?.session.messages ?? []);
+    const session = trial?.session;
+    const legacyCrm = IS_CRM_TEST && !toolbar;
+    useEffect(() => {
+        if (session) session.messages = messages;
+    }, [messages, session]);
     const [text, setText] = useState('');
     const [isSending, setIsSending] = useState(false);
     const [requestError, setRequestError] = useState('');
     const [attachments, setAttachments] = useState([]);
     const [attachError, setAttachError] = useState('');
+    const [sourceFocus, setSourceFocus] = useState(null);
+    const [viewer, setViewer] = useState(null);
+    // Nhân viên CRM thấy ai duyệt câu đã xác nhận; khách website chỉ thấy nhãn chung.
+    const staff = Boolean(crmAuth || trial?.submit);
     const messageListRef = useRef(null);
     const activeControllerRef = useRef(null);
     const endOfMessagesRef = useRef(null);
@@ -49,7 +71,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
     useEffect(() => {
         // widget-backend trả hội thoại hiện tại theo cookie; chưa có thì messages rỗng.
         // Lịch sử này là của kênh website nên bỏ qua khi kiểm thử CRM.
-        if (IS_CRM_TEST) return undefined;
+        if (legacyCrm || crmAuth || session) return undefined;
         const controller = new AbortController();
         getWidgetHistory({ signal: controller.signal })
             .then((history) => {
@@ -78,13 +100,64 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
             });
 
         return () => controller.abort();
-    }, [t]);
+    }, [t, crmAuth, session, legacyCrm]);
 
+    useEffect(() => {
+        if (!crmAuth) return undefined;
+        const controller = new AbortController();
+        reviewCrmAnswer(crmAuth, { action: 'status', history_ids: [] }, controller.signal).then((rows) => {
+            if (controller.signal.aborted) return;
+            setMessages((current) => [
+                ...rows.filter((row) => !current.some((m) => m.historyId === row.history_id)).flatMap((row) => [
+                    { id: row.history_id + '-query', role: 'user', content: row.question },
+                    { id: row.history_id, role: 'assistant', content: row.original, historyId: row.history_id, review: row },
+                ]),
+                ...current,
+            ]);
+        }).catch(() => {
+            if (!controller.signal.aborted) setRequestError(t('chatbot.reviewError'));
+        });
+        return () => controller.abort();
+    }, [crmAuth, t]);
+
+    // Một lần kiểm tra cho cả phiên. Không đặt isSending khi gửi hoặc chờ duyệt.
+    const pendingIds = messages.filter((m) => m.review?.status === 'pending').map((m) => m.historyId).join(',');
+    useEffect(() => {
+        if (!pendingIds || !crmAuth || hidden) return undefined;
+        const controller = new AbortController();
+        let delay = 5000;
+        let timer;
+        const poll = async () => {
+            if (!document.hidden) {
+                try {
+                    const ids = pendingIds.split(',');
+                    for (let i = 0; i < ids.length; i += 100) {
+                        const rows = await reviewCrmAnswer(crmAuth, {
+                            action: 'status', history_ids: ids.slice(i, i + 100),
+                        }, controller.signal);
+                        if (controller.signal.aborted) return;
+                        const done = new Map(rows.filter((r) => r.status !== 'pending').map((r) => [r.history_id, r]));
+                        if (done.size) setMessages((current) => current.map((m) => done.has(m.historyId)
+                            ? { ...m, review: done.get(m.historyId) } : m));
+                    }
+                } catch {
+                    if (!controller.signal.aborted) setRequestError(t('chatbot.reviewError'));
+                }
+            }
+            delay = Math.min(delay * 2, 60000);
+            if (!controller.signal.aborted) timer = setTimeout(poll, delay);
+        };
+        timer = setTimeout(poll, delay);
+        return () => { clearTimeout(timer); controller.abort(); };
+    }, [pendingIds, crmAuth, hidden, t]);
+
+    // Phản hồi cho lượt cũ không được kéo người đọc xuống cuối cuộc trò chuyện.
+    const lastMessage = messages.at(-1);
     useEffect(() => {
         const container = messageListRef.current;
         if (container) container.scrollTop = container.scrollHeight;
         endOfMessagesRef.current?.scrollIntoView?.({ block: 'end' });
-    }, [messages]);
+    }, [lastMessage, messages.length]);
 
     useEffect(() => {
         onSendingChange?.(isSending);
@@ -142,6 +215,25 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
         return sendText(text.trim(), { clearInput: true });
     };
 
+    // Không gửi khi bộ gõ (Telex/VNI, IME) còn đang ghép chữ.
+    const submitOnEnter = (event) => {
+        if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.currentTarget.form?.requestSubmit();
+    };
+
+    const nearLimit = text.length >= MAX_REQUEST_LENGTH * 0.8;
+
+    // Ô nhập tự giãn theo nội dung, tối đa ~6 dòng rồi cuộn bên trong.
+    useLayoutEffect(() => {
+        const box = messageInputRef.current;
+        if (!box) return;
+        box.style.height = 'auto';
+        // Khung chat đang ẩn thì không đo được (scrollHeight = 0): để CSS quyết định, đo lại khi hiện.
+        if (!box.scrollHeight) return;
+        box.style.height = `${Math.min(box.scrollHeight, INPUT_MAX_HEIGHT)}px`;
+    }, [text, hidden, showQueue]);
+
     // Bấm nút của event `choice`: gửi nhãn làm text kèm choice_ref; server kiểm lại với lựa chọn đang chờ.
     const pickChoice = (choice, option) => sendText(option.label, {
         choiceRef: { choice_id: choice.choice_id, key: option.key },
@@ -175,10 +267,11 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
         ));
 
         try {
-            const stream = IS_CRM_TEST ? streamCrmChatbotResponse : streamChatbotResponse;
+            const stream = trial?.stream ?? (crmAuth || legacyCrm ? streamCrmChatbotResponse : streamChatbotResponse);
             await stream(message, {
-                userId: IS_CRM_TEST ? CRM_TEST_USER_ID : undefined,
-                crmAccessToken: IS_CRM_TEST ? CRM_TEST_TOKEN : undefined,
+                staff: Boolean(crmAuth),
+                userId: crmAuth ? crmAuth.user_id : legacyCrm ? CRM_TEST_USER_ID : undefined,
+                crmAccessToken: crmAuth ? crmAuth.token : legacyCrm ? CRM_TEST_TOKEN : undefined,
                 choiceRef,
                 signal: controller.signal,
                 onStatus: (status) => setActivity((current) => ({ ...current, steps: applyStatus(current.steps, status) })),
@@ -192,6 +285,12 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                 },
                 onSources: (sources) => updateAssistant(assistantId, (item) => ({ ...item, sources })),
                 onChoice: (choice) => updateAssistant(assistantId, (item) => ({ ...item, choice })),
+                onDone: (done) => {
+                    if ((crmAuth || trial?.submit) && done.history_id) updateAssistant(assistantId, (item) => ({
+                        ...item, historyId: done.history_id, question: message, baseVersion: done.baseVersion,
+                        evidence: done.evidence,
+                    }));
+                },
             });
             setActivity((current) => ({ ...current, phase: 'done', endedAt: Date.now() }));
         } catch (error) {
@@ -200,7 +299,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                 if (error?.code === 'request_blocked' && error.message) {
                     updateAssistant(assistantId, (item) => ({ ...item, content: error.message }));
                 } else {
-                    setRequestError(t('chatbot.sendError'));
+                    setRequestError(trial?.errorText(error) || t('chatbot.sendError'));
                     setMessages((current) => current.filter((item) => (
                         item.id !== assistantId || item.content || item.activity?.steps?.length
                     )));
@@ -242,7 +341,9 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                     <X size={20} aria-hidden="true" />
                 </button>
             </header>
+            {toolbar?.(isSending)}
 
+            <div className={styles.chatContent} hidden={showQueue}>
             <div className={styles.messageList} ref={messageListRef} aria-live="polite">
                 {messages.length === 0 && (
                     <div className={styles.welcomeMessage}>
@@ -258,16 +359,40 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                     >
                         {message.role === 'assistant' ? (
                             <>
-                                {message.activity && (
+                                {trial && message.baseVersion > 0 ? (
+                                    <small>Đã duyệt thử · phiên bản {message.baseVersion}</small>
+                                ) : message.activity && (
                                     <ActivityTimeline activity={message.activity} />
                                 )}
                                 {message.content ? (
                                     <>
-                                        <Markdown
-                                            text={message.content}
-                                            renderCitation={(id) => <Citation key={id} id={id} sources={message.sources} />}
+                                        <AnswerMarkdown text={message.content} messageId={message.id}
+                                            sources={message.sources} staff={staff} setSourceFocus={setSourceFocus} />
+                                        <SourceList
+                                            sources={message.sources}
+                                            staff={staff}
+                                            focus={sourceFocus?.messageId === message.id ? sourceFocus : null}
+                                            onOpenImage={(images, imageIndex) => setViewer({ images, index: imageIndex })}
                                         />
-                                        <SourceList sources={message.sources} />
+                                        {message.evidence !== undefined && <div className={styles.reviewResult}>
+                                            {message.evidence === null ? 'Chưa đọc được nguồn.' :
+                                                !message.evidence.length ? 'Không dùng kiến thức đã duyệt.' :
+                                                    message.evidence.map((item) => <div key={item.question}>
+                                                        Nguồn đã duyệt · v{item.version} · {item.exact ? 'Trùng câu chuẩn hóa' :
+                                                            'Cosine ' + item.similarity.toFixed(3)}
+                                                        <div>{item.question}</div>
+                                                    </div>)}
+                                        </div>}
+                                        {((crmAuth && reviewRole) || trial?.submit) && message.historyId && !message.choice && (
+                                            <ReviewActions
+                                                auth={crmAuth}
+                                                editOnly={trial?.expert || reviewRole === 'expert'}
+                                                submit={trial?.submit}
+                                                describeError={trial?.errorText}
+                                                message={trial?.result(message) ?? message}
+                                                onResult={(review) => updateAssistant(message.id, (item) => ({ ...item, review }))}
+                                            />
+                                        )}
                                         <ChoiceButtons
                                             choice={message.choice}
                                             active={index === messages.length - 1 && !isSending}
@@ -336,16 +461,19 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                 <label className={styles.visuallyHidden} htmlFor="home-chatbot-input">
                     {t('chatbot.messageLabel')}
                 </label>
-                <input
+                {/* Nhiều dòng: Enter gửi, Shift+Enter xuống dòng. Vẫn gõ được câu tiếp khi đang chờ trả lời. */}
+                <textarea
                     ref={messageInputRef}
                     id="home-chatbot-input"
                     className={styles.messageInput}
-                    type="text"
+                    rows={1}
                     maxLength={MAX_REQUEST_LENGTH}
                     placeholder={speech.listening ? t('chatbot.listening') : t('chatbot.placeholder')}
+                    title={t('chatbot.inputHint')}
+                    aria-describedby={nearLimit ? 'home-chatbot-count' : undefined}
                     value={text}
                     onChange={(event) => setText(event.target.value)}
-                    disabled={isSending}
+                    onKeyDown={submitOnEnter}
                 />
                 {speech.supported && (
                     <button
@@ -369,7 +497,14 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange }) {
                     {isSending ? <LoaderCircle className={styles.spinningIcon} size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
                 </button>
             </form>
+            {nearLimit && (
+                <p id="home-chatbot-count" className={styles.charCount} role="status">
+                    {t('chatbot.charCount', { count: text.length, max: MAX_REQUEST_LENGTH })}
+                </p>
+            )}
             <p className={styles.footerNote}>{t('chatbot.footerNote')}</p>
+            </div>
+            {viewer && <ImageViewer images={viewer.images} index={viewer.index} onClose={() => setViewer(null)} />}
         </section>
     );
 }

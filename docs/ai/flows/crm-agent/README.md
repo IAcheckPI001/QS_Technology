@@ -1,16 +1,13 @@
 # Luồng crm-agent: agent gọi tool trên kênh CRM
 
-Thiết kế của luồng. Trạng thái hiện tại ở [STATE.md](STATE.md), lịch sử ở [LOG.md](LOG.md).
-Bản mô tả đầy đủ trước 2026-11-11 (bảng `catalog_match`, chi tiết `crm_report`):
-[LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Phương án A (`crm_report`, `crm_records`)
-đã xoá 2026-11-16 (D-010); tài liệu cũ của nó ở `docs/ai/archive/`.
+[Trạng thái](STATE.md) · [Nhật ký](LOG.md) · [Trước 2026-11-11](LOG-archive-2026-11-11.md). Phương án A đã gỡ (D-010).
 
 ## Phạm vi
 
-Nhân viên CRM hỏi qua `POST /chat/crm`; agent tự chọn tool để tra tài liệu sản phẩm
-(`product_docs_ask`) hoặc lấy số liệu/danh sách từ CRM, rồi viết câu trả lời. Luồng **thử
-nghiệm**. Phần chung của lượt chat (service key, session, lease, ghi history, trace) thuộc
-[chat-platform](../chat-platform/README.md).
+`POST /chat/crm` thử nghiệm dùng `product_docs_ask` hoặc tool dữ liệu CRM. Xem [chat-platform](../chat-platform/README.md).
+Với `qs_crm_widget` (D-018), chỉ tài khoản chỉ định có token qua BFF và runner đang bật dùng agent.
+Nhân viên khác tra public cùng kiến thức CRM đúng quyền. Tool ghi dấu nguồn sau giới hạn token.
+Lượt có dữ liệu nghiệp vụ CRM không xuất bản. Xem [D-019](../learning/README.md).
 
 ## Điểm vào
 

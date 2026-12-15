@@ -5,6 +5,11 @@ ghi ở [LOG.md](LOG.md). Giới hạn: 200 dòng.
 
 ## Phạm vi
 
+Trong Workspace dev trên localhost, AppShell truyền email của người có quyền `flows:test`
+để mở [bộ chọn kênh thử](../website-qa/README.md#thử-ba-nút-trên-máy-phát-triển).
+Hai vai mặc định dùng API D-016. Bật [PostgreSQL tạm](../../reports/review_lab_2026-12-15.md)
+để hỏi và học qua kho riêng. Đổi tài khoản khởi tạo lại widget.
+
 Giao diện **QS AI Workspace** cho admin, kỹ thuật viên, reviewer:
 - lịch sử hội thoại, chi tiết, diễn biến xử lý;
 - kho tài liệu và duyệt đoạn;

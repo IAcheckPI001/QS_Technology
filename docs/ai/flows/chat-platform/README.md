@@ -1,5 +1,12 @@
 # Nền tảng chat dùng chung (chat-platform)
 
+D-019 dùng `history_id` từ `done` đã commit. [Phản hồi CRM](../learning/README.md) kiểm lại
+session, tenant, integration và nhân viên. Không lấy lease chat khi chờ hoặc nhận kết quả.
+D-021 dùng key widget cho kiểm quyền và quyết định của chuyên gia. Callback cũ có key riêng
+và bị chặn ở tenant dùng D-021. Route cũ của các integration khác giữ nguyên.
+[SDK localhost](../../reports/crm_widget_embed.md) tạo key tạm cho lab. Đăng xuất xóa cookie staff, không xóa lịch sử trong DB. Chế độ Supabase lưu bốn bảng thử tách biệt với public trong schema qs_widget_lab.
+Snapshot lưu `retrieval_domains` theo thứ tự tra cứu để chọn domain cho tri thức bổ sung khi không có hit.
+
 Phần của lượt chat dùng chung cho [website-qa](../website-qa/README.md) và
 [crm-agent](../crm-agent/README.md): khởi động, xác thực service key, session, lease, ghi
 history, trace, health. Trạng thái ở [STATE.md](STATE.md), lịch sử ở [LOG.md](LOG.md). Bản mô

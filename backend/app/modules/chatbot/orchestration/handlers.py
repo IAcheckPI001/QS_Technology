@@ -78,6 +78,8 @@ def build_task_handlers(
     analysis: Analysis,
     retriever: Retriever | None = None,
     audiences: Sequence[str] = DEFAULT_AUDIENCES,
+    *,
+    verified_tenant: str | None = None,
 ) -> dict[str, TaskHandler]:
     sub_queries = {sub_query.id: sub_query for sub_query in analysis.sub_queries}
 
@@ -119,6 +121,10 @@ def build_task_handlers(
             with span("task.retrieve", "internal", task_id=task.task_id,
                       target=_target(sub_query.entities.product_models)) as retrieve_span:
                 targets, fallback_targets = build_retrieval_requests(task.task_id, sub_query, audiences)
+                if verified_tenant and len(analysis.sub_queries) == 1:
+                    for target in targets + fallback_targets:
+                        if target.product_scope_mode != "comparison":
+                            target.verified_tenant = verified_tenant
                 result = await retriever.search(targets, fallback_targets)
                 similarities = [hit.similarity for hit in result.hits if hit.similarity is not None]
                 retrieve_span.set(

@@ -1,7 +1,9 @@
 # Trạng thái chat-platform
-Cập nhật: 2026-12-14 (P0-01 xác nhận commit trước done, PostgreSQL 18 cục bộ và Supabase origin=test)
+Cập nhật: 2026-12-16 (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
+
+Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supabase Session Pooler IPv4 với TLS verify-full.
 
 ## Tóm tắt
 
@@ -40,6 +42,7 @@ Cập nhật: 2026-12-14 (P0-01 xác nhận commit trước done, PostgreSQL 18 
 
 | Mức | Vấn đề |
 |---|---|
+| Cao | [Widget D-018](../../reports/widget_crm_website_plan_2026-12-14.md) có cookie staff riêng và kiểm chủ phiên. [D-021](../learning/STATE.md) dùng key qs_crm_widget, tenant và user_id đã xác minh. [BFF và SDK localhost](../../reports/crm_widget_embed.md) dùng key lab tạm. Chưa kiểm CRM thật, metadata của history website còn cần lọc. |
 | Trung bình | Khi mất ACK và không đọc xác minh được thì trả lỗi dù DB có thể đã lưu. Client cần đối chiếu lịch sử trước khi gửi lại |
 | Cao | Key CRM là tin cậy ủy quyền: `user_id` do CRM backend khẳng định; key lộ thì mạo danh được mọi nhân viên của integration (chỉ có thu hồi + cấp lại) |
 | Trung bình | GET `/chatbot/...` không ownership; `/chatbot/conversations` liệt kê mọi session |

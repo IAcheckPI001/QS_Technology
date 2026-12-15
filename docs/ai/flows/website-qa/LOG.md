@@ -8,6 +8,154 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Docker Compose DEV · loại: triển khai
+
+- Image widget DEV chỉ build SDK và frame. Caddy chỉ chuyển tiếp tài nguyên nhúng và health. Route chat và review chưa công khai.
+- Cấu hình và kiểm tra tại [deploy/dev](../../../../deploy/dev/).
+
+## 2026-12-16 · Rà soát điều kiện phát hành widget CRM · loại: đánh giá, kiểm chứng
+
+- [Báo cáo trước deploy](../../reports/crm_widget_predeploy_2026-12-16.md) trên feature/deploy_ai_service, HEAD 4031681 và mã chưa commit. Chỉ cập nhật tài liệu. Chưa phát hành.
+- BFF npm test 28/28. Máy chủ BFF chuẩn dùng upstream giả kiểm tệp build và iframe, ID sai 401, origin ngoài danh sách 403, Hỏi thiếu cookie 404. Supabase chỉ đọc, không có key qs_crm_widget hoạt động cho qs_technology. Chưa kiểm staging với tài khoản CRM thật.
+
+## 2026-12-16 · Trang thử với OpenAI và Supabase thật · loại: thay đổi, kiểm chứng
+
+- [Chế độ --supabase](../../reports/crm_widget_embed.md) trong widget-backend/lab.js và sample.html chỉ nhận hai vai trò mẫu trên trang 5186. Không dùng tool CRM. Playwright CLI đã mở khung, chuyển vai, kiểm hàng chờ sạch rồi trở lại Nhân viên.
+- [1.057 chunk đã duyệt](../doc-ingest/LOG.md), [kiểm thử học](../learning/LOG.md). npm test 154 đạt, BFF 28 đạt. Build đạt, còn cảnh báo chunk Workspace. Lint phạm vi sửa đạt, lint toàn repo vẫn còn 1.059 lỗi và 5 cảnh báo cũ.
+
+## 2026-12-16 · SDK CRM nhúng qua iframe, kiểm thử hai origin localhost · loại: thay đổi, kiểm chứng
+
+- [Cách nhúng](../../reports/crm_widget_embed.md). `src/embed`, `vite.widget.config.js`, `ChatbotWidget`, `CrmChat`, `chatbot.service.js`, `widget-backend/src`, trang mẫu và lab riêng. Chỉ lab tin ID từ trình duyệt, token dùng ở chat. BFF chuẩn giữ xác thực. Không đổi FastAPI production hoặc SQL.
+- `npm run test:widget` Chromium 1 đạt. Nhúng trùng, thu mở, refresh, đổi vai, sửa và duyệt, hỏi lại ở phiên mới, đăng xuất và đổi tài khoản đồng thời. Đã sửa bộ chọn Playwright và dùng 8793 vì cổng 8787 có dịch vụ khác. Ảnh máy tính và điện thoại trong test-results/qs-review-20261216-0219. Lần chạy Playwright đầu dọn đầu ra mặc định, ảnh lần này chụp lại trên bản nhúng.
+- `npm test` 154 đạt, BFF 28 đạt, build đạt (chunk Workspace >500 kB), ESLint src, widget-backend và config SDK đạt. Lint toàn repo còn 1.059 lỗi và 5 cảnh báo đã có trong .claude và mock-preview. Backend xem [learning](../learning/LOG.md).
+- Nhánh feature/deploy_ai_service, chưa commit hoặc phát hành. Chưa kiểm mô hình thật, CRM thật, xác thực production hoặc thiết bị thật.
+
+## 2026-12-16 · Widget xác thực dùng hàng chờ và lưu quyết định D-021 · loại: thay đổi, kiểm chứng
+
+- `ChatbotWidget` có crmAuth dùng `CrmChat`. Tách `ReviewQueue.jsx` và CSS khỏi `TestChat`, cập nhật `Chatbot`, `ReviewActions`, locale, `Chatbot.test.jsx`. BFF `ai_client.js`, `routes.js`, `chat_proxy.test.js` kiểm token và ID mỗi thao tác kể cả khi chưa mở phiên. Không dùng bộ chọn thử để cấp quyền.
+- Kiểm chứng: npm test 154 đạt, widget-backend 27 đạt, ESLint src và widget-backend đạt. Build đạt, cảnh báo chunk chính >500 kB. Lint toàn repo còn 1.059 lỗi, 5 cảnh báo có sẵn trong .claude và mock-preview.
+- Chưa kiểm / mở tiếp: cần API danh tính và key BFF thật. Test trình duyệt trước đó chỉ dành cho mock localhost. [Backend và kiểm Supabase](../learning/LOG.md).
+
+## 2026-12-16 · Widget thử tách Trò chuyện và Chờ duyệt cho chuyên gia · loại: thay đổi, kiểm chứng
+
+- Phạm vi: `src/chatbot/TestChat.jsx`, `ReviewActions.jsx`, `Chatbot.jsx`, `SourceList.jsx`, CSS của TestChat và Chatbot, `src/locales/{vi,en}.json`. Giữ layout widget, chuyên gia chỉ có Sửa dưới câu trả lời. Duyệt hoặc xác nhận từ chối ở tab riêng. Không dùng bản sửa riêng của chuyên gia cho nhân viên.
+- Playwright CLI trên localhost:5186 với dữ liệu mẫu và SSE giả ở 1440×900 và 390×844. Đã thử hover, giảm chuyển động, Enter, Escape, hủy, lưu, đổi tab giữ nháp, duyệt, từ chối và nhận kết quả. Đã sửa và thử lại vị trí con trỏ khi sửa câu dài, cuộn khi lưu lượt cũ, Escape và bấm trích dẫn. Không có lỗi console ở lần kiểm cuối.
+- Kiểm chứng: `Chatbot.test.jsx` bổ sung ca hai vai, `SourceList.test.jsx` kiểm Escape và đặt rõ trường hợp không có cờ link (lần đầu 1 ca lỗi do phụ thuộc cấu hình máy). `npm test` 152 đạt, widget-backend 27 đạt, `npm run build` đạt (cảnh báo chunk chính >500 kB), `eslint src` đạt. `npm run lint` toàn repo còn 1.059 lỗi, 5 cảnh báo trong .claude và mock-preview, chạy lại bỏ hai thư mục đó đạt.
+- Chưa kiểm / mở tiếp: chưa thử máy thật, CRM hay Supabase thật. Chỉ giao diện localhost với quyền thử luồng. Không đổi API, xác thực, schema hay cấu hình. Cần backend xác minh quyền chuyên gia trước khi xuất bản bản sửa riêng. Chưa phát hành.
+
+## 2026-12-16 · Kiểm thử đầu-cuối link tài liệu trên trình duyệt · loại: kiểm chứng
+
+- Cách chạy: backend tạm cổng 8010 (`CHAT_DOC_LINKS_ENABLED=true`, `FLOW_TEST_ENABLED=true`), widget-backend tạm 8797, Vite tạm 5174 (`VITE_CHAT_DOC_LINKS=true`, cấu hình ngoài repo); dùng Supabase và cây CRM thật; server 5173/8000/8787 của người dùng giữ nguyên. Đã dừng server tạm và xoá cấu hình tạm.
+- Kết quả: `/api/docs/f86-installation-en` và `f54-operation-en` → 302 tới `erp.qstcnc.com/.../view-pdf` (`no-store`, `no-referrer`), lần đầu 1,1 s, sau đó khoảng 0,2 s; `qs_product_catalogue`, `nope` → trang 404 ngắn hai thứ tiếng; `..%2Fhealth` → 404 không gọi backend. Chrome mở `#page=8` đúng trang 8/26 (bảng CN7–CN9) qua hai lần chuyển hướng. Trong widget (kênh CRM – Nhân viên), câu "Sơ đồ chân cổng CN9 trên F86" có số trích dẫn, tên mục và số trang trỏ `/api/docs/f86-installation-en#page=8`; bấm số mở tab mới đúng trang 8.
+- Còn mở: nguồn catalogue (`qs_product_catalogue`) mở ra trang 404 cho tới khi thống nhất `doc_id`; mỗi lần bấm tra cả bảng `crm_documents` (66 dòng, ~0,2 s qua Supabase), có thể đổi sang truy vấn theo `doc_id` nếu cần nhanh hơn.
+
+## 2026-12-16 · Số trích dẫn mở tài liệu PDF đúng trang · loại: thay đổi, kiểm chứng
+
+- Vấn đề: người dùng muốn bấm số trích dẫn để mở tài liệu gốc. Link `view_pdf_url` của cây CRM công khai là PDF `inline`, không chặn nhúng, nhưng có chữ ký hết hạn nên không lưu được.
+- File: backend `modules/documents/links.py` (`GET /chat/docs/{doc_id}/view`, key website, tra `crm_documents`, link mới từ `CrmDocumentTree` có cache, chỉ chuyển hướng tới host CRM), `api/v1/router.py`, `core/config.py` (`CHAT_DOC_LINKS_ENABLED`); widget-backend `routes.js` (`GET /api/docs/:docId` → 302), `ai_client.js` (`documentLink`); frontend `sourceModel.documentHref` (sau `VITE_CHAT_DOC_LINKS`, link `/api/docs/{doc_id}#page=N`), `SourceList.jsx` (số trích dẫn là link mở tab mới, từng trang trong danh sách nguồn là link; câu đã duyệt giữ hành vi mở danh sách). Test: `tests/documents/test_doc_links.py`, `widget-backend/test/chat_proxy.test.js`, `src/chatbot/SourceList.test.jsx`.
+- Kiểm chứng: backend 1.663 đạt (`QS_REVIEW_DOCKER=1`), frontend 150, widget-backend 27, eslint, build đạt. Chạy đúng đường route (chỉ đọc) với Supabase và cây CRM thật: `f86-installation-en`, `f54-operation-en` ra link `erp.qstcnc.com/.../view-pdf` trả `200 application/pdf inline`. Đo cây CRM 49–199 ms, cache 5 phút; không thêm bước nào vào lúc sinh câu trả lời.
+- Chưa kiểm / mở tiếp: chưa bấm thử trên trình duyệt (cần khởi động lại backend với `CHAT_DOC_LINKS_ENABLED=true` và Vite với `VITE_CHAT_DOC_LINKS=true`). Catalogue chưa mở được: chunk dùng `doc_id` `qs_product_catalogue`, sổ nguồn và `crm_documents` dùng `qs-catalogue` (chờ quyết định tên chuẩn). `crm_documents` đồng bộ lần cuối 2026-11-26; `qs-company-profile` không còn trong cây CRM. Điện thoại: Android Chrome thường tải file, Safari iOS bỏ qua `#page`.
+
+## 2026-12-16 · Widget: ô nhập nhiều dòng, nguồn gọn theo tài liệu, xem ảnh trong khung, điện thoại toàn màn hình · loại: thay đổi, kiểm chứng
+
+- Vấn đề: thử với vai nhân viên (playwright-cli, localhost:5173): ô nhập một dòng (Shift+Enter gửi luôn), widget mặc định tiếng Anh, số trích dẫn lộn xộn (4, 6, 3…), danh sách nguồn dài và lặp, ảnh mở tab mới, khung chat điện thoại còn viền.
+- File: `src/i18n.js` (`pickLanguage`: lựa chọn đã lưu → `<html lang>` → trình duyệt), `components/ChatbotWidget.jsx` (prop `lang`, khóa cuộn trang khi mở trên điện thoại), `workspace/layout/AppShell.jsx` (`lang="vi"`), `chatbot/Chatbot.jsx` (textarea tự giãn, Enter gửi, Shift+Enter xuống dòng, bỏ qua khi bộ gõ đang ghép chữ, không khóa ô nhập khi chờ, đếm ký tự từ 80%), `chatbot/SourceList.jsx` + `sourceModel.js` (đánh số lại theo thứ tự xuất hiện, thu gọn mặc định và nhớ lựa chọn, gom theo tài liệu, gộp cùng mục khác trang, nhóm "Đã xác nhận", bấm số thì mở và đánh dấu nguồn, tối đa 3 ảnh thu nhỏ + "+N"), `chatbot/ImageViewer.jsx` (xem ảnh trong khung: phóng to, Ctrl+lăn, nháy đúp, mũi tên, vuốt, Esc chỉ đóng trình xem, "Mở ảnh gốc"), `chatbot/ReviewActions.jsx` (bỏ `[S#]` khỏi bản nháp, tự cuộn và đặt con trỏ, ô sửa rộng), `Chatbot.module.css` (điện thoại `inset: 0`, `100dvh`, vùng an toàn), `locales/{vi,en}.json` (sửa "AI Furture", chuỗi mới). Backend: `SourceItem.doc_title`, `SourceItem.verified`, `_FETCH_SQL` lấy `doc_title`, câu đã duyệt mang `verified_by`/`verified_at`, snapshot lưu các trường này.
+- Kiểm chứng: `npm test` (tuần tự) 148 đạt; eslint file sửa và `npm run build` đạt; `QS_REVIEW_DOCKER=1 pytest tests` 1.660 đạt, bỏ qua 16. Trình duyệt: hỏi thật 2 câu (ô 2 dòng, số 1–6, gom "QS Product Catalogue"); trình xem ảnh và nhóm "Đã xác nhận" kiểm bằng phản hồi giả lập qua `page.route` vì dữ liệu hiện chưa có ảnh ký; khổ 390×844 phủ toàn màn hình.
+- Ảnh hưởng contract/API/schema: event `sources` và `cited_sources` thêm `doc_title`, `verified` tùy chọn ([API](../../api_guidelines.md)).
+- Chưa kiểm / mở tiếp: chưa thử trên điện thoại thật (bàn phím ảo, vùng an toàn); chưa có nút quay lại của điện thoại để đóng trình xem; chụm hai ngón để phóng to chưa làm (dùng nút hoặc nháy đúp).
+
+## 2026-12-15 · Widget và BFF theo vòng duyệt v2 (D-020 bước 6) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: nút Sửa ghi "Gửi chuyên gia duyệt" dù nay xuất bản trực tiếp; BFF bỏ `reason` nên widget không hiện lý do chuyển chuyên gia.
+- File: `src/chatbot/ReviewActions.jsx`, `src/locales/{vi,en}.json`, `src/chatbot/TestChat.jsx`, `widget-backend/src/routes.js`; test `src/chatbot/Chatbot.test.jsx`, `widget-backend/test/chat_proxy.test.js`.
+- Kiểm chứng: `npm test` (tuần tự) đạt 141; `widget-backend` `npm test` đạt 25; eslint file sửa và `npm run build` đạt. Chưa kiểm bằng trình duyệt.
+- Ảnh hưởng contract/API/schema: BFF trả thêm `reason` cho `/api/chat/staff/reviews`. Chi tiết ở [LOG learning](../learning/LOG.md).
+
+## 2026-12-15 · Website dùng câu đã duyệt public (D-020 bước 5) · loại: thay đổi, kiểm chứng
+
+- Vấn đề: D-020 cho website dùng tri thức đã duyệt từ CRM.
+- File: `core/config.py` (`CRM_REVIEW_WEBSITE_ENABLED`, mặc định tắt), `services/crm_widget.py` (`widget_context` đổi tên `verified_context`, thêm nhánh website), `services/chat_service.py`; test `tests/chatbot/test_crm_agent_flow.py`, `tests/learning_ai/test_crm_review_postgres.py`.
+- Quyết định/luật: website chỉ dùng khi bật cả `CRM_REVIEW_ENABLED`, để tắt một cờ là gỡ toàn bộ. Tenant lấy từ service key website, phải trùng tenant của key widget CRM. Audience vẫn chỉ `public`, nên câu `internal_only` không được chọn.
+- Kiểm chứng: `QS_REVIEW_DOCKER=1`, từ `backend/`: lượt website thật qua `ChatbotService` + PostgreSQL thấy câu đã duyệt trong prompt; tắt cờ, hoặc đổi câu thành `internal_only`, thì quay về tài liệu public. `python -m pytest tests` đạt (số liệu ở LOG learning).
+- Ảnh hưởng contract/API/schema: không đổi route, SSE hay schema; chỉ khác nguồn trong prompt.
+- Chưa kiểm / mở tiếp: chưa có cách gỡ một câu khỏi website ngoài tắt cờ; chưa kiểm với website và Supabase thật.
+
+## 2026-12-15 · Tách chữ ký điều kiện của retriever (D-020) · loại: thay đổi
+
+- Vấn đề: vòng duyệt v2 cần so câu trả lời bằng cùng danh sách từ điều kiện với lúc tìm câu đã duyệt.
+- File: `chatbot/retrieval/conditions.py` (mới: `question_conditions`, `condition_terms`), `retrieval/retriever.py` dùng lại; hành vi không đổi.
+- Kiểm chứng: test giữ nguyên kết quả chữ ký trong `tests/learning_ai/test_review_compare.py`; `python -m pytest tests` đạt 1.641, bỏ qua 16.
+- Ảnh hưởng contract/API/schema: không. Website vẫn chưa dùng câu đã duyệt (bước 5 kế hoạch D-020).
+
+## 2026-12-15 · Truy xuất bản đã duyệt trong phiên mới · loại: thay đổi, kiểm chứng
+
+- `TestChat.jsx` có chế độ dùng DB. `Chatbot.jsx` hiển thị phiên bản và loại khớp. `answer_composer.py` đánh dấu nguồn đã duyệt, chỉ ưu tiên khi đúng câu hỏi và điều kiện.
+- Kiểm chứng: [lượt F86](../../reports/review_lab_2026-12-15.md) dùng pgvector với cosine 0,919. Chưa hiệu chỉnh trên bộ đủ lớn.
+
+## 2026-12-15 · Duyệt thử trên widget localhost (D-016, D-019) · loại: thay đổi, kiểm chứng
+
+- Thêm `TestChat.jsx` và CSS. Tái dùng `Chatbot`, `ReviewActions` và `flowTestsApi`. Người dùng chọn vai thử trong Workspace. Quyết định duyệt và đáp án trùng câu nằm trong bộ nhớ, không gọi API duyệt thật.
+- Kiểm chứng: npm test đạt 140/140 sau khi sửa thứ tự nạp mock Web Speech. Test đổi vai, hỏi lại, thiếu quyền và backend tắt. Build đạt có cảnh báo bundle trên 500 kB. Lint file thay đổi đạt. npm run lint toàn kho còn 1.060 lỗi và 5 cảnh báo có sẵn.
+- Xác nhận OpenAPI localhost có cả hai endpoint test. Chưa gửi câu hỏi thật hay kiểm thử CRM ngoài.
+
+## 2026-12-15 · Kiểm lại nguồn và tách widget staff khỏi website (D-018, D-019) · loại: thay đổi, đánh giá
+
+- Sửa `retriever.py`, repository v2, composer và eval. Xếp nguồn khác cha trong hạn mức, bỏ nguồn đã mất quyền. Lưu metadata của nội dung sau giới hạn. UI phản hồi chỉ cho nhân viên, dùng BFF có xác minh.
+- Kiểm chứng: npm test ở root 137 đạt, gồm xuất bản trực tiếp và trả kết quả ngược thứ tự. Widget-backend 25 đạt, build đạt và có cảnh báo bundle. Lint riêng file sửa đạt. Lint toàn repo còn lỗi ngoài phạm vi, xem [learning](../learning/LOG.md).
+- [Chấm lại 36 kết quả và đo pgvector](../../reports/crm_review_validation_2026-12-15.md). Chưa kiểm / mở tiếp: đối chứng câu hỏi thật, xác minh endpoint CRM, SDK nhúng.
+
+## 2026-12-15 · Nguyên nhân chunk đúng không vào ứng viên (G106, G109, G111, G116, G117, G118) · loại: kiểm chứng
+
+- Cách làm: dùng script chỉ đọc (scratchpad, không commit) đo trên tập ứng viên đã lọc (`technical_docs`, `public`, đúng model, không tính chunk cha). Mỗi câu đo hạng vector và FTS của chunk đúng, chạy hai lần: với câu gốc tiếng Việt và với câu viết lại bằng thuật ngữ tiếng Anh của tài liệu. Script gọi thẳng `websearch_to_tsquery`, không qua `fts_clean`.
+- **Nguyên nhân 1, lệch ngôn ngữ câu hỏi (Việt) và chunk (Anh).** Đây là nguyên nhân chính. Hạng vector theo câu gốc → câu viết lại:
+  - G106: 57/146 → 4
+  - G109: 61/102 → 6 (chunk con overview)
+  - G111: 42/129 → 1
+  - G117: 71/102 → 7
+  - G118: 46/102 → 26
+
+  Ngược lại, tài liệu tiếng Việt F10T (G116) đứng hạng 1 ngay với câu gốc, dù chữ bị mất dấu do OCR. Trong kho có 601/786 chunk lá kỹ thuật là tiếng Anh. Chỉ 23 chunk có `summary_vi` trong `embed_text`.
+- **Lệch giữa tài liệu và dữ liệu:** README ghi "embedding/FTS chạy trên `embed_text` tiếng Việt", nhưng `embed_text` của tài liệu tiếng Anh thực tế là tiếng Anh, chỉ thêm "Từ khóa" là mã.
+- **Nguyên nhân 2, nhãn trỏ vào chunk cha.** Bốn nhãn G109, G111, G116, G117 trỏ vào chunk cha, trong khi `match_doc_chunks_v2` chỉ tìm chunk lá và `score_case` chỉ khớp theo chunk lá. Eval vì vậy không bao giờ tính trúng cho bốn câu này. G116 thực ra đã tìm đúng ở hạng 1–2 (chunk con #1723, #1724).
+- **Nguyên nhân 3, chữ bị hỏng khi trích.** Chunk G118 (`10iv-operation-en:B0114`) mất chữ "m": "Axis ho e direction(AX.HDR)", "li it". FTS không khớp được "home", và câu viết lại vẫn chỉ lên hạng 26.
+- **Nguyên nhân 4, chunk bảng dài.** G105 và G106 cùng trỏ vào bảng `B0033` gồm 16 chân. Hàng cần tìm bị loãng trong cả bảng, nên chunk xếp hạng 8–9 ngay cả khi tìm thấy.
+- Kết luận: trong 6 câu xếp vào nhóm "không có trong ứng viên", 1 câu là lỗi chấm (G116); 4 câu chủ yếu do lệch ngôn ngữ; 1 câu do lệch ngôn ngữ cộng chữ bị hỏng (G118). Chưa sửa code, nhãn hay dữ liệu.
+- Hướng sửa (chờ Toma chọn), đều phải đo bằng biến thể eval trước khi áp:
+  - (a) Bước Analysis sinh thêm cụm tìm kiếm tiếng Anh theo thuật ngữ tài liệu ngay trong lần gọi sẵn có, rồi tìm bằng cả hai câu.
+  - (b) doc-ingest bổ sung tóm tắt hoặc từ khóa tiếng Việt vào `embed_text` của chunk tiếng Anh.
+  - (c) Thử embedding mạnh hơn về đa ngôn ngữ.
+  - (d) Sửa nhãn cha thành nhãn con, hoặc cho `score_case` tính trúng khi chunk con thuộc chunk cha được gắn nhãn.
+  - (e) doc-ingest sửa lỗi mất chữ "m" và tách bảng dài thành nhóm hàng.
+
+## 2026-12-15 · Mốc nhanh tra cứu tài liệu kỹ thuật trên gold_v1 (18 câu nháp) · loại: kiểm chứng
+
+- Mục đích: kiểm tra trước khi thiết kế luồng duyệt và học ([báo cáo](../../reports/review_learning_loop_research_2026-12-15.md) §4.7). Dùng DB dev `approved_only=false`, `r0`, khung phân tích `v2`.
+- Nhãn: kiểm điểm G106 thì `f54-operation-en:B0033` còn trong DB, hash khớp. Nghĩa là câu trượt do tìm kiếm, không phải do nhãn lệch.
+- Kết quả:
+  - Core (không LLM, `20261215-115106-gold-core-recheck`): recall@5 0,444, MRR 0,387, ctx_precision 0,085.
+  - Lặp điều kiện 25/11 (gpt-4o-mini, 12 câu dev, 2 lần, `20261215-115535-gold-web-4omini-rerun`): recall@5 web1 0,417 → 0,5 và web2 0,5 → 0,583. Mức tăng tương đương 1 câu trên 12, nằm trong nhiễu.
+  - Cấu hình hiện tại (gpt-6-luna, 18 câu, 3 lần, `20261215-120022-gold-web-current`): đúng cả ba web1 0,722 và web2 0,833; recall@5 web1 0,389 và web2 0,463; ctx_precision 0,07–0,09; Analysis p50 1,97 s.
+  - Sinh (`20261215-115423-gold-gen-current`, Luna, prompt `baseline`): fact recall oracle 0,926 và real 0,537. Real đưa trung bình 5,7 chunk mỗi lượt, trong đó 0,44 chunk đúng.
+- Theo câu, chỉ 5/18 câu luôn có chunk đúng ở hạng 1 (G101, G108, G110, G113, G115). Có 8–10 câu không đưa chunk đúng vào ngữ cảnh, chia ba nhóm:
+  - Định tuyến sang catalog: G103, G117.
+  - Chunk đúng xếp ngoài top 6: G102 hạng 7, G105 hạng 8, G107 khoảng hạng 20.
+  - Chunk đúng không có trong ứng viên: G106, G109, G111, G116, G118.
+- Kết luận: bước sinh không phải điểm nghẽn. Truy xuất tài liệu kỹ thuật vẫn kém, chưa đạt cổng đề xuất recall@5 ≥ 0,85.
+- Chưa làm: nhãn vẫn là bản nháp; chưa chấm tay `grading.csv`; chưa tìm nguyên nhân của nhóm không có trong ứng viên. Giả thuyết là chunk bảng dài và lệch ngôn ngữ Việt–Anh, chưa kiểm.
+
+## 2026-12-14 · Phạm vi widget nhúng website và CRM đã xác định (D-018) · loại: tài liệu, quyết định
+
+- Theo yêu cầu chủ dự án, QS cung cấp một script và điều khiển bong bóng. Website ẩn danh và nhân viên CRM thường dùng luồng public. Chỉ tài khoản được chỉ định đã xác minh mới dùng agent.
+- [Kế hoạch và 12 ca nghiệm thu](../../reports/widget_crm_website_plan_2026-12-14.md) cùng [D-018](../../decisions.md). Đính chính README luồng và BFF về ID phiên trong từng tin, STATE về `cited_sources` khi tải lại.
+- Kiểm chứng cục bộ với dữ liệu giả cho thấy BFF vẫn trả `messages[].session_id` và `cost_usd`. Sau khi chạy lại ngoài sandbox do lỗi quyền, frontend `npm test` đạt 132/132, `npm run build` đạt có cảnh báo chunk lớn, BFF 23/23. `npm run lint` có sẵn 1.060 lỗi và 5 cảnh báo, bỏ qua bản sao worktree còn 47 lỗi. `check_ai_docs.py` đạt.
+- Chưa đổi runtime, API hay cấu hình. Chưa thử nhúng thật. Tiếp theo chốt xác minh token, bảo vệ lịch sử và làm hai trang mẫu.
+
+## 2026-12-14 · So sánh Analysis với Compose và retrieval cố định · loại: kiểm chứng
+
+- Kiểm chứng 45 lượt website trên 9 phiên Supabase test. [Kết quả theo lượt và cách đo](../../reports/website_analysis_ab_2026-12-14.md). Luna low đúng định tuyến đầy đủ 15/15, Luna none và GPT-4.1-mini cùng 12/15. Hai cấu hình sau đều sai W03 khi đổi sản phẩm.
+- Luna none giảm trung bình 539 ms ở Analysis. GPT-4.1-nano trả 404 khi kiểm riêng nên dùng mini cho nhánh thứ ba. Không đổi cấu hình phục vụ hoặc mã nguồn.
+- Chưa kiểm / mở tiếp gồm bộ câu đa dạng hơn, tải đồng thời có kiểm soát và định tuyến kết hợp theo độ phụ thuộc ngữ cảnh.
+
 ## 2026-12-14 · Website chỉ nhận done khi đã lưu lượt (P0-01) · loại: thay đổi, kiểm chứng
 
 - Luồng dùng chung của [chat-platform](../chat-platform/LOG.md) xác nhận commit sau delta, trước done. P0-02 giới hạn trích dẫn của tool tài liệu ở kênh CRM. Giữ nguyên retrieval Website.

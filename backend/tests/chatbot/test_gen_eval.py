@@ -86,6 +86,18 @@ def test_context_model_and_expected_ids() -> None:
     assert gen.expected_ids(_case(expected=frozenset({("zz", ("A",))})), index) == []
 
 
+def test_gold_voltage_range_dashes_and_numeric_boundaries():
+    from gen_checks import facts_found
+
+    cases = rre.load_cases(EVALS / "retrieval_cases" / "gold_v1.yaml")
+    ranges = [f for c in cases if c.id in {"G112", "G113"} for f in c.facts if f.startswith("re:") and "10" in f]
+    assert len(ranges) == 2
+    for text in ("0–10 V", "0 - 10V", "0−10 V"):
+        assert facts_found(text, ranges)[0] == ranges
+    for text in ("10–10 V", "20-10V", "0-100V", "0.0-10V"):
+        assert facts_found(text, ranges)[0] == []
+
+
 def test_oracle_retriever_and_hits_expand_parent() -> None:
     from app.modules.chatbot.schemas.system import ChunkRecord, RetrievalRequest, RetrievalQuery
 
@@ -100,6 +112,13 @@ def test_oracle_retriever_and_hits_expand_parent() -> None:
 
     hits = asyncio.run(gen.oracle_hits(Repo(), [1, 2]))
     assert len(hits) == 1 and hits[0].content == "CHA" and hits[0].matched_chunk_ids == ["1", "2"]
+    assert len(asyncio.run(gen.oracle_hits(Repo(), [1, 2, 10]))) == 1
+    index = {10: rre.ChunkInfo("d:P", "h1", ("A",), "parent", "t", "S")}
+    groups = rre.context_groups(hits + hits)
+    assert groups == {10: {1, 2, 10}}
+    score = rre.score_case(_case(), "test", [rre.Candidate(1, 0.7, 0.05, True)], groups, index)
+    assert (score.rank_gold, score.in_context, score.context_gold, score.context_total) == (None, True, 1, 1)
+    assert not rre.score_case(_case(), "test", [], {1}, index).in_context
     assert asyncio.run(gen.oracle_hits(Repo(), [])) == []
     request = RetrievalRequest(task_id="t", domain="technical_docs", queries=[RetrievalQuery(sub_query_id="q1", query="x", answer_mode="full")])
     result = asyncio.run(gen.OracleRetriever(hits).search([request]))

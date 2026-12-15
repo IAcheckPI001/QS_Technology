@@ -35,6 +35,7 @@ from app.modules.chatbot.services import (
 from app.modules.chatbot.stages.execution_stage import ExecutionStage
 from app.modules.chatbot.stages.prune_stage import Prune
 from app.modules.chatbot.services.turn_history import TurnHistory
+from app.modules.chatbot.services.crm_widget import CALLBACK_INTEGRATION, WIDGET_INTEGRATION
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,7 @@ def get_chatbot_service(
     return ChatbotService(
         provider,
         history_repository,
+        analysis_stage=getattr(request.app.state, "chatbot_analysis_stage", None),
         prune=Prune(settings.context_token_budget),
         execution_stage=ExecutionStage(retriever=retriever),
         # Chỉ có khi CRM_CHAT_FLOW=agent; dùng chung một runner để giới hạn số lượt đồng thời.
@@ -229,7 +231,23 @@ async def get_crm_principal(
     auth: ServiceAuthService = Depends(get_service_auth_service),
 ) -> PrincipalContext:
     """Principal của CRM backend; `acting_user_id` do router gắn từ body."""
-    return await _authenticate_service(request, auth, authorization, ChannelType.CRM)
+    principal = await _authenticate_service(request, auth, authorization, ChannelType.CRM)
+    if (principal.subject_id == CALLBACK_INTEGRATION or
+            (request.headers.get("X-QS-Widget") == "staff" and principal.subject_id != WIDGET_INTEGRATION) or
+            (principal.subject_id == WIDGET_INTEGRATION and not settings.crm_review_enabled)):
+        raise api_error(403, "integration_forbidden", "CRM integration is not enabled for chat.", request_id_of(request))
+    return principal
+
+
+async def get_review_callback_principal(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    auth: ServiceAuthService = Depends(get_service_auth_service),
+) -> PrincipalContext:
+    principal = await _authenticate_service(request, auth, authorization, ChannelType.CRM)
+    if principal.subject_id != CALLBACK_INTEGRATION:
+        raise api_error(403, "integration_forbidden", "Review callback integration required.", request_id_of(request))
+    return principal
 
 
 def get_idempotency_key(

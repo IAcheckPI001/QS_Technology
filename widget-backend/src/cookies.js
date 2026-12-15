@@ -3,6 +3,7 @@ export const VISITOR_COOKIE = 'qs_visitor';
 export const SESSION_COOKIE = 'qs_chat_session';
 // Session của route kiểm thử /api/chat/crm, tách khỏi session website.
 export const CRM_SESSION_COOKIE = 'qs_crm_session';
+export const STAFF_SESSION_COOKIE = 'qs_staff_session';
 
 export const VISITOR_MAX_AGE = 365 * 24 * 3600;
 export const SESSION_MAX_AGE = 30 * 24 * 3600;

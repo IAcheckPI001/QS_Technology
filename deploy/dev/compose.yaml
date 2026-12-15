@@ -1,0 +1,49 @@
+name: qs-dev
+x-common: &common
+  network_mode: host
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  restart: unless-stopped
+  logging:
+    options:
+      max-size: "5m"
+      max-file: "3"
+services:
+  api:
+    <<: *common
+    image: qs-api:${REV:?}
+    env_file:
+      - path: /etc/qs-technology/dev-api.env
+        format: raw
+    volumes:
+      - /etc/qs-technology/prod-ca-2021.crt:/supabase.crt:ro
+    environment:
+      PGSSLROOTCERT: /supabase.crt
+      APP_ENV_FILE: ""
+      CRM_REVIEW_ENABLED: "false"
+    command: ["uvicorn","app.main:app","--host","127.0.0.1","--port","8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/db',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+  widget:
+    <<: *common
+    image: qs-widget:${REV:?}
+    environment:
+      CHATBOT_API_KEY: disabled-website-channel
+      AI_SERVICE_URL: http://127.0.0.1:8000
+      COOKIE_SECURE: "true"
+      ALLOWED_ORIGINS: https://dev-ai.qstechnology.me
+    command:
+      - node
+      - --input-type=module
+      - -e
+      - import {createWidgetServer} from './src/server.js'; import {loadConfig} from './src/config.js'; createWidgetServer(loadConfig()).listen(8787,'127.0.0.1')
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s

@@ -468,6 +468,8 @@ class OpenAIProvider:
             response = await self._client.embeddings.create(model=model, input=texts)
             meter.record(getattr(response, "usage", None))
         ordered = sorted(response.data, key=lambda item: item.index)
+        if [item.index for item in ordered] != list(range(len(texts))):
+            raise ValueError("Embedding provider returned missing or duplicate indexes")
         return [list(item.embedding) for item in ordered]
 
     async def close(self) -> None:

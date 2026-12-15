@@ -1,5 +1,41 @@
 # Luồng website-qa: tra cứu, hỏi đáp trên website
 
+D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và
+không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
+Theo D-020, website cũng tra câu đã duyệt (`verified_answers`, chỉ `internal_only=false`, đúng tenant của
+service key website) khi bật cả `CRM_REVIEW_ENABLED` và `CRM_REVIEW_WEBSITE_ENABLED` (mặc định tắt), qua
+`services/crm_widget.verified_context`. Gồm cả câu nhân viên tự xác nhận, không qua chuyên gia. Câu hỏi trùng
+khóa thì chỉ dùng câu đã duyệt, không kèm tài liệu. Nguồn hiện "Đã xác nhận · <câu hỏi>", không có trang hay ảnh.
+Retriever ưu tiên nguồn cha khác nhau trong hạn mức, chỉ dùng chunk còn hợp lệ khi đọc lại.
+Snapshot lưu khóa phiên bản, chunk con và độ dài/hash văn bản sau khi cắt, không lưu thêm bản prompt.
+
+### CRM đã xác thực (D-021)
+
+`ChatbotWidget` có `crmAuth` dùng `CrmChat` gọi BFF kiểm quyền. Chuyên gia lưu [bản sửa](../learning/README.md) một lần mỗi lượt đủ điều kiện.
+Khi mở widget, hàng chờ cập nhật mỗi 30 giây. Quyết định kèm phiên bản đã xem.
+[SDK CRM](../../reports/crm_widget_embed.md) dùng iframe và BFF. Chỉ bản lab riêng tin ID do trang localhost truyền vào.
+
+### Thử ba nút trên máy phát triển
+
+Workspace localhost dev, quyền `flows:test`, trang `/conversations`. Chọn **CRM – Nhân viên**, gửi câu rồi bấm **Hỏi**.
+Mở **CRM – Chuyên gia → Chờ duyệt** để sửa, duyệt hoặc từ chối. Trở lại Nhân viên xem kết quả.
+Xác nhận và Sửa theo D-020. Muốn hỏi gần nghĩa, bật [Học với PostgreSQL tạm](../../reports/review_lab_2026-12-15.md) trước khi hỏi.
+
+- Chuyên gia thử bấm **Sửa** chỉ lưu trong tab trình duyệt, không tạo ticket hay gửi sang kho nhân viên, kể cả khi bật kho tạm.
+  Đổi tab chức năng giữ nháp, Escape hủy sửa. Tải lại trang hoặc đổi kho sẽ mất bản sửa.
+- Mặc định hai vai dùng API [Quản lý luồng](../workspace-ui/README.md) và hai phiên test riêng.
+  Chỉ bật `FLOW_TEST_ENABLED=true` trên backend thử nghiệm cục bộ. Lượt hỏi mới được ghi
+  `origin=test`, có thể tốn token và gọi CRM. Vai chuyên gia dùng cấu hình CRM thử sẵn có.
+- Khi **không** chọn kho tạm, chỉ mô phỏng duyệt trong bộ nhớ widget. Tải lại trang hoặc tháo widget
+  sẽ mất các quyết định thử. Không dùng callback, kiểm riêng tư hay bảng kiến thức thực.
+  Hỏi trùng văn bản trả đáp án trong tab, không bổ sung vào lịch sử server. Không so ngữ nghĩa.
+- Khi chọn kho tạm, câu hỏi nhân viên và thao tác duyệt chạy trên dịch vụ riêng ở cổng 8791.
+  Không tự chuyển về kênh thật khi mất kết nối. Nguồn có `verified=true` được ưu tiên trong
+  prompt khi khớp ý, model và điều kiện. Nhãn nguồn cho biết dữ liệu thực sự đi vào prompt.
+  Ô nhập chat riêng của chuyên gia vẫn gọi API CRM thử D-016.
+- Chọn Website để chat website thông thường. Widget CRM đã xác thực và bản build production
+  không có bộ chọn này.
+
 Thiết kế của luồng. Trạng thái hiện tại ở [STATE.md](STATE.md), lịch sử ở [LOG.md](LOG.md).
 Mô tả chi tiết từng bước trước 2026-11-11 (vòng làm rõ, đa ngôn ngữ, bảng trách nhiệm
 retrieve): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
@@ -85,7 +121,7 @@ widget → widget-backend → POST /chat/website
   `warnings` của sub-query. Một sub-query có thể có nhiều target; `RetrievalTarget.boost` ưu tiên target chính khi gộp.
 - Sub-query cần làm rõ bị giữ, không tra cứu; các ý đã rõ vẫn chạy.
 - Context chỉ đọc history `status='completed'`.
-- Service key chỉ nằm ở widget-backend; trình duyệt không thấy `session_id`.
+- Service key chỉ nằm ở widget-backend. BFF gỡ `session_id` khỏi SSE `done` nhưng còn chuyển tiếp trường này trong từng tin của lịch sử. Cần lọc phản hồi trước khi mở [widget nhúng hai kênh (D-018)](../../reports/widget_crm_website_plan_2026-12-14.md).
 
 ## Cấu hình
 

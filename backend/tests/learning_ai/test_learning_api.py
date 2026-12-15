@@ -128,3 +128,18 @@ def test_support_chat_routes_are_included_when_learning_api_is_enabled():
 
     assert "/support-chat/sessions" in paths
     assert "/support-chat/sessions/{session_id}/messages" in paths
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_crm_review_routes_separate_from_unauthenticated_learning(enabled):
+    app = FastAPI()
+    app.include_router(build_api_router(settings.model_copy(update={
+        "crm_review_enabled": enabled, "learning_api_enabled": False,
+    })))
+    paths = set(app.openapi()["paths"])
+    assert ("/chat/crm/reviews" in paths) == enabled
+    assert ("/chat/crm/reviews/status" in paths) == enabled
+    assert ("/chat/crm/reviews/{history_id}/decision" in paths) == enabled
+    for action in ("access", "pending", "{history_id}/resolve"):
+        assert (f"/chat/crm/reviews/{action}" in paths) == enabled
+    assert "/ai/learning" not in paths

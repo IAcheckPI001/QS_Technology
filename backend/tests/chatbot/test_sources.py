@@ -93,6 +93,31 @@ def test_build_sources_degrades_without_signer_or_when_signing_fails() -> None:
     assert asyncio.run(build_sources([hit], "không trích dẫn", FakeSigner())) == []
 
 
+def test_sources_carry_document_title_and_verified_answer_metadata() -> None:
+    # Widget gom nguồn theo tài liệu và ghi rõ câu đã duyệt (D-020); thiếu hoặc sai dạng thì bỏ qua, không lỗi.
+    at = datetime(2026, 12, 15, 9, 30, tzinfo=UTC)
+    doc = _hit("S1", []).model_copy(update={"doc_title": "F86 Installation"})
+    learned = _hit("S2", [], chunk_id="-7").model_copy(update={
+        "doc_id": "verified:7", "doc_version": "3", "verified_key": "k", "verified_by": "expert", "verified_at": at,
+        "section_title": "Đã xác nhận · F86 có mấy trục?", "page_start": None, "page_end": None})
+    first, second = asyncio.run(build_sources([doc, learned], "A [S1]. B [S2].", None))
+    assert (first.doc_title, first.verified) == ("F86 Installation", None)
+    assert second.verified.model_dump() == {"approved_by": "expert", "version": 3, "updated_at": at}
+    assert second.pages is None
+    snapshot = {"chunks": [
+        {"source_id": "S1", "section_title": "Đã xác nhận · Câu cũ", "doc_id": "verified:1", "doc_version": "2",
+         "verified_key": "k", "verified_by": "staff", "verified_at": "2026-12-14T08:00:00+00:00"},
+        {"source_id": "S2", "section_title": "Câu hỏng", "doc_id": "verified:2", "doc_version": "x",
+         "verified_key": "k2", "verified_by": "staff"},
+    ]}
+    items = asyncio.run(attach_history_sources(
+        [ChatHistoryItem.model_construct(id=1, answer="[S1] [S2]")],
+        [SimpleNamespace(retrieval_snapshot=snapshot)], None))
+    restored, broken = items[0].cited_sources
+    assert (restored.verified.approved_by, restored.verified.version) == ("staff", 2)
+    assert broken.verified is None and broken.title == "Câu hỏng"
+
+
 def _signer(handler) -> AssetSigner:
     return AssetSigner("https://proj.supabase.co/", "service-secret", ttl_s=600,
                        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))

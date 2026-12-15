@@ -1,6 +1,6 @@
 # Quy tắc deploy (deploy-rules)
 
-Cập nhật: 2026-11-16
+Cập nhật: 2026-12-15
 
 **Hạ tầng deploy chưa chốt** (quyết định của Toma, 2026-11-11). File này chỉ gồm quy tắc
 không phụ thuộc hạ tầng, rút từ code hiện có. Runbook theo hạ tầng (lệnh build, nơi chạy,
@@ -12,11 +12,13 @@ phải quy trình đang chạy.
 | Thành phần | Nguồn | Ghi chú |
 |---|---|---|
 | Dịch vụ AI | `backend/Dockerfile` (python:3.12-slim, `uvicorn app.main:app`, cổng 8000) | Image chỉ chép `app/`; `backend/.dockerignore` loại `doc_ingest`, test và venv |
-| widget-backend | `widget-backend/` (Node.js ≥ 22, không dependency, cổng 8787) | Giữ service key; phải đặt cùng domain với trang web, bật `COOKIE_SECURE=true` |
+| widget-backend | `widget-backend/` (Node.js ≥ 22, không dependency, cổng 8787) | Giữ service key; đặt cùng origin với giao diện widget, bật `COOKIE_SECURE=true`. [SDK CRM](../reports/crm_widget_embed.md) cần `CRM_WIDGET_PARENT_ORIGINS` cho trang cha (mặc định rỗng, tắt SDK) và `ALLOWED_ORIGINS` cho iframe gọi API |
 | Frontend | `npm run build` (Vite), `vercel.json` rewrite SPA | Biến `VITE_*` bị đóng gói vào bundle trình duyệt |
 | Database | Supabase Cloud | SQL áp thủ công, xem DR-04 |
 
 `doc_ingest` là tool offline, không deploy cùng dịch vụ AI.
+
+Riêng máy thử, [lab widget --supabase](../reports/crm_widget_embed.md) yêu cầu [widget_lab.sql](../../../backend/sql/widget_lab.sql) sau các bảng chat, tài liệu và duyệt. Widget lab lọc phản hồi theo mẫu, không cần Ollama. Dừng tiến trình để tắt lab. Bốn bảng thử vẫn lưu trên Supabase. Không mở cổng lab ra mạng.
 
 ## Quy tắc
 
@@ -61,6 +63,12 @@ phải quy trình đang chạy.
 | `CRM_QUERY_AUDIT_LOG` | không | `false` | Khi bật, log server (logger `app.crm_query.audit`) và file JSONL `CRM_QUERY_AUDIT_FILE` (mặc định `data/crm_audit/query_audit.jsonl`, rỗng = tắt file; không commit, xoá sau khi kiểm) chứa giá trị filter và query gửi CRM, có thể là PII. Chỉ bật có thời hạn để đánh giá query, và giới hạn người được xem log và file |
 | `RETRIEVAL_COMPARE_PER_MODEL`, `RETRIEVAL_COMPARE_SHARED` | không | `2`, `4` | Câu so sánh nhiều model: số chunk riêng của mỗi model, và số chunk chung (khớp nhiều model, vd bảng chọn model) giữ thêm, thay top-k chung. Áp cho cả website và `product_docs_ask`. Mặc định là quyết định **tạm** D-014 (2026-11-20); `.env` đặt giá trị khác sẽ ghi đè |
 | `LEARNING_API_ENABLED` | không | `false` | Route chưa có xác thực; bật cần `OLLAMA_BASE_URL`, `OLLAMA_MODEL` |
+| `CRM_REVIEW_ENABLED` | không | `false` | Phản hồi D-019–021, cần SQL bước 9, Ollama và embedding OpenAI 1536 chiều. Widget cần key CRM `qs_crm_widget`, BFF và API xác minh token CRM. Độc lập với LEARNING_API_ENABLED. |
+| `CRM_REVIEW_EXPERTS` | không | [hai ID của qs_technology](../flows/learning/README.md) | Object JSON dạng `{"qs_technology":["id1","id2"]}`. Ghi đè toàn bộ map. Mỗi tenant có trong map duyệt qua widget, bỏ qua worker deliver và chặn callback cũ. Mảng rỗng không có chuyên gia duyệt. Tenant không khai báo dùng callback cũ. Dùng cùng cấu hình trên API và worker, khởi động lại sau khi đổi. |
+| `CRM_REVIEW_WEBSITE_ENABLED` | không | `false` | D-020: website tra câu đã duyệt có nguồn public (kể cả câu nhân viên tự xác nhận). Chỉ có tác dụng khi `CRM_REVIEW_ENABLED=true`; tenant của key website phải trùng tenant của key `qs_crm_widget`. Rollback: tắt cờ |
+| `CRM_REVIEW_SIMILARITY` | không | `0.95` | Ngưỡng câu hỏi tương tự, dùng chung cho lúc tìm (CRM, website) và lúc kiểm trùng khi xuất bản |
+| `CRM_REVIEW_URL`, `CRM_REVIEW_TOKEN` | chỉ worker gửi cũ | rỗng | Không dùng cho tenant duyệt trong widget. Chỉ cần khi còn tenant dùng callback cũ. |
+| `CHAT_DOC_LINKS_ENABLED` | không | `false` | Mount `GET /chat/docs/{doc_id}/view` (key website) để số trích dẫn của widget mở PDF đúng trang qua widget-backend `GET /api/docs/{doc_id}`. Cần `crm_documents.sql` và `sync_crm_documents --tree --apply`; frontend bật kèm `VITE_CHAT_DOC_LINKS=true` (build-time). Tài liệu thiếu ánh xạ `doc_id` thì số trích dẫn mở trang báo 404. Rollback: tắt hai cờ |
 | `WORKSPACE_DOCUMENTS_API_ENABLED` | không | `false` | Mount `GET /workspace/documents` (cây tài liệu CRM, mục lục, đoạn, link PDF; B6 phần đọc, **chưa có xác thực**). Bật cần áp `crm_documents.sql` rồi chạy `python -m app.modules.chunking_loader.sync_crm_documents --tree --apply`. `CRM_DOCS_TREE_URL`, `CRM_DOCS_BASE_URL` (mặc định CRM thật), `CRM_DOCS_CACHE_S` (300) cho link xem/tải PDF |
 | `WORKSPACE_CONVERSATION_API_ENABLED` | không | `false` | Mount `GET /chatbot/conversations/metrics` và `/chatbot/conversations/{id}` (B2, chưa có xác thực). Bật cần áp `chat_conversations.sql` (bảng SQL mục 7); tham số B2 của `/chatbot/conversations` không phụ thuộc cờ này nhưng cũng cần bảng đó |
 | `CHAT_TRACE_PERSIST` | không | `false` | Bật cần áp `backend/sql/chat_traces.sql` trước; không có retention tự động |
@@ -88,6 +96,7 @@ Repo chưa có migration tool. Thứ tự cho môi trường mới:
 | 6 | `doc_chunks_v2.sql` | Nạp chunk từ luồng chunking và retrieval v2 (D-009); tạo song song `doc_chunks`, cài `unaccent` vào schema `extensions`. Đã áp 2026-11-13 (Toma, SQL editor); áp lại cùng ngày cho tham số R-2/R-4 của `match_doc_chunks_v2`. **Áp lại 2026-11-21 trước khi deploy code mới (D-014):** thêm cột `audience` (dòng đã nạp thành `public`, dòng mới mặc định `internal`) và tham số `p_audiences` (mặc định chỉ `public`); code mới gọi hàm với `p_audiences` nên chạy trước SQL sẽ lỗi. Kiểm: `select audience, count(*) from doc_chunks_v2 group by 1` |
 | 7 | `chat_conversations.sql` | Chạy code B2 (danh sách/tìm kiếm/số liệu hội thoại của QS AI Workspace). Sau khi áp: `scripts/backfill_history_flags.py` → `select public.rebuild_chat_conversations();` → chạy code → `scripts/check_conversation_summary.py`. Cần `pg_trgm`, `unaccent` trong schema `extensions`. **Sửa hoặc xoá `chat_history` bằng tay thì chạy lại `rebuild_chat_conversations()`** (bảng tóm tắt chỉ tự cập nhật khi INSERT). Rủi ro và cách giảm: FRONTEND_REQUIREMENTS 19.11 |
 | 8 | `chat_origin.sql` | Chạy code có cột `origin` trong model `ChatHistory` (D-016, lượt thử của Quản lý luồng). Thêm `chat_history.origin`, `chat_conversations.origin` (mặc định `'live'`, không cần backfill), ràng buộc `CHECK` dạng `NOT VALID` + `VALIDATE`, thay hàm `chat_conversations_apply` (bản giống hệt trong `chat_conversations.sql`, test `test_sql_origin.py`). Khoá `chat_history` chốc lát khi thêm cột: áp lúc vắng. **Code đọc cột `origin` mà chưa áp SQL thì mọi câu đọc `chat_history` lỗi, kể cả đọc lịch sử của lượt chat thật** — luôn áp SQL trước, kiểm chat vẫn ghi được, rồi mới chạy code |
+| 9 | `crm_reviews.sql` | Trước khi bật CRM_REVIEW_ENABLED. Đã áp lên Supabase 2026-12-16 (đã kiểm bảng, index, RLS, hàm). Áp lại được: thêm cột D-020 (`review_route`, `review_reason`, `approved_by`) cho bảng đã tạo. Backend phải có quyền bảng, sequence và hàm review_sources_valid. Cả hai bảng bật RLS, không cấp cho trình duyệt. Tắt cờ, ngừng hai worker và bỏ key widget để rollback, giữ dữ liệu |
 | riêng | `migrate_product_models_crm.sql` | Chuyển dữ liệu một lần; chạy từng bước, có bước xem trước |
 
 Bảng gốc `public.chat_history` đã có sẵn trên Supabase; repo *(chưa có)* file tạo bảng này.
@@ -105,3 +114,10 @@ Bảng gốc `public.chat_history` đã có sẵn trên Supabase; repo *(chưa c
 - Header `ngrok-skip-browser-warning` (`providers/crm_api.py`) xoá khi CRM có domain thật.
   (`backend/.env.example` lệch `config.py` đã được Toma sửa 2026-11-16.)
 - Các `print()` in dữ liệu CRM ra stdout đã gỡ 2026-11-16.
+
+## DEV qua Docker Compose
+
+Dùng [deploy/dev](../../../deploy/dev/) trên host LXC có Caddy, Docker Compose v2 hỗ trợ env_file raw và repo tại /srv/qs-technology/repo.
+Đặt dev-api.env quyền 600 của root và prod-ca-2021.crt tại /etc/qs-technology. DATABASE_URL dùng postgresql+asyncpg, Session Pooler cổng 5432, ssl=verify-full. Truyền OPENAI_API_KEY, OPENAI_MODEL, OPENAI_API, EMBEDDING_MODEL và CRM_REVIEW_EXPERTS ngoài Git.
+Chạy bash repo/deploy/dev/deploy.sh từ /srv/qs-technology. Script pull fast-forward nhánh feature/deploy_ai_service và build từ git archive. Khi Compose không healthy, script thử phục hồi image và compose.yaml của lần trước. Chỉ dùng Caddyfile này cho host DEV riêng.
+Kiểm tra /health/db qua 127.0.0.1:8000, /qs-chat/widget.js qua 127.0.0.1:8787. Chưa mở chat hay review công khai.

@@ -6,6 +6,17 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 
 Các mục tới 2026-11-09: [LOG-archive-2026-11-09.md](LOG-archive-2026-11-09.md).
 
+## 2026-12-16 · Duyệt các chunk hiện có trên Supabase · loại: kiểm chứng
+
+- Theo chỉ định của chủ dự án, cập nhật riêng review_status của 1.057 hàng draft trong public.doc_chunks_v2. Đọc lại 983 active và 74 inactive đều approved. Giữ nguyên audience và trạng thái hoạt động. Không phải kết quả kiểm định nội dung từng chunk.
+- Tệp SQL hoàn tác cục bộ `data/checkpoints/approve_chunks_20261216_1367b3a4.sql` chỉ khớp ID, hash, trạng thái và xmin của lần ghi này. Không áp cho lần nạp sau. [Kiểm tra F86](../learning/LOG.md).
+
+## 2026-12-15 · Loader dùng chung hàm định dạng vector (D-019) · loại: thay đổi
+
+- `chunking_loader/load_ingest_run.py` và repository chat dùng chung `app/util/embeddings.py`. Không đổi builder, dữ liệu gốc hay schema tài liệu.
+- Kiểm chứng: [test PostgreSQL](../../reports/crm_review_validation_2026-12-15.md) đổi hash tài liệu, loại bản duyệt cũ và xác nhận lại.
+- Chưa kiểm / mở tiếp: nạp lại tài liệu trên staging. Trạng thái ở [learning](../learning/STATE.md).
+
 ## 2026-12-02 · Đối chiếu STATE với code, sửa ba chỗ lệch · loại: đính chính
 
 - Đối chiếu `STATE.md` với `cli.py`, `export/doc_chunks_v2.py`, `build/quality.py`, `validate/coverage.py`, `chunking_loader/load_ingest_run.py`, `scripts/crm_revision.py`. Phần lớn khớp (lệnh CLI, `review_status`, cổng 2b tạm, chỉ V-01).

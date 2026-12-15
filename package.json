@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:widget",
+    "build:widget": "vite build --config vite.widget.config.js",
+    "test:widget": "npm run build:widget && playwright test tests/crm-widget.spec.ts --project=chromium --reporter=list --output=test-results/crm-embed",
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview"

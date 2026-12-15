@@ -1,5 +1,19 @@
 const DEFAULT_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173';
 
+export function frameOrigins(value = '') {
+    const origins = new Set();
+    for (const item of value.split(',').map((s) => s.trim()).filter(Boolean)) {
+        const url = new URL(item);
+        const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+        if (item !== url.origin || url.hostname.includes('*') ||
+            !(url.protocol === 'https:' || (local && url.protocol === 'http:'))) {
+            throw new Error('CRM_WIDGET_PARENT_ORIGINS requires exact HTTPS origins or loopback HTTP');
+        }
+        origins.add(item);
+    }
+    return origins;
+}
+
 const positiveInt = (value, fallback, name) => {
     if (value === undefined || value === '') return fallback;
     const parsed = Number(value);
@@ -11,11 +25,27 @@ const positiveInt = (value, fallback, name) => {
 export function loadConfig(env = process.env) {
     const apiKey = (env.CHATBOT_API_KEY ?? '').trim();
     if (!apiKey) throw new Error('CHATBOT_API_KEY is required (service key kênh website)');
+    const staffApiKey = (env.CRM_WIDGET_API_KEY ?? '').trim();
+    const parents = frameOrigins(env.CRM_WIDGET_PARENT_ORIGINS);
+    if (parents.size && !staffApiKey) throw new Error('CRM_WIDGET_API_KEY is required for embedding');
+    const staffIdentityUrl = (env.CRM_WIDGET_IDENTITY_URL ?? '').trim();
+    if (staffApiKey) {
+        const url = new URL(staffIdentityUrl);
+        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+            throw new Error('CRM_WIDGET_IDENTITY_URL must use HTTPS without credentials or query');
+        }
+        if (env.CHATBOT_CRM_API_KEY?.trim() || staffApiKey === apiKey) {
+            throw new Error('Use a dedicated CRM widget key and disable the legacy CRM test route');
+        }
+    }
 
     return {
         port: positiveInt(env.PORT, 8787, 'PORT'),
         aiServiceUrl: (env.AI_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, ''),
         apiKey,
+        staffApiKey,
+        parents,
+        staffIdentityUrl,
         // Service key kênh crm, chỉ để kiểm thử /api/chat/crm; trống = tắt route đó.
         crmApiKey: (env.CHATBOT_CRM_API_KEY ?? '').trim() || null,
         allowedOrigins: new Set(

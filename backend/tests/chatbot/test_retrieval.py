@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import re
 
@@ -36,9 +37,12 @@ class FakeEmbedder:
 class FakeRepository:
     """Trả kết quả theo (domain, scopes, models); ghi lại mọi lời gọi."""
 
-    def __init__(self, results=None, parents=(), error=None):
+    def __init__(self, results=None, parents=(), error=None, revoked=()):
         self.results = results or {}
-        self.parents = {record.id: record for record in parents}
+        self.parents = {m.id: m for rows in self.results.values() for m in rows}
+        self.parents.update({record.id: record for record in parents})
+        for chunk_id in revoked:
+            self.parents.pop(chunk_id, None)
         self.error = error
         self.calls: list[dict] = []
         self.fetch_audiences: list[list[str]] = []
@@ -258,6 +262,29 @@ def test_inactive_parent_falls_back_to_child():
     assert [hit.chunk_id for hit in result.hits] == ["31"]
 
 
+def test_revoked_child_cannot_supply_context_even_when_parent_is_visible():
+    repository = FakeRepository({
+        ("technical_docs", ("installation",), ("F86",)): [
+            _match(1), _match(11, parent_id=10), _match(21, parent_id=20), _match(22, parent_id=20),
+        ],
+    }, parents=[_parent(10), _parent(20)], revoked=[1, 11, 21])
+    result = asyncio.run(_retriever(repository).search([_request()]))
+    assert [(h.chunk_id, h.matched_chunk_ids) for h in result.hits] == [("20", ["22"])]
+    assert len(repository.fetch_audiences) == 1
+
+
+def test_siblings_do_not_consume_all_context_slots():
+    repository = FakeRepository({
+        ("technical_docs", ("installation",), ("F86",)): [
+            *[_match(i, parent_id=10) for i in range(11, 17)],
+            *[_match(i) for i in range(21, 27)],
+        ],
+    }, parents=[_parent(10)])
+    result = asyncio.run(_retriever(repository, final_chunk_top_k=6, max_context_parents=5).search([_request()]))
+    assert [h.chunk_id for h in result.hits] == ["10", "21", "22", "23", "24"]
+    assert len(repository.calls) == len(repository.fetch_audiences) == 1
+
+
 def test_comparison_searches_each_model_and_interleaves():
     repository = FakeRepository({
         ("product_catalog", (), ("F86",)): [_match(1, fused=0.09), _match(2, fused=0.08)],
@@ -422,6 +449,8 @@ def test_answer_prompt_contains_sources_per_sub_query():
     asyncio.run(ExecutionStage(retriever=_retriever(repository)).execute(state))
 
     content = AnswerComposer(provider=None, source_char_limit=5).build_messages(state)[-1]["content"]
+    hit = state.plan.tasks[0].result.retrieval.results[0].hits[0]
+    assert hit.prompt_chars == 5 and hit.prompt_sha256 == hashlib.sha256(b"conte").hexdigest()
 
     match = re.search(r"<sources>(.*)</sources>", content)
     assert match is not None

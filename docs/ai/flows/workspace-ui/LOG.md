@@ -6,6 +6,23 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-15 · Kho thử gửi phiên bản khi chuyên gia duyệt (D-020) · loại: thay đổi
+
+- Vấn đề: quyết định của chuyên gia nay bắt buộc kèm `version`.
+- File: `src/workspace/api/reviewLab.js` gửi `version: ticket.base_version`; danh sách `/lab/reviews` có thêm `base_version`, `reason`, `current_answer`.
+- Kiểm chứng: `npm test` (tuần tự) đạt 141, eslint và build đạt. Chưa kiểm bằng trình duyệt. Chi tiết ở [LOG learning](../learning/LOG.md).
+
+## 2026-12-15 · Chọn kho PostgreSQL trong widget dev · loại: thay đổi
+
+- Tách hàm đọc SSE ở `api/flowTests.js`, tái dùng trong `api/reviewLab.js`. Không gửi cookie Workspace, token CRM hay service key tới kho thử.
+- Kiểm chứng: Vitest kiểm chuyển kho và Phiên mới. [Lượt gọi backend riêng](../../reports/review_lab_2026-12-15.md).
+
+## 2026-12-15 · Chọn vai thử trên widget Workspace (D-016) · loại: thay đổi
+
+- `AppShell.jsx` truyền danh tính người có quyền thử cho `ChatbotWidget.jsx` khi chạy dev. Chỉ nạp TestChat ở localhost, đổi tài khoản sẽ tạo widget mới.
+- Kiểm chứng: npm test đạt 140/140. Build đạt, cảnh báo bundle chính 578,37 kB. [Cách chạy và giới hạn](../website-qa/README.md#thử-ba-nút-trên-máy-phát-triển).
+- Chưa thử gửi câu hỏi đến model thật. Không đổi quyền backend hoặc API.
+
 ## 2026-12-11 · Xóa 31 file website cũ không còn đường vào · loại: thay đổi
 
 - Vấn đề: quét import từ `src/main.jsx` ra 32 file không chạm tới (website cũ Blogs/Home/Services, `src/auth/*`, hook `useEffectGet*`, `components/notification/*`, hai bản `LimitText`/`ExplainText`); gây nhầm khi tìm code.

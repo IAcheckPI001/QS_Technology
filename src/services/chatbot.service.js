@@ -86,7 +86,7 @@ export const getWidgetHistory = async ({ signal } = {}) => {
 
 // POST requires fetch (EventSource only supports GET). The backend uses SSE framing.
 // Session hết hạn được widget-backend tự mở lại; trình duyệt không giữ session_id.
-const streamSse = async (path, body, { signal, onChunk, onSources, onStatus, onChoice } = {}) => {
+const streamSse = async (path, body, { signal, onChunk, onSources, onStatus, onChoice, onDone } = {}) => {
     const response = await fetch(`${WIDGET_API_URL}${path}`, {
         method: 'POST',
         credentials: 'include',
@@ -133,7 +133,10 @@ const streamSse = async (path, body, { signal, onChunk, onSources, onStatus, onC
             if (eventName === 'status' && payload && typeof payload.step === 'string') onStatus?.(payload);
             // D-017: phương án khi bot hỏi lại (cờ CHAT_CHOICE_EVENTS_ENABLED), đến sau delta/sources, trước done.
             if (eventName === 'choice' && payload && Array.isArray(payload.options) && payload.options.length) onChoice?.(payload);
-            if (eventName === 'done') receivedDone = true;
+            if (eventName === 'done') {
+                receivedDone = true;
+                onDone?.(payload);
+            }
             if (eventName === 'error') throw new ChatStreamError(payload.message || 'Chat service failed.', payload.code);
         } catch (error) {
             if (error instanceof ChatStreamError) throw error;
@@ -189,11 +192,25 @@ export const streamChatbotResponse = (message, { choiceRef, ...options } = {}) =
 // Chỉ để kiểm thử kênh CRM: widget-backend proxy sang /chat/crm (route chỉ bật khi có
 // CHATBOT_CRM_API_KEY). userId là dữ liệu mẫu, không phải nhân viên đã xác thực;
 // crmAccessToken (tùy chọn) là token CRM để tool báo cáo gọi API CRM.
-export const streamCrmChatbotResponse = (message, { userId, crmAccessToken, choiceRef, ...options } = {}) => streamSse('/api/chat/crm', {
+export const streamCrmChatbotResponse = (message, { userId, crmAccessToken, staff, choiceRef, ...options } = {}) => streamSse(staff ? '/api/chat/staff' : '/api/chat/crm', {
     user_id: userId,
     ...(crmAccessToken ? { crm_access_token: crmAccessToken } : {}),
     message: messageBody(message, choiceRef),
 }, options);
+
+export const reviewCrmAnswer = async (auth, payload, signal) => {
+    const response = await fetch(`${WIDGET_API_URL}/api/chat/staff/reviews`, {
+        method: 'POST', credentials: 'include', signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, user_id: auth.user_id,
+            crm_access_token: auth.localLab ? undefined : auth.token }),
+    });
+    if (!response.ok) {
+        const detail = await readErrorDetail(response);
+        throw new ChatStreamError(detail.message || 'Review failed', detail.code);
+    }
+    return response.json();
+};
 
 export const checkSession = async () => {
   const res = await apiFetch.get("/check-session");

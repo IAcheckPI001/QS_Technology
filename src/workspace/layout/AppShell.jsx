@@ -6,7 +6,7 @@ import { ChevronsLeft, ChevronsRight, LogOut } from 'lucide-react';
 import logo from '../assets/qs-logo.png';
 import { S } from '../strings.vi.js';
 import { useAuth } from '../auth/useAuth.js';
-import { can, initials } from '../auth/permissions.js';
+import { can, initials, PERMISSIONS } from '../auth/permissions.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { Button, IconButton } from '../components/ui.jsx';
 import { FLOWS_PATH, NAV_ITEMS } from './navItems.js';
@@ -101,7 +101,8 @@ export default function AppShell() {
       {!onFlows && (
         <div className={styles.chatSlot}>
           <Suspense fallback={null}>
-            <ChatbotWidget />
+            {/* Workspace chỉ có giao diện tiếng Việt: widget theo cùng ngôn ngữ. */}
+            <ChatbotWidget key={user?.email} lang="vi" tester={import.meta.env.DEV && can(user, PERMISSIONS.flowsTest) ? user.email : undefined} />
           </Suspense>
         </div>
       )}

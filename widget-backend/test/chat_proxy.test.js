@@ -3,6 +3,7 @@ import http from 'node:http';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { createWidgetServer } from '../src/server.js';
+import { loadConfig } from '../src/config.js';
 
 const API_KEY = 'qsk_0123456789abcdef_' + 'a'.repeat(43);
 const CRM_API_KEY = 'qsk_fedcba9876543210_' + 'b'.repeat(43);
@@ -42,12 +43,12 @@ let widget;
 let widgetPort;
 let aiPort;
 
-function call(path, { method = 'GET', headers = {}, body } = {}) {
+function call(path, { method = 'GET', headers = {}, body, port = widgetPort } = {}) {
     return new Promise((resolve, reject) => {
         const payload = body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body));
         const req = http.request({
             host: '127.0.0.1',
-            port: widgetPort,
+            port,
             path,
             method,
             headers: {
@@ -78,6 +79,108 @@ const cookieValue = (cookies, name) => {
     const cookie = cookies.find((item) => item.startsWith(`${name}=`));
     return cookie === undefined ? undefined : cookie.slice(name.length + 1).split(';')[0];
 };
+
+test('staff routes are off by default and cannot reuse the unverified CRM route', async () => {
+    assert.equal((await call('/api/chat/staff', { method: 'POST' })).status, 404);
+    const env = { CHATBOT_API_KEY: API_KEY, CRM_WIDGET_API_KEY: CRM_API_KEY, CRM_WIDGET_IDENTITY_URL: 'https://identity/me' };
+    assert.throws(() => loadConfig({ ...env, CHATBOT_CRM_API_KEY: CRM_API_KEY }));
+    assert.throws(() => loadConfig({ ...env, CRM_WIDGET_IDENTITY_URL: 'http://identity/me' }));
+});
+
+test('SDK off by default, exact parent origin and logout clears only staff cookie', async () => {
+    const env = { CHATBOT_API_KEY: API_KEY, CRM_WIDGET_API_KEY: CRM_API_KEY,
+        CRM_WIDGET_IDENTITY_URL: 'https://identity/me', CRM_WIDGET_PARENT_ORIGINS: 'https://crm.example' };
+    const frame = '/qs-chat/frame.html?parent=https%3A%2F%2Fcrm.example';
+    assert.equal((await call(frame)).status, 404);
+    for (const invalid of ['http://crm.example', '*', 'https://*.example', 'https://crm.example/x', 'null']) {
+        assert.throws(() => loadConfig({ ...env, CRM_WIDGET_PARENT_ORIGINS: invalid }));
+    }
+    const server = createWidgetServer(loadConfig(env), { logger });
+    const port = await listen(server);
+    try {
+        assert.equal((await call(frame + '.outside', { port })).status, 403);
+        assert.equal((await call('/qs-chat/config.js', { port })).status, 404);
+        const response = await call(frame, { port });
+        assert.equal(response.status, 200);
+        assert.match(response.headers['content-security-policy'], /frame-ancestors https:\/\/crm\.example;/);
+        assert.equal(response.text.includes('data-local-lab'), false);
+        assert.equal(response.text.includes(CRM_API_KEY), false);
+        const logout = (Origin) => call('/api/chat/staff/logout', { port, method: 'POST', headers: { Origin } });
+        assert.equal((await logout('https://outside.example')).status, 403);
+        const cleared = await logout(ORIGIN);
+        assert.equal(cleared.cookies.length, 1);
+        assert.match(cleared.cookies[0], /^qs_staff_session=;.*Max-Age=0/);
+    } finally {
+        server.close();
+    }
+});
+
+test('staff verification, session isolation and server-side review identity', async () => {
+    const requests = [];
+    const identity = 'https://identity/me';
+    let current = 'hieu';
+    const fetchImpl = async (url, options) => {
+        if (url === identity) {
+            assert.equal(options.redirect, 'error');
+            return Response.json({ user_id: current });
+        }
+        assert.equal(options.headers.Authorization, 'Bearer ' + CRM_API_KEY);
+        requests.push({ url, body: JSON.parse(options.body) });
+        if (url.endsWith('/chat/crm')) {
+            assert.equal(options.headers['X-QS-Widget'], 'staff');
+            return new Response(SSE_BODY, { headers: { 'x-session-id': SESSION_A } });
+        }
+        return Response.json({ history_id: SESSION_B, status: 'pending', reason: 'contradiction', session_id: SESSION_A });
+    };
+    const server = createWidgetServer(loadConfig({
+        CHATBOT_API_KEY: API_KEY, CRM_WIDGET_API_KEY: CRM_API_KEY, CRM_WIDGET_IDENTITY_URL: identity,
+    }), { fetchImpl, logger });
+    const port = await listen(server);
+    const body = { user_id: 'hieu', crm_access_token: 'staff-test-token', message: { text: 'F86?' } };
+    const post = (path, data, cookie = '') => call('/api/chat/staff' + path, {
+        port, method: 'POST', body: data, headers: { Origin: ORIGIN, Cookie: cookie },
+    });
+    try {
+        assert.equal((await post('', { ...body, user_id: 'admin' })).status, 401);
+        assert.equal((await post('', { ...body, crm_access_token: undefined })).status, 401);
+        assert.equal(requests.length, 0);
+        const response = await post('', body, 'qs_chat_session=' + SESSION_B);
+        assert.equal(response.status, 200);
+        assert.equal(cookieValue(response.cookies, 'qs_staff_session'), SESSION_A);
+        assert.equal(requests[0].body.session_id, null);
+        const edit = { ...body, action: 'edit', proposed: 'Sửa', history_id: SESSION_B, session_id: SESSION_B };
+        assert.equal((await post('/reviews', edit, 'qs_crm_session=' + SESSION_A)).status, 404);
+        const cookie = 'qs_staff_session=' + SESSION_A;
+        const saved = await post('/reviews', edit, cookie);
+        assert.equal(saved.status, 200);
+        assert.equal(saved.text.includes(SESSION_A), false);
+        assert.equal(JSON.parse(saved.text).reason, 'contradiction');
+        assert.deepEqual(requests[1].body, {
+            session_id: SESSION_A, history_id: SESSION_B, user_id: 'hieu', action: 'edit', proposed: 'Sửa',
+        });
+        const resolve = { ...body, action: 'resolve', history_id: SESSION_B, reviewer_id: 'admin',
+            tenant_id: 'other', role: 'expert', decision: 'approve', version: 2, correction: 'Bản mới' };
+        for (const action of ['access', 'pending']) {
+            assert.equal((await post('/reviews', { ...resolve, action })).status, 200);
+            assert.ok(requests.at(-1).url.endsWith('/chat/crm/reviews/' + action));
+            assert.deepEqual(requests.at(-1).body, { user_id: 'hieu' });
+        }
+        assert.equal((await post('/reviews', { ...resolve, version: undefined })).status, 400);
+        assert.equal((await post('/reviews', resolve)).status, 200);
+        assert.ok(requests.at(-1).url.endsWith('/chat/crm/reviews/' + SESSION_B + '/resolve'));
+        assert.deepEqual(requests.at(-1).body, {
+            user_id: 'hieu', decision: 'approve', correction: 'Bản mới', version: 2,
+        });
+        current = 'other';
+        assert.equal((await post('/reviews', resolve)).status, 401);
+        assert.equal((await post('/reviews', { ...resolve, action: 'pending' })).status, 401);
+        assert.equal((await post('/reviews', edit, cookie)).status, 401);
+        assert.equal(requests.length, 5);
+        assert.equal(logs.join('').includes('staff-test-token'), false);
+    } finally {
+        server.close();
+    }
+});
 
 before(async () => {
     aiPort = await listen(aiServer);
@@ -242,6 +345,36 @@ describe('POST /api/chat', () => {
             widgetPort = saved;
             down.close();
         }
+    });
+});
+
+describe('GET /api/docs/:docId', () => {
+    const SIGNED = 'https://erp.example/api/v1/public/company-docs/c1/view-pdf?exp=1&sig=s';
+
+    test('chuyển tiếp tới link PDF đã ký mới bằng key website, không lưu cache', async () => {
+        ai.reply = (request, res) => { res.writeHead(307, { Location: SIGNED }); res.end(); };
+        const response = await call('/api/docs/f86-installation-en');
+        assert.equal(response.status, 302);
+        assert.equal(response.headers.location, SIGNED);
+        assert.equal(response.headers['cache-control'], 'no-store');
+        assert.equal(response.headers['referrer-policy'], 'no-referrer');
+        const [upstream] = ai.requests;
+        assert.equal(upstream.url, '/chat/docs/f86-installation-en/view');
+        assert.equal(upstream.headers.authorization, `Bearer ${API_KEY}`);
+        assert.equal(logs.join('').includes('sig=s'), false);
+    });
+
+    test('tài liệu không có hoặc dịch vụ lỗi: trang báo ngắn, không chuyển hướng', async () => {
+        ai.reply = json(404, { detail: { code: 'document_not_found', message: 'x' } });
+        const missing = await call('/api/docs/nope');
+        assert.equal(missing.status, 404);
+        assert.match(missing.headers['content-type'], /text\/html/);
+        ai.reply = (request, res) => { res.writeHead(307, { Location: 'http://insecure.example/x.pdf' }); res.end(); };
+        assert.equal((await call('/api/docs/f86-installation-en')).status, 502);
+        ai.requests.length = 0;
+        assert.equal((await call('/api/docs/..%2Fhealth')).status, 404);
+        assert.equal((await call('/api/docs/a/b')).status, 404);
+        assert.equal(ai.requests.length, 0);
     });
 });
 

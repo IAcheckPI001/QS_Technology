@@ -131,6 +131,20 @@ def test_website_chat_streams_and_exposes_session_id_header():
     assert isinstance(saved["history_id"], UUID)
 
 
+def test_staff_key_cannot_fall_back_to_legacy_agent(monkeypatch):
+    from app.core.config import settings
+    from app.modules.chatbot.services.crm_widget import CALLBACK_INTEGRATION, WIDGET_INTEGRATION
+
+    harness = Harness()
+    monkeypatch.setattr(settings, "crm_review_enabled", False)
+    staff = harness.keys.issue(integration_id=WIDGET_INTEGRATION)
+    assert harness.crm_chat(staff).status_code == 403
+    monkeypatch.setattr(settings, "crm_review_enabled", True)
+    assert harness.crm_chat(harness.keys.issue(), **{"X-QS-Widget": "staff"}).status_code == 403
+    assert harness.crm_chat(harness.keys.issue(integration_id=CALLBACK_INTEGRATION)).status_code == 403
+    assert harness.sessions.rows == {}
+
+
 def test_website_session_is_resumable_by_same_integration_only():
     harness = Harness()
     key = harness.website_key()

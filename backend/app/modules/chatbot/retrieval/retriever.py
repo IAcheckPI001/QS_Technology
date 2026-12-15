@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Protocol, Sequence
 from uuid import uuid4
 
 from app.core.tracing import span
+from app.modules.chatbot.retrieval.conditions import question_conditions
 from app.modules.chatbot.retrieval.table_columns import trim_model_columns
 from app.modules.chatbot.schemas.default import SourceMetadata
 from app.modules.chatbot.schemas.system import (
@@ -56,9 +57,11 @@ class ChunkSearchRepository(Protocol):
         rrf_k: int,
         spec_boost: float,
         audiences: Sequence[str],
+        verified_tenant: str | None = None,
     ) -> list[ChunkMatch]: ...
 
-    async def fetch_by_ids(self, ids: list[int], audiences: Sequence[str]) -> list[ChunkRecord]: ...
+    async def fetch_by_ids(self, ids: list[int], audiences: Sequence[str], *,
+                           verified_tenant: str | None = None) -> list[ChunkRecord]: ...
 
 
 @dataclass(frozen=True)
@@ -97,6 +100,21 @@ class _SearchRun:
     models: list[str] | None
     matches: list[ChunkMatch]
     latency_ms: int
+
+
+def _diverse_top(matches: list[ChunkMatch], quota: int, max_groups: int) -> list[ChunkMatch]:
+    """Dành chỗ cho các ngữ cảnh khác nhau, lấp chỗ dư bằng chunk cùng cha theo thứ hạng gốc."""
+    first: dict[int, int] = {}
+    for i, match in enumerate(matches):
+        if len(first) >= min(quota, max_groups):
+            break
+        first.setdefault(match.parent_id if match.parent_id is not None else match.id, i)
+    selected = set(first.values())
+    for i in range(len(matches)):
+        if len(selected) >= quota:
+            break
+        selected.add(i)
+    return [matches[i] for i in sorted(selected)]
 
 
 def _is_comparison(runs: list["_SearchRun"]) -> bool:
@@ -158,8 +176,8 @@ class Retriever:
                     for hit in hits
                 ]
             else:
-                kept = ranked[: self._config.final_chunk_top_k]
-                hits = await self._expand_parents(kept, audiences)
+                kept = _diverse_top(ranked, self._config.final_chunk_top_k, self._config.max_context_parents)
+                hits = await self._expand_parents(kept, audiences, verified_tenant=targets[0].verified_tenant)
             search_span.set(
                 searches=len(runs),
                 relevant=len(ranked),
@@ -225,7 +243,16 @@ class Retriever:
                 rrf_k=self._config.rrf_k,
                 spec_boost=self._config.spec_boost,
                 audiences=request.audiences,
+                **({"verified_tenant": request.verified_tenant} if request.verified_tenant else {}),
             )
+            if request.verified_tenant:
+                # Nếu có nhiều câu đã xác nhận gần nhau, không lựa ngẫu nhiên theo thứ tự ANN.
+                signature = question_conditions(request.queries[0].query)
+                learned = [m for m in matches if m.verified_key and m.verified_question
+                           and question_conditions(m.verified_question) == signature]
+                matches = [m for m in matches if not m.verified_key]
+                if len(learned) == 1:
+                    matches.extend(learned)
             match_span.set(rows=len(matches))
         return _SearchRun(
             request=request,
@@ -266,11 +293,13 @@ class Retriever:
         shared = sorted(shared_best.values(), key=lambda match: match.fused_score, reverse=True)
 
         quota = self._config.compare_per_model
+        own = [_diverse_top(items, quota, quota) for items in own]
         kept: list[ChunkMatch] = []
         for position in range(quota):
             kept.extend(items[position] for items in own if position < len(items))
         unused = quota * len(runs) - len(kept)
-        kept.extend(shared[: self._config.compare_shared + unused])
+        shared_quota = self._config.compare_shared + unused
+        kept.extend(_diverse_top(shared, shared_quota, shared_quota))
         return kept
 
     def _relevant(self, match: ChunkMatch) -> bool:
@@ -318,6 +347,7 @@ class Retriever:
 
     async def _expand_parents(
         self, kept: list[ChunkMatch], audiences: Sequence[str], max_groups: int | None = None,
+        *, verified_tenant: str | None = None,
     ) -> list[ChunkHit]:
         """Gom chunk con theo chunk cha, giữ thứ tự xếp hạng của chunk con tốt nhất."""
         limit = max_groups if max_groups is not None else self._config.max_context_parents
@@ -331,23 +361,42 @@ class Retriever:
         # Fetch cả chunk context không có cha: match_doc_chunks không trả
         # domain/scopes/control_interface/spec_attributes của chunk.
         fetch_ids = list(dict.fromkeys(
-            [*groups.keys(), *(matches[0].id for matches in groups.values())]
+            [*groups.keys(), *(m.id for group in groups.values() for m in group)]
         ))
         with span("db.fetch_chunks", "db", ids=len(fetch_ids)):
+            options = {"verified_tenant": verified_tenant} if verified_tenant else {}
             records = {
                 record.id: record
-                for record in await self._repository.fetch_by_ids(fetch_ids, audiences)
+                for record in await self._repository.fetch_by_ids(fetch_ids, audiences, **options)
             }
 
         hits: list[ChunkHit] = []
         for context_id, matches in groups.items():
+            # match và fetch không chung transaction. Chỉ tin các dòng vẫn còn hợp lệ ở lần đọc sau.
+            matches = [m for m in matches if (row := records.get(m.id)) is not None
+                       and (row.doc_id, row.doc_version, row.parent_id, row.chunk_key, row.content)
+                       == (m.doc_id, m.doc_version, m.parent_id, m.chunk_key, m.content)]
+            if not matches:
+                continue
             best = matches[0]
-            # Chunk cha không còn active: dùng chính chunk con tốt nhất.
-            record: ChunkRecord = records.get(context_id) or records.get(best.id, best)
+            record = records.get(context_id)
+            if record is None or (record.doc_id, record.doc_version) != (best.doc_id, best.doc_version):
+                record = records[best.id]
+                matches = [best]
+            else:
+                matches = [m for m in matches if (m.doc_id, m.doc_version) == (record.doc_id, record.doc_version)]
             hits.append(ChunkHit(
                 chunk_id=str(record.id),
+                verified_key=record.verified_key,
+                verified_by=record.verified_by,
+                verified_at=record.verified_at,
                 matched_chunk_ids=[str(match.id) for match in matches],
+                matched_chunk_keys={str(m.id): m.chunk_key for m in matches if m.chunk_key},
                 doc_id=record.doc_id,
+                doc_title=record.doc_title,
+                doc_version=record.doc_version,
+                chunk_key=record.chunk_key,
+                content_hash=record.content_hash,
                 section_title=record.section_title,
                 section_path=record.section_path,
                 page_start=record.page_start,

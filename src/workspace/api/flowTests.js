@@ -53,7 +53,10 @@ export async function streamFlowTest(channel, body, { signal, tester, onEvent } 
     throw new ApiError({ kind: 'network' });
   }
   if (!response.ok) throw await errorFromResponse(response);
+  return readFlowEvents(response, onEvent);
+}
 
+export async function readFlowEvents(response, onEvent) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';

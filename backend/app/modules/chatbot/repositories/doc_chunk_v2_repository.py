@@ -16,6 +16,9 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
+from app.util.embeddings import vector_literal
+from app.util.knowledge_key import knowledge_key
 from app.modules.chatbot.repositories.session_factory import SessionFactoryMixin
 
 from app.modules.chatbot.retrieval.fts_query import clean_fts_query
@@ -51,13 +54,51 @@ _MATCH_SQL = text("""
 """)
 
 _FETCH_SQL = text("""
-    select id, parent_id, doc_id, section_title, section_path,
+    select id, parent_id, doc_id, doc_title, doc_version, chunk_key, content_hash, section_title, section_path,
            page_start, page_end, content, assets,
            domain, scopes, control_interface, spec_attributes
     from doc_chunks_v2
     where id = any(cast(:ids as bigint[])) and is_active
       and audience = any(cast(:audiences as text[]))
       and (not :approved_only or review_status = 'approved')
+""")
+
+# Cùng một round trip với match/fetch tài liệu. ID âm chỉ trong retrieval để không lẫn bigint của tài liệu.
+# Kiểm lại mọi tham chiếu khi lấy context, kể cả tài liệu bị thay bằng bản có cùng id.
+_VERIFIED_FILTER = """
+    v.tenant_id = :tenant and (not v.internal_only or 'internal' = any(cast(:audiences as text[])))
+    and review_sources_valid(v.sources,cast(:audiences as text[]))
+"""
+_VERIFIED_COLUMNS = """
+    -v.id as id, v.knowledge_key as verified_key, v.knowledge_key as chunk_key, v.question as verified_question,
+    v.approved_by as verified_by, v.updated_at as verified_at,
+    'verified:' || v.id as doc_id, v.version::text as doc_version, v.domain,
+    'Đã xác nhận · ' || v.question as section_title, v.answer as content
+"""
+_VECTOR = "cast(cast(:embedding as text) as vector)"
+_WIDGET_MATCH = text(f"""
+    with exact as (
+        select {_VERIFIED_COLUMNS}, 1.0 as vector_score, 1.0 as fused_score
+        from verified_answers v where v.knowledge_key=:knowledge_key and {_VERIFIED_FILTER}
+    ), nearest as materialized (
+        select {_VERIFIED_COLUMNS}, v.sources, 1-(v.embedding <=> {_VECTOR}) as vector_score, 0.035 as fused_score
+        from verified_answers v where not exists(select from exact)
+          and v.embedding is not null and v.embedding_model=:embedding_model
+          and v.domain=:domain and v.product_models=cast(:verified_models as text[])
+          and v.internal_only=:internal and v.tenant_id=:tenant
+        order by v.embedding <=> {_VECTOR} limit 8
+    )
+    select to_jsonb(e) as payload from exact e
+    union all select to_jsonb(d) from ({_MATCH_SQL.text}) d where not exists(select from exact)
+    union all select to_jsonb(s)-'sources' from nearest s where s.vector_score>=:minimum
+        and review_sources_valid(s.sources,cast(:audiences as text[]))
+""")
+_WIDGET_FETCH = text(f"""
+    select to_jsonb(d) as payload from ({_FETCH_SQL.text}) d
+    union all select to_jsonb(s) from (
+        select {_VERIFIED_COLUMNS} from verified_answers v
+        where v.id=any(cast(:verified_ids as bigint[])) and {_VERIFIED_FILTER}
+    ) s
 """)
 
 # Model có chunk tài liệu kỹ thuật đang hoạt động: coverage `technical_docs` của registry nạp lúc khởi động
@@ -75,12 +116,11 @@ _TECHNICAL_MODELS_SQL = text("""
 DEFAULT_AUDIENCES: tuple[str, ...] = ("public",)
 
 
-def _vector_literal(embedding: Sequence[float]) -> str:
-    return "[" + ",".join(repr(float(value)) for value in embedding) + "]"
-
-
 def _row(row: Mapping[str, Any]) -> dict[str, Any]:
     data = dict(row)
+    if "payload" in data:
+        payload = data["payload"]
+        data = json.loads(payload) if isinstance(payload, str) else payload
     # text() không gắn kiểu cột nên jsonb có thể về dạng chuỗi tùy driver.
     if isinstance(data.get("assets"), str):
         data["assets"] = json.loads(data["assets"])
@@ -140,15 +180,17 @@ class DocChunkV2Repository(SessionFactoryMixin):
         rrf_k: int,
         spec_boost: float,
         audiences: Sequence[str] = DEFAULT_AUDIENCES,
+        verified_tenant: str | None = None,
     ) -> list[ChunkMatch]:
         o = self.options
         if o.scope_mode not in ("filter", "boost"):
             raise ValueError(f"scope_mode lạ: {o.scope_mode}")
+        verified_models = sorted(set(models or []))
         # Các phiên bản catalog đã nạp còn lưu tag 10i theo tiêu đề in của dòng Astro 10i.
         if domain == "product_catalog" and models and "10iV" in models and "10i" not in models:
             models = [*models, "10i"]
         params: dict[str, Any] = {
-            "embedding": _vector_literal(embedding),
+            "embedding": vector_literal(embedding),
             # Chỉ nhánh FTS dùng query_text; embedding đã tính trên câu gốc.
             "query_text": clean_fts_query(query_text, models or []) if o.fts_clean else query_text,
             "domain": domain,
@@ -174,23 +216,30 @@ class DocChunkV2Repository(SessionFactoryMixin):
             "scope_boost": o.scope_boost,
             "audiences": list(audiences),
         }
+        if verified_tenant:
+            internal = "internal" in audiences
+            params.update(tenant=verified_tenant, internal=internal, verified_models=verified_models,
+                          knowledge_key=knowledge_key(query_text, domain, verified_models, internal),
+                          embedding_model=settings.embedding_model, minimum=settings.crm_review_similarity)
         async with self._session() as session:
-            result = await session.execute(_MATCH_SQL, params)
-            # Hàm v2 trả thêm cột (doc_version, doc_title, trang in) mà ChunkMatch chưa dùng: bỏ, không làm hỏng.
+            result = await session.execute(_WIDGET_MATCH if verified_tenant else _MATCH_SQL, params)
+            # Hàm v2 trả thêm cột (doc_title, trang in) mà ChunkMatch chưa dùng.
             fields = ChunkMatch.model_fields
             return [ChunkMatch.model_validate({k: v for k, v in _row(row).items() if k in fields})
                     for row in result.mappings()]
 
     async def fetch_by_ids(
         self, ids: list[int], audiences: Sequence[str] = DEFAULT_AUDIENCES,
+        *, verified_tenant: str | None = None,
     ) -> list[ChunkRecord]:
         if not ids:
             return []
+        params = {"ids": ids, "approved_only": self.options.approved_only, "audiences": list(audiences)}
+        verified_ids = [-i for i in ids if i < 0] if verified_tenant else []
+        if verified_ids:
+            params.update(tenant=verified_tenant, verified_ids=verified_ids)
         async with self._session() as session:
-            result = await session.execute(
-                _FETCH_SQL,
-                {"ids": ids, "approved_only": self.options.approved_only, "audiences": list(audiences)},
-            )
+            result = await session.execute(_WIDGET_FETCH if verified_ids else _FETCH_SQL, params)
             fields = ChunkRecord.model_fields
             return [ChunkRecord.model_validate({k: v for k, v in _row(row).items() if k in fields})
                     for row in result.mappings()]

@@ -16,6 +16,7 @@ from app.modules.chatbot.services.turn_sources import turn_flags
 from app.modules.chatbot.services.turn_usage import USAGE_SOURCE_ESTIMATE, TurnUsage, usage_from_trace
 from app.util.token_counter import count_tokens
 from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
+from app.modules.chatbot.services.crm_widget import verified_context
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.services.turn_history import TurnHistory
 from app.modules.chatbot.schemas.inbound import InboundRequest
@@ -120,6 +121,9 @@ class ChatbotService:
         request_context: RequestContext,
     ) -> AsyncIterator[str]:
         started_at = perf_counter()
+        request_context = verified_context(principal, request_context, enabled=settings.crm_review_enabled,
+                                           has_runner=self._agent_runner is not None,
+                                           website=settings.crm_review_website_enabled)
         self.turn_choice = None
         message = inbound.message.text
         session_id = UUID(inbound.session.session_id)
@@ -208,7 +212,7 @@ class ChatbotService:
                     )
                 return
 
-            agent_turn = self._agent_runner is not None and request_context.channel is ChannelType.CRM
+            agent_turn = self._uses_agent(state)
             self._resolve_choice(state, conversation_state, agent=agent_turn)
 
             # Mọi lỗi sau khi đã nạp context (analysis, execution, compose, stream)
@@ -383,13 +387,35 @@ class ChatbotService:
         """Chunk đã chọn của lượt này, xếp theo score giảm dần cho màn Kết quả chunk."""
         plans = _executed_plans(state)
         tasks = [task for _, plan in plans for task in plan.tasks]
-        hits = [
-            hit
-            for task in tasks
-            if task.result is not None and task.result.retrieval is not None
-            for result in task.result.retrieval.results
-            for hit in result.hits
-        ]
+        hits = []
+        uses: dict[str, list[dict]] = {}
+        missing_queries = []
+        for prefix, plan in plans:
+            for task in plan.tasks:
+                if task.result is None or task.result.retrieval is None:
+                    continue
+                task_id = f"{prefix}:{task.task_id}" if prefix else task.task_id
+                retrieval = task.result.retrieval
+                for qid in getattr(retrieval, "missing_sub_query_ids", []):
+                    missing_queries.append([task_id, qid])
+                for result in retrieval.results:
+                    qid = getattr(result, "sub_query_id", None)
+                    if not result.hits and qid:
+                        missing_queries.append([task_id, qid])
+                    for hit in result.hits:
+                        hits.append(hit)
+                        if getattr(hit, "chunk_id", None) is None:
+                            continue
+                        chars = getattr(hit, "prompt_chars", None)
+                        uses.setdefault(str(hit.chunk_id), []).append({
+                            "task_id": task_id,
+                            "sub_query_id": qid,
+                            "matched_chunk_ids": getattr(hit, "matched_chunk_ids", []),
+                            "matched_chunk_keys": getattr(hit, "matched_chunk_keys", {}),
+                            "prompt_chars": chars,
+                            "prompt_sha256": getattr(hit, "prompt_sha256", None),
+                            "truncated": chars < len(hit.content) if chars is not None else None,
+                        })
         hits.sort(key=lambda hit: hit.score, reverse=True)
         hits = _unique_hits(hits)
         status, retrieval_tasks = retrieval_status(tasks)
@@ -414,9 +440,16 @@ class ChatbotService:
             )
         snapshot = {
             "query": state.input.message.text,
+            "public_docs_only": getattr(getattr(state, "request_context", None), "public_docs_only", False),
             # Lỗi tra cứu không ném lên client (LLM trả lời mềm): lưu lại để truy vết.
             "retrieval_status": status,
+            "missing_queries": missing_queries,
+            "partial_no_hits": bool(hits) and (bool(missing_queries) or any(t["no_hits"] for t in retrieval_tasks)),
             "retrieval_tasks": retrieval_tasks,
+            "retrieval_domains": list(dict.fromkeys(
+                domain for trace in state.retrieval_traces
+                if (domain := getattr(trace.params.filters, "domain", None))
+            )),
             "model": self._turn_model(state),
             "product_models": list(dict.fromkeys(
                 model
@@ -440,6 +473,14 @@ class ChatbotService:
                     # source_id (S1…) khớp trích dẫn trong câu trả lời.
                     "chunk_id": _as_text(getattr(hit, "chunk_id", None)),
                     "doc_id": getattr(hit, "doc_id", None),
+                    "doc_title": getattr(hit, "doc_title", None),
+                    "doc_version": getattr(hit, "doc_version", None),
+                    "chunk_key": getattr(hit, "chunk_key", None),
+                    "verified_key": getattr(hit, "verified_key", None),
+                    "verified_by": getattr(hit, "verified_by", None),
+                    "verified_at": _as_iso(getattr(hit, "verified_at", None)),
+                    "content_hash": getattr(hit, "content_hash", None),
+                    "uses": uses.get(str(getattr(hit, "chunk_id", None)), []),
                     "section_title": getattr(hit, "section_title", None),
                     "section_path": list(getattr(hit, "section_path", None) or []),
                     "source_id": getattr(hit, "source_id", None),
@@ -503,13 +544,13 @@ class ChatbotService:
     def _is_website_test(context: RequestContext) -> bool:
         return context.channel is ChannelType.WEBSITE and context.origin == "test"
 
+    def _uses_agent(self, state: RunState) -> bool:
+        return (self._agent_runner is not None and state.request_context.channel is ChannelType.CRM
+                and not state.request_context.public_docs_only)
+
     def _turn_model(self, state: RunState | None) -> str:
         """Model trả lời của lượt: model của vòng lặp agent (AGENT_MODEL) ở lượt CRM chạy agent."""
-        if (
-            self._agent_runner is not None
-            and state is not None
-            and state.request_context.channel is ChannelType.CRM
-        ):
+        if state is not None and self._uses_agent(state):
             return self._agent_runner.model
         if self._website_test_composer is not None and state is not None and self._is_website_test(state.request_context):
             return self._website_test_composer.model
@@ -675,6 +716,10 @@ def _normalized_query(state: RunState) -> str | None:
 
 def _as_text(value: object) -> str | None:
     return None if value is None else str(value)
+
+
+def _as_iso(value: object) -> str | None:
+    return value.isoformat() if hasattr(value, "isoformat") else None
 
 
 def _unique_hits(hits: list) -> list:

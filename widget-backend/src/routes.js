@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { AiServiceUnreachable } from './ai_client.js';
+import { serveEmbed } from './embed.js';
 import {
     CRM_SESSION_COOKIE,
+    STAFF_SESSION_COOKIE,
     SESSION_COOKIE,
     SESSION_MAX_AGE,
     VISITOR_COOKIE,
@@ -16,6 +18,8 @@ import {
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_CRM_TOKEN_CHARS = 4096;
 const MAX_CHOICE_KEY_CHARS = 128;
+// Cùng dạng doc_id với backend (documents/links.py): chữ, số, `_`, `.`, `-`.
+const DOC_PATH = /^\/api\/docs\/([A-Za-z0-9][A-Za-z0-9_.-]{0,127})$/;
 
 class HttpError extends Error {
     constructor(status, code, message) {
@@ -40,12 +44,12 @@ function sendError(res, ctx, status, code, message) {
     sendJson(res, ctx, status, { detail: { code, message, request_id: ctx.requestId } });
 }
 
-async function readJson(req) {
+async function readJson(req, maxBytes = MAX_BODY_BYTES) {
     const chunks = [];
     let size = 0;
     for await (const chunk of req) {
         size += chunk.length;
-        if (size > MAX_BODY_BYTES) throw new HttpError(413, 'payload_too_large', 'Request body is too large.');
+        if (size > maxBytes) throw new HttpError(413, 'payload_too_large', 'Request body is too large.');
         chunks.push(chunk);
     }
     try {
@@ -235,14 +239,13 @@ export function createRouter({ config, ai, logger = console }) {
         });
     }
 
-    // Chỉ để kiểm thử kênh CRM từ widget: user_id do trình duyệt gửi nên ai gọi được route
-    // này cũng mạo danh được nhân viên. Chỉ bật khi có CHATBOT_CRM_API_KEY; không bật production.
-    async function postCrmChat(req, res, ctx) {
-        if (!config.crmApiKey) throw new HttpError(404, 'not_found', 'Route not found.');
+    // Route thử dùng key cũ. Nhánh staff dùng key riêng, xác minh lại token cho mỗi thao tác.
+    async function postCrmChat(req, res, ctx, staff = false, review = false) {
+        if (staff ? !config.staffApiKey : !config.crmApiKey) throw new HttpError(404, 'not_found', 'Route not found.');
         assertOrigin(req);
         ensureVisitor(req, ctx);
-        const payload = await readJson(req);
-        const message = readMessage(payload);
+        const payload = await readJson(req, review ? 48 * 1024 : MAX_BODY_BYTES);
+        const message = review ? null : readMessage(payload);
         const userId = typeof payload?.user_id === 'string' ? payload.user_id.trim() : '';
         if (!userId || userId.length > 128) {
             // Chỉ log độ dài, không log giá trị (có thể là token).
@@ -250,12 +253,55 @@ export function createRouter({ config, ai, logger = console }) {
             throw new HttpError(400, 'invalid_request', 'user_id is required (1-128 characters).');
         }
         const crmAccessToken = readCrmAccessToken(payload);
+        if (staff) {
+            let verified;
+            try {
+                verified = await ai.staffIdentity(crmAccessToken, userId);
+            } catch {
+                throw new HttpError(503, 'identity_unavailable', 'CRM identity is unavailable.');
+            }
+            if (verified !== userId) throw new HttpError(401, 'invalid_identity', 'CRM identity required.');
+        }
+        if (review) {
+            // Chuyên gia có thể duyệt trước khi chat. Danh tính đã đối chiếu token ở trên,
+            // không nhận role, tenant, reviewer_id hay session_id do trình duyệt gửi.
+            const { action, history_id, decision, correction, version } = payload;
+            if (action === 'access' || action === 'pending' || action === 'resolve') {
+                if (action === 'resolve' && (!isUuid(history_id) || !['approve', 'reject'].includes(decision)
+                    || !Number.isSafeInteger(version) || version < 0)) {
+                    throw new HttpError(400, 'invalid_request', 'Invalid review decision.');
+                }
+                const upstream = await ai.staffReview({ userId, action, historyId: history_id, decision, correction, version });
+                if (!upstream.ok) return relayError(res, ctx, upstream);
+                return sendJson(res, ctx, 200, await upstream.json());
+            }
+            const sessionId = readUuidCookie(req, STAFF_SESSION_COOKIE);
+            const statusOnly = payload.action === 'status';
+            if (statusOnly && !sessionId) return sendJson(res, ctx, 200, []);
+            if (!sessionId) throw new HttpError(404, 'session_not_found', 'No CRM session.');
+            if (statusOnly ? (!Array.isArray(payload.history_ids) || !payload.history_ids.every(isUuid))
+                : (!isUuid(payload.history_id) || !['ask', 'edit', 'confirm'].includes(payload.action))) {
+                throw new HttpError(400, 'invalid_request', 'Invalid review request.');
+            }
+            const upstream = await ai.staffReview({
+                sessionId, userId, historyId: payload.history_id, historyIds: payload.history_ids,
+                action: payload.action, proposed: payload.proposed,
+            });
+            if (statusOnly && upstream.status === 404) return sendJson(res, ctx, 200, []);
+            if (!upstream.ok) return relayError(res, ctx, upstream);
+            if (statusOnly) return sendJson(res, ctx, 200, await upstream.json());
+            // Chỉ chuyển trường của contract; `reason` cho biết vì sao bị chuyển chuyên gia (D-020).
+            const result = await upstream.json();
+            const { status, answer, reason } = result;
+            return sendJson(res, ctx, 200, { history_id: result.history_id, status, answer, version: result.version, reason });
+        }
         const idempotencyKey = isUuid(req.headers['idempotency-key']) ? req.headers['idempotency-key'] : undefined;
 
         // Đổi user_id giữa các lượt: dịch vụ AI trả session_not_found → proxyChat mở session mới.
         return proxyChat(req, res, ctx, {
-            cookieName: CRM_SESSION_COOKIE,
+            cookieName: staff ? STAFF_SESSION_COOKIE : CRM_SESSION_COOKIE,
             send: (sessionId, signal) => ai.chatCrm({
+                staff,
                 sessionId,
                 userId,
                 crmAccessToken,
@@ -286,13 +332,38 @@ export function createRouter({ config, ai, logger = console }) {
         assertOrigin(req);
         ensureVisitor(req, ctx);
         ctx.cookies.push(clearCookie(SESSION_COOKIE, cookieOptions), clearCookie(CRM_SESSION_COOKIE, cookieOptions));
+        if (config.staffApiKey) ctx.cookies.push(clearCookie(STAFF_SESSION_COOKIE, cookieOptions));
         res.writeHead(204, { 'Set-Cookie': ctx.cookies });
         res.end();
     }
 
+    // Bấm số trích dẫn: trình duyệt mở tab mới tới đây (không có Origin, không cần cookie), BFF chuyển tiếp tới link
+    // PDF đã ký mới; phần #page=N của URL được trình duyệt giữ qua chuyển hướng. Link cố định nên mở lại từ lịch sử vẫn được.
+    async function getDocument(req, res, ctx, docId) {
+        const upstream = await ai.documentLink(docId);
+        const location = upstream.headers.get('location');
+        if (upstream.status >= 300 && upstream.status < 400 && location?.startsWith('https://')) {
+            res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+            return res.end();
+        }
+        ctx.outcome = upstream.status === 404 ? 'document_not_found' : 'document_unavailable';
+        const status = upstream.status === 404 ? 404 : 502;
+        res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end('<!doctype html><meta charset="utf-8"><title>QS Technology</title>'
+            + '<p>Không mở được tài liệu này. Vui lòng thử lại sau.</p><p>This document could not be opened. Please try again later.</p>');
+    }
+
     const routes = {
+        'POST /api/chat/staff/logout': (req, res, ctx) => {
+            if (!config.staffApiKey) throw new HttpError(404, 'not_found', 'Route not found.');
+            assertOrigin(req);
+            ctx.cookies.push(clearCookie(STAFF_SESSION_COOKIE, cookieOptions));
+            return sendJson(res, ctx, 200, { status: 'ok' });
+        },
         'POST /api/chat': postChat,
         'POST /api/chat/crm': postCrmChat,
+        'POST /api/chat/staff': (req, res, ctx) => postCrmChat(req, res, ctx, true),
+        'POST /api/chat/staff/reviews': (req, res, ctx) => postCrmChat(req, res, ctx, true, true),
         'GET /api/chat/history': getHistory,
         'POST /api/chat/reset': postReset,
         'GET /health': (req, res, ctx) => sendJson(res, ctx, 200, { status: 'ok' }),
@@ -304,7 +375,11 @@ export function createRouter({ config, ai, logger = console }) {
         const path = new URL(req.url ?? '/', 'http://widget.local').pathname;
         res.setHeader('X-Request-ID', ctx.requestId);
         try {
-            const route = routes[`${req.method} ${path}`];
+            if (req.method === 'GET' && path.startsWith('/qs-chat/') && config.parents?.size) {
+                return await serveEmbed(req, res, config);
+            }
+            const doc = req.method === 'GET' && DOC_PATH.exec(path);
+            const route = doc ? (r, s, c) => getDocument(r, s, c, doc[1]) : routes[`${req.method} ${path}`];
             if (!route) throw new HttpError(404, 'not_found', 'Route not found.');
             await route(req, res, ctx);
         } catch (error) {

@@ -76,7 +76,7 @@ class SessionAccessService:
         session = await self._repository.get_by_id(requested_session_id)
         # Không biến UUID client gửi thành session mới, và không tiết lộ session
         # tồn tại nhưng thuộc người khác: mọi trường hợp đều là SessionNotFound.
-        if session is None or not _accessible(session, principal, channel):
+        if session is None or not session_accessible(session, principal, channel):
             raise SessionNotFound()
         await self._repository.commit()
         return requested_session_id
@@ -113,7 +113,7 @@ class SessionTurnLease:
             logger.exception("failed to release chat turn lease session_id=%s", session_id)
 
 
-def _accessible(
+def session_accessible(
     session: SessionRecord,
     principal: PrincipalContext,
     channel: ChannelType,

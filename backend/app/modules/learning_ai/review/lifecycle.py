@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from ..extraction.validators import ValidationReport
+from ..extraction.validators import ValidationReport, validate_consistency
 from ..schemas.common import ApplicabilityScope, AssertionBasis
 from ..schemas.content import Severity, TroubleshootingContent
 from ..schemas.knowledge_record import (ConflictStatus, KnowledgeRecord, RecordStatus, ReviewEvent,
@@ -36,6 +36,7 @@ class TransitionError(Exception):
 def approval_gate(record: KnowledgeRecord) -> ValidationReport:
     """Điều kiện chặn approve. Chạy SAU validate_record() và SAU conflict detection."""
     r = ValidationReport()
+    validate_consistency(record, r)
     for path, claim in record.iter_claims():
         if claim.basis == AssertionBasis.INFERRED:
             r.add("error", "unconfirmed_inference", path, "reviewer phải xác nhận, sửa hoặc xóa ý suy luận")

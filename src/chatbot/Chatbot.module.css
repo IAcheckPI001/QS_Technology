@@ -14,7 +14,9 @@
     display: flex;
     width: 370px;
     height: min(560px, calc(100vh - 120px));
+    height: min(560px, calc(100dvh - 120px));
     min-height: 350px;
+    position: relative;
     flex-direction: column;
     overflow: hidden;
     border: 1px solid #e4eaf1;
@@ -26,6 +28,10 @@
 
 .chatPanel[hidden] {
     display: none;
+}
+
+.chatContent:not([hidden]) {
+    display: contents;
 }
 
 .panelHeader {
@@ -224,11 +230,104 @@
     background: transparent;
 }
 
+.expertEdit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 8px;
+    margin: 4px 0 -5px -8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #596d7c;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.expertEdit:hover,
+.expertEdit:focus-visible {
+    color: #10606c;
+    background: #eaf5f6;
+}
+
+.expertEdit:focus-visible {
+    outline: 2px solid #147e8e;
+    outline-offset: 1px;
+}
+
+.expertEdit:active {
+    background: #d5ecee;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .expertEdit { transition: color 140ms, background-color 140ms; }
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+    .expertEdit, .reviewEditing .choiceButton { min-height: 44px; }
+}
+
+/* Đang sửa câu trả lời: bong bóng dùng hết bề ngang để ô sửa đủ rộng. */
+.assistantMessage:has(.reviewEditing) {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.reviewEditing { scroll-margin-block: 16px; }
+
+.reviewDraft {
+    width: 100%;
+    min-height: 88px;
+    max-height: min(32dvh, 148px);
+    box-sizing: border-box;
+    padding: 8px;
+    line-height: 1.5;
+    border: 1px solid #87b6bf;
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+
+.reviewDraft:focus-visible {
+    outline: 2px solid #147e8e;
+    outline-offset: 1px;
+}
+
+.reviewEditing .choiceButton:first-of-type:not(:disabled) {
+    background: #106c79;
+    border-color: #106c79;
+    color: white;
+}
+
+.reviewEditing .choiceButton:first-of-type:hover:not(:disabled) {
+    background: #105561;
+}
+
+@media (max-width: 600px) {
+    .reviewDraft { font-size: 16px; max-height: 32dvh; }
+}
+
+.reviewResult {
+    margin-top: 9px;
+    padding-left: 9px;
+    border-left: 2px solid #58a9b2;
+    color: #185861;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
 .sourceTitle {
     margin: 0;
     font-size: 12.5px;
     line-height: 1.4;
     color: #5b6b76;
+    padding: 1px 2px;
 }
 
 .sourceChip {
@@ -239,6 +338,7 @@
 /* Chú thích của huy hiệu [S1]: gắn vào body, toạ độ do SourceList.jsx tính (đáy chú thích ở trên huy hiệu). */
 .citeTip {
     position: fixed;
+    box-sizing: border-box;
     z-index: 10000;
     width: max-content;
     padding: 6px 9px;
@@ -251,7 +351,7 @@
     box-shadow: 0 4px 14px rgba(20, 35, 45, 0.18);
     transform: translate(-50%, -100%);
     pointer-events: none;
-    overflow-wrap: normal;
+    overflow-wrap: anywhere;
 }
 
 /* Bảng trong câu trả lời: bong bóng dùng hết bề ngang khung chat để bảng đủ chỗ. */
@@ -267,19 +367,233 @@
 
 .sourceImages {
     display: flex;
-    flex-wrap: wrap;
     gap: 6px;
-    margin-top: 6px;
 }
 
-.sourceImages img {
-    display: block;
-    width: 112px;
-    height: 84px;
-    object-fit: cover;
+/* Ảnh thu nhỏ: tối đa 3 ảnh và ô "+N" trên một hàng; bấm để xem trong khung chat. */
+.thumbButton {
+    display: grid;
+    width: 64px;
+    height: 48px;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 0;
+    overflow: hidden;
     border: 1px solid #e8edf1;
     border-radius: 8px;
     background: #f4f7f9;
+    cursor: zoom-in;
+}
+
+.thumbButton img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumbButton:focus-visible {
+    outline: 2px solid #58a9b2;
+    outline-offset: 1px;
+}
+
+.thumbMore {
+    width: 44px;
+    color: #3f5361;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sourceToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    padding: 2px 0;
+    border: 0;
+    color: #5b6b76;
+    background: transparent;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.sourceToggle:hover {
+    color: #1e3340;
+}
+
+.sourceToggle:focus-visible {
+    outline: 2px solid #58a9b2;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.sourceToggle svg {
+    transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+}
+
+.sourceGroups {
+    display: grid;
+    gap: 10px;
+}
+
+.sourceGroup {
+    display: grid;
+    gap: 4px;
+}
+
+.sourceGroupTitle {
+    margin: 0;
+    color: #243744;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.sourceGroupVerified {
+    color: #1f6b3a;
+}
+
+.sourceTitle[data-active] {
+    border-radius: 6px;
+    background: #fff6dc;
+    transition: background 0.3s ease;
+}
+
+.sourcePages {
+    color: #7b8a94;
+}
+
+/* Mở tài liệu PDF đúng trang ở tab mới. */
+.sourceLink {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: #b9c7cf;
+    text-underline-offset: 2px;
+}
+
+.sourceLink:hover {
+    color: #10606c;
+    text-decoration-color: currentColor;
+}
+
+.sourceLink:focus-visible {
+    outline: 2px solid #58a9b2;
+    outline-offset: 1px;
+    border-radius: 3px;
+}
+
+/* Câu trả lời đã duyệt: số trích dẫn màu xanh lá để phân biệt với tài liệu. */
+.citeVerified {
+    --md-cite-bg: #dcf1e3;
+    --md-cite-text: #1f6b3a;
+    --md-cite-hover: #c4e6cf;
+    --md-cite-text-strong: #14522b;
+}
+
+/* Trình xem ảnh phủ trong khung chat. */
+.viewer {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    background: #0e161c;
+}
+
+.viewerBar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+}
+
+.viewerCaption {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.viewerCount {
+    color: #c3cdd3;
+    font-size: 12.5px;
+}
+
+.viewerButton {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: rgb(255 255 255 / 10%);
+    cursor: pointer;
+}
+
+.viewerButton:hover:not(:disabled) {
+    background: rgb(255 255 255 / 20%);
+}
+
+.viewerButton:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.viewerButton:focus-visible,
+.viewerLink:focus-visible {
+    outline: 2px solid #8fd3dc;
+    outline-offset: 1px;
+}
+
+.viewerLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 auto;
+    color: #d5e8ec;
+    font-size: 12.5px;
+    text-decoration: none;
+}
+
+.viewerStage {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 4px;
+    touch-action: pan-y;
+}
+
+.viewerStage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #fff;
+    cursor: zoom-in;
+}
+
+/* Đã phóng to: cuộn hoặc vuốt để xem phần khác của ảnh. */
+.viewerZoomed {
+    display: block;
+    overflow: auto;
+    touch-action: pan-x pan-y;
+}
+
+.viewerZoomed img {
+    cursor: zoom-out;
 }
 
 .typingIndicator {
@@ -311,7 +625,7 @@
 .composer {
     display: flex;
     min-height: 38px;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
     margin: 12px 13px 0;
     padding: 5px 6px 5px 14px;
@@ -328,12 +642,26 @@
 .messageInput {
     width: 100%;
     min-width: 0;
-    padding: 7px 0;
+    max-height: 132px;
+    margin: 0;
+    padding: 8px 0;
     border: 0;
     outline: 0;
     color: #1e3340;
     background: transparent;
+    font: inherit;
     font-size: 14px;
+    line-height: 1.45;
+    resize: none;
+    overflow-y: auto;
+    align-self: center;
+}
+
+.charCount {
+    margin: 4px 16px 0;
+    font-size: 11.5px;
+    color: #8a5a00;
+    text-align: right;
 }
 
 .messageInput::placeholder {
@@ -506,13 +834,19 @@
         bottom: 14px;
     }
 
+    /* Điện thoại: phủ toàn màn hình, theo chiều cao thật của trình duyệt (thanh địa chỉ co giãn)
+       và chừa vùng an toàn của tai thỏ, thanh điều hướng. */
     .chatPanel {
         position: fixed;
-        inset: 10px;
+        inset: 0;
         width: auto;
-        height: auto;
+        height: 100dvh;
         min-height: 0;
-        border-radius: 18px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        box-sizing: border-box;
     }
 
     .widgetToggle {

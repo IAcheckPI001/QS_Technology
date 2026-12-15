@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QS Technology · Thử widget CRM</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f6f7fa; color: #1c2840; font: 16px/1.55 system-ui,sans-serif }
+  main { width: min(650px, 92%); margin: 9vh auto; padding: clamp(20px,5vw,44px);
+         background: white; border: 1px solid #e1e6ed; border-radius: 22px }
+  small { color: #845121; letter-spacing: .08em; font-weight: 700 }
+  h1 { font-size: 28px; margin: 8px 0 16px }
+  button { font: inherit; font-weight: 600; border: 1px solid #dde3ed; padding: 9px 15px;
+           border-radius: 10px; background: white; color: inherit; margin: 4px 3px 4px 0; cursor: pointer }
+  button:hover { border-color: #9d6529 }
+  button[aria-pressed=true] { background: #57351f; border-color: #57351f; color: white }
+  p { font-size: 14px; color: #5d6b81 }
+  li { margin-bottom: 10px }
+  ol { padding: 0 0 0 22px }
+</style>
+<main>
+  <small>QS TECHNOLOGY · LOCALHOST</small>
+  <h1>{{mode}}</h1>
+  <button data-id="staff-demo">Nhân viên</button>
+  <button data-id="00000000-0000-4000-8000-000000000002">Chuyên gia</button>
+  <button data-id="">Đăng xuất</button>
+  <p role="status">Đang tải widget…</p>
+  <ol>
+    <li>Chọn Nhân viên, mở bong bóng chat và hỏi <strong>F86 có bao nhiêu trục?</strong> Bấm <strong>Hỏi</strong> dưới câu trả lời.</li>
+    <li>Chọn Chuyên gia, mở chat và vào <strong>Chờ duyệt</strong>. Sửa đáp án rồi bấm <strong>Duyệt và lưu</strong>.</li>
+    <li>Quay lại Nhân viên và hỏi lại cùng câu để xem bản đã duyệt.</li>
+  </ol>
+  <p>Trang mô phỏng đăng nhập. {{notice}}</p>
+</main>
+<script>
+  const statusLine = document.querySelector('[role=status]');
+  const buttons = [...document.querySelectorAll('button')];
+  async function select(button) {
+    const user_id = button.dataset.id;
+    buttons.forEach(b => { b.disabled = true; });
+    try {
+      if (user_id) {
+        const ok = await QSChat.init({ user_id, token: 'local-demo' });
+        if (!ok) throw new Error();
+      } else await QSChat.logout();
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      statusLine.textContent = user_id ? 'Đang đăng nhập với vai trò ' + button.textContent : 'Đã đăng xuất';
+    } catch { statusLine.textContent = 'Không tải được widget. Kiểm tra máy chủ và thử lại.'; }
+    finally { buttons.forEach(b => { b.disabled = false; }); }
+  }
+  buttons.forEach(b => { b.onclick = () => select(b); b.disabled = true; });
+  window.addEventListener('qs-chat:ready', () => select(buttons[0]), { once: true });
+  const script = document.createElement('script');
+  script.src = 'http://' + location.hostname + ':8793/qs-chat/widget.js';
+  script.onerror = () => { statusLine.textContent = 'Không kết nối được máy chủ widget.'; };
+  document.head.append(script);
+</script>
+</html>
