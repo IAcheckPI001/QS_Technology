@@ -1,6 +1,6 @@
 # Nhúng QS Chat vào CRM
 
-## Nhúng CRM DEV trên https://erp.qstcnc.com
+## Nhúng CRM DEV trên https://erp.qstcnc.com và http://localhost:3000
 
 Sau khi CRM đăng nhập, chỉ tải SDK một lần. Khi đã có token và ID nhân viên, khởi tạo khung chat như sau.
 

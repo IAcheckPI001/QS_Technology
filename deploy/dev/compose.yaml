@@ -98,7 +98,7 @@ services:
       AI_SERVICE_URL: http://127.0.0.1:8794
       AI_RESPONSE_TIMEOUT_MS: "180000"
       CRM_WIDGET_USER_ID_ONLY: "true"
-      CRM_WIDGET_PARENT_ORIGINS: https://erp.qstcnc.com
+      CRM_WIDGET_PARENT_ORIGINS: "https://erp.qstcnc.com,http://localhost:3000"
       CRM_WIDGET_PARTITIONED: "true"
       COOKIE_SECURE: "true"
       ALLOWED_ORIGINS: https://dev-ai.qstechnology.me

@@ -1,5 +1,5 @@
 # Trạng thái luồng website-qa
-Cập nhật: 2026-12-16 · Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật. (D-021 widget có crmAuth dùng quyền backend, Sửa và Chờ duyệt qua BFF. Bộ chọn localhost vẫn tách biệt) · Widget CRM DEV cho phép https://erp.qstcnc.com. Iframe và cookie demo tách bằng tiền tố /demo.
+Cập nhật: 2026-12-16 · Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật. (D-021 widget có crmAuth dùng quyền backend, Sửa và Chờ duyệt qua BFF. Bộ chọn localhost vẫn tách biệt) · Widget CRM DEV cho phép https://erp.qstcnc.com và http://localhost:3000. Iframe và cookie demo tách bằng tiền tố /demo.
 
 ## Tóm tắt
 - [Widget localhost](README.md#thử-ba-nút-trên-máy-phát-triển) D-016 tách chat chuyên gia khỏi hàng chờ. Sửa chat riêng chỉ lưu cục bộ. Duyệt yêu cầu nhân viên dùng bộ nhớ hoặc PostgreSQL tạm D-019. Đã thử Playwright CLI với SSE giả (1440×900, 390×844), chưa nối quyền chuyên gia CRM thật. Widget theo ngôn ngữ trang, ô nhập nhiều dòng, trích dẫn theo thứ tự xuất hiện, gom theo tài liệu (`doc_title`, `verified`), xem ảnh trong khung, điện thoại toàn màn hình. Chưa thử máy thật. Mở PDF đúng trang qua `/api/docs/{doc_id}#page=N` sau `CHAT_DOC_LINKS_ENABLED` + `VITE_CHAT_DOC_LINKS` (mặc định tắt). Catalogue còn lệch `doc_id` (`qs_product_catalogue` ≠ `qs-catalogue`).

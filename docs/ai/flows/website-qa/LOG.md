@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Nhúng CRM trên localhost · loại: triển khai
+
+- Thêm http://localhost:3000 vào danh sách trang cha của widget DEV, giữ ERP. VPS vẫn phục vụ SDK qua HTTPS.
+- Kiểm tra tải iframe từ cổng 3000 và từ chối cổng khác.
+
 ## 2026-12-16 · Nhúng CRM DEV theo user_id · loại: triển khai
 
 - Widget CRM DEV cho phép https://erp.qstcnc.com. Iframe và cookie demo tách bằng tiền tố /demo.
