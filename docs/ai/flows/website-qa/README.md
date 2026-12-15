@@ -1,5 +1,5 @@
 # Luồng website-qa: tra cứu, hỏi đáp trên website
-
+[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID.
 D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
 Theo D-020, website cũng tra câu đã duyệt (`verified_answers`, chỉ `internal_only=false`, đúng tenant của
 service key website) khi bật cả `CRM_REVIEW_ENABLED` và `CRM_REVIEW_WEBSITE_ENABLED` (mặc định tắt), qua

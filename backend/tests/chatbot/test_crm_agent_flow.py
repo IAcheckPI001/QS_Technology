@@ -112,11 +112,19 @@ def test_website_turn_keeps_pipeline_even_with_agent_runner():
 @pytest.mark.parametrize("employee,token,agent", [
     ("hieu", "token", False), (REVIEWER_ID, None, False), (REVIEWER_ID, "token", True),
 ])
-def test_verified_widget_scopes(monkeypatch, employee, token, agent):
+@pytest.mark.parametrize("dev", [False, True])
+def test_verified_widget_scopes(monkeypatch, employee, token, agent, dev):
     monkeypatch.setattr(settings, "crm_review_enabled", True)
     question = "Hướng dẫn lắp đặt F86"
     principal = make_service_principal(integration_id=WIDGET_INTEGRATION).acting_for(
         employee, SecretStr(token) if token else None)
+    if dev:
+        monkeypatch.setattr(settings, "crm_widget_user_id_only", True)
+        monkeypatch.setattr(settings, "crm_widget_agent_ids", frozenset({REVIEWER_ID}))
+        monkeypatch.setattr(settings, "crm_review_experts", {"qs_crm_dev": frozenset({"hieu"})})
+        principal = principal.model_copy(update={"tenant_id": "qs_crm_dev"})
+        from app.modules.learning_ai.review.feedback import FeedbackService
+        assert FeedbackService.access(principal).role == ("expert" if employee == "hieu" else "staff")
     provider = ScriptedToolProvider(
         turns=[calls(ask("c1", question)), answer("agent answer [S1].")],
         analysis_outputs=[analysis_output(sub_query(question, "guide.installation", ["F86"]))])
@@ -128,9 +136,9 @@ def test_verified_widget_scopes(monkeypatch, employee, token, agent):
     response = _send(service, question, principal=principal)
     assert response == (["agent answer [S1]."] if agent else ["pipeline answer"])
     assert bool(provider.calls) == agent
-    assert chunks.calls[0]["audiences"] == (["public", "internal"] if agent else ["public"])
+    assert chunks.calls[0]["audiences"] == (["public", "internal"] if agent and not dev else ["public"])
     assert chunks.calls[0]["verified_tenant"] == principal.tenant_id
-    assert repository.rows[-1].retrieval_snapshot["public_docs_only"] == (not agent)
+    assert repository.rows[-1].retrieval_snapshot["public_docs_only"] == (dev or not agent)
 
 
 @pytest.mark.parametrize("review,website,expected", [

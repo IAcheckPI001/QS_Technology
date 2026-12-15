@@ -7,6 +7,11 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-16 · Nhúng CRM DEV theo user_id · loại: triển khai
+
+- Widget CRM DEV dùng service key riêng và schema qs_crm_dev. Chỉ nhận user_id do CRM truyền, không xác minh phiên.
+- [Hợp đồng nhúng](../../reports/crm_widget_embed.md). Tắt mặc định, các luồng khác giữ nguyên.
+
 ## 2026-12-16 · Demo DEV có xác thực · loại: triển khai
 
 - Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF.

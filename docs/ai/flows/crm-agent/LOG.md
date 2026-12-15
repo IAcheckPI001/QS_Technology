@@ -8,6 +8,11 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-16 · Nhúng CRM DEV theo user_id · loại: triển khai
+
+- CRM DEV chọn Agent theo CRM_WIDGET_AGENT_IDS. Token nhân viên chỉ phục vụ tool, tra tài liệu luôn giới hạn public.
+- [Hợp đồng nhúng](../../reports/crm_widget_embed.md). Tắt mặc định, các luồng khác giữ nguyên.
+
 ## 2026-12-15 · Widget chỉ mở agent cho tài khoản chỉ định (D-018, D-019) · loại: thay đổi
 
 - `services/crm_widget.py` kiểm tài khoản, token và runner. `product_docs.py` ghi dấu phần nguồn sau giới hạn token. Chưa đổi hành vi integration cũ.

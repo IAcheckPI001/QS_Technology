@@ -1,6 +1,6 @@
 # Trạng thái luồng learning
 
-Cập nhật: 2026-12-16 · Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo.
+Cập nhật: 2026-12-16 · Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo. · CRM DEV dùng qs_crm_dev, quyền duyệt theo CRM_REVIEW_EXPERTS. Không yêu cầu token cho thao tác duyệt.
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 

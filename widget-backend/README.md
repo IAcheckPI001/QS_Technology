@@ -101,3 +101,5 @@ Log mỗi request chỉ có metadata (`request_id`, route, status, outcome, th�
 không log key, nội dung tin nhắn, `visitor_id` hay `session_id`.
 
 Chưa có: rate limit theo khách, docker-compose.
+
+DEV còn có [chế độ user_id từ ERP](../docs/ai/reports/crm_widget_embed.md) chỉ trỏ vào backend riêng trên 8794. Không bật chế độ này cho tenant chính thức. CRM_WIDGET_PARTITIONED=true yêu cầu COOKIE_SECURE=true và Origin của iframe cho các POST staff. Không thay cookie website.

@@ -29,10 +29,30 @@ export function loadConfig(env = process.env) {
     const parents = frameOrigins(env.CRM_WIDGET_PARENT_ORIGINS);
     if (parents.size && !staffApiKey) throw new Error('CRM_WIDGET_API_KEY is required for embedding');
     const staffIdentityUrl = (env.CRM_WIDGET_IDENTITY_URL ?? '').trim();
+    const userIdOnly = env.CRM_WIDGET_USER_ID_ONLY === 'true';
+    const agentIds = new Set();
+    if (userIdOnly) {
+        const ids = JSON.parse(env.CRM_WIDGET_AGENT_IDS || '[]');
+        if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !id.trim() || id !== id.trim() || id.length > 128)) {
+            throw new Error('CRM_WIDGET_AGENT_IDS must be an array of CRM IDs');
+        }
+        for (const id of ids) agentIds.add(id);
+        if (!staffApiKey || !parents.size || staffIdentityUrl || env.COOKIE_SECURE !== 'true'
+            || env.AI_SERVICE_URL !== 'http://127.0.0.1:8794'
+            || env.ALLOWED_ORIGINS !== 'https://dev-ai.qstechnology.me') {
+            throw new Error('User ID only mode requires the isolated CRM DEV service');
+        }
+    }
+    const partitioned = env.CRM_WIDGET_PARTITIONED === 'true';
+    if (partitioned && env.COOKIE_SECURE !== 'true') {
+        throw new Error('CRM_WIDGET_PARTITIONED requires COOKIE_SECURE=true');
+    }
     if (staffApiKey) {
-        const url = new URL(staffIdentityUrl);
-        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
-            throw new Error('CRM_WIDGET_IDENTITY_URL must use HTTPS without credentials or query');
+        if (!userIdOnly) {
+            const url = new URL(staffIdentityUrl);
+            if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+                throw new Error('CRM_WIDGET_IDENTITY_URL must use HTTPS without credentials or query');
+            }
         }
         if (env.CHATBOT_CRM_API_KEY?.trim() || staffApiKey === apiKey) {
             throw new Error('Use a dedicated CRM widget key and disable the legacy CRM test route');
@@ -46,12 +66,15 @@ export function loadConfig(env = process.env) {
         staffApiKey,
         parents,
         staffIdentityUrl,
+        userIdOnly,
+        agentIds,
         // Service key kênh crm, chỉ để kiểm thử /api/chat/crm; trống = tắt route đó.
         crmApiKey: (env.CHATBOT_CRM_API_KEY ?? '').trim() || null,
         allowedOrigins: new Set(
             (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(',').map((origin) => origin.trim()).filter(Boolean),
         ),
         cookieSecure: env.COOKIE_SECURE === 'true',
+        partitioned,
         aiResponseTimeoutMs: positiveInt(env.AI_RESPONSE_TIMEOUT_MS, 30000, 'AI_RESPONSE_TIMEOUT_MS'),
     };
 }

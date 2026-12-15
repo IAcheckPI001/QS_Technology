@@ -148,6 +148,8 @@ class Settings(BaseSettings):
     # Endpoint học tri thức chưa có xác thực: chỉ bật khi kiểm thử nội bộ.
     learning_api_enabled: bool = Field(default=False, alias="LEARNING_API_ENABLED")
     crm_review_enabled: bool = Field(default=False, alias="CRM_REVIEW_ENABLED")
+    crm_widget_user_id_only: bool = Field(default=False, alias="CRM_WIDGET_USER_ID_ONLY")
+    crm_widget_agent_ids: frozenset[str] = Field(default_factory=frozenset, alias="CRM_WIDGET_AGENT_IDS")
     # Tenant có mặt trong map dùng hàng chờ của widget thay cho callback bên CRM.
     crm_review_experts: dict[str, frozenset[str]] = Field(
         default_factory=lambda: {

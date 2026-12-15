@@ -12,6 +12,31 @@ x-common: &common
       max-size: "5m"
       max-file: "3"
 services:
+  crm-api:
+    <<: *common
+    image: qs-demo-api:${REV:?}
+    env_file:
+      - path: /etc/qs-technology/dev-api.env
+        format: raw
+      - path: /etc/qs-technology/crm-dev.env
+        format: raw
+    volumes:
+      - /etc/qs-technology/prod-ca-2021.crt:/supabase.crt:ro
+    environment:
+      PGSSLROOTCERT: /supabase.crt
+      APP_ENV_FILE: ""
+      CRM_REVIEW_ENABLED: "true"
+      CRM_CHAT_FLOW: agent
+      CRM_REPORT_ENABLED: "true"
+      CRM_API_BASE_URL: https://erp.qstcnc.com
+      CRM_WIDGET_USER_ID_ONLY: "true"
+      QS_CRM_ROLLBACK: "${QS_CRM_ROLLBACK:-0}"
+    command: ["uvicorn","scripts.widget_dev:app","--host","127.0.0.1","--port","8794","--no-proxy-headers"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8794/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
   demo-api:
     <<: *common
     image: qs-demo-api:${REV:?}
@@ -65,9 +90,16 @@ services:
   widget:
     <<: *common
     image: qs-widget:${REV:?}
+    env_file:
+      - path: /etc/qs-technology/crm-dev.env
+        format: raw
     environment:
       CHATBOT_API_KEY: disabled-website-channel
-      AI_SERVICE_URL: http://127.0.0.1:8000
+      AI_SERVICE_URL: http://127.0.0.1:8794
+      AI_RESPONSE_TIMEOUT_MS: "180000"
+      CRM_WIDGET_USER_ID_ONLY: "true"
+      CRM_WIDGET_PARENT_ORIGINS: https://erp.qstcnc.com
+      CRM_WIDGET_PARTITIONED: "true"
       COOKIE_SECURE: "true"
       ALLOWED_ORIGINS: https://dev-ai.qstechnology.me
     command:

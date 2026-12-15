@@ -7,7 +7,7 @@ TENANT = "qs_widget_localhost"
 
 
 def lab_engine(engine, *, schema=SCHEMA):
-    if schema not in {SCHEMA, "qs_widget_dev"}:
+    if schema not in {SCHEMA, "qs_widget_dev", "qs_crm_dev"}:
         raise ValueError("Chỉ dùng schema thử")
     # ORM khai báo schema public, còn repository duyệt và retrieval dùng SQL không ghi schema.
     isolated = engine.execution_options(schema_translate_map={"public": schema})

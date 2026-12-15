@@ -1,5 +1,5 @@
 # Luồng crm-agent: agent gọi tool trên kênh CRM
-
+[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID.
 [Trạng thái](STATE.md) · [Nhật ký](LOG.md) · [Trước 2026-11-11](LOG-archive-2026-11-11.md). Phương án A đã gỡ (D-010).
 
 ## Phạm vi

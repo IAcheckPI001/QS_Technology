@@ -847,3 +847,7 @@ File này chỉ giữ contract. Trạng thái và giới hạn hiện tại củ
 [crm-agent](flows/crm-agent/STATE.md) (tool, phân quyền), [learning](flows/learning/STATE.md).
 Nội dung mục "Trạng thái và giới hạn hiện tại" cũ được chép nguyên văn ở
 [chat-platform/LOG-archive-2026-11-11.md](flows/chat-platform/LOG-archive-2026-11-11.md).
+
+### Ngoại lệ CRM DEV theo user_id
+
+Khi CRM_WIDGET_USER_ID_ONLY bật trên DEV, API /api/chat/staff và /reviews dùng user_id do CRM cung cấp. Không gọi API danh tính. BFF loại token khỏi mọi yêu cầu duyệt và chat ngoài nhóm Agent. Origin của POST phải là origin iframe, thiếu hoặc sai trả 403 origin_not_allowed. SDK không đổi hai tham số. Cờ tắt giữ kiểm tra danh tính hiện có. Demo riêng có tiền tố /demo cho iframe và API, cookie chỉ dùng ở /demo/api.

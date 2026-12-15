@@ -134,3 +134,11 @@ Bản này bổ sung /demo, /qs-chat/frame.html và POST staff, reviews, logout 
 Tạo /etc/qs-technology/demo.env quyền 600 của root với QS_DEMO_KEY ngẫu nhiên 32 byte dạng hex và QS_DEMO_DIGEST là SHA-256 hex của toàn bộ Authorization Basic (chuỗi Basic, dấu cách, base64 của demo và mật khẩu ngẫu nhiên ghép bằng dấu hai chấm). Không đưa mật khẩu hoặc digest vào Git.
 
 Triển khai bình thường bằng bash repo/deploy/dev/deploy.sh. Khi kiểm thử riêng, đặt QS_DEMO_ROLLBACK=1 trước lệnh, kiểm /health trên 8792 báo rollback true. Mọi lượt thử dùng một transaction, không có worker. Dừng demo-api để rollback, kiểm lại số hàng rồi khởi động lại với QS_DEMO_ROLLBACK=0. Không dùng chế độ thử khi đang có người khác sử dụng.
+
+### Widget ERP trên DEV
+
+Áp backend/sql/crm_widget_dev.sql trong một giao dịch sau crm_reviews.sql. Tạo /etc/qs-technology/crm-dev.env (root 600) với CRM_WIDGET_API_KEY ngẫu nhiên 32 byte hex riêng và CRM_WIDGET_AGENT_IDS dạng mảng JSON ID. Quyền duyệt lấy từ CRM_REVIEW_EXPERTS của qs_technology trong cấu hình backend, ánh xạ sang qs_crm_dev trong tiến trình riêng. Không đưa bí mật vào Git.
+
+Compose DEV bật CRM_WIDGET_USER_ID_ONLY riêng trên widget và crm-api. BFF 8787 dùng 8794, chỉ cho iframe từ trang cha https://erp.qstcnc.com, cookie staff Secure, HttpOnly, SameSite=None và Partitioned. CRM xử lý đăng nhập. Giới hạn origin không ngăn giả mạo ID. Chỉ dùng dữ liệu thử, lọc theo mẫu và giới hạn tài liệu public. Token chỉ dùng cho tool gọi https://erp.qstcnc.com. Xem [hướng dẫn CRM](../reports/crm_widget_embed.md).
+
+Để thử riêng, chạy QS_CRM_ROLLBACK=1 bash repo/deploy/dev/deploy.sh. Kiểm tra rollback trên 127.0.0.1:8794/health. Dừng crm-api để rollback rồi kiểm số hàng và chạy lại với QS_CRM_ROLLBACK=0. Dừng widget và crm-api để ngắt tích hợp. Demo nằm ở /demo và /demo/api, vẫn cần Basic Auth.

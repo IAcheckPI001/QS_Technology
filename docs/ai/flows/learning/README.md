@@ -1,5 +1,5 @@
 # Luồng learning: học tri thức từ hội thoại (`learning_ai`)
-
+[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID.
 Thiết kế của luồng. Trạng thái hiện tại ở [STATE.md](STATE.md), lịch sử ở [LOG.md](LOG.md).
 Bản mô tả đầy đủ trước 2026-11-11: [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 

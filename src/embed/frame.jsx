@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import ChatbotWidget from '../components/ChatbotWidget.jsx';
+import { WIDGET_API_URL } from '../services/chatbot.service.js';
 import './frame.css';
 
 const host = new URLSearchParams(location.search).get('parent');
@@ -14,7 +15,7 @@ if (window.parent !== window && host && new URL(host).origin === host) {
             window.removeEventListener('message', receive);
             root.unmount();
             try {
-                const result = await fetch('/api/chat/staff/logout', { method: 'POST', credentials: 'same-origin' });
+                const result = await fetch(WIDGET_API_URL + '/api/chat/staff/logout', { method: 'POST', credentials: 'same-origin' });
                 if (!result.ok) throw new Error();
                 notify('qs-chat:cleared');
             } catch {

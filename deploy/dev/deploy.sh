@@ -12,7 +12,7 @@ git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker b
 git -C repo archive HEAD deploy/dev/Dockerfile.demo backend/scripts/widget_supabase.py backend/scripts/widget_dev.py | sudo docker build --network host --build-arg REV="$rev" -f deploy/dev/Dockerfile.demo -t "qs-demo-api:$rev" -
 git -C repo archive HEAD deploy/dev/Dockerfile.widget package.json package-lock.json vite.widget.config.js src widget-backend/src widget-backend/package.json widget-backend/demo.js widget-backend/demo.html | sudo docker build --network host -f deploy/dev/Dockerfile.widget -t "qs-widget:$rev" -
 deploy() {
-  sudo env REV="$1" QS_DEMO_ROLLBACK="${QS_DEMO_ROLLBACK:-0}" docker compose -f "$2" up -d --wait --wait-timeout 100
+  sudo env REV="$1" QS_DEMO_ROLLBACK="${QS_DEMO_ROLLBACK:-0}" QS_CRM_ROLLBACK="${QS_CRM_ROLLBACK:-0}" docker compose -f "$2" up -d --wait --wait-timeout 100
 }
 prior=$(cat deployed.rev 2>/dev/null || true)
 if ! deploy "$rev" "$cfg/compose.yaml"; then

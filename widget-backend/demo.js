@@ -10,7 +10,7 @@ const key = process.env.QS_DEMO_KEY;
 const digest = process.env.QS_DEMO_DIGEST;
 if (!key || key.length < 48 || !/^[0-9a-f]{64}$/.test(digest || '')) throw new Error('Missing DEV credentials');
 const config = {
-    staffApiKey: key, localLab: true, cookieSecure: true,
+    staffApiKey: key, localLab: true, cookieSecure: true, demo: true,
     parents: new Set([origin]), allowedOrigins: new Set([origin]),
     aiServiceUrl: 'http://127.0.0.1:8792', aiResponseTimeoutMs: 180000,
 };

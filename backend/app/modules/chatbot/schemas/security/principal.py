@@ -62,4 +62,5 @@ class RequestContext(SystemModel):
     received_at: AwareDatetime
     origin: TurnOrigin = "live"
     public_docs_only: bool = False
+    widget_agent: bool = False
     verified_tenant: Identifier | None = None

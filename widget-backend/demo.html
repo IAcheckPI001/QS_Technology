@@ -61,6 +61,7 @@ li::before{counter-increment:step;content:counter(step);background:#e8f2fb;color
   buttons.forEach(b => { b.onclick = () => select(b); b.disabled = true; });
   window.addEventListener('qs-chat:ready', () => select(buttons[0]), { once: true });
   const script = document.createElement('script');
+  script.setAttribute('data-qs-demo', '');
   script.src = '/qs-chat/widget.js';
   script.onerror = () => { statusLine.textContent = 'Không kết nối được máy chủ widget.'; };
   document.head.append(script);

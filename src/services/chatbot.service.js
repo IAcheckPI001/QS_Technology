@@ -7,7 +7,8 @@ import {newMessageId} from '../utils/generate-message-id.js';
 
 // Widget gọi widget-backend (cùng origin qua proxy /api), không gọi thẳng dịch vụ AI:
 // service key, visitor_id và session_id đều nằm ở server/cookie HttpOnly.
-const WIDGET_API_URL = (import.meta.env.VITE_WIDGET_API_URL || '').replace(/\/$/, '');
+export const WIDGET_API_URL = globalThis.document?.documentElement?.hasAttribute('data-qs-demo')
+    ? '/demo' : (import.meta.env.VITE_WIDGET_API_URL || '').replace(/\/$/, '');
 
 export const getChats = async (config = {}) => {
     const res = await apiFetch.get("/chats", config);
@@ -203,7 +204,8 @@ export const reviewCrmAnswer = async (auth, payload, signal) => {
         method: 'POST', credentials: 'include', signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, user_id: auth.user_id,
-            crm_access_token: auth.localLab ? undefined : auth.token }),
+            crm_access_token: auth.localLab || globalThis.document?.documentElement?.hasAttribute('data-qs-id-only')
+                ? undefined : auth.token }),
     });
     if (!response.ok) {
         const detail = await readErrorDetail(response);

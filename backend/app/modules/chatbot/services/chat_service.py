@@ -546,7 +546,7 @@ class ChatbotService:
 
     def _uses_agent(self, state: RunState) -> bool:
         return (self._agent_runner is not None and state.request_context.channel is ChannelType.CRM
-                and not state.request_context.public_docs_only)
+                and (state.request_context.widget_agent or not state.request_context.public_docs_only))
 
     def _turn_model(self, state: RunState | None) -> str:
         """Model trả lời của lượt: model của vòng lặp agent (AGENT_MODEL) ở lượt CRM chạy agent."""

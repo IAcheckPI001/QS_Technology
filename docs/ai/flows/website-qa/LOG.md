@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Nhúng CRM DEV theo user_id · loại: triển khai
+
+- Widget CRM DEV cho phép https://erp.qstcnc.com. Iframe và cookie demo tách bằng tiền tố /demo.
+- [Hợp đồng nhúng](../../reports/crm_widget_embed.md). Tắt mặc định, các luồng khác giữ nguyên.
+
 ## 2026-12-16 · Demo DEV có xác thực · loại: triển khai
 
 - Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật.

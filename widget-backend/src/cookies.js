@@ -29,10 +29,14 @@ export function readUuidCookie(req, name) {
     return isUuid(value) ? value.toLowerCase() : null;
 }
 
-export function serializeCookie(name, value, { maxAge, secure }) {
-    const parts = [`${name}=${value}`, 'Path=/api', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAge}`];
+export function serializeCookie(name, value, { maxAge, secure, demo, partitioned }) {
+    const embedded = partitioned && name === STAFF_SESSION_COOKIE && !demo;
+    if (embedded && !secure) throw new Error('Partitioned staff cookies require HTTPS');
+    const parts = [`${name}=${value}`, demo ? 'Path=/demo/api' : 'Path=/api', 'HttpOnly',
+        embedded ? 'SameSite=None' : 'SameSite=Lax', `Max-Age=${maxAge}`];
     if (secure) parts.push('Secure');
+    if (embedded) parts.push('Partitioned');
     return parts.join('; ');
 }
 
-export const clearCookie = (name, { secure }) => serializeCookie(name, '', { maxAge: 0, secure });
+export const clearCookie = (name, options) => serializeCookie(name, '', { ...options, maxAge: 0 });

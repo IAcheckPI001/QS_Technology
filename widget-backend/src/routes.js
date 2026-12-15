@@ -102,13 +102,13 @@ async function readDetail(response) {
 }
 
 export function createRouter({ config, ai, logger = console }) {
-    const cookieOptions = { secure: config.cookieSecure };
+    const cookieOptions = { secure: config.cookieSecure, demo: config.demo, partitioned: config.partitioned };
 
     // Chống CSRF: request xác thực bằng cookie chỉ nhận từ origin của widget. Không có
     // Origin (curl, server-to-server) thì không phải request cross-site của trình duyệt.
-    function assertOrigin(req) {
+    function assertOrigin(req, required = false) {
         const origin = req.headers.origin;
-        if (origin && !config.allowedOrigins.has(origin)) {
+        if ((required || origin) && !config.allowedOrigins.has(origin)) {
             throw new HttpError(403, 'origin_not_allowed', 'This origin is not allowed.');
         }
     }
@@ -242,7 +242,7 @@ export function createRouter({ config, ai, logger = console }) {
     // Route thử dùng key cũ. Nhánh staff dùng key riêng, xác minh lại token cho mỗi thao tác.
     async function postCrmChat(req, res, ctx, staff = false, review = false) {
         if (staff ? !config.staffApiKey : !config.crmApiKey) throw new HttpError(404, 'not_found', 'Route not found.');
-        assertOrigin(req);
+        assertOrigin(req, staff && (config.userIdOnly || config.partitioned));
         ensureVisitor(req, ctx);
         const payload = await readJson(req, review ? 48 * 1024 : MAX_BODY_BYTES);
         const message = review ? null : readMessage(payload);
@@ -252,8 +252,10 @@ export function createRouter({ config, ai, logger = console }) {
             logger.info(`crm chat rejected user_id request_id=${ctx.requestId} length=${userId.length}`);
             throw new HttpError(400, 'invalid_request', 'user_id is required (1-128 characters).');
         }
-        const crmAccessToken = readCrmAccessToken(payload);
-        if (staff) {
+        const declared = staff && config.userIdOnly;
+        const crmAccessToken = declared && (review || !config.agentIds.has(userId))
+            ? undefined : readCrmAccessToken(payload);
+        if (staff && !declared) {
             let verified;
             try {
                 verified = await ai.staffIdentity(crmAccessToken, userId);
@@ -356,7 +358,7 @@ export function createRouter({ config, ai, logger = console }) {
     const routes = {
         'POST /api/chat/staff/logout': (req, res, ctx) => {
             if (!config.staffApiKey) throw new HttpError(404, 'not_found', 'Route not found.');
-            assertOrigin(req);
+            assertOrigin(req, config.userIdOnly || config.partitioned);
             ctx.cookies.push(clearCookie(STAFF_SESSION_COOKIE, cookieOptions));
             return sendJson(res, ctx, 200, { status: 'ok' });
         },

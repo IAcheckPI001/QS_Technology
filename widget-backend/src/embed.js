@@ -22,7 +22,7 @@ export async function serveEmbed(req, res, config) {
             'Content-Security-Policy': `default-src 'none'; frame-ancestors ${parent}; script-src 'self'; `
                 + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'none'",
         });
-        return res.end(`<!doctype html><html lang="vi"${config.localLab ? ' data-local-lab' : ''}>
+        return res.end(`<!doctype html><html lang="vi"${config.localLab ? ' data-local-lab' : ''}${config.demo ? ' data-qs-demo' : ''}${config.userIdOnly ? ' data-qs-id-only' : ''}>
             <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
             <title>QS Chat</title><link rel="stylesheet" href="/qs-chat/frame.css">
             <body><div id="widget"></div><script type="module" src="/qs-chat/frame.js"></script></body></html>`);

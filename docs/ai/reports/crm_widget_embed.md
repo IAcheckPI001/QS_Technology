@@ -1,5 +1,24 @@
 # Nhúng QS Chat vào CRM
 
+## Nhúng CRM DEV trên https://erp.qstcnc.com
+
+Sau khi CRM đăng nhập, chỉ tải SDK một lần. Khi đã có token và ID nhân viên, khởi tạo khung chat như sau.
+
+```html
+<script src="https://dev-ai.qstechnology.me/qs-chat/widget.js"></script>
+```
+
+```js
+await window.QSChat.init({ token: accessToken, user_id: String(currentUser.id) })
+```
+
+Khi token thay đổi, gọi `await QSChat.updateAuth({ token: nextToken, user_id: String(currentUser.id) })`. Trước khi CRM đăng xuất, gọi `await QSChat.logout()`. Không truyền vai trò hoặc service key. Nếu có CSP, cho phép https://dev-ai.qstechnology.me trong script-src và frame-src.
+
+Trên DEV, CRM chịu trách nhiệm đăng nhập. QS dùng ID do trang nhúng khai báo và không gọi API xác minh. API duyệt không cần token. BFF chỉ chuyển token sang backend khi chat bằng ID Agent để tool gọi CRM. Quyền duyệt và Agent độc lập. Origin không chứng minh danh tính. Người tự khai ID có thể mạo danh chuyên gia, vì vậy chỉ dùng dữ liệu thử. Không nhập dữ liệu cá nhân hoặc bí mật. Các bảng qs_crm_dev tách khỏi demo và dữ liệu chính thức. Trình duyệt cần cho phép cookie phân vùng của iframe để duy trì phiên.
+
+Các mục bên dưới mô tả riêng localhost và cấu hình có xác minh.
+
+
 Bản 16/12/2026 chạy trên localhost. CRM chỉ cần tải script và gọi hàm sau khi đăng nhập. QS quản lý giao diện, vai trò, lưu và duyệt câu trả lời. Không có API giao ticket sang CRM.
 
 ## Thử trong trình duyệt

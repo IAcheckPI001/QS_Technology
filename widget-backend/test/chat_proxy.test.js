@@ -115,6 +115,50 @@ test('SDK off by default, exact parent origin and logout clears only staff cooki
     }
 });
 
+test('CRM DEV only passes tool tokens for agent chat, with partitioned session cookies', async () => {
+    const origin = 'https://dev-ai.qstechnology.me';
+    const parent = 'https://erp.qstcnc.com';
+    const env = {
+        CHATBOT_API_KEY: API_KEY, CRM_WIDGET_API_KEY: CRM_API_KEY,
+        ALLOWED_ORIGINS: origin, CRM_WIDGET_PARENT_ORIGINS: parent,
+        CRM_WIDGET_USER_ID_ONLY: 'true', CRM_WIDGET_AGENT_IDS: '["agent"]',
+        AI_SERVICE_URL: 'http://127.0.0.1:8794', CRM_WIDGET_PARTITIONED: 'true', COOKIE_SECURE: 'true',
+    };
+    assert.throws(() => loadConfig({ ...env, COOKIE_SECURE: 'false' }));
+    assert.throws(() => loadConfig({ ...env, AI_SERVICE_URL: 'http://127.0.0.1:8000' }));
+    assert.throws(() => loadConfig({ ...env, CRM_WIDGET_IDENTITY_URL: 'https://identity/me' }));
+    const calls = [];
+    const server = createWidgetServer(loadConfig(env), { logger, fetchImpl: async (url, options) => {
+        assert.ok(url.startsWith(env.AI_SERVICE_URL + '/chat/crm'));
+        calls.push(JSON.parse(options.body));
+        if (url.endsWith('/access')) return Response.json({ role: 'expert' });
+        return new Response(SSE_BODY, { headers: { 'x-session-id': SESSION_A } });
+    } });
+    const port = await listen(server);
+    const send = (route, user_id, headers = { Origin: origin }) => call('/api/chat/staff' + route, {
+        port, method: 'POST', headers, body: { user_id, crm_access_token: 'tool-only', message: { text: 'F86' }, action: 'access' },
+    });
+    try {
+        const frame = await call('/qs-chat/frame.html?parent=' + encodeURIComponent(parent), { port });
+        assert.match(frame.text, /data-qs-id-only/);
+        assert.doesNotMatch(frame.text, /data-local-lab|data-qs-demo/);
+        assert.equal((await send('', 'agent', {})).status, 403);
+        assert.equal((await send('', 'agent', { Origin: parent })).status, 403);
+        assert.equal((await send('/reviews', 'expert')).status, 200);
+        assert.equal((await send('', 'expert')).status, 200);
+        const agent = await send('', 'agent');
+        assert.equal(agent.status, 200);
+        assert.deepEqual(calls.map(x => x.crm_access_token), [undefined, undefined, 'tool-only']);
+        assert.deepEqual(calls[0], { user_id: 'expert' });
+        const logout = await send('/logout', 'agent');
+        for (const reply of [agent, logout]) {
+            assert.match(reply.cookies.find(x => x.startsWith('qs_staff_session=')), /Path=\/api; HttpOnly; SameSite=None;.*Secure; Partitioned/);
+        }
+    } finally {
+        server.close();
+    }
+});
+
 test('staff verification, session isolation and server-side review identity', async () => {
     const requests = [];
     const identity = 'https://identity/me';

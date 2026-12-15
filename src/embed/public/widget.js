@@ -2,6 +2,8 @@
 (() => {
     if (window.QSChat) return;
     const origin = new URL(document.currentScript.src).origin;
+    const demo = location.origin === origin && location.pathname === '/demo'
+        && document.currentScript.hasAttribute('data-qs-demo');
     const phone = matchMedia('(max-width: 600px)');
     let frame, auth, timer, finish, loading, closing;
     let generation = 0;
@@ -102,7 +104,7 @@
         frame.hidden = true;
         frame.referrerPolicy = 'no-referrer';
         frame.style.cssText = 'position:fixed;z-index:2147483000;border:0;max-width:100%;color-scheme:normal';
-        frame.src = origin + '/qs-chat/frame.html?parent=' + encodeURIComponent(location.origin);
+        frame.src = origin + (demo ? '/demo' : '') + '/qs-chat/frame.html?parent=' + encodeURIComponent(location.origin);
         loading = new Promise((resolve) => { finish = resolve; });
         timer = setTimeout(() => {
             destroy();
