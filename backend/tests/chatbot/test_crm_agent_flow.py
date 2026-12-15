@@ -6,7 +6,7 @@ from pydantic import SecretStr
 from starlette.requests import Request
 
 from app.modules.chatbot.agent import AgentError
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.modules.chatbot.retrieval import Retriever
 from app.modules.chatbot.stages.execution_stage import ExecutionStage
 from app.modules.chatbot.services.crm_widget import REVIEWER_ID, WIDGET_INTEGRATION
@@ -107,6 +107,15 @@ def test_website_turn_keeps_pipeline_even_with_agent_runner():
     assert reply == ["pipeline answer"]
     assert provider.calls == []
     assert "agent_steps" not in repository.rows[-1].retrieval_snapshot
+
+
+def test_agent_ids_from_environment(monkeypatch):
+    monkeypatch.setenv("CRM_WIDGET_AGENT_IDS", '["agent-1","agent-2"]')
+    assert Settings(_env_file=None).crm_widget_agent_ids == {"agent-1", "agent-2"}
+    for invalid in ('"agent-1"', '[""]', '[5]', '[" agent"]'):
+        monkeypatch.setenv("CRM_WIDGET_AGENT_IDS", invalid)
+        with pytest.raises(ValueError):
+            Settings(_env_file=None)
 
 
 @pytest.mark.parametrize("employee,token,agent", [

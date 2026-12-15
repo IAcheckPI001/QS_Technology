@@ -150,6 +150,17 @@ class Settings(BaseSettings):
     crm_review_enabled: bool = Field(default=False, alias="CRM_REVIEW_ENABLED")
     crm_widget_user_id_only: bool = Field(default=False, alias="CRM_WIDGET_USER_ID_ONLY")
     crm_widget_agent_ids: frozenset[str] = Field(default_factory=frozenset, alias="CRM_WIDGET_AGENT_IDS")
+
+    @field_validator("crm_widget_agent_ids", mode="before")
+    @classmethod
+    def parse_widget_agents(cls, value):
+        ids = json.loads(value) if isinstance(value, str) else value
+        if not isinstance(ids, (list, set, frozenset)) or any(
+            not isinstance(uid, str) or not uid or uid != uid.strip() or len(uid) > 128 for uid in ids
+        ):
+            raise ValueError("CRM_WIDGET_AGENT_IDS must be an array of CRM IDs")
+        return ids
+
     # Tenant có mặt trong map dùng hàng chờ của widget thay cho callback bên CRM.
     crm_review_experts: dict[str, frozenset[str]] = Field(
         default_factory=lambda: {
