@@ -35,6 +35,12 @@ EXPERT = "00000000-0000-4000-8000-000000000002"
 log = logging.getLogger("uvicorn.error")
 
 
+class TextSources:
+    """Trả trích dẫn và phiên bản duyệt, không cấp quyền đọc ảnh Storage cho demo."""
+    async def sign(self, assets):
+        return {}
+
+
 class DemoRules:
     """Bản DEV chỉ lọc theo mẫu, không áp dụng cho ingestion hoặc CRM thật."""
     model = "dev-regex-only"
@@ -76,6 +82,7 @@ async def lifespan(app):
         async with factory() as db:
             await db.execute(text("select 1 from verified_answers limit 1"))
         app.state.chatbot_provider = provider
+        app.state.chatbot_asset_signer = TextSources()
         app.state.chatbot_analysis_stage = AnalysisStage(provider, timeout_s=30)
         app.state.chatbot_retriever = Retriever(provider, DocChunkV2Repository(session_factory=factory),
                                                 RetrieverConfig.from_settings(settings))

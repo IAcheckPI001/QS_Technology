@@ -125,6 +125,8 @@ Khi chưa khai báo CRM, Caddy phục vụ trực tiếp ba file tĩnh từ imag
 
 ### Demo có xác thực trên DEV (16/12/2026)
 
+Demo chỉ trả nguồn văn bản khi có trích dẫn, gồm người duyệt theo vai trò và phiên bản khi dùng câu đã duyệt. Không dùng service role của Storage để ký URL ảnh.
+
 Bản này bổ sung /demo, /qs-chat/frame.html và POST staff, reviews, logout qua BFF riêng trên 8793. API demo dùng 8792. Cả hai chỉ nghe loopback. Các route này dành cho máy chủ DEV, không dùng làm API cho CRM thật. Tài khoản demo được thử cả hai vai. Dùng cửa sổ riêng tư và đóng cửa sổ để xóa Basic Auth. Nút Đăng xuất chỉ kết thúc vai mô phỏng.
 
 Áp backend/sql/widget_dev.sql trong một giao dịch sau crm_reviews.sql. Chỉ demo đọc ghi bốn bảng qs_widget_dev. Chat tra cứu tài liệu public approved. Bộ lọc theo mẫu không phát hiện hết dữ liệu nhạy cảm. Không đưa thông tin cá nhân vào demo. Không bật ingestion hay callback. Worker xử lý embedding còn thiếu mỗi 30 giây.
