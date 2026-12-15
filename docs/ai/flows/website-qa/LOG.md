@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Kiểm tra SDK DEV · loại: kiểm chứng
+
+- BFF đóng tài nguyên khi chưa cấu hình CRM. Caddy phục vụ ba file tĩnh từ image, iframe và API vẫn đóng. Docker cp xuất tar để tài khoản deploy tự dọn file tạm.
+- Kiểm tra HTTPS widget.js và truy vấn chỉ đọc F86 qua OpenAI, Supabase từ container API.
+
 ## 2026-12-16 · Docker Compose DEV · loại: triển khai
 
 - Image widget DEV chỉ build SDK và frame. Caddy chỉ chuyển tiếp tài nguyên nhúng và health. Route chat và review chưa công khai.

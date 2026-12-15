@@ -22,7 +22,7 @@ if ! deploy "$rev" "$cfg/compose.yaml"; then
 fi
 assets=$(mktemp -d)
 trap 'rm -rf -- "$assets"' EXIT
-sudo docker cp qs-dev-widget-1:/app/dist/qs-chat "$assets/"
+sudo docker cp qs-dev-widget-1:/app/dist/qs-chat - | tar --no-same-owner -xf - -C "$assets"
 install -d -m 755 public/qs-chat
 for name in frame.css frame.js widget.js; do
   test -s "$assets/qs-chat/$name"
