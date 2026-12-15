@@ -1,6 +1,6 @@
 # Trạng thái luồng learning
 
-Cập nhật: 2026-12-16
+Cập nhật: 2026-12-16 · Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo.
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 

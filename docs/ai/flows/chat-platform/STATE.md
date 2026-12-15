@@ -1,5 +1,5 @@
 # Trạng thái chat-platform
-Cập nhật: 2026-12-16 (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.)
+Cập nhật: 2026-12-16 · Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF. (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.)
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 

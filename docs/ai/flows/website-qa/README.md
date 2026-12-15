@@ -1,7 +1,6 @@
 # Luồng website-qa: tra cứu, hỏi đáp trên website
 
-D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và
-không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
+D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
 Theo D-020, website cũng tra câu đã duyệt (`verified_answers`, chỉ `internal_only=false`, đúng tenant của
 service key website) khi bật cả `CRM_REVIEW_ENABLED` và `CRM_REVIEW_WEBSITE_ENABLED` (mặc định tắt), qua
 `services/crm_widget.verified_context`. Gồm cả câu nhân viên tự xác nhận, không qua chuyên gia. Câu hỏi trùng
@@ -9,7 +8,9 @@ khóa thì chỉ dùng câu đã duyệt, không kèm tài liệu. Nguồn hiệ
 Retriever ưu tiên nguồn cha khác nhau trong hạn mức, chỉ dùng chunk còn hợp lệ khi đọc lại.
 Snapshot lưu khóa phiên bản, chunk con và độ dài/hash văn bản sau khi cắt, không lưu thêm bản prompt.
 
-### CRM đã xác thực (D-021)
+#Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật. [Vận hành](../../rules/deploy-rules.md).
+
+## CRM đã xác thực (D-021)
 
 `ChatbotWidget` có `crmAuth` dùng `CrmChat` gọi BFF kiểm quyền. Chuyên gia lưu [bản sửa](../learning/README.md) một lần mỗi lượt đủ điều kiện.
 Khi mở widget, hàng chờ cập nhật mỗi 30 giây. Quyết định kèm phiên bản đã xem.

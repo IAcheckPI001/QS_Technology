@@ -8,6 +8,11 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-16 · Demo DEV có xác thực · loại: triển khai
+
+- Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo.
+- [Vận hành DEV](../../rules/deploy-rules.md). Chạy thử F86 trong giao dịch rollback riêng.
+
 ## 2026-12-16 · Docker Compose DEV · loại: triển khai
 
 - ID chuyên gia bổ sung lấy từ CRM_REVIEW_EXPERTS trên máy chủ. Lab dùng ID giả. DEV chưa bật ghi review.

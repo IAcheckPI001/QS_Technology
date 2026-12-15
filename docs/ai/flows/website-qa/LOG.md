@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Demo DEV có xác thực · loại: triển khai
+
+- Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật.
+- [Vận hành DEV](../../rules/deploy-rules.md). Chạy thử F86 trong giao dịch rollback riêng.
+
 ## 2026-12-16 · Kiểm tra SDK DEV · loại: kiểm chứng
 
 - BFF đóng tài nguyên khi chưa cấu hình CRM. Caddy phục vụ ba file tĩnh từ image, iframe và API vẫn đóng. Docker cp xuất tar để tài khoản deploy tự dọn file tạm.

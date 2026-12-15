@@ -10,5 +10,6 @@ FROM node:22-alpine
 WORKDIR /app/widget-backend
 COPY widget-backend/package.json ./
 COPY widget-backend/src ./src
+COPY widget-backend/demo.js widget-backend/demo.html ./
 COPY --from=build /build/dist/qs-chat /app/dist/qs-chat
 USER node

@@ -12,6 +12,8 @@ Phần của lượt chat dùng chung cho [website-qa](../website-qa/README.md) 
 history, trace, health. Trạng thái ở [STATE.md](STATE.md), lịch sử ở [LOG.md](LOG.md). Bản mô
 tả trước 2026-11-11: [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF. [Vận hành](../../rules/deploy-rules.md).
+
 ## Ba thành phần khi chạy
 
 ```text

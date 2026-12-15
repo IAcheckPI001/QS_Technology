@@ -122,3 +122,13 @@ Dùng [deploy/dev](../../../deploy/dev/) trên host LXC có Caddy, Docker Compos
 Chạy bash repo/deploy/dev/deploy.sh từ /srv/qs-technology. Script pull fast-forward nhánh feature/deploy_ai_service và build từ git archive. Khi Compose không healthy, script thử phục hồi image và compose.yaml của lần trước. Chỉ dùng Caddyfile này cho host DEV riêng.
 Kiểm tra /health/db qua 127.0.0.1:8000, /qs-chat/widget.js qua 127.0.0.1:8787. Chưa mở chat hay review công khai.
 Khi chưa khai báo CRM, Caddy phục vụ trực tiếp ba file tĩnh từ image widget. Iframe và API nhân viên vẫn đóng. Kiểm tra HTTPS sau deploy bằng GET /qs-chat/widget.js.
+
+### Demo có xác thực trên DEV (16/12/2026)
+
+Bản này bổ sung /demo, /qs-chat/frame.html và POST staff, reviews, logout qua BFF riêng trên 8793. API demo dùng 8792. Cả hai chỉ nghe loopback. Các route này dành cho máy chủ DEV, không dùng làm API cho CRM thật. Tài khoản demo được thử cả hai vai. Dùng cửa sổ riêng tư và đóng cửa sổ để xóa Basic Auth. Nút Đăng xuất chỉ kết thúc vai mô phỏng.
+
+Áp backend/sql/widget_dev.sql trong một giao dịch sau crm_reviews.sql. Chỉ demo đọc ghi bốn bảng qs_widget_dev. Chat tra cứu tài liệu public approved. Bộ lọc theo mẫu không phát hiện hết dữ liệu nhạy cảm. Không đưa thông tin cá nhân vào demo. Không bật ingestion hay callback. Worker xử lý embedding còn thiếu mỗi 30 giây.
+
+Tạo /etc/qs-technology/demo.env quyền 600 của root với QS_DEMO_KEY ngẫu nhiên 32 byte dạng hex và QS_DEMO_DIGEST là SHA-256 hex của toàn bộ Authorization Basic (chuỗi Basic, dấu cách, base64 của demo và mật khẩu ngẫu nhiên ghép bằng dấu hai chấm). Không đưa mật khẩu hoặc digest vào Git.
+
+Triển khai bình thường bằng bash repo/deploy/dev/deploy.sh. Khi kiểm thử riêng, đặt QS_DEMO_ROLLBACK=1 trước lệnh, kiểm /health trên 8792 báo rollback true. Mọi lượt thử dùng một transaction, không có worker. Dừng demo-api để rollback, kiểm lại số hàng rồi khởi động lại với QS_DEMO_ROLLBACK=0. Không dùng chế độ thử khi đang có người khác sử dụng.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QS Technology · Thử nghiệm trợ lý CRM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172b45;background:#f3f6fa;font:16px/1.55 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:20px 5vw;background:white;border-bottom:1px solid #e1e7ef}
+b{background:#125798;color:white;letter-spacing:-1px;padding:6px 9px;border-radius:10px}
+small{margin-left:auto;color:#305c83;letter-spacing:1px;font-weight:650}
+main{max-width:640px;margin:clamp(32px,8vh,110px) 0 120px max(5vw,calc(50vw - 530px));width:min(90vw,calc(95vw - 440px))}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.2;margin:0 0 22px;letter-spacing:-.9px}
+section{border:1px solid #dce4ee;border-radius:18px;background:white;padding:clamp(18px,3vw,30px)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-weight:600;font-size:14px;color:inherit;padding:11px 14px;cursor:pointer;background:white;border:1px solid #dce4ee;border-radius:10px}
+button:hover{background:#edf5fc}button:disabled{opacity:.6}
+button[aria-pressed=true]{background:#125798;color:white;border-color:#125798}
+button:last-child{margin-left:auto;border-color:transparent;color:#53687e;background:transparent}
+p{font-size:14px;color:#495f77}p[role]{color:#12624e;margin:14px 0 22px}
+ol{border-top:1px solid #e1e7ef;margin:0;padding:10px 0 0;list-style:none;counter-reset:step}
+li{margin:18px 0 0;position:relative;padding-left:40px;font-size:15px}
+li::before{counter-increment:step;content:counter(step);background:#e8f2fb;color:#125798;position:absolute;left:0;width:27px;line-height:27px;border-radius:50%;text-align:center;font-weight:bold}
+@media(max-width:860px){main{width:90vw}header{font-size:14px}small{font-size:10px}button{padding:9px}button:last-child{margin-left:0}}
+</style>
+<header><b>QS</b><strong>QS Technology</strong><small>CRM · DEV</small></header>
+<main>
+  <h1>Thử nghiệm trợ lý CRM</h1>
+  <section>
+  <nav aria-label="Vai trò mô phỏng">
+    <button data-id="staff-demo">Nhân viên</button>
+    <button data-id="00000000-0000-4000-8000-000000000002">Chuyên gia</button>
+    <button data-id="">Đăng xuất</button>
+  </nav>
+  <p role="status">Đang tải widget…</p>
+  <ol>
+    <li>Mở khung chat ở góc dưới bên phải. Hỏi <strong>F86 có bao nhiêu trục?</strong> rồi chọn <strong>Hỏi</strong> dưới câu trả lời.</li>
+    <li>Chuyển sang <strong>Chuyên gia</strong>, mở mục <strong>Chờ duyệt</strong>. Kiểm tra câu trả lời, chỉnh sửa nếu cần và chọn <strong>Duyệt và lưu</strong>.</li>
+    <li>Quay lại <strong>Nhân viên</strong> và hỏi lại để xem AI sử dụng câu trả lời đã duyệt.</li>
+  </ol>
+  </section>
+  <p>Demo dùng OpenAI thật. Hội thoại và bản duyệt được lưu trong vùng thử riêng trên Supabase. Không nhập thông tin cá nhân hoặc dữ liệu mật.</p>
+  <p>Đăng xuất chỉ kết thúc vai trò mô phỏng. Hãy đóng cửa sổ riêng tư sau khi thử.</p>
+</main>
+<script>
+  const statusLine = document.querySelector('[role=status]');
+  const buttons = [...document.querySelectorAll('button')];
+  async function select(button) {
+    const user_id = button.dataset.id;
+    buttons.forEach(b => { b.disabled = true; });
+    try {
+      if (user_id) {
+        const ok = await QSChat.init({ user_id, token: 'local-demo' });
+        if (!ok) throw new Error();
+      } else await QSChat.logout();
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      statusLine.textContent = user_id ? 'Đang đăng nhập với vai trò ' + button.textContent : 'Đã đăng xuất';
+    } catch { statusLine.textContent = 'Không tải được widget. Kiểm tra máy chủ và thử lại.'; }
+    finally { buttons.forEach(b => { b.disabled = false; }); }
+  }
+  buttons.forEach(b => { b.onclick = () => select(b); b.disabled = true; });
+  window.addEventListener('qs-chat:ready', () => select(buttons[0]), { once: true });
+  const script = document.createElement('script');
+  script.src = '/qs-chat/widget.js';
+  script.onerror = () => { statusLine.textContent = 'Không kết nối được máy chủ widget.'; };
+  document.head.append(script);
+</script>
+</html>

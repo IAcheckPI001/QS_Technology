@@ -1,0 +1,5 @@
+ARG REV
+FROM qs-api:${REV}
+COPY backend/scripts/widget_supabase.py backend/scripts/widget_dev.py ./scripts/
+USER 10001:10001
+CMD ["uvicorn","scripts.widget_dev:app","--host","127.0.0.1","--port","8792","--no-proxy-headers"]

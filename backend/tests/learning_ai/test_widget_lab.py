@@ -55,3 +55,37 @@ def test_widget_lab_isolated_from_public(monkeypatch):
                 assert not await conn.scalar(text("select has_schema_privilege('anon','qs_widget_lab','usage')"))
 
     asyncio.run(scenario())
+
+
+def test_dev_scope_cannot_target_public():
+    with pytest.raises(ValueError):
+        lab_engine(None, schema="public")
+
+
+@pytest.mark.skipif(os.environ.get("QS_REVIEW_DOCKER") != "1", reason="opt-in disposable pgvector")
+def test_dev_review_rollback(monkeypatch):
+    tenant = "qs_widget_dev"
+    monkeypatch.setattr(settings, "crm_review_enabled", True)
+    # Kịch bản chung còn kiểm tra xung đột giữa hai chuyên gia trên PostgreSQL tạm.
+    monkeypatch.setattr(settings, "crm_review_experts", {tenant: {"00000000-0000-4000-8000-000000000002", DEFAULT_CRM_AGENT_ID}})
+
+    async def scenario():
+        async with postgres() as factory:
+            engine = factory.kw["bind"]
+            async with engine.begin() as conn:
+                raw = (await conn.get_raw_connection()).driver_connection
+                await raw.execute("create role anon; create role authenticated")
+                for _ in range(2):
+                    await raw.execute((SQL / "widget_dev.sql").read_text(encoding="utf-8"))
+            async with lab_engine(engine, schema=tenant).connect() as conn:
+                tx = await conn.begin()
+                sessions = async_sessionmaker(conn, join_transaction_mode="create_savepoint", expire_on_commit=False)
+                await widget_expert_scenario(sessions, tenant)
+                assert await conn.scalar(text("select count(*) from verified_answers")) > 0
+                await tx.rollback()
+            async with engine.connect() as conn:
+                for schema in ("public", tenant):
+                    for name in ("chat_sessions", "chat_history", "crm_reviews", "verified_answers"):
+                        assert await conn.scalar(text(f"select count(*) from {schema}.{name}")) == 0
+
+    asyncio.run(scenario())

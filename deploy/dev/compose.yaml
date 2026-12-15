@@ -12,6 +12,38 @@ x-common: &common
       max-size: "5m"
       max-file: "3"
 services:
+  demo-api:
+    <<: *common
+    image: qs-demo-api:${REV:?}
+    env_file:
+      - path: /etc/qs-technology/dev-api.env
+        format: raw
+      - path: /etc/qs-technology/demo.env
+        format: raw
+    volumes:
+      - /etc/qs-technology/prod-ca-2021.crt:/supabase.crt:ro
+    environment:
+      PGSSLROOTCERT: /supabase.crt
+      APP_ENV_FILE: ""
+      CRM_REVIEW_ENABLED: "true"
+      CRM_CHAT_FLOW: pipeline
+      QS_DEMO_ROLLBACK: "${QS_DEMO_ROLLBACK:-0}"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8792/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+  demo:
+    <<: *common
+    image: qs-widget:${REV:?}
+    env_file:
+      - path: /etc/qs-technology/demo.env
+        format: raw
+    command: ["node", "demo.js"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8793/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
   api:
     <<: *common
     image: qs-api:${REV:?}

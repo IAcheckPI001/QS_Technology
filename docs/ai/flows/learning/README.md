@@ -3,6 +3,8 @@
 Thiết kế của luồng. Trạng thái hiện tại ở [STATE.md](STATE.md), lịch sử ở [LOG.md](LOG.md).
 Bản mô tả đầy đủ trước 2026-11-11: [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo. [Vận hành](../../rules/deploy-rules.md).
+
 ## Phân quyền và duyệt trong widget QS (D-021)
 
 Khi bật `CRM_REVIEW_ENABLED`, nhóm `CRM_REVIEW_EXPERTS` của `qs_technology` mặc định chỉ có DEFAULT_CRM_AGENT_ID. Khai báo thêm chuyên gia trong cấu hình riêng của từng môi trường.

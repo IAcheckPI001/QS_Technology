@@ -1,5 +1,11 @@
 dev-ai.qstechnology.me {
 	header Cache-Control "no-store"
+	@demo path /demo /qs-chat/frame.html /api/chat/staff /api/chat/staff/logout /api/chat/staff/reviews
+	handle @demo {
+		reverse_proxy 127.0.0.1:8793 {
+			flush_interval -1
+		}
+	}
 	handle /health {
 		reverse_proxy 127.0.0.1:8000
 	}

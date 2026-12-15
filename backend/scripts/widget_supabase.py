@@ -6,13 +6,15 @@ SCHEMA = "qs_widget_lab"
 TENANT = "qs_widget_localhost"
 
 
-def lab_engine(engine):
+def lab_engine(engine, *, schema=SCHEMA):
+    if schema not in {SCHEMA, "qs_widget_dev"}:
+        raise ValueError("Chỉ dùng schema thử")
     # ORM khai báo schema public, còn repository duyệt và retrieval dùng SQL không ghi schema.
-    isolated = engine.execution_options(schema_translate_map={"public": SCHEMA})
+    isolated = engine.execution_options(schema_translate_map={"public": schema})
 
     @event.listens_for(isolated.sync_engine, "begin")
     def scope(connection):
-        connection.exec_driver_sql("set local search_path = qs_widget_lab, public, extensions")
+        connection.exec_driver_sql(f"set local search_path = {schema}, public, extensions")
         # Không bao giờ để INSERT/UPDATE đi vào public nếu thiếu bảng thử.
         if not connection.exec_driver_sql("""
             select current_schema = 'qs_widget_lab'
@@ -20,7 +22,7 @@ def lab_engine(engine):
                and 'verified_answers'::regclass = 'qs_widget_lab.verified_answers'::regclass
                and 'chat_sessions'::regclass = 'qs_widget_lab.chat_sessions'::regclass
                and 'chat_history'::regclass = 'qs_widget_lab.chat_history'::regclass
-        """).scalar_one():
+        """.replace(SCHEMA, schema)).scalar_one():
             raise RuntimeError("Kho thử chưa được tách khỏi public")
 
     return isolated
