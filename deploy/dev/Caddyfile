@@ -63,7 +63,7 @@ dev-ai.qstechnology.me {
 			flush_interval -1
 		}
 	}
-	@crm path /qs-chat/frame.html /api/chat/staff /api/chat/staff/logout /api/chat/staff/reviews
+	@crm path /qs-chat/frame.html /api/chat/staff /api/chat/staff/logout /api/chat/staff/reviews /api/chat/staff/timing
 	handle @crm {
 		reverse_proxy 127.0.0.1:8787 {
 			flush_interval -1

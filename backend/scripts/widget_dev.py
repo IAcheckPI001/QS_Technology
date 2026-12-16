@@ -18,6 +18,8 @@ from app.modules.chatbot.agent.setup import build_agent_runner
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.repositories.chat_session_repository import ChatTurnLeaseRepository
 from app.modules.chatbot.repositories.doc_chunk_v2_repository import DocChunkV2Repository
+from app.modules.chatbot.repositories.trace_repository import TraceRepository
+from app.util.token_counter import count_tokens
 from app.modules.chatbot.retrieval import Retriever, RetrieverConfig
 from app.modules.chatbot.routers.chat import router as chat
 from app.modules.chatbot.schemas.security.principal import PrincipalContext
@@ -73,6 +75,8 @@ async def lifespan(app):
         settings.crm_review_experts = {TENANT: settings.crm_review_experts["qs_technology"]}
     else:
         settings.crm_review_experts = {TENANT: frozenset({EXPERT})}
+    if settings.chat_tokenizer_warmup:
+        count_tokens("QS", settings.openai_model)
     provider = OpenAIProvider(settings.openai_api_key, settings.openai_model, settings.embedding_model,
                               reasoning_effort=settings.openai_reasoning_effort or None,
                               chat_api=settings.openai_api, tool_api=settings.openai_api)
@@ -87,8 +91,11 @@ async def lifespan(app):
             factory = async_sessionmaker(conn, join_transaction_mode="create_savepoint", expire_on_commit=False)
         else:
             factory = async_sessionmaker(isolated, expire_on_commit=False, autoflush=False)
+        traces = TraceRepository(factory) if CRM and settings.chat_trace_persist else None
         async with factory() as db:
             await db.execute(text("select 1 from verified_answers limit 1"))
+            if traces is not None:
+                await db.execute(text("select trace_id from qs_crm_dev.chat_traces limit 0"))
         app.state.chatbot_provider = provider
         app.state.chatbot_asset_signer = TextSources()
         app.state.chatbot_analysis_stage = AnalysisStage(provider, timeout_s=30)
@@ -121,7 +128,7 @@ async def lifespan(app):
             deps.get_review_callback_principal: disabled,
             deps.get_turn_history: lambda: TurnHistory(factory),
             deps.get_turn_lease: lambda: SessionTurnLease(ChatTurnLeaseRepository(factory), settings.chat_turn_lease_s),
-            deps.get_trace_repository: lambda: None,
+            deps.get_trace_repository: lambda: traces,
         })
         worker = None if rollback else asyncio.create_task(index_pending(factory, provider))
         try:

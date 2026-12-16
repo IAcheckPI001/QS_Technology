@@ -11,6 +11,7 @@ from app.api.v1.router import api_router
 from app.api.middleware.request_context import RequestContextMiddleware
 from app.core.config import settings
 from app.core.logging import configure_logging
+from app.util.token_counter import count_tokens
 from app.modules.chatbot.agent.setup import build_agent_runner
 from app.modules.chatbot.providers.anthropic import AnthropicProvider
 from app.modules.chatbot.providers.openai import OpenAIProvider
@@ -53,6 +54,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     provider = None
     retriever = None
     if settings.openai_api_key:
+        if settings.chat_tokenizer_warmup:
+            count_tokens("QS", settings.openai_model)
         provider = OpenAIProvider(
             api_key=settings.openai_api_key,
             model=settings.openai_model,

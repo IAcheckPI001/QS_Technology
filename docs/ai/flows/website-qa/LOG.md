@@ -8,6 +8,12 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Đo thời gian hiển thị thật trong iframe CRM DEV · loại: triển khai, kiểm chứng
+
+- Chatbot.jsx và useWidgetTiming.js đo khung hình có trạng thái, nội dung đầu tiên và lượt có history_id. BFF config.js, embed.js, routes.js và Caddy DEV chỉ nhận số đo theo [hợp đồng](../../api_guidelines.md). Ghép theo history_id với trace riêng của [chat-platform](../chat-platform/LOG.md).
+- Kiểm chứng bằng useWidgetTiming.test.jsx và chat_proxy.test.js. Frontend 159 đạt, BFF 33 đạt, build đạt. Lint các file sửa đạt, toàn repo lỗi ở bản sao và mock-preview. Đã đối chiếu 7/7 lượt sau deploy trong [báo cáo P0](../../reports/widget_p0_2026-12-16.md).
+- Chưa kiểm trên thiết bị thật của khách. Không suy diễn tác động đến độ chính xác hay tải cao.
+
 ## 2026-12-16 · Bật tiến trình SSE trên DEV · loại: thay đổi
 
 - Vấn đề: widget chỉ hiện dòng chờ vì CHAT_STATUS_EVENTS_ENABLED tắt.

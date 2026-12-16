@@ -139,6 +139,7 @@ class Settings(BaseSettings):
     # Trace từng lượt chat (app/core/tracing.py). Luôn thu thập và log tóm tắt; chỉ ghi
     # vào public.chat_traces khi bật (cần áp backend/sql/chat_traces.sql trước).
     chat_trace_persist: bool = Field(default=False, alias="CHAT_TRACE_PERSIST")
+    chat_tokenizer_warmup: bool = Field(default=False, alias="CHAT_TOKENIZER_WARMUP")
     chat_trace_max_spans: int = Field(default=500, ge=10, alias="CHAT_TRACE_MAX_SPANS")
     ollama_base_url: str = Field(default="", alias="OLLAMA_BASE_URL")
     ollama_model: str = Field(default="", alias="OLLAMA_MODEL")

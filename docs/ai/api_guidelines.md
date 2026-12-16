@@ -395,6 +395,20 @@ latency_ms, finish_reason}]` (`status`: `ok`, `deduplicated` hoặc mã lỗi to
 Không gửi `history_id` và phiên không có lượt nào có chunk trả `404 retrieval_not_found`;
 database lỗi trả `503 database_unavailable`.
 
+### `POST /api/chat/staff/timing` (BFF CRM DEV)
+
+Chỉ bật khi `CRM_WIDGET_USER_ID_ONLY=true` và `CRM_WIDGET_TIMING_ENABLED=true`. Iframe có
+`data-qs-timing` gửi JSON cùng origin sau khi có `done` và thấy văn bản trả lời trong DOM.
+Body gồm đúng bốn trường. `history_id` là UUID của lượt. `status_ms` là mốc hiển thị trạng thái
+đầu tiên của giao diện, có thể null. `first_ms` là mốc thấy chữ đầu và `done_ms` là mốc DOM đã
+có nội dung cùng mã lượt. Đo bằng đồng hồ đơn điệu từ lúc gửi đến khung hình tương ứng.
+Các mốc là số nguyên tăng không giảm từ 0 đến 300000 ms. Bỏ qua lượt ẩn hoặc bị ngắt.
+
+Trả 204 kể cả khi bỏ qua bản trùng, quá 60 giây hoặc không khớp cookie staff. Chỉ log một lần
+khi khớp cả cookie và lượt vừa chuyển qua SSE. BFF giữ tối đa 1024 lượt chờ trong bộ nhớ.
+Thiếu hoặc sai Origin trả 403, sai dữ liệu trả 400, vượt 512 byte trả 413, tắt cờ trả 404.
+Số đo phía máy khách chỉ dùng để quan sát. Không thay đổi SSE hay trả trace cho iframe.
+
 ### `GET /chatbot/sessions/{session_id}/trace`
 
 Query tùy chọn `history_id` (UUID, = `chat_history.id` của lượt). Không có thì trả

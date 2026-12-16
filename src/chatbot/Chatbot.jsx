@@ -8,6 +8,7 @@ import ReviewActions from './ReviewActions.jsx';
 import ActivityTimeline from './activity/ActivityTimeline.jsx';
 import { applyStatus, guessLanguage } from './activity/activityModel.js';
 import { useSpeechInput } from './useSpeechInput.js';
+import { useWidgetTiming } from './useWidgetTiming.js';
 import { useTranslation } from 'react-i18next';
 import { getWidgetHistory, reviewCrmAnswer, streamChatbotResponse, streamCrmChatbotResponse } from '../services/chatbot.service.js';
 import styles from './Chatbot.module.css';
@@ -33,7 +34,7 @@ function makeMessageId() {
 // Giữ nguyên các nút trích dẫn khi mở nguồn hoặc gõ tin tiếp theo. Nếu dựng lại
 // Markdown, nút dưới con trỏ nhận mouseenter lần nữa và bật lại chú thích vừa đóng.
 const AnswerMarkdown = memo(function AnswerMarkdown({ text, sources, staff, messageId, setSourceFocus }) {
-    return <Markdown text={text} renderCitation={(id) => (
+    return <Markdown className="qs-chat-answer" text={text} renderCitation={(id) => (
         <Citation key={id} id={id} sources={sources} staff={staff}
             onActivate={(sourceId) => setSourceFocus({ messageId, id: sourceId, at: Date.now() })} />
     )} />;
@@ -58,6 +59,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, tr
     // Nhân viên CRM thấy ai duyệt câu đã xác nhận; khách website chỉ thấy nhãn chung.
     const staff = Boolean(crmAuth || trial?.submit);
     const messageListRef = useRef(null);
+    const startTiming = useWidgetTiming(messageListRef, messages.at(-1), hidden || showQueue);
     const activeControllerRef = useRef(null);
     const endOfMessagesRef = useRef(null);
     const fileInputRef = useRef(null);
@@ -249,6 +251,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, tr
         setIsSending(true);
 
         const assistantId = makeMessageId();
+        if (crmAuth && !trial) startTiming(assistantId);
         const startedAt = Date.now();
         // Ngôn ngữ của dòng hoạt động theo câu hỏi (vi/en), không theo ngôn ngữ giao diện.
         const activity = { steps: [], phase: 'live', lang: guessLanguage(message), startedAt, endedAt: null };

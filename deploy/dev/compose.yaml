@@ -26,6 +26,9 @@ services:
       PGSSLROOTCERT: /supabase.crt
       APP_ENV_FILE: ""
       CHAT_STATUS_EVENTS_ENABLED: "true"
+      CHAT_TRACE_PERSIST: "true"
+      CHAT_TOKENIZER_WARMUP: "true"
+      TIKTOKEN_CACHE_DIR: /opt/qs-tokenizers
       CRM_REVIEW_ENABLED: "true"
       CRM_CHAT_FLOW: agent
       CRM_REPORT_ENABLED: "true"
@@ -52,6 +55,8 @@ services:
       PGSSLROOTCERT: /supabase.crt
       APP_ENV_FILE: ""
       CHAT_STATUS_EVENTS_ENABLED: "true"
+      CHAT_TOKENIZER_WARMUP: "true"
+      TIKTOKEN_CACHE_DIR: /opt/qs-tokenizers
       CRM_REVIEW_ENABLED: "true"
       CRM_CHAT_FLOW: pipeline
       QS_DEMO_ROLLBACK: "${QS_DEMO_ROLLBACK:-0}"
@@ -97,6 +102,9 @@ services:
       PGSSLROOTCERT: /supabase.crt
       APP_ENV_FILE: ""
       CHAT_STATUS_EVENTS_ENABLED: "true"
+      CHAT_TRACE_PERSIST: "true"
+      CHAT_TOKENIZER_WARMUP: "true"
+      TIKTOKEN_CACHE_DIR: /opt/qs-tokenizers
       CRM_REVIEW_ENABLED: "false"
       FLOW_TEST_ENABLED: "true"
       WORKSPACE_CONVERSATION_API_ENABLED: "true"
@@ -114,6 +122,7 @@ services:
         format: raw
     environment:
       CHATBOT_API_KEY: disabled-website-channel
+      CRM_WIDGET_TIMING_ENABLED: "true"
       AI_SERVICE_URL: http://127.0.0.1:8794
       AI_RESPONSE_TIMEOUT_MS: "180000"
       CRM_WIDGET_USER_ID_ONLY: "true"

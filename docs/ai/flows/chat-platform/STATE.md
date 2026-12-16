@@ -6,6 +6,7 @@ Cập nhật: 2026-12-16 · DEV bật SSE status trên api, demo-api và crm-api
 Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supabase Session Pooler IPv4 với TLS verify-full.
 
 ## Tóm tắt
+- DEV đã nạp tokenizer trước khi phục vụ trên ba API. API chính lưu trace vào public, widget CRM lưu vào qs_crm_dev, demo tắt. Không có tác vụ tự xóa trace.
 
 - Nút chọn khi bot hỏi lại (D-017, 2026-12-04): event SSE `choice` (sau `sources`, trước `done`), `message.choice_ref` tùy chọn, `GET /history` trả `choice`; sau `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt). Không SQL mới, không mã lỗi mới; code + test fake, chưa bật trên dev.
 - Endpoint ảnh thử của Quản lý luồng và signer lịch sử riêng đã gỡ (2026-12-02); `get_asset_signer` chỉ ký ảnh Storage (D-014). Test đặt `APP_ENV_FILE=""` nên không phụ thuộc `.env` máy.
@@ -52,6 +53,8 @@ Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supab
 | Thấp | ESLint còn 47 lỗi nền sau khi bỏ qua worktrees và cache pytest |
 
 ## Kết quả kiểm gần nhất
+
+2026-12-16 [Đo P0](../../reports/widget_p0_2026-12-16.md) trên DEV. Đã đối chiếu 7 lượt Chromium với 7 trace CRM và đọc lại hai trace Website. Backend 1670 đạt, 21 bỏ qua.
 
 2026-12-14 [Báo cáo và kiểm thử P0](../../reports/chat_p0_2026-12-14.md). Đã kiểm thứ tự ASGI, lỗi ghi, hủy, mất xác nhận commit, phục hồi sau lỗi, nhả lease và đọc từ kết nối khác. Không còn phụ thuộc vào thời điểm FastAPI đóng dependency để commit history.
 

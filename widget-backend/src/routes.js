@@ -61,13 +61,14 @@ export async function readJson(req, maxBytes = MAX_BODY_BYTES) {
 
 // Event `done` của dịch vụ AI có session_id (cho CRM); widget không cần nên gỡ ra,
 // các event khác giữ nguyên. Dịch vụ AI phân tách event bằng "\n\n".
-export function stripDoneSessionId(block) {
+export function stripDoneSessionId(block, onDone) {
     const lines = block.split('\n');
     if (!lines.includes('event: done')) return block;
     return lines.map((line) => {
         if (!line.startsWith('data: ')) return line;
         try {
             const { session_id: _sessionId, ...payload } = JSON.parse(line.slice(6));
+            onDone?.(payload.history_id);
             return `data: ${JSON.stringify(payload)}`;
         } catch {
             return line;
@@ -75,19 +76,19 @@ export function stripDoneSessionId(block) {
     }).join('\n');
 }
 
-async function pipeSse(body, res) {
+async function pipeSse(body, res, onDone) {
     const decoder = new TextDecoder();
     let buffer = '';
     for await (const chunk of body) {
         buffer += decoder.decode(chunk, { stream: true });
         let boundary;
         while ((boundary = buffer.indexOf('\n\n')) !== -1) {
-            res.write(`${stripDoneSessionId(buffer.slice(0, boundary))}\n\n`);
+            res.write(`${stripDoneSessionId(buffer.slice(0, boundary), onDone)}\n\n`);
             buffer = buffer.slice(boundary + 2);
         }
     }
     buffer += decoder.decode();
-    if (buffer) res.write(stripDoneSessionId(buffer));
+    if (buffer) res.write(stripDoneSessionId(buffer, onDone));
 }
 
 async function readDetail(response) {
@@ -103,6 +104,33 @@ async function readDetail(response) {
 
 export function createRouter({ config, ai, logger = console }) {
     const cookieOptions = { secure: config.cookieSecure, demo: config.demo, partitioned: config.partitioned };
+    // DEV only. One measurement per delivered turn, tied to the staff cookie.
+    const pendingTimings = new Map();
+    function rememberTurn(historyId, sessionId) {
+        if (!isUuid(historyId) || !isUuid(sessionId)) return;
+        if (pendingTimings.size >= 1024) pendingTimings.delete(pendingTimings.keys().next().value);
+        pendingTimings.set(historyId, { session: sessionId.toLowerCase(), expires: Date.now() + 60000 });
+    }
+
+    async function postTiming(req, res) {
+        if (!config.widgetTiming) throw new HttpError(404, 'not_found', 'Route not found.');
+        assertOrigin(req, true);
+        const body = await readJson(req, 512);
+        const { history_id, status_ms, first_ms, done_ms } = body ?? {};
+        const valid = value => Number.isInteger(value) && value >= 0 && value <= 300000;
+        if (!isUuid(history_id) || !valid(first_ms) || !valid(done_ms) || first_ms > done_ms
+            || (status_ms !== null && (!valid(status_ms) || status_ms > first_ms))
+            || Object.keys(body).length !== 4) {
+            throw new HttpError(400, 'invalid_request', 'Invalid timing.');
+        }
+        const turn = pendingTimings.get(history_id);
+        if (turn && turn.expires > Date.now() && turn.session === readUuidCookie(req, STAFF_SESSION_COOKIE)) {
+            pendingTimings.delete(history_id);
+            logger.info(`widget_timing history_id=${history_id} status_ms=${status_ms ?? '-'} first_ms=${first_ms} done_ms=${done_ms}`);
+        }
+        res.writeHead(204);
+        res.end();
+    }
 
     // Chống CSRF: request xác thực bằng cookie chỉ nhận từ origin của widget. Không có
     // Origin (curl, server-to-server) thì không phải request cross-site của trình duyệt.
@@ -209,7 +237,9 @@ export function createRouter({ config, ai, logger = console }) {
             ...(ctx.cookies.length ? { 'Set-Cookie': ctx.cookies } : {}),
         });
         try {
-            if (upstream.body) await pipeSse(upstream.body, res);
+            const onDone = config.widgetTiming && cookieName === STAFF_SESSION_COOKIE
+                ? historyId => rememberTurn(historyId, nextSessionId) : undefined;
+            if (upstream.body) await pipeSse(upstream.body, res, onDone);
         } catch {
             ctx.outcome = controller.signal.aborted ? 'client_disconnected' : 'ai_stream_interrupted';
         } finally {
@@ -356,6 +386,7 @@ export function createRouter({ config, ai, logger = console }) {
     }
 
     const routes = {
+        'POST /api/chat/staff/timing': postTiming,
         'POST /api/chat/staff/logout': (req, res, ctx) => {
             if (!config.staffApiKey) throw new HttpError(404, 'not_found', 'Route not found.');
             assertOrigin(req, config.userIdOnly || config.partitioned);

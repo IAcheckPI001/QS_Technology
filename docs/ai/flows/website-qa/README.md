@@ -1,6 +1,5 @@
 # Luồng website-qa: tra cứu, hỏi đáp trên website
-[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID.
-D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
+[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID. D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
 Theo D-020, website cũng tra câu đã duyệt (`verified_answers`, chỉ `internal_only=false`, đúng tenant của
 service key website) khi bật cả `CRM_REVIEW_ENABLED` và `CRM_REVIEW_WEBSITE_ENABLED` (mặc định tắt), qua
 `services/crm_widget.verified_context`. Gồm cả câu nhân viên tự xác nhận, không qua chuyên gia. Câu hỏi trùng
@@ -137,6 +136,7 @@ widget → widget-backend → POST /chat/website
 | `FLOW_TEST_WEBSITE_ANALYSIS_EFFORT`, `FLOW_TEST_WEBSITE_ANSWER_EFFORT` | `baseline` | Chỉ cho Quản lý luồng → Website khi bật `FLOW_TEST_ENABLED`. `baseline` dùng `OPENAI_MODEL` theo đường hiện có; `none`, `low`, `medium` dùng `gpt-6-luna` qua Responses API. Hai bước chọn độc lập |
 | `FLOW_TEST_WEBSITE_ANSWER_PROMPT` | `baseline` | `v1` dùng prompt sinh có chỉ dẫn đối chiếu model, điều kiện và `[S#]`. Prompt phân tích dùng khung mặc định `v2` |
 | widget-backend: `CHATBOT_API_KEY`, `ALLOWED_ORIGINS`, `COOKIE_SECURE` | — | Xem `widget-backend/.env.example` |
+| `CRM_WIDGET_TIMING_ENABLED` | `false` | Chỉ BFF CRM DEV ở chế độ ID. Iframe đo hiển thị qua useWidgetTiming, gửi [số đo](../../api_guidelines.md) để đối chiếu với trace riêng theo history_id. |
 
 ### Cấu hình trên Quản lý luồng
 

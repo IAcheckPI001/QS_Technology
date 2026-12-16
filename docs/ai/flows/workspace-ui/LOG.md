@@ -6,6 +6,19 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-16 · Phân biệt trace widget với Quản lý luồng · loại: kiểm chứng
+
+- Kiểm chứng hai lượt Website có thể đọc lại qua API. Trace widget CRM đã lưu riêng tại qs_crm_dev theo [báo cáo P0](../../reports/widget_p0_2026-12-16.md).
+- Chưa có màn hình Workspace liệt kê trace từ schema riêng của widget.
+
+## 2026-12-16 · Xem lại diễn biến sau khi kết thúc lượt trên DEV · loại: thay đổi
+
+- Vấn đề: nhận span trực tiếp nhưng GET trace của lượt mới trả 404 sau khi kết thúc.
+- Quyết định: bật CHAT_TRACE_PERSIST cho api trên DEV theo yêu cầu. Supabase đã có public.chat_traces, index, quyền đọc và ghi. Không áp SQL mới. Hai dịch vụ widget riêng tắt repository ghi trace trong widget_dev.py.
+- File: deploy/dev/compose.yaml và rules/deploy-rules.md.
+- Kiểm chứng: chạy hai lượt Website cùng phiên và một lượt CRM trong Quản lý luồng. Đăng nhập lại, cả ba trả has_trace=true và GET trace 200 đúng từng history_id (18, 19, 22 span). buildTraceGraph dựng thành công cả wide và compact. Hai lượt cũ thiếu trace vẫn trả has_trace=false. Test frontend 157 đạt, build và pytest nhóm trace, history, conversation, flow đạt. Lint toàn repo còn 1.059 lỗi, 5 cảnh báo có sẵn.
+- Contract: giữ nguyên schema HTTP, SSE và DB. Chưa có cơ chế tự dọn trace.
+
 ## 2026-12-16 · Tài khoản riêng trên Workspace DEV · loại: thay đổi
 
 - Vấn đề: cần đăng nhập bằng tên riêng và giữ nguyên tài khoản /demo.

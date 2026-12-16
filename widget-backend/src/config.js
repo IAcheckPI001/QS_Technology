@@ -67,6 +67,7 @@ export function loadConfig(env = process.env) {
         parents,
         staffIdentityUrl,
         userIdOnly,
+        widgetTiming: userIdOnly && env.CRM_WIDGET_TIMING_ENABLED === 'true',
         agentIds,
         // Service key kênh crm, chỉ để kiểm thử /api/chat/crm; trống = tắt route đó.
         crmApiKey: (env.CHATBOT_CRM_API_KEY ?? '').trim() || null,

@@ -7,6 +7,21 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-16 · Tokenizer sẵn sàng trước lượt đầu và trace CRM DEV tách biệt · loại: triển khai, kiểm chứng
+
+- Theo yêu cầu P0, đã triển khai bản 4ddbfbe-p0 từ mã đang sửa trên feature/deploy_ai_service, chưa commit hoặc push. Dockerfile và deploy/dev đóng gói hai tokenizer, app/main.py và scripts/widget_dev.py nạp theo cấu hình trong lifespan.
+- Áp backend/sql/crm_widget_dev_traces.sql sau khi kiểm tra schema. CRM dùng TraceRepository qua factory của qs_crm_dev. Không đổi SSE, tắt lưu ở demo. Cờ mới và rollback ở [quy tắc deploy](../../rules/deploy-rules.md).
+- Kiểm chứng trên DEV và Supabase thật trong [báo cáo P0](../../reports/widget_p0_2026-12-16.md). Thêm test lifespan tại test_flow_tests.py. Pytest lần đầu có một timeout, chạy lại toàn bộ đạt 1670, bỏ qua 21. Cả sáu dịch vụ healthy.
+- Chưa kiểm tải đồng thời. Chưa có retention cho trace.
+
+## 2026-12-16 · Xem lại diễn biến sau khi kết thúc lượt trên DEV · loại: thay đổi
+
+- Vấn đề: nhận span trực tiếp nhưng GET trace của lượt mới trả 404 sau khi kết thúc.
+- Quyết định: bật CHAT_TRACE_PERSIST cho api trên DEV theo yêu cầu. Supabase đã có public.chat_traces, index, quyền đọc và ghi. Không áp SQL mới. Hai dịch vụ widget riêng tắt repository ghi trace trong widget_dev.py.
+- File: deploy/dev/compose.yaml và rules/deploy-rules.md.
+- Kiểm chứng: chạy hai lượt Website cùng phiên và một lượt CRM trong Quản lý luồng. Đăng nhập lại, cả ba trả has_trace=true và GET trace 200 đúng từng history_id (18, 19, 22 span). buildTraceGraph dựng thành công cả wide và compact. Hai lượt cũ thiếu trace vẫn trả has_trace=false. Test frontend 157 đạt, build và pytest nhóm trace, history, conversation, flow đạt. Lint toàn repo còn 1.059 lỗi, 5 cảnh báo có sẵn.
+- Contract: giữ nguyên schema HTTP, SSE và DB. Chưa có cơ chế tự dọn trace.
+
 ## 2026-12-16 · Bật tiến trình SSE trên DEV · loại: thay đổi
 
 - Vấn đề: widget chỉ hiện dòng chờ vì CHAT_STATUS_EVENTS_ENABLED tắt.

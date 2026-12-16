@@ -8,7 +8,7 @@ rev=$(git -C repo rev-parse --short HEAD)
 cfg=repo/deploy/dev
 sudo caddy validate --config "$PWD/$cfg/Caddyfile"
 sudo env REV="$rev" docker compose -f "$cfg/compose.yaml" config -q
-git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker build --network host -t "qs-api:$rev" -
+git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker build --network host --build-arg BUNDLE_CHAT_TOKENIZERS=1 -t "qs-api:$rev" -
 git -C repo archive HEAD deploy/dev/Dockerfile.demo backend/scripts/widget_supabase.py backend/scripts/widget_dev.py | sudo docker build --network host --build-arg REV="$rev" -f deploy/dev/Dockerfile.demo -t "qs-demo-api:$rev" -
 git -C repo archive HEAD deploy/dev/Dockerfile.widget package.json package-lock.json vite.widget.config.js vite.config.js index.html src widget-backend/src widget-backend/package.json widget-backend/demo.js widget-backend/demo.html | sudo docker build --network host -f deploy/dev/Dockerfile.widget -t "qs-widget:$rev" -
 deploy() {

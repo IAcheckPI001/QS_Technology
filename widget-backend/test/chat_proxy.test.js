@@ -159,6 +159,45 @@ test('CRM DEV only passes tool tokens for agent chat, with partitioned session c
     }
 });
 
+test('DEV timing accepts only the delivered staff turn once and logs no content', async () => {
+    const Origin = 'https://dev-ai.qstechnology.me';
+    const env = {
+        CHATBOT_API_KEY: API_KEY, CRM_WIDGET_API_KEY: CRM_API_KEY, ALLOWED_ORIGINS: Origin,
+        CRM_WIDGET_PARENT_ORIGINS: Origin, CRM_WIDGET_USER_ID_ONLY: 'true',
+        AI_SERVICE_URL: 'http://127.0.0.1:8794', COOKIE_SECURE: 'true',
+    };
+    assert.equal(loadConfig(env).widgetTiming, false);
+    const config = loadConfig({ ...env, CRM_WIDGET_TIMING_ENABLED: 'true' });
+    const server = createWidgetServer(config, { logger, fetchImpl: async () => new Response(
+        SSE_BODY.replace('{"request_id":"r1"}', JSON.stringify({ session_id: SESSION_A, history_id: SESSION_B })),
+        { headers: { 'x-session-id': SESSION_A } },
+    ) });
+    const port = await listen(server);
+    const timing = { history_id: SESSION_B, status_ms: 33, first_ms: 100, done_ms: 123 };
+    const post = (body, cookie = SESSION_A, origin = Origin) => call('/api/chat/staff/timing', {
+        port, method: 'POST', headers: { Origin: origin, Cookie: 'qs_staff_session=' + cookie }, body,
+    });
+    try {
+        const frame = await call('/qs-chat/frame.html?parent=' + encodeURIComponent(Origin), { port });
+        assert.match(frame.text, /data-qs-timing/);
+        const res = await call('/api/chat/staff', { port, method: 'POST', headers: { Origin },
+            body: { user_id: 'staff', message: { text: 'F54' } } });
+        assert.equal(res.status, 200);
+        assert.ok(!res.text.includes(SESSION_A));
+        assert.equal((await post(timing, SESSION_A, 'https://invalid.example')).status, 403);
+        assert.equal((await post({ ...timing, first_ms: 999 })).status, 400);
+        assert.equal((await post({ ...timing, token: 'private' })).status, 400);
+        assert.equal((await post(timing, SESSION_B)).status, 204);
+        const lines = () => logs.filter(line => line.startsWith('widget_timing '));
+        assert.equal(lines().length, 0);
+        assert.equal((await post(timing)).status, 204);
+        assert.equal((await post(timing)).status, 204);
+        assert.deepEqual(lines(), [`widget_timing history_id=${SESSION_B} status_ms=33 first_ms=100 done_ms=123`]);
+    } finally {
+        server.close();
+    }
+});
+
 test('staff verification, session isolation and server-side review identity', async () => {
     const requests = [];
     const identity = 'https://identity/me';

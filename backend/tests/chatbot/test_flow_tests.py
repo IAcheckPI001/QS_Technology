@@ -100,6 +100,23 @@ def _span_events(text: str) -> list[dict]:
     return events
 
 
+@pytest.mark.parametrize("enabled", [False, True])
+def test_tokenizer_warmup_before_serving(monkeypatch, enabled):
+    from app import main
+
+    calls = []
+    config = settings.model_copy(update={
+        "openai_api_key": "test", "openai_model": "gpt-6-luna", "crm_chat_flow": "pipeline",
+        "chat_tokenizer_warmup": enabled, "flow_test_enabled": False,
+        "chat_sources_enabled": False, "learning_api_enabled": False,
+    })
+    monkeypatch.setattr(main, "settings", config)
+    monkeypatch.setattr(main, "count_tokens", lambda text, model: calls.append((text, model)))
+    monkeypatch.setattr(main, "load_technical_coverage", AsyncMock())
+    with TestClient(FastAPI(lifespan=main.lifespan)):
+        assert calls == ([("QS", "gpt-6-luna")] if enabled else [])
+
+
 @pytest.mark.parametrize(("analysis_effort", "answer_effort", "prompt"), [
     ("low", "medium", "v1"),
     ("baseline", "baseline", "v1"),
