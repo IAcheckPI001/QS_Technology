@@ -3,6 +3,8 @@
 // Gốc URL của dịch vụ AI. Để trống: gọi cùng origin (dev qua Vite proxy, production qua reverse
 // proxy cùng domain) để cookie phiên HttpOnly của Workspace được gửi kèm.
 export const API_BASE = (import.meta.env.VITE_WORKSPACE_API_URL || '').replace(/\/$/, '');
+// Chỉ bản Workspace DEV dùng tài khoản chung /demo và SDK CRM DEV.
+export const DEV_WORKSPACE = import.meta.env.VITE_DEV_BASIC_AUTH === 'true';
 
 // Dữ liệu giả, chỉ khi chạy dev, mặc định tắt (TR-16). VITE_WORKSPACE_FIXTURES:
 // - "1": mọi vùng chưa có hoặc chưa chạy được API (auth, conversations…);

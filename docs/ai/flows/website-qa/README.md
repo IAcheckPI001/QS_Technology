@@ -14,7 +14,7 @@ Snapshot lưu khóa phiên bản, chunk con và độ dài/hash văn bản sau k
 
 `ChatbotWidget` có `crmAuth` dùng `CrmChat` gọi BFF kiểm quyền. Chuyên gia lưu [bản sửa](../learning/README.md) một lần mỗi lượt đủ điều kiện.
 Khi mở widget, hàng chờ cập nhật mỗi 30 giây. Quyết định kèm phiên bản đã xem.
-[SDK CRM](../../reports/crm_widget_embed.md) dùng iframe và BFF. Chỉ bản lab riêng tin ID do trang localhost truyền vào.
+[SDK CRM](../../reports/crm_widget_embed.md) dùng iframe và BFF. Trên DEV, cả ERP, localhost:3000 và Workspace có thể nhúng SDK theo ID. Workspace dùng ID nhân viên thử riêng, gọi trực tiếp /api/chat/staff và dùng cùng kho CRM DEV. Trang /demo dùng kho riêng.
 
 ### Thử ba nút trên máy phát triển
 

@@ -3,8 +3,8 @@
 // FLOW_TEST_ENABLED. Màn hình không gọi fetch trực tiếp mà qua đây (quy tắc của luồng).
 
 import { CSRF_COOKIE, CSRF_HEADER } from '../config.js';
-import { buildUrl, readCookie } from './client.js';
-import { ApiError, errorFromResponse } from './errors.js';
+import { buildUrl, readCookie, workspaceError } from './client.js';
+import { ApiError } from './errors.js';
 
 /** Tách các event SSE hoàn chỉnh khỏi bộ đệm; phần chưa đủ một event trả lại trong `rest`. */
 export function parseSse(buffer) {
@@ -52,7 +52,7 @@ export async function streamFlowTest(channel, body, { signal, tester, onEvent } 
     if (cause && cause.name === 'AbortError') throw new ApiError({ kind: 'aborted', message: 'aborted' });
     throw new ApiError({ kind: 'network' });
   }
-  if (!response.ok) throw await errorFromResponse(response);
+  if (!response.ok) throw await workspaceError(response);
   return readFlowEvents(response, onEvent);
 }
 

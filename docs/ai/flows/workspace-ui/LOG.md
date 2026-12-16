@@ -6,6 +6,42 @@ sang `LOG-archive-<ngày của mục mới nhất bị cắt>.md` và để lạ
 
 Sau khi thêm mục, viết lại [STATE.md](STATE.md).
 
+## 2026-12-16 · Tài khoản riêng trên Workspace DEV · loại: thay đổi
+
+- Vấn đề: cần đăng nhập bằng tên riêng và giữ nguyên tài khoản /demo.
+- Quyết định: chủ dự án duyệt ngoại lệ mật khẩu chỉ trên DEV. Giá trị băm scrypt và salt nằm ngoài Git, chỉ workspace-auth nhận cấu hình. Không áp ngoại lệ cho B1.
+- File: deploy/dev/compose.yaml, widget-backend/src/workspaceDev.js, widget-backend/test/workspace_dev.test.js, src/workspace/strings.vi.js.
+- Kiểm chứng: 157 test frontend, 32 test BFF và build đạt. Lint toàn repo còn lỗi cũ.
+- Contract: giữ nguyên API, quyền tester và widget CRM. /me trả đúng danh tính của từng phiên.
+- Mở tiếp: dùng mật khẩu riêng đủ mạnh, không triển khai cơ chế tạm này lên production.
+
+## 2026-12-16 · Đăng nhập DEV và widget nhân viên CRM · loại: thay đổi
+
+- Vấn đề: cần màn đăng nhập như localhost và kiểm thời gian phản hồi thực của widget.
+- Quyết định: dùng tên và mật khẩu của /demo qua form. Dịch vụ phiên trên 8795 thay kiểm tra Basic trực tiếp cho Workspace. Dùng SDK thật của CRM cho nhân viên thử, ẩn iframe ở Quản lý luồng.
+- File: src/workspace (auth, layout, API), widget-backend/src/workspaceDev.js, deploy/dev. Test devLogin, DevCrmWidget và workspace_dev.
+- Kiểm chứng: kiểm bằng tài khoản tạm trên loopback DEV, xác nhận đăng nhập, CSRF, thu hồi phiên. Trên HTTPS kiểm form và trạng thái 401 trước đăng nhập. Chưa nhập mật khẩu thật trên trình duyệt.
+- Contract: [phiên DEV](../../api_guidelines.md#phiên-workspace-dev). B1 vẫn chờ triển khai. Không đổi FastAPI, schema hay SSE.
+- Mở tiếp: dùng tài khoản riêng và xác thực nhân viên CRM trước production.
+
+## 2026-12-16 · Bật Quản lý luồng DEV · loại: thay đổi
+
+- Vấn đề: cần thử luồng thật từ Workspace trên DEV.
+- Quyết định: bật UI, flows:test và FLOW_TEST_ENABLED. Sau Basic Auth chỉ chấp nhận POST JSON cùng origin tới hai route thử, chung định danh giới hạn. Không đóng gói token CRM.
+- File: deploy/dev/{Caddyfile,Dockerfile.widget,compose.yaml}.
+- Kiểm chứng: npm test 154 đạt, build đạt, lint còn 1059 lỗi ngoài phạm vi. HTTPS thiếu xác thực 401. Caddy loopback với xác thực mô phỏng chặn sai origin 405, Website thật trả 18 span, delta và done. CRM nhận body rỗng trả 422.
+- Contract: giữ API D-016, origin=test. Không thay widget nhúng.
+- Mở tiếp: kiểm CRM có xác thực nhân viên qua widget.
+
+## 2026-12-16 · Workspace DEV sau Basic Auth · loại: thay đổi
+
+- Vấn đề: DEV chưa phục vụ giao diện và B1 chưa có.
+- Quyết định: dùng Basic Auth của /demo theo yêu cầu, chỉ cho đọc hội thoại. Đóng cửa sổ riêng tư để kết thúc phiên.
+- File: deploy/dev, src/App.jsx, src/workspace/layout/AppShell.jsx.
+- Kiểm chứng: npm test đạt 154, npm run build và build /workspace/ đạt, lint hai file JSX đạt. Lint toàn repo lỗi ở các file ngoài phạm vi. Đã triển khai riêng trên DEV nền 0dbd2c4. HTTPS thiếu xác thực trả 401, /chatbot trực tiếp 404. Caddy loopback với xác thực mô phỏng trả 200 cho SPA, JS, me, danh sách và metrics.
+- Contract: Caddy trả danh tính DEV sau xác thực, không đổi API FastAPI hay schema.
+- Mở tiếp: thay bằng B1 trước khi triển khai chính thức.
+
 ## 2026-12-15 · Kho thử gửi phiên bản khi chuyên gia duyệt (D-020) · loại: thay đổi
 
 - Vấn đề: quyết định của chuyên gia nay bắt buộc kèm `version`.

@@ -10,6 +10,8 @@ import { can, initials, PERMISSIONS } from '../auth/permissions.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { Button, IconButton } from '../components/ui.jsx';
 import { FLOWS_PATH, NAV_ITEMS } from './navItems.js';
+import { DEV_WORKSPACE } from '../config.js';
+import DevCrmWidget from './DevCrmWidget.jsx';
 import styles from './AppShell.module.css';
 
 // Widget chat thử kéo theo cả src/chatbot (markdown, activity, speech…): tải lười để màn chính hiện trước.
@@ -98,7 +100,8 @@ export default function AppShell() {
         </ul>
       </nav>
 
-      {!onFlows && (
+      {DEV_WORKSPACE && can(user, PERMISSIONS.flowsTest) && <DevCrmWidget />}
+      {!DEV_WORKSPACE && !onFlows && (
         <div className={styles.chatSlot}>
           <Suspense fallback={null}>
             {/* Workspace chỉ có giao diện tiếng Việt: widget theo cùng ngôn ngữ. */}

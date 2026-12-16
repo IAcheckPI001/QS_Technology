@@ -2,6 +2,7 @@
 
 export const S = {
   appName: 'QS AI Workspace',
+  widgetUnavailable: 'Không tải được khung chat CRM.',
   company: 'QS Technology',
   nav: {
     label: 'Điều hướng chính',
@@ -20,6 +21,7 @@ export const S = {
   },
   account: {
     logout: 'Đăng xuất',
+    logoutFailed: 'Chưa thể kết thúc phiên. Hãy kiểm tra kết nối và đăng xuất lại.',
   },
   common: {
     retry: 'Thử lại',
@@ -41,6 +43,10 @@ export const S = {
     hidePassword: 'Ẩn mật khẩu',
   },
   auth: {
+    devAudience: 'Dùng tài khoản Workspace DEV hoặc tài khoản của trang demo.',
+    username: 'Tên đăng nhập',
+    missingUsername: 'Nhập tên đăng nhập và mật khẩu.',
+    invalidUsername: 'Tên đăng nhập hoặc mật khẩu không đúng.',
     audience: 'Dành cho admin, kỹ thuật viên và reviewer.',
     loginTitle: 'Đăng nhập',
     email: 'Email',

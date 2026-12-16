@@ -17,6 +17,12 @@ export function setUnauthorizedHandler(handler) {
   };
 }
 
+export async function workspaceError(response, skipAuthRedirect = false) {
+  const error = await errorFromResponse(response);
+  if (error.kind === 'unauthorized' && !skipAuthRedirect) unauthorizedHandler?.(error);
+  return error;
+}
+
 export function readCookie(name, cookieString = typeof document === 'undefined' ? '' : document.cookie) {
   for (const part of cookieString.split(';')) {
     const [key, ...rest] = part.trim().split('=');
@@ -62,11 +68,7 @@ export async function request(method, path, { params, body, signal, skipAuthRedi
     throw new ApiError({ kind: 'network' });
   }
 
-  if (!response.ok) {
-    const error = await errorFromResponse(response);
-    if (error.kind === 'unauthorized' && !skipAuthRedirect && unauthorizedHandler) unauthorizedHandler(error);
-    throw error;
-  }
+  if (!response.ok) throw await workspaceError(response, skipAuthRedirect);
   if (response.status === 204) return null;
   const type = response.headers.get('Content-Type') || '';
   return type.includes('application/json') ? response.json() : response.text();

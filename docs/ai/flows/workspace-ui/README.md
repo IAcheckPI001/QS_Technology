@@ -116,3 +116,9 @@ Test đặt cạnh code (`*.test.js(x)`); `src/workspace/test/setup.js` dọn DO
 - [FRONTEND_REQUIREMENTS.md](../../FRONTEND_REQUIREMENTS.md): mục 13 (quyết định), 14 (đăng nhập), 15 (backend tài liệu), 18 (kế hoạch).
 
 - Quản lý luồng hiển thị nguồn và ảnh khi API thử trả event `sources`.
+
+### DEV /workspace/
+
+Dockerfile.widget build với base /workspace/, VITE_WORKSPACE_API_URL=/workspace/api, VITE_DEV_BASIC_AUTH=true và VITE_FLOW_TEST_ENABLED=true. BrowserRouter dùng BASE_URL. Form /workspace/login dùng tài khoản Workspace DEV riêng hoặc tên đăng nhập và mật khẩu của /demo. Chỉ dịch vụ DEV xử lý [phiên](../../api_guidelines.md#phiên-workspace-dev), chưa có B1. Trang đăng nhập, HTML và assets tải trước khi xác thực, API hội thoại và luồng yêu cầu cookie.
+
+Sau đăng nhập, DevCrmWidget tải /qs-chat/widget.js một lần rồi gọi QSChat.init với ID workspace-dev-staff. SDK yêu cầu chuỗi token nên truyền UUID ngẫu nhiên. BFF DEV bỏ giá trị này trước khi gọi AI cho nhân viên thường. Nút chat nổi ở góc phải, ẩn trên /flows để không che trình chạy độc lập. Đăng xuất dừng phiên Workspace và gọi QSChat.logout. Xem [quy tắc triển khai](../../rules/deploy-rules.md).

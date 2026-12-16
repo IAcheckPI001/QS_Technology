@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { fixturesFor } from '../../config.js';
+import { DEV_WORKSPACE, fixturesFor } from '../../config.js';
 import { FIXTURE_HINTS } from '../../api/fixtures/auth.js';
 import { safeNext } from '../../auth/paths.js';
 import { useAuth } from '../../auth/useAuth.js';
@@ -40,7 +40,7 @@ export default function LoginPage() {
     event.preventDefault();
     if (busy) return;
     if (!email.trim() || !password) {
-      setError(S.auth.missingCredentials);
+      setError(DEV_WORKSPACE ? S.auth.missingUsername : S.auth.missingCredentials);
       return;
     }
     setBusy(true);
@@ -49,7 +49,7 @@ export default function LoginPage() {
       // Thành công: AuthProvider chuyển sang authenticated, màn này render <Navigate> ở trên.
       await auth.login({ email: email.trim(), password });
     } catch (err) {
-      setError(loginErrorMessage(err));
+      setError(DEV_WORKSPACE && err.code === 'invalid_credentials' ? S.auth.invalidUsername : loginErrorMessage(err));
       setBusy(false);
     }
   };
@@ -64,7 +64,7 @@ export default function LoginPage() {
   );
 
   return (
-    <AuthLayout title={S.auth.loginTitle} description={S.auth.audience} footer={devHints}>
+    <AuthLayout title={S.auth.loginTitle} description={DEV_WORKSPACE ? S.auth.devAudience : S.auth.audience} footer={devHints}>
       <form className={styles.form} onSubmit={submit} noValidate>
         {auth.status === 'unavailable' && !error && (
           <ErrorBanner tone="warning" error={auth.error} message={authErrorMessage(auth.error)} onRetry={auth.reload} />
@@ -73,18 +73,18 @@ export default function LoginPage() {
         {error && <ErrorBanner message={error} />}
         <TextField
           id="login-email"
-          label={S.auth.email}
-          type="email"
-          inputMode="email"
+          label={DEV_WORKSPACE ? S.auth.username : S.auth.email}
+          type={DEV_WORKSPACE ? 'text' : 'email'}
+          inputMode={DEV_WORKSPACE ? 'text' : 'email'}
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder={S.auth.emailPlaceholder}
+          placeholder={DEV_WORKSPACE ? S.auth.username : S.auth.emailPlaceholder}
           value={email}
           onChange={edit(setEmail)}
         />
         <PasswordField id="login-password" label={S.auth.password} autoComplete="current-password" value={password} onChange={edit(setPassword)} />
-        <Button type="submit" variant="primary" block className={styles.submit} loading={busy} loadingLabel={S.auth.loggingIn}>
+        <Button type="submit" variant="primary" block className={styles.submit} disabled={auth.status === 'loading'} loading={busy} loadingLabel={S.auth.loggingIn}>
           {S.auth.login}
         </Button>
       </form>

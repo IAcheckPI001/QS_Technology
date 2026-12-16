@@ -2,16 +2,20 @@
 // /login?next=<đường dẫn đang xem>. Khi backend chưa có B1 (404/lỗi mạng) báo "unavailable".
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth.js';
 import { setUnauthorizedHandler } from '../api/client.js';
 import { AuthContext } from './AuthContext.js';
 import { loginPath } from './paths.js';
+import { useToast } from '../components/toast/useToast.js';
+import { S } from '../strings.vi.js';
 
 export default function AuthProvider({ children }) {
   const [state, setState] = useState({ status: 'loading', user: null, error: null });
   const [nonce, setNonce] = useState(0);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { show } = useToast();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,9 +35,9 @@ export default function AuthProvider({ children }) {
     () =>
       setUnauthorizedHandler(() => {
         setState({ status: 'anonymous', user: null, error: null });
-        navigate(loginPath(window.location), { replace: true });
+        navigate(loginPath(location), { replace: true });
       }),
-    [navigate],
+    [navigate, location],
   );
 
   const login = useCallback(async (credentials) => {
@@ -45,11 +49,15 @@ export default function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
-    } finally {
-      setState({ status: 'anonymous', user: null, error: null });
-      navigate('/login', { replace: true });
+    } catch (error) {
+      if (error.kind !== 'unauthorized') {
+        show({ tone: 'error', message: S.account.logoutFailed });
+        return;
+      }
     }
-  }, [navigate]);
+    setState({ status: 'anonymous', user: null, error: null });
+    navigate('/login', { replace: true });
+  }, [navigate, show]);
 
   const reload = useCallback(() => {
     setState({ status: 'loading', user: null, error: null });

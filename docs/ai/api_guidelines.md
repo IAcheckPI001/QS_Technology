@@ -30,6 +30,18 @@ Các route hiện được include từ `backend/app/api/v1/router.py`:
   `GET /support-chat/sessions/{session_id}/messages`: đọc/tạo hội thoại CRM
   cho giao diện học tri thức, cùng feature flag.
 
+## Phiên Workspace DEV
+
+Chỉ triển khai trên DEV qua dịch vụ Node workspace-auth. Các đường dẫn dưới đây có tiền tố /workspace/api/workspace/auth. Không bật tài khoản B1 trong FastAPI.
+
+| Yêu cầu | Kết quả |
+|---|---|
+| POST /login, JSON gồm email (tên tài khoản Workspace DEV hoặc tên đăng nhập Basic của /demo, không bắt buộc dạng email) và password | 200 với user, đặt cookie phiên và CSRF. 401 invalid_credentials, 429 login_rate_limited sau 5 lần sai theo IP trong 15 phút |
+| GET /me | 200 với user gồm id, display_name, email (tên tài khoản hoặc nhãn DEV), role tester, permissions conversations:read và flows:test, must_change_password false. Thiếu phiên trả 401 not_authenticated |
+| POST /logout | 204, thu hồi phiên và xoá cookie, gọi được khi đã hết phiên |
+
+Lỗi trả detail gồm code, message và request_id. Login cần JSON (400 invalid_json, 413 payload_too_large nếu quá 4096 byte, 415 invalid_json nếu sai loại). POST yêu cầu Origin của DEV, sai trả 403 origin_not_allowed. Logout có phiên và POST luồng cần X-CSRF-Token khớp phiên, sai trả 403 invalid_csrf. Caddy kiểm phiên cho GET hội thoại và POST thử luồng. Thiếu phiên trả 401, không gửi thử thách Basic. Hai đường kiểm tra /check và /check-write chỉ dùng nội bộ. Xem [vận hành](rules/deploy-rules.md).
+
 ## Widget CRM nhúng
 
 [SDK CRM](reports/crm_widget_embed.md) tải `GET /qs-chat/widget.js` và `GET /qs-chat/frame.html?parent=<origin>` từ BFF. Cờ danh sách trống trả 404. Trang cha ngoài danh sách trả 403 cho iframe. Khung tải `frame.js` và `frame.css` cùng thư mục. `POST /api/chat/staff/logout` không có body, trả 200 `{"status":"ok"}` và xóa cookie staff. Origin bị chặn trả 403, route chưa bật trả 404. Dữ liệu phiên vẫn lưu theo chính sách của AI service.

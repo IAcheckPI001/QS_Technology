@@ -4,6 +4,8 @@ COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY vite.widget.config.js ./
 COPY src ./src
+COPY index.html vite.config.js ./
+RUN VITE_FLOW_TEST_ENABLED=true VITE_DEV_BASIC_AUTH=true VITE_WORKSPACE_API_URL=/workspace/api ./node_modules/.bin/vite build --base=/workspace/ --outDir=dist/workspace
 RUN npm run build:widget
 
 FROM node:22-alpine
@@ -12,4 +14,5 @@ COPY widget-backend/package.json ./
 COPY widget-backend/src ./src
 COPY widget-backend/demo.js widget-backend/demo.html ./
 COPY --from=build /build/dist/qs-chat /app/dist/qs-chat
+COPY --from=build /build/dist/workspace /app/dist/workspace
 USER node

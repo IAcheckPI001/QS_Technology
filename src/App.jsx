@@ -14,7 +14,7 @@ const SupportWorkspace = lazy(() => import('./pages/SupportWorkspace.jsx'));
 // xoá ở giai đoạn 6.
 function App(){
   return (
-    <Router>
+    <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
       <ScrollToTop />
       <Routes>
         <Route path="/legacy/*" element={<Suspense fallback={null}><SupportWorkspace /></Suspense>} />

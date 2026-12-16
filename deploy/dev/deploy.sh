@@ -10,7 +10,7 @@ sudo caddy validate --config "$PWD/$cfg/Caddyfile"
 sudo env REV="$rev" docker compose -f "$cfg/compose.yaml" config -q
 git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker build --network host -t "qs-api:$rev" -
 git -C repo archive HEAD deploy/dev/Dockerfile.demo backend/scripts/widget_supabase.py backend/scripts/widget_dev.py | sudo docker build --network host --build-arg REV="$rev" -f deploy/dev/Dockerfile.demo -t "qs-demo-api:$rev" -
-git -C repo archive HEAD deploy/dev/Dockerfile.widget package.json package-lock.json vite.widget.config.js src widget-backend/src widget-backend/package.json widget-backend/demo.js widget-backend/demo.html | sudo docker build --network host -f deploy/dev/Dockerfile.widget -t "qs-widget:$rev" -
+git -C repo archive HEAD deploy/dev/Dockerfile.widget package.json package-lock.json vite.widget.config.js vite.config.js index.html src widget-backend/src widget-backend/package.json widget-backend/demo.js widget-backend/demo.html | sudo docker build --network host -f deploy/dev/Dockerfile.widget -t "qs-widget:$rev" -
 deploy() {
   sudo env REV="$1" QS_DEMO_ROLLBACK="${QS_DEMO_ROLLBACK:-0}" QS_CRM_ROLLBACK="${QS_CRM_ROLLBACK:-0}" docker compose -f "$2" up -d --wait --wait-timeout 100
 }
@@ -29,6 +29,11 @@ for name in frame.css frame.js widget.js; do
   test -s "$assets/qs-chat/$name"
   install -m 644 "$assets/qs-chat/$name" "public/qs-chat/$name"
 done
+sudo docker cp qs-dev-widget-1:/app/dist/workspace - | tar --no-same-owner -xf - -C "$assets"
+test -s "$assets/workspace/index.html"
+install -d -m 755 public/workspace/assets
+install -m 644 "$assets"/workspace/assets/* public/workspace/assets/
+install -m 644 "$assets/workspace/index.html" public/workspace/index.html
 sudo install -m 644 "$cfg/Caddyfile" /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 cp "$cfg/compose.yaml" compose.yaml

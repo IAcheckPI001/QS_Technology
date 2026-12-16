@@ -1,6 +1,6 @@
 # Trạng thái luồng workspace-ui
 
-Cập nhật: 2026-12-15 (bộ chọn kênh thử trong widget)
+Cập nhật: 2026-12-16 (DEV /workspace đăng nhập bằng form với tài khoản riêng hoặc tài khoản /demo, đọc hội thoại, thử luồng và dùng widget nhân viên CRM DEV, vẫn chờ B1)
 
 Ảnh chụp trạng thái hiện tại. **Viết lại** khi có thay đổi, không nối thêm; lịch sử ghi ở
 [LOG.md](LOG.md). Giới hạn: 80 dòng.

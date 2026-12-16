@@ -44,7 +44,7 @@ function sendError(res, ctx, status, code, message) {
     sendJson(res, ctx, status, { detail: { code, message, request_id: ctx.requestId } });
 }
 
-async function readJson(req, maxBytes = MAX_BODY_BYTES) {
+export async function readJson(req, maxBytes = MAX_BODY_BYTES) {
     const chunks = [];
     let size = 0;
     for await (const chunk of req) {

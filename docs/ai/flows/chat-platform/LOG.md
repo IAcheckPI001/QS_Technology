@@ -7,6 +7,14 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-16 · Bật tiến trình SSE trên DEV · loại: thay đổi
+
+- Vấn đề: widget chỉ hiện dòng chờ vì CHAT_STATUS_EVENTS_ENABLED tắt.
+- Quyết định: theo yêu cầu bật trên api, demo-api và crm-api của DEV. Giữ mặc định chung tắt.
+- File: deploy/dev/compose.yaml và [báo cáo A/B](../../reports/widget_status_ab_2026-12-16.md).
+- Kiểm chứng: 12 cặp, status đầu tiên trung vị 23 ms, hoàn tất A 3.842 ms và B 3.855 ms. F54 qua HTTPS nhận đủ 10 status. Test frontend 157, BFF 32, pytest status và flow 17 đạt. Build đạt. Lint toàn repo còn 1.059 lỗi và 5 cảnh báo có sẵn.
+- Contract: dùng sự kiện status đã có, không đổi schema. Chưa đo trình duyệt và tải đồng thời.
+
 ## 2026-12-16 · Nhúng CRM DEV theo user_id · loại: triển khai
 
 - Widget CRM DEV dùng service key riêng và schema qs_crm_dev. Chỉ nhận user_id do CRM truyền, không xác minh phiên.

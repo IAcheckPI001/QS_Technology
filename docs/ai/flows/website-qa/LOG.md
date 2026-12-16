@@ -8,6 +8,32 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-16 · Bật tiến trình SSE trên DEV · loại: thay đổi
+
+- Vấn đề: widget chỉ hiện dòng chờ vì CHAT_STATUS_EVENTS_ENABLED tắt.
+- Quyết định: theo yêu cầu bật trên api, demo-api và crm-api của DEV. Giữ mặc định chung tắt.
+- File: deploy/dev/compose.yaml và [báo cáo A/B](../../reports/widget_status_ab_2026-12-16.md).
+- Kiểm chứng: 12 cặp, status đầu tiên trung vị 23 ms, hoàn tất A 3.842 ms và B 3.855 ms. F54 qua HTTPS nhận đủ 10 status. Test frontend 157, BFF 32, pytest status và flow 17 đạt. Build đạt. Lint toàn repo còn 1.059 lỗi và 5 cảnh báo có sẵn.
+- Contract: dùng sự kiện status đã có, không đổi schema. Chưa đo trình duyệt và tải đồng thời.
+
+## 2026-12-16 · Tài khoản riêng trên Workspace DEV · loại: thay đổi
+
+- Vấn đề: cần đăng nhập bằng tên riêng và giữ nguyên tài khoản /demo.
+- Quyết định: chủ dự án duyệt ngoại lệ mật khẩu chỉ trên DEV. Giá trị băm scrypt và salt nằm ngoài Git, chỉ workspace-auth nhận cấu hình. Không áp ngoại lệ cho B1.
+- File: deploy/dev/compose.yaml, widget-backend/src/workspaceDev.js, widget-backend/test/workspace_dev.test.js, src/workspace/strings.vi.js.
+- Kiểm chứng: 157 test frontend, 32 test BFF và build đạt. Lint toàn repo còn lỗi cũ.
+- Contract: giữ nguyên API, quyền tester và widget CRM. /me trả đúng danh tính của từng phiên.
+- Mở tiếp: dùng mật khẩu riêng đủ mạnh, không triển khai cơ chế tạm này lên production.
+
+## 2026-12-16 · Widget CRM trong Workspace DEV · loại: thay đổi
+
+- Vấn đề: cần dùng cùng SDK, iframe, BFF và kênh SSE với nhân viên trên CRM DEV.
+- Quyết định: cho phép trang cha https://dev-ai.qstechnology.me, dùng ID workspace-dev-staff, không có token Agent. Phiên đăng nhập Workspace dùng tài khoản /demo nhưng tách cookie.
+- File: deploy/dev, widget-backend/src/{workspaceDev,routes}.js, widget-backend/test/workspace_dev.test.js và DevCrmWidget.jsx.
+- Kiểm chứng: npm test trong widget-backend đạt 31. Kiểm iframe ba origin. Gửi F86 qua /api/chat/staff từ DEV, delta 4,76 giây, sources 4,95 giây, done 4,96 giây cho một lượt.
+- Contract: thêm [phiên Workspace DEV](../../api_guidelines.md#phiên-workspace-dev). SDK, route chat, quyền Agent và schema giữ nguyên.
+- Mở tiếp: cần kiểm riêng tốc độ qua trình duyệt CRM có đăng nhập.
+
 ## 2026-12-16 · Nhúng CRM trên localhost · loại: triển khai
 
 - Thêm http://localhost:3000 vào danh sách trang cha của widget DEV, giữ ERP. VPS vẫn phục vụ SDK qua HTTPS.

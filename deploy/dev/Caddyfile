@@ -1,5 +1,58 @@
 dev-ai.qstechnology.me {
 	header Cache-Control "no-store"
+	@workspace path /workspace /workspace/*
+	handle @workspace {
+		route {
+			header X-Frame-Options DENY
+			header Referrer-Policy no-referrer
+			header X-Robots-Tag noindex
+			handle /workspace/api/workspace/auth/* {
+				reverse_proxy 127.0.0.1:8795 {
+					header_up X-Real-IP {remote_host}
+					header_up -Authorization
+				}
+			}
+			@flow {
+				method POST
+				path /workspace/api/workspace/flow-tests/website /workspace/api/workspace/flow-tests/crm
+				header Origin https://dev-ai.qstechnology.me
+				header Content-Type application/json*
+			}
+			handle @flow {
+				forward_auth 127.0.0.1:8795 {
+					uri /check-write
+				}
+				uri strip_prefix /workspace/api
+				reverse_proxy 127.0.0.1:8000 {
+					header_up -Authorization
+					header_up -Cookie
+					header_up X-Flow-Tester dev-workspace
+					flush_interval -1
+				}
+			}
+			@write not method GET
+			respond @write 405
+			@read path_regexp read ^/workspace/api/chatbot/(conversations(/[a-zA-Z0-9_-]+)?|sessions/[a-zA-Z0-9_-]+/(history|retrieval|trace))$
+			handle @read {
+				forward_auth 127.0.0.1:8795 {
+					uri /check
+				}
+				uri strip_prefix /workspace/api
+				reverse_proxy 127.0.0.1:8000 {
+					header_up -Authorization
+					header_up -Cookie
+				}
+			}
+			handle /workspace/api/* {
+				respond 404
+			}
+			handle {
+				root * /srv/qs-technology/public
+				try_files {path} /workspace/index.html
+				file_server
+			}
+		}
+	}
 	handle /demo {
 		reverse_proxy 127.0.0.1:8793
 	}
