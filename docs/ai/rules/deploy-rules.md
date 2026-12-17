@@ -64,7 +64,7 @@ Riêng máy thử, [lab widget --supabase](../reports/crm_widget_embed.md) yêu 
 | `RETRIEVAL_COMPARE_PER_MODEL`, `RETRIEVAL_COMPARE_SHARED` | không | `2`, `4` | Câu so sánh nhiều model: số chunk riêng của mỗi model, và số chunk chung (khớp nhiều model, vd bảng chọn model) giữ thêm, thay top-k chung. Áp cho cả website và `product_docs_ask`. Mặc định là quyết định **tạm** D-014 (2026-11-20); `.env` đặt giá trị khác sẽ ghi đè |
 | `LEARNING_API_ENABLED` | không | `false` | Route chưa có xác thực; bật cần `OLLAMA_BASE_URL`, `OLLAMA_MODEL` |
 | `CRM_REVIEW_ENABLED` | không | `false` | Phản hồi D-019–021, cần SQL bước 9, Ollama và embedding OpenAI 1536 chiều. Widget cần key CRM `qs_crm_widget`, BFF và API xác minh token CRM. Độc lập với LEARNING_API_ENABLED. |
-| `CRM_REVIEW_DRAFTS_ENABLED` | không | `false` | [D-022](../reports/2026-12-17-review-draft/ab.md) cần CRM_REVIEW_ENABLED và bảng nháp riêng. CRM DEV giới hạn workspace-dev-staff và qs-p15-dev-test. Không bật production. |
+| `CRM_REVIEW_DRAFTS_ENABLED` | không | `false` | [D-022](../reports/2026-12-17-review-draft/ab.md) cần CRM_REVIEW_ENABLED và bảng nháp riêng. Áp dụng cho mọi nhân viên và chuyên gia trên CRM DEV. Không bật production. |
 | `QS_CRM_P149` | không | `false` | Biến Compose riêng crm-api. Trong /srv/qs-technology, chọn nội dung tệp crm-profile là `p149` hoặc `p149-c2` sau khi áp 9a. deploy.sh đặt cả khóa phụ và các cờ P1.4.5–9, gồm xếp hạng và kiểm nguồn. Để trở về P1.1 ghi `off` và chạy lại deploy.sh. |
 | `CRM_DEV_C2_TESTER` | không | rỗng | Chỉ cấu hình p149-c2 đặt ID thử qs-p15-dev-test trên crm-api. Giới hạn cho pipeline công khai của widget CRM DEV. ID chỉ chọn prompt, không cấp quyền. Chuyển sang p149 và tạo lại crm-api để tắt C2. |
 | `CRM_REVIEW_SEMANTIC_KEY_ENABLED` | không | `false` | [Thử nhận lại bản duyệt](../reports/2026-12-17-review-lookup/README.md) ở crm-api. Cần SQL 9a. Tắt và tạo lại crm-api để ngừng tra/ghi khóa phụ. Không xóa bảng hay sửa khóa cũ. |
@@ -103,7 +103,7 @@ một giao dịch. Không đưa vào chuỗi migration public. Bảng unlogged, 
 Sau khi áp SQL, file `/srv/qs-technology/crm-drafts` chứa `on` mới bật luồng qua
 `deploy.sh` cho crm-api. Dịch vụ kiểm bảng, RLS và khóa ngoại lúc mở giao dịch, dọn nháp hết hạn mỗi phút.
 Để quay lại, đặt file thành `off` và chạy lại deploy. Giữ dữ liệu đã duyệt. Dọn nháp hết hạn còn lại
-trong schema DEV nếu tắt bộ dọn. Không thay đổi crm-profile. ID thử chỉ để phân nhóm, không thay xác thực.
+trong schema DEV nếu tắt bộ dọn. Không thay đổi crm-profile hoặc quyền chuyên gia.
 Widget Workspace dùng chung ID. Các bản đã duyệt dùng chung kho CRM DEV, chỉ dùng dữ liệu thử.
 
 Repo chưa có migration tool. Thứ tự cho môi trường mới:

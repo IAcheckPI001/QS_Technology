@@ -52,7 +52,7 @@ CRM DEV đã bật ghi và đọc câu duyệt. Quyền chuyên gia lấy từ `
 
 ## Kết quả kiểm gần nhất
 
-[Lab D-022](../../reports/2026-12-17-review-draft/ab.md) kiểm đến v3 qua hàng chờ chuyên gia, giữ đúng biên nhận sau nâng phiên bản. Đạt 60/60 ca chặn lỗi và 15/15 ý sửa mẫu bằng OpenAI. Backend đạt 1.985 bài, bỏ qua 16. Kho giả lập 50.000 bản ghi chỉ tìm lại 4/20 câu diễn đạt khác ở bản B. Đã áp SQL, chỉ thử trên CRM DEV cho workspace-dev-staff và qs-p15-dev-test.
+[Lab D-022](../../reports/2026-12-17-review-draft/ab.md) kiểm đến v3 qua hàng chờ chuyên gia, giữ đúng biên nhận sau nâng phiên bản. Đạt 60/60 ca chặn lỗi và 15/15 ý sửa mẫu bằng OpenAI. Backend đạt 1.985 bài, bỏ qua 16. Kho giả lập 50.000 bản ghi chỉ tìm lại 4/20 câu diễn đạt khác ở bản B. Đã áp SQL, bật nháp cho mọi nhân viên và chuyên gia trên CRM DEV.
 
 ## Bước tiếp theo cho CRM
 

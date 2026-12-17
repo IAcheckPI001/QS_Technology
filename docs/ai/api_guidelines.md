@@ -48,11 +48,11 @@ Lỗi trả detail gồm code, message và request_id. Login cần JSON (400 inv
 
 Riêng lab 8793 nhận `user_id` thử trực tiếp, không cần `crm_access_token` trong yêu cầu duyệt. Cổng 8792 chỉ dùng kho PostgreSQL và service key tạm. BFF thường giữ điều kiện xác minh D-021.
 
-## Soạn nháp trước khi duyệt CRM (D-022, lab và nhóm thử DEV)
+## Soạn nháp trước khi duyệt CRM (D-022, lab và CRM DEV)
 
 Sau `CRM_REVIEW_ENABLED` và `CRM_REVIEW_DRAFTS_ENABLED`, `POST /chat/crm/reviews/access` trả thêm
-`drafts: true` cho nhóm có quyền thử. CRM DEV giới hạn hai ID theo [cấu hình](rules/deploy-rules.md).
-Khi tắt hoặc ngoài nhóm, trường này vắng mặt và thao tác cũ giữ nguyên. Khi bật, chặn `edit` và
+`drafts: true` cho cả nhân viên và chuyên gia trên CRM DEV theo [cấu hình](rules/deploy-rules.md).
+Khi tắt, trường này vắng mặt và thao tác cũ giữ nguyên. Khi bật, chặn `edit` và
 `resolve` kèm `correction` gửi trực tiếp bằng 409 `draft_required`. Hỏi, xác nhận nguyên bản, duyệt
 nguyên đề xuất và từ chối vẫn dùng D-019–021. Callback tích hợp không dùng hợp đồng nháp.
 

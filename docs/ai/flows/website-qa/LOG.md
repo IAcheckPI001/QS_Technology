@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-17 · Mở nháp cho toàn bộ CRM DEV (D-022) · loại: thay đổi
+
+- Theo yêu cầu người dùng, bỏ giới hạn hai ID tại FeedbackService.access. Giữ kiểm tra tenant và vai trò, không cấp thêm quyền duyệt hàng chờ. Tắt bằng crm-drafts nếu cần.
+- Kiểm thử test_dev_drafts_for_all_roles_with_tenant_isolation bao gồm nhân viên ngoài nhóm cũ, chuyên gia, tenant khác và tắt cờ. Không thay đổi truy xuất hay schema.
+
 ## 2026-12-17 · Thử giới hạn trên CRM DEV (D-022) · loại: quyết định
 
 - Người dùng yêu cầu deploy. Chỉ bật nháp cho widget Workspace dùng chung ID workspace-dev-staff và qs-p15-dev-test. Giữ quyền chuyên gia theo cấu hình hiện có.

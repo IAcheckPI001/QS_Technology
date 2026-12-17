@@ -8,6 +8,11 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-17 · Mở nháp cho toàn bộ CRM DEV (D-022) · loại: thay đổi
+
+- Theo yêu cầu người dùng, bỏ giới hạn hai ID tại FeedbackService.access. Giữ kiểm tra tenant và vai trò, không cấp thêm quyền duyệt hàng chờ. Tắt bằng crm-drafts nếu cần.
+- Kiểm thử test_dev_drafts_for_all_roles_with_tenant_isolation bao gồm nhân viên ngoài nhóm cũ, chuyên gia, tenant khác và tắt cờ. Không thay đổi truy xuất hay schema.
+
 ## 2026-12-17 · Thử giới hạn trên CRM DEV (D-022) · loại: quyết định
 
 - Người dùng yêu cầu deploy. Chỉ bật nháp cho widget Workspace dùng chung ID workspace-dev-staff và qs-p15-dev-test. Giữ quyền chuyên gia theo cấu hình hiện có.

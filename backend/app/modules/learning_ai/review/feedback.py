@@ -159,9 +159,7 @@ class FeedbackService:
         experts = settings.crm_review_experts.get(principal.tenant_id, ())
         drafts = settings.crm_review_drafts_enabled
         if principal.tenant_id == CRM_DEV_TENANT or settings.crm_widget_user_id_only:
-            # Phân nhóm thử nghiệm, không cấp quyền chuyên gia theo ID.
-            drafts = (drafts and settings.crm_widget_user_id_only and principal.tenant_id == CRM_DEV_TENANT
-                      and principal.acting_user_id in {"workspace-dev-staff", "qs-p15-dev-test"})
+            drafts = drafts and settings.crm_widget_user_id_only and principal.tenant_id == CRM_DEV_TENANT
         return ReviewAccess(role="expert" if principal.acting_user_id in experts else "staff",
                             drafts=True if drafts else None)
 

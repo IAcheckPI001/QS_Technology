@@ -60,7 +60,7 @@ def test_preserve_explicit_edits():
         check_revision("Không cho máy chạy thật.", "Cho máy chạy thật.", "Chia bước.")
 
 
-def test_dev_draft_cohort(monkeypatch):
+def test_dev_drafts_for_all_roles_with_tenant_isolation(monkeypatch):
     from app.modules.chatbot.schemas.security.principal import PrincipalContext
     from app.modules.learning_ai.review.feedback import FeedbackService
 
@@ -69,13 +69,16 @@ def test_dev_draft_cohort(monkeypatch):
     monkeypatch.setattr(settings, "crm_review_experts", {"qs_crm_dev": {"expert"}})
     principal = PrincipalContext(subject_id="qs_crm_widget", principal_type="service",
                                  authn_method="service_key", tenant_id="qs_crm_dev", credential_id="qs_crm_dev")
-    for user in ("workspace-dev-staff", "qs-p15-dev-test"):
+    for user in ("workspace-dev-staff", "qs-p15-dev-test", "other"):
         access = FeedbackService.access(principal.acting_for(user))
         assert access.drafts and access.role == "staff"
-    for user in ("other", "expert"):
-        assert FeedbackService.access(principal.acting_for(user)).drafts is None
+    expert = FeedbackService.access(principal.acting_for("expert"))
+    assert expert.drafts and expert.role == "expert"
+    outside = principal.model_copy(update={"tenant_id": "qs_widget_dev"})
+    assert FeedbackService.access(outside.acting_for("other")).drafts is None
     monkeypatch.setattr(settings, "crm_review_drafts_enabled", False)
     assert FeedbackService.access(principal.acting_for("workspace-dev-staff")).drafts is None
+    assert FeedbackService.access(principal.acting_for("expert")).drafts is None
 
 
 class Editor:
