@@ -55,6 +55,8 @@ class DraftPreview(DraftReference, EditorialOutput):
     history_id: UUID
     base_version: int
     current_answer: str | None
+    # Chỉ có khi CRM_REVIEW_DRAFT_RELAXED: bộ kiểm nghi nháp đổi phạm vi hoặc có ý chưa đối chiếu được.
+    warnings: list[Literal["scope_changed", "unverified"]] = Field(default_factory=list)
 
 
 class DraftCancelled(BaseModel):

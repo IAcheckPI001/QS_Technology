@@ -2,6 +2,7 @@
 from hashlib import sha256
 from uuid import UUID
 
+from app.core.config import settings
 from app.modules.chatbot.sources import without_source_ids
 
 from ..repositories.drafts import DraftRepository
@@ -10,6 +11,20 @@ from ..schemas.feedback import Feedback, WidgetDecision
 from ..json_provider import JsonCompletionProvider
 from .editor import check_revision, check_scope, compose, validate_facts
 from .feedback import FeedbackService, ReviewError, _result, _scope, _unsafe
+
+
+# Chế độ nới (CRM_REVIEW_DRAFT_RELAXED): bộ kiểm nội dung nháp chỉ cảnh báo, người duyệt quyết định.
+_SOFT = {"draft_scope_changed": "scope_changed", "draft_unverified": "unverified"}
+
+
+def _guard(warnings: list[str], check, *args):
+    try:
+        check(*args)
+    except ReviewError as exc:
+        if not settings.crm_review_draft_relaxed or exc.code not in _SOFT:
+            raise
+        if _SOFT[exc.code] not in warnings:
+            warnings.append(_SOFT[exc.code])
 
 
 class DraftService:
@@ -41,8 +56,9 @@ class DraftService:
         row = await self.repo.find(principal, payload, draft_id)
         if not row:
             raise ReviewError(409, "draft_expired")
+        queue_moved = row["queued"] and row["base_version"] != payload.queue_version
         if (row["expert"] != expert or row["revision"] != proof.revision or row["digest"] != proof.digest
-                or (row["queued"] and row["base_version"] != payload.queue_version)):
+                or (queue_moved and not settings.crm_review_draft_relaxed)):
             raise ReviewError(409, "review_outdated")
         return row
 
@@ -62,7 +78,8 @@ class DraftService:
             if ambiguous and expert:
                 raise ReviewError(409, "ambiguous_knowledge")
         base = current["version"] if current else 0
-        if ((version is not None and base != version)
+        if not settings.crm_review_draft_relaxed and (
+                (version is not None and base != version)
                 or (scope.get("linked_key") and scope["linked_key"] != key)):
             raise ReviewError(409, "review_outdated")
         refs = await self.feedback.draft_sources(previous, key, current, scope, ambiguous)
@@ -90,7 +107,8 @@ class DraftService:
         original = without_source_ids(turn.answer)
         proposal = ticket["proposed"] if ticket and payload.queue_version is not None else None
         content = payload.content.strip() if editing else ""
-        check_scope(question, scope["models"], content)
+        warnings: list[str] = []
+        _guard(warnings, check_scope, question, scope["models"], content)
         await self._privacy(turn, [turn.query_origin, question, original, content, proposal or ""])
         ctx, key, vector, ambiguous, excerpts = await self._context(
             principal, turn, ticket, expert, scope, key, payload.queue_version, previous)
@@ -110,17 +128,18 @@ class DraftService:
         await self._privacy(turn, [output.answer, output.changes, output.clarification])
         if output.clarification:
             return Clarify(clarification=output.clarification)
-        check_scope(question, scope["models"], output.answer)
-        check_revision(prior or proposal or original, output.answer, content if payload.mode == "notes" else "")
+        _guard(warnings, check_scope, question, scope["models"], output.answer)
+        _guard(warnings, check_revision, prior or proposal or original, output.answer,
+               content if payload.mode == "notes" else "")
         evidence = "\n".join([question, *scope["models"], original, proposal or "", ctx.current_answer or "",
                               prior or "", content, *excerpts])
-        validate_facts(output.answer, evidence)
+        _guard(warnings, validate_facts, output.answer, evidence)
         digest = sha256(output.answer.encode()).hexdigest()
         revision = await self.repo.finish(draft_id, token, digest, output.answer)
         if not revision:
             raise ReviewError(409, "review_outdated")
         return DraftPreview(history_id=payload.history_id, draft_id=draft_id, revision=revision, digest=digest,
-                            **ctx.model_dump(), **output.model_dump())
+                            warnings=warnings, **ctx.model_dump(), **output.model_dump())
 
     async def cancel(self, principal, draft_id: UUID, payload: DraftAction):
         expert, _, _ = await self._open(principal, payload)
@@ -165,6 +184,7 @@ class DraftService:
         if row["generating"] or not row["answer"]:
             raise ReviewError(409, "review_outdated")
         if row["queued"]:
+            # Chế độ nới: _decide tự lấy phiên bản mới nhất nếu phiếu đã được nâng trong lúc soạn.
             decision = WidgetDecision(user_id=payload.user_id, version=row["base_version"],
                                       decision="approve", correction=row["answer"])
             return await self.feedback.decide_widget(principal, payload.history_id, decision, draft=row)

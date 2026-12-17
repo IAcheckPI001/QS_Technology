@@ -6,13 +6,14 @@ và mở rộng chunk con sang chunk cha. Filter, vector, FTS và RRF nằm tron
 function match_doc_chunks; Retriever không biết SQL hay task.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import perf_counter
 from typing import TYPE_CHECKING, Protocol, Sequence
 from uuid import uuid4
 
 from app.core.config import settings
 from app.core.tracing import span
+from app.modules.chatbot.retrieval.catalog_listing import CATALOG_LISTING, search_models
 from app.modules.chatbot.retrieval.evidence import rerank
 from app.modules.chatbot.retrieval.review_lookup import matches_review
 from app.modules.chatbot.retrieval.table_columns import trim_model_columns
@@ -122,9 +123,18 @@ def _diverse_top(matches: list[ChunkMatch], quota: int, max_groups: int) -> list
     return [matches[i] for i in sorted(selected)]
 
 
+# Liệt kê danh mục: mỗi dòng một chunk riêng, thêm 2 chunk chung (bảng chọn). Kiểm CRM DEV 2026-12-18: 2 chunk
+# chung cho 5/6 câu đủ 7 dòng (2 câu đếm "ASTRO 6AV/H" thành dòng thứ 8); bỏ chunk chung còn 2/4 câu.
+_LISTING_PER_MODEL = 1
+_LISTING_SHARED = 2
+
+
 def _is_comparison(runs: list["_SearchRun"]) -> bool:
-    """Các lần tra cứu là so sánh, mỗi model một lần (`_search_targets` tách theo model)."""
-    return len(runs) > 1 and all(run.request.product_scope_mode == "comparison" for run in runs)
+    """Các lần tra cứu tách theo model (`_search_targets`): so sánh, hoặc liệt kê danh mục."""
+    return len(runs) > 1 and all(run.request.product_scope_mode in ("comparison", CATALOG_LISTING)
+                                 for run in runs)
+
+
 
 
 class Retriever:
@@ -171,9 +181,12 @@ class Retriever:
             # Mọi target của một sub-query cùng kênh; lấy giao để một target lệch không mở rộng quyền xem.
             audiences = sorted(set.intersection(*(set(target.audiences) for target in targets)))
             if _is_comparison(ranked_runs):
-                kept = self._select_comparison(ranked_runs)
+                listing = ranked_runs[0].request.product_scope_mode == CATALOG_LISTING
+                kept = (self._select_comparison(ranked_runs, _LISTING_PER_MODEL, _LISTING_SHARED) if listing
+                        else self._select_comparison(ranked_runs))
                 hits = await self._expand_parents(kept, audiences, max(len(kept), 1))
-                compared = {model for run in ranked_runs for model in run.models or []}
+                # Liệt kê cần giữ mọi cột model của bảng chọn.
+                compared = set() if listing else {model for run in ranked_runs for model in run.models or []}
                 hits = [
                     hit.model_copy(update={"content": trimmed})
                     if (trimmed := trim_model_columns(hit.content, compared, self._header_models)) != hit.content
@@ -226,12 +239,36 @@ class Retriever:
         runs: list[_SearchRun] = []
         for request in targets:
             models = request.model_filter
+            if request.product_scope_mode == CATALOG_LISTING and not models and len(search_models()) > 1:
+                runs.extend(await self._search_listing(request, embedding))
+                continue
             # So sánh: tra cứu riêng từng model để một model không chiếm hết top-k.
             if request.product_scope_mode == "comparison" and models and len(models) > 1:
                 for model in models:
                     runs.append(await self._search_one(request, embedding, [model]))
             else:
                 runs.append(await self._search_one(request, embedding, models))
+        return runs
+
+    async def _search_listing(self, request: RetrievalRequest, embedding: list[float]) -> list[_SearchRun]:
+        """Liệt kê danh mục: ưu tiên câu đã duyệt cùng ý, nếu không tra riêng từng dòng của catalog.
+
+        Bản duyệt được tra trên lần tìm không lọc model, đúng phạm vi mà `_scope` của phản hồi ghi khóa
+        (model rỗng). Các lần tìm theo dòng không mang tenant duyệt và không ghi model vào trace, để
+        snapshot của lượt vẫn có `product_models` rỗng như câu hỏi gốc.
+        """
+        if request.verified_tenant:
+            learned = await self._search_one(request, embedding, None)
+            if any(match.verified_key for match in learned.matches):
+                return [learned.__class__(**{**learned.__dict__, "request": request.model_copy(
+                    update={"product_scope_mode": "unspecified"})})]
+        plain = request.model_copy(update={"verified_tenant": None, "review_lookup": None,
+                                           "review_expand": False, "review_io_alias": None})
+        runs = []
+        for model in search_models():
+            run = await self._search_one(plain, embedding, [model])
+            run.models = None
+            runs.append(run)
         return runs
 
     async def _search_one(
@@ -281,7 +318,8 @@ class Retriever:
             latency_ms=int((perf_counter() - started) * 1000),
         )
 
-    def _select_comparison(self, runs: list[_SearchRun]) -> list[ChunkMatch]:
+    def _select_comparison(self, runs: list[_SearchRun], per_model: int | None = None,
+                           shared_base: int | None = None) -> list[ChunkMatch]:
         """Chunk giữ lại khi so sánh n model (mỗi run là một model).
 
         Chunk khớp ở từ hai run trở lên là chunk chung (vd bảng chọn model nhiều cột): chúng hay có
@@ -312,13 +350,13 @@ class Retriever:
                     shared_best[match.id] = match
         shared = sorted(shared_best.values(), key=lambda match: match.fused_score, reverse=True)
 
-        quota = self._config.compare_per_model
+        quota = self._config.compare_per_model if per_model is None else per_model
         own = [_diverse_top(items, quota, quota) for items in own]
         kept: list[ChunkMatch] = []
         for position in range(quota):
             kept.extend(items[position] for items in own if position < len(items))
         unused = quota * len(runs) - len(kept)
-        shared_quota = self._config.compare_shared + unused
+        shared_quota = (self._config.compare_shared if shared_base is None else shared_base) + unused
         kept.extend(_diverse_top(shared, shared_quota, shared_quota))
         return kept
 

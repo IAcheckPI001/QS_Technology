@@ -334,6 +334,65 @@ def test_comparison_keeps_each_models_own_chunks_before_shared_tables():
     assert [hit.chunk_id for hit in result.hits] == ["1", "11", "2", "90", "91"]
 
 
+def test_catalog_listing_searches_each_catalog_line_once():
+    """Kiểm CRM DEV 2026-12-18: "công ty có bao nhiêu bộ điều khiển" lấy top-k chung → thiếu dòng, đếm sai."""
+    from app.modules.chatbot.retrieval.catalog_listing import CATALOG_LISTING, search_models
+
+    lines = search_models()
+    # Một mã có catalog cho mỗi dòng, theo thứ tự danh mục Toma chốt.
+    assert lines == ["F54", "F86", "F10T", "10S", "6AH", "6AV", "10iV"]
+    table = _match(900, fused=0.5).model_copy(update={"content": SELECTION_TABLE})
+    results = {("product_catalog", (), (model,)): [table, _match(100 + i, fused=0.05), _match(200 + i, fused=0.04)]
+               for i, model in enumerate(lines)}
+    repository = FakeRepository(results)
+    result = asyncio.run(_retriever(repository).search([
+        _request(domain="product_catalog", scopes=(), models=None, mode=CATALOG_LISTING),
+    ]))
+
+    assert [call["models"] for call in repository.calls] == [[model] for model in lines]
+    ids = [hit.chunk_id for hit in result.hits]
+    # Một chunk riêng mỗi dòng, rồi bảng chọn chung còn nguyên mọi cột model.
+    assert ids == [str(100 + i) for i in range(len(lines))] + ["900"]
+    assert result.hits[-1].content == SELECTION_TABLE
+    # Trace không ghi model từng lần tìm: snapshot giữ product_models rỗng như câu hỏi.
+    assert all(not trace.params.filters.product_models for trace in result.traces)
+
+
+def test_catalog_listing_prefers_verified_answer(monkeypatch):
+    from app.core.config import settings
+    from app.modules.chatbot.retrieval.retriever import CATALOG_LISTING
+
+    monkeypatch.setattr(settings, "crm_review_semantic_key_enabled", True)
+
+    learned = _match(-5, fused=1.0, vector=1.0).model_copy(update={
+        "verified_key": "k", "verified_question": "Công ty có bao nhiêu bộ điều khiển?", "verified_exact": True})
+
+    class Verified(FakeRepository):
+        async def fetch_by_ids(self, ids, audiences=("public",), verified_tenant=None):
+            return [ChunkRecord.model_validate(learned.model_dump(include=set(ChunkRecord.model_fields)))]
+
+    repository = Verified({("product_catalog", (), ()): [learned]})
+    request = _request(domain="product_catalog", scopes=(), models=None, mode=CATALOG_LISTING)
+    request.verified_tenant = "qs_crm_dev"
+    result = asyncio.run(_retriever(repository).search([request]))
+
+    assert [call["models"] for call in repository.calls] == [None]
+    assert [hit.chunk_id for hit in result.hits] == ["-5"]
+
+
+def test_listing_mode_only_for_unfiltered_catalog_questions(monkeypatch):
+    from app.core.config import settings
+    from app.modules.chatbot.orchestration.handlers import build_retrieval_requests
+
+    monkeypatch.setattr(settings, "retrieval_catalog_listing_enabled", True)
+    listing = _analysis(_sub_query("Công ty có bao nhiêu bộ điều khiển?", "lookup.product_catalog")).sub_queries[0]
+    single = _analysis(_sub_query("F86 có mấy trục?", "lookup.product_info", ["F86"])).sub_queries[0]
+    assert build_retrieval_requests("t", listing)[0][0].product_scope_mode == "catalog_listing"
+    assert build_retrieval_requests("t", single)[0][0].product_scope_mode == "single"
+    monkeypatch.setattr(settings, "retrieval_catalog_listing_enabled", False)
+    assert build_retrieval_requests("t", listing)[0][0].product_scope_mode != "catalog_listing"
+
+
 SELECTION_TABLE = "\n".join([
     "MOTION CONTROLLER",
     "General",

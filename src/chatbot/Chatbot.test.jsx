@@ -331,6 +331,19 @@ describe('Duyệt câu trả lời CRM', () => {
         expect(onResult).toHaveBeenCalledWith({ history_id: 'turn', status: 'published', version: 1 });
     });
 
+    it('hiện cảnh báo của nháp mà vẫn cho lưu (CRM_REVIEW_DRAFT_RELAXED)', async () => {
+        const { default: DraftEditor } = await import('./DraftEditor.jsx');
+        const submit = vi.fn().mockResolvedValueOnce({ history_id: 'turn', draft_id: 'id', revision: 1,
+            digest: 'b'.repeat(64), answer: 'Bảo trì F54', warnings: ['scope_changed', 'unverified'] });
+        render(<DraftEditor auth={auth} historyId="turn" original="Câu gốc"
+            submit={submit} onResult={vi.fn()} onCancel={vi.fn()} />);
+        fireEvent.change(screen.getByPlaceholderText('Nhập nội dung cần sửa'), { target: { value: 'Bảo trì F54' } });
+        await act(async () => { fireEvent.click(screen.getByText('Lưu và xác nhận')); });
+        expect(screen.getByText(/đổi thiết bị hoặc tác vụ/)).toBeTruthy();
+        expect(screen.getByText(/chưa đối chiếu được/)).toBeTruthy();
+        expect(screen.getByText('Lưu và xác nhận').disabled).toBe(false);
+    });
+
     it('giữ nháp cũ để đối chiếu khi bản đang dùng thay đổi', async () => {
         const { default: DraftEditor } = await import('./DraftEditor.jsx');
         const submit = vi.fn()

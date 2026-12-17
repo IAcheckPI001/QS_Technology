@@ -49,8 +49,13 @@ CRM DEV đã bật ghi và đọc câu duyệt. Quyền chuyên gia lấy từ `
 | Hỏi với câu gần nghĩa mơ hồ: chuyên gia duyệt tạo hàng mới, các câu gần nghĩa vẫn trùng ý | Retrieval bỏ qua cả nhóm cho tới khi gộp tay |
 | Câu số trục đổi cách hỏi hoặc cách ghi số | Có thể dưới ngưỡng 0,95 khi truy xuất hoặc bị chuyển chuyên gia khi đổi chữ số thành chữ |
 | Hàng gửi CRM quá 8 lần thử vẫn `pending`; một lỗi HTTP dừng cả đợt | Widget hiện chờ mãi |
+| Khóa bản duyệt tính từ câu LLM chuẩn hoá; cùng câu gõ có thể ra câu chuẩn hoá khác (thêm "CNC") | Hỏi lại đúng câu vẫn trượt bản đã duyệt (2/10 lần kiểm 2026-12-18); chờ quyết định thêm khóa từ câu gốc |
+| Nhân viên Xác nhận câu sai vẫn xuất bản (D-020); `CRM_REVIEW_DRAFT_RELAXED` (tắt) đổi chặn nội dung nháp thành cảnh báo | Mọi người nhận "Phản hồi đã xác nhận" sai cho tới khi sửa; khi bật cờ, nháp đổi thiết bị hoặc thêm số chưa có nguồn cũng xuất bản được |
 
 ## Kết quả kiểm gần nhất
+
+2026-12-18, widget CRM DEV in-process, rollback, 10 lần chạy câu "hiện tại công ty có bao nhiêu bộ điều khiển": đã chặn
+xuất bản lượt tra cứu lỗi (`turn_not_reviewable`); hỏi lại đúng câu nhận bản duyệt 8/10. Chi tiết ở [LOG](LOG.md).
 
 [Lab D-022](../../reports/2026-12-17-review-draft/ab.md) kiểm đến v3 qua hàng chờ chuyên gia, giữ đúng biên nhận sau nâng phiên bản. Đạt 60/60 ca chặn lỗi và 15/15 ý sửa mẫu bằng OpenAI. Backend đạt 1.985 bài, bỏ qua 16. Kho giả lập 50.000 bản ghi chỉ tìm lại 4/20 câu diễn đạt khác ở bản B. Đã áp SQL, bật nháp cho mọi nhân viên và chuyên gia trên CRM DEV.
 

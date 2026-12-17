@@ -159,6 +159,9 @@ class Settings(BaseSettings):
     crm_review_io_alias_enabled: bool = Field(default=False, alias="CRM_REVIEW_IO_ALIAS_ENABLED")
     retrieval_section_rank_enabled: bool = Field(default=False, alias="RETRIEVAL_SECTION_RANK_ENABLED")
     retrieval_evidence_enabled: bool = Field(default=False, alias="RETRIEVAL_EVIDENCE_ENABLED")
+    # Câu liệt kê/đếm danh mục (lookup.product_catalog, không model, không điều kiện): tra theo từng dòng
+    # trong coverage catalog thay cho top-k chung, để câu trả lời thấy đủ các dòng (kiểm CRM DEV 2026-12-18).
+    retrieval_catalog_listing_enabled: bool = Field(default=False, alias="RETRIEVAL_CATALOG_LISTING_ENABLED")
     crm_widget_user_id_only: bool = Field(default=False, alias="CRM_WIDGET_USER_ID_ONLY")
     crm_widget_agent_ids: frozenset[str] = Field(default_factory=frozenset, alias="CRM_WIDGET_AGENT_IDS")
 
@@ -194,6 +197,9 @@ class Settings(BaseSettings):
         return groups
     # D-020: website dùng câu đã duyệt có nguồn public. Chỉ có tác dụng khi CRM_REVIEW_ENABLED cũng bật.
     crm_review_website_enabled: bool = Field(default=False, alias="CRM_REVIEW_WEBSITE_ENABLED")
+    # Toma 2026-12-18: nới luồng nháp D-022 trên CRM DEV. Bộ kiểm nội dung nháp (draft_scope_changed,
+    # draft_unverified) thành cảnh báo; lệch phiên bản (review_outdated) tự lấy bản mới nhất; nháp giữ 7 ngày.
+    crm_review_draft_relaxed: bool = Field(default=False, alias="CRM_REVIEW_DRAFT_RELAXED")
     crm_review_similarity: float = Field(default=0.95, ge=0.0, le=1.0, alias="CRM_REVIEW_SIMILARITY")
     crm_review_url: str = Field(default="", alias="CRM_REVIEW_URL")
     crm_review_token: SecretStr = Field(default=SecretStr(""), alias="CRM_REVIEW_TOKEN")

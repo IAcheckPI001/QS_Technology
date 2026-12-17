@@ -3,6 +3,7 @@ import asyncio
 import json
 import re
 
+from app.core.config import settings
 from app.modules.chatbot.extraction.validate_registry import models_in_text
 from app.modules.chatbot.sources import without_source_ids
 from app.modules.chatbot.retrieval.conditions import condition_terms
@@ -144,5 +145,10 @@ async def compose(provider: JsonCompletionProvider, data: dict) -> EditorialOutp
         raise ReviewError(503, "draft_provider_unavailable") from None
     result.answer = without_source_ids(result.answer).replace("\r\n", "\n").replace("\r", "\n")
     if not result.clarification and (not result.answer or not result.changes):
+        if settings.crm_review_draft_relaxed:
+            # Chế độ nới: thiếu tóm tắt thay đổi không chặn; không có nháp thì là lỗi soạn, cho thử lại.
+            if not result.answer:
+                raise ReviewError(503, "draft_provider_unavailable")
+            return result
         raise ReviewError(422, "draft_unverified")
     return result

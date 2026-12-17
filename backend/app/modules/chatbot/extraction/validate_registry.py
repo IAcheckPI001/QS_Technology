@@ -67,6 +67,8 @@ def validate_registry() -> None:
     non_models = {_norm(t) for t in R["non_model_terms"]}
     check(not non_models & (set(_ALIAS) | set(_AMBIG)), "non_model_terms trùng với tên/alias model")
     check(set(R["display_names"]) <= models, "display_names có model lạ")
+    line_codes = [code for line in R["product_lines"] for code in line["codes"]]
+    check(sorted(line_codes) == sorted(models), "product_lines phải chứa mỗi model đúng một lần")
     for dom, cov in R["coverage"].items():
         check(dom in DOMAINS, f"coverage domain lạ: {dom}")
         if cov is not None:

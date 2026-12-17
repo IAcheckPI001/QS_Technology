@@ -66,6 +66,13 @@ def _result(row, turn, payload: Feedback | None = None) -> ReviewResult:
                         reason=row["review_reason"] if row["status"] in ("pending", "conflict") else None)
 
 
+def _relaxed() -> bool:
+    return settings.crm_review_draft_relaxed
+
+
+_FAILED_RETRIEVAL = frozenset({"error", "partial_error", "incomplete"})
+
+
 def _scope(turn):
     snapshot = turn.retrieval_snapshot or {}
     # Chỉ dùng nguồn đã có mặt sau khi cắt theo ngân sách.
@@ -76,6 +83,8 @@ def _scope(turn):
     if (turn.status != "completed" or turn.channel != "crm" or turn.origin != "live"
             or not turn.model or not turn.answer or not question
             or summarize_turn(snapshot).answer_source != "documents"
+            # Tra cứu lỗi hoặc chưa xong: câu trả lời là thông báo của hệ thống, không phải tri thức.
+            or snapshot.get("retrieval_status") in _FAILED_RETRIEVAL
             or len(domains) > 1 or "\n" in question or snapshot.get("choice") or snapshot.get("review_blocked")):
         raise ReviewError(422, "turn_not_reviewable")
     # Nếu không có hit, bản bổ sung vẫn cần đúng domain chính mà retriever đã tra.
@@ -256,6 +265,11 @@ class FeedbackService:
         return updates
 
     async def draft_sources(self, draft, key, current, scope, ambiguous):
+        refs = scope["sources"] or (current["sources"] if current else [])
+        if _relaxed():
+            # Bản duyệt hoặc nguồn đổi trong lúc soạn: đi tiếp trên bản mới nhất. Bảng quyết định D-020 và
+            # điều kiện nguồn khi ghi (publish) vẫn chuyển chuyên gia khi cần.
+            return refs
         if draft and (key != draft["knowledge_key"] or ambiguous != draft["ambiguous"]
                       or (current["version"] if current else 0) != draft["base_version"]):
             raise ReviewError(409, "review_outdated")
@@ -263,7 +277,6 @@ class FeedbackService:
                         or list(current["product_models"]) != scope["models"]
                         or current["internal_only"] != scope["internal"]):
             raise ReviewError(409, "review_outdated")
-        refs = scope["sources"] or (current["sources"] if current else [])
         if not await self.reviews.sources_valid(refs, scope["internal"]):
             raise ReviewError(409, "review_outdated")
         return refs
@@ -297,7 +310,7 @@ class FeedbackService:
         await self._check_privacy(turn.session_id, texts)
         key, current, vector, ambiguous = await self._target(
             principal.tenant_id, key, scope, vector=draft["vector_json"] if draft else None)
-        if scope.get("linked_key") and (not current or key != scope["linked_key"]):
+        if scope.get("linked_key") and (not current or key != scope["linked_key"]) and not _relaxed():
             raise ReviewError(409, "review_outdated")
         await self._check_session(principal, turn.session_id)
         if draft:
@@ -306,7 +319,7 @@ class FeedbackService:
             if ambiguous:
                 raise ReviewError(409, "ambiguous_knowledge")
             # Chuyên gia sửa bản đã thấy. Không được ghi đè phiên bản thay đổi từ lúc chat.
-            for chunk in (turn.retrieval_snapshot or {}).get("chunks", []):
+            for chunk in [] if _relaxed() else (turn.retrieval_snapshot or {}).get("chunks", []):
                 if (chunk.get("verified_key") == key and
                         (not current or int(chunk["doc_version"]) != current["version"])):
                     raise ReviewError(409, "review_outdated")
@@ -316,10 +329,12 @@ class FeedbackService:
             outcome, reason = decide_route(payload.action, answer, current, ambiguous=ambiguous)
         sources = scope["sources"] or (current["sources"] if current else [])
         if outcome == "publish" and not await self.reviews.sources_valid(sources, scope["internal"]):
-            if expert:
+            if not expert:
+                outcome, reason = "expert", "source_changed"
+            elif not _relaxed():
                 raise ReviewError(409, "review_outdated")
-            outcome, reason = "expert", "source_changed"
-        row = await self.reviews.submit(tenant=principal.tenant_id, history_id=turn.id,
+            # Chế độ nới, chuyên gia: không lỗi; ghi không đạt điều kiện nguồn nên phiếu thành `conflict`.
+        row =await self.reviews.submit(tenant=principal.tenant_id, history_id=turn.id,
                                         sender=principal.acting_user_id, action=payload.action,
                                         proposed=payload.proposed, key=key,
                                         base=current["version"] if current else 0,
@@ -334,7 +349,7 @@ class FeedbackService:
                 row = await self._publish(row, scope, current, answer, sources,
                                           approved_by="expert" if expert else "staff",
                                           actor=principal.acting_user_id, correction=None, embedding=vector)
-                if expert and row["status"] != "published":
+                if expert and row["status"] != "published" and not _relaxed():
                     # Rollback cả ticket direct khi thua ghi đồng thời.
                     raise ReviewError(409, "review_outdated")
             result = _result(row, turn)
@@ -367,6 +382,10 @@ class FeedbackService:
             if _unsafe(without_source_ids(payload.correction)):
                 raise ReviewError(422, "unsafe_knowledge")
             await self._check_privacy(turn.session_id, [payload.correction])
+        if widget and _relaxed() and row["status"] == "pending":
+            # Bản đã duyệt đổi từ lúc chuyên gia mở phiếu: quyết định trên bản mới nhất thay cho 409.
+            latest = await self.reviews.current(row["tenant_id"], row["knowledge_key"])
+            payload = payload.model_copy(update={"version": latest["version"] if latest else 0})
         vector = None
         if widget and row["status"] == "pending" and payload.decision == "approve" and payload.version == 0:
             # Xuất bản kèm vector để truy vấn gần nghĩa dùng được ngay, không đợi scheduler.
@@ -418,7 +437,8 @@ class FeedbackService:
         if settings.crm_review_semantic_key_enabled:
             # Kiểm cả phiếu chờ có từ trước khi bật cờ, tránh duyệt vào sai thuộc tính.
             match = await self._matching_key(row["tenant_id"], scope)
-            if scope.get("linked_key") and (not current or row["knowledge_key"] != scope["linked_key"]):
+            if (scope.get("linked_key") and (not current or row["knowledge_key"] != scope["linked_key"])
+                    and not _relaxed()):
                 raise ReviewError(409, "review_outdated")
             if match and match != row["knowledge_key"]:
                 raise ReviewError(409, "ambiguous_knowledge")
@@ -427,6 +447,9 @@ class FeedbackService:
                         or current["internal_only"] != scope["internal"]
                         or not matches_review(scope["question"], current["question"], models=scope["models"],
                                               similarity=None, expand=bool(scope.get("expand")))):
+                    if _relaxed():
+                        # Không ghi vào bản của câu khác: để chuyên gia chọn thay cho lỗi.
+                        return await self.reviews.escalate(row, reason="ambiguous", base=current["version"])
                     raise ReviewError(409, "review_outdated")
             else:
                 # Không biến một lần trùng vector thành khóa ổn định cho hai câu khác nhau.

@@ -28,6 +28,8 @@
       "scope": "Nội dung đổi thiết bị hoặc tác vụ. Hãy tạo câu hỏi riêng.",
       "unverified": "Chưa xác minh được nội dung. Hãy nêu rõ thao tác và thông số.",
       "failed": "AI chưa soạn được nháp. Bạn có thể thử lại.",
+      "warn_scope_changed": "Lưu ý: nháp có thể đổi thiết bị hoặc tác vụ so với câu hỏi. Kiểm kỹ trước khi lưu.",
+      "warn_unverified": "Lưu ý: có thông số hoặc bước chưa đối chiếu được với tài liệu. Kiểm kỹ trước khi lưu.",
       "none": "Chưa có bản duyệt",
       "current": "Xem bản mới",
       "restart": "Góp ý lại",

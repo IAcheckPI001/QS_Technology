@@ -28,6 +28,8 @@
       "scope": "The device or task changed. Ask a separate question.",
       "unverified": "Please clarify the steps and specifications.",
       "failed": "AI could not draft an answer. Please retry.",
+      "warn_scope_changed": "Note: the draft may change the device or task of the question. Check it before saving.",
+      "warn_unverified": "Note: some values or steps could not be matched to the documents. Check it before saving.",
       "none": "No approved version",
       "current": "View latest",
       "restart": "Start over",

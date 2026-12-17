@@ -8,6 +8,27 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · Danh mục chuẩn 7 dòng, 11 mã · loại: quyết định
+
+- Toma chốt: 7 dòng theo thứ tự F54, F86, F10T, Astro 10S, Astro 6AH, Astro 6AV, Astro 10i; 11 mã kể cả bản EtherCAT
+  (F86E, 6AHE, 6AVE, 10iVE). Ghi vào `REGISTRY["product_lines"]`; `validate_registry` buộc mỗi mã thuộc đúng một dòng.
+- Sau `RETRIEVAL_CATALOG_LISTING_ENABLED`, câu liệt kê/đếm danh mục có khối `<catalog>` (thứ tự, tên, mã, số dòng, số mã)
+  và chỉ dẫn lấy số theo danh mục, không đếm tên trong nguồn. Tra cứu theo dòng đi theo thứ tự này
+  (`retrieval/catalog_listing.py`). Luồng agent không đổi (CatalogLookupStage).
+- Kiểm in-process, rollback, 3 lần × 4 bước: 12/12 câu ra 7 dòng đúng thứ tự, 11 mã; hỏi lại và diễn đạt khác cũng đúng.
+  Backend 1982 đạt, 29 bỏ qua, 1 lỗi có sẵn (`test_f86_baseline`, CRLF).
+
+## 2026-12-18 · Tra cứu câu liệt kê danh mục theo từng dòng · loại: thay đổi
+
+- Kiểm "hiện tại công ty có bao nhiêu bộ điều khiển" trên CRM DEV (in-process, rollback): top-k chung lấy 5 mảnh bảng
+  chọn (similarity 0,37–0,53), câu trả lời dao động 2/4/"chưa xác nhận"; lượt thật 03:35 UTC đếm 8 vì tách "ASTRO 10i"
+  và "ASTRO 10i Controller". Chưa có lỗi tiến trình hay lượt hỏng trong 3 ngày.
+- Thêm `RETRIEVAL_CATALOG_LISTING_ENABLED` (mặc định tắt): `lookup.product_catalog` không model, không điều kiện → mode
+  `catalog_listing`, tra từng dòng của coverage catalog (7), 1 chunk riêng mỗi dòng + 2 chunk chung; câu đã duyệt tra
+  trước trên lần tìm không lọc; trace không ghi model để khóa duyệt giữ model rỗng.
+- Bật cờ: 5/6 câu nêu đủ 7 dòng, 2 câu đếm "ASTRO 6AV/H" thành dòng thứ 8; bỏ chunk chung thì 2/4 câu chỉ ra 5 dòng.
+  LLM vẫn đếm, chưa có số cố định. Test: 3 test mới trong `tests/chatbot/test_retrieval.py`.
+
 ## 2026-12-17 · Mở nháp cho toàn bộ CRM DEV (D-022) · loại: thay đổi
 
 - Theo yêu cầu người dùng, bỏ giới hạn hai ID tại FeedbackService.access. Giữ kiểm tra tenant và vai trò, không cấp thêm quyền duyệt hàng chờ. Tắt bằng crm-drafts nếu cần.

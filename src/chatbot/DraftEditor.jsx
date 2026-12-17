@@ -136,6 +136,9 @@ export default function DraftEditor({ auth, historyId, original, expert, ticket,
                 {latest && <p>{t('chatbot.reviewer.current')} {latest.base_version} · {latest.current_answer || d('none')}</p>}
             </> : <span role="status">{busy ? d(busy === 'draft' ? 'generating' : 'saving')
                 : d(unchanged ? 'ready' : notes ? 'instructions' : 'changed')}</span>}
+            {preview?.warnings?.length > 0 && !notes && !invalid && preview.warnings.map(code => (
+                <span key={code} role="status" className={styles.draftWarning}>{d('warn_' + code)}</span>
+            ))}
             {error && <span role="alert">{error}</span>}
             <div className={styles.draftButtons}>
                 {!invalid && <button type="button" disabled={!!busy || !value.trim()}

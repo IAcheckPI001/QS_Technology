@@ -120,6 +120,17 @@ REGISTRY: dict[str, Any] = {
     "product_models": [
         "F54", "F86", "F86E", "F10T", "6AH", "6AHE", "6AV", "6AVE", "10iV", "10iVE", "10S",
     ],
+    # Danh mục dòng bộ điều khiển đang bán, đúng thứ tự Toma chốt 2026-12-18: 7 dòng, 11 mã kể cả bản EtherCAT.
+    # Câu liệt kê/đếm danh mục lấy số từ đây, không đếm tên trong chunk. Mỗi mã của product_models thuộc đúng một dòng.
+    "product_lines": [
+        {"name": "F54", "codes": ["F54"]},
+        {"name": "F86", "codes": ["F86", "F86E"]},
+        {"name": "F10T", "codes": ["F10T"]},
+        {"name": "Astro 10S", "codes": ["10S"]},
+        {"name": "Astro 6AH", "codes": ["6AH", "6AHE"]},
+        {"name": "Astro 6AV", "codes": ["6AV", "6AVE"]},
+        {"name": "Astro 10i", "codes": ["10iV", "10iVE"]},
+    ],
     # So khớp bỏ qua hoa/thường, khoảng trắng, "_" và "-": "Astro 6AH" cũng nhận mã cũ ASTRO_6AH.
     "aliases": {
         "QS F54": "F54",

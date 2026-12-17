@@ -5,6 +5,13 @@ from uuid import uuid4
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
+
+
+def _ttl_minutes() -> int:
+    # Chế độ nới (CRM_REVIEW_DRAFT_RELAXED): nháp chưa lưu giữ 7 ngày thay cho 30 phút.
+    return 7 * 24 * 60 if settings.crm_review_draft_relaxed else 30
+
 
 class DraftRepository:
     def __init__(self, db: AsyncSession):
@@ -38,9 +45,9 @@ class DraftRepository:
             stmt = """
                 insert into crm_review_drafts
                     (draft_id,tenant_id,actor,history_id,queued,expert,knowledge_key,base_version,
-                     ambiguous,vector_json,generating)
+                     ambiguous,vector_json,generating,expires_at)
                 values (:id,:tenant,:actor,:history,:queued,:expert,:key,:base,:ambiguous,
-                        cast(:vector as jsonb),:token)
+                        cast(:vector as jsonb),:token,clock_timestamp()+make_interval(mins => :ttl))
                 on conflict (tenant_id,actor,history_id,queued) do update
                 set draft_id=excluded.draft_id, generating=excluded.generating, revision=0,
                     digest=null, answer=null, vector_json=excluded.vector_json, expert=excluded.expert,
@@ -50,7 +57,8 @@ class DraftRepository:
             """
             params = dict(id=uuid4(), tenant=principal.tenant_id, actor=principal.acting_user_id,
                           history=payload.history_id, queued=payload.queue_version is not None,
-                          expert=expert, key=key, base=base, ambiguous=ambiguous, vector=json.dumps(vector))
+                          expert=expert, key=key, base=base, ambiguous=ambiguous, vector=json.dumps(vector),
+                          ttl=_ttl_minutes())
         draft_id = (await self.db.execute(text(stmt), dict(params, token=token))).scalar_one_or_none()
         await self.db.commit()
         return draft_id, token
@@ -58,10 +66,10 @@ class DraftRepository:
     async def finish(self, draft_id, token, digest, answer):
         revision = (await self.db.execute(text("""
             update crm_review_drafts set revision=revision+1, answer=:answer, digest=:digest,
-                expires_at=clock_timestamp()+interval '30 minutes', generating=null
+                expires_at=clock_timestamp()+make_interval(mins => :ttl), generating=null
             where draft_id=:id and generating=:token and expires_at>clock_timestamp()
             returning revision
-        """), dict(id=draft_id, token=token, digest=digest, answer=answer))).scalar_one_or_none()
+        """), dict(id=draft_id, token=token, digest=digest, answer=answer, ttl=_ttl_minutes()))).scalar_one_or_none()
         await self.db.commit()
         return revision
 

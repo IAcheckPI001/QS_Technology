@@ -76,6 +76,14 @@ nguồn hoặc đang biên tập, 422 draft_scope_changed khi đổi phạm vi, 
 căn cứ hoặc sai ý rõ ràng, 503 draft_provider_unavailable khi lỗi model hoặc sai schema. Không gửi
 văn bản nháp trong thông báo lỗi. Xem [kiểm thử](reports/2026-12-17-review-draft/lab.md).
 
+Khi `CRM_REVIEW_DRAFT_RELAXED=true` (mặc định tắt, 2026-12-18): `/drafts` trả thêm `warnings` (mảng
+`scope_changed`, `unverified`, rỗng nếu không có) thay cho 422 draft_scope_changed và draft_unverified. Nháp
+thiếu `changes` vẫn trả về; nháp rỗng trả 503 draft_provider_unavailable. Nháp giữ 7 ngày thay cho 30 phút.
+409 review_outdated không còn trả khi bản đã duyệt, nguồn, khóa liên kết hoặc phiếu chờ đổi trong lúc soạn:
+xử lý tiếp trên bản mới nhất theo bảng quyết định D-020 (có thể thành `pending` với lý do, hoặc `conflict`).
+Vẫn trả 409 review_outdated khi revision hoặc digest không khớp nháp, nháp đang soạn hoặc đã dùng; 409
+draft_expired khi nháp đã hết hạn hoặc bị xóa; 422 unsafe_knowledge giữ nguyên.
+
 ## Duyệt câu trả lời CRM (D-019, thử nghiệm)
 
 Riêng [server localhost 8791](reports/review_lab_2026-12-15.md) dùng lại POST /chat/crm và các

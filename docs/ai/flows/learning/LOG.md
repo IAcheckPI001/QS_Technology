@@ -8,6 +8,31 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-18 · Nới luồng nháp D-022 sau cờ · loại: quyết định
+
+- Toma yêu cầu tắt draft_scope_changed, draft_unverified, draft_expired, review_outdated trong luồng Sửa/Xác nhận.
+- Thêm `CRM_REVIEW_DRAFT_RELAXED` (mặc định tắt). Bộ kiểm nội dung nháp (`check_scope`, `check_revision`,
+  `validate_facts`) chuyển thành `warnings` trên nháp, widget hiện dòng lưu ý và vẫn cho lưu. Nháp giữ 7 ngày.
+- review_outdated do bản đã duyệt, nguồn, khóa liên kết hoặc phiếu chờ đổi trong lúc soạn: đi tiếp trên bản mới
+  nhất, bảng quyết định D-020 vẫn áp dụng (đổi số → chuyên gia, bản chuyên gia → chuyên gia, nguồn hỏng → conflict).
+  Ghi vào câu khác thì chuyển chuyên gia (`ambiguous`) thay cho lỗi.
+- Giữ lỗi vì không có nội dung hợp lệ để lưu: revision/digest lệch (hai tab, bấm lặp), nháp đang soạn hoặc đã dùng,
+  nháp hết hạn hoặc đã xóa. unsafe_knowledge, quyền và callback CRM `/decision` không đổi.
+- Test: `test_review_relaxed.py` (3 test đơn vị, 1 kịch bản PostgreSQL tạm); kịch bản chặt cũ vẫn đạt.
+
+## 2026-12-18 · Kiểm vòng học/duyệt CRM với câu đếm bộ điều khiển · loại: sự cố
+
+- Chạy `scripts/widget_dev.py` in-process theo cờ crm-api (p149, nháp, trace), `QS_CRM_ROLLBACK=1`, OpenAI và Supabase
+  thật, 10 lượt chạy: hỏi → nhân viên Xác nhận → nhân viên khác hỏi lại → hỏi diễn đạt khác. Không ghi dữ liệu thật.
+- Lỗi 1 (đã sửa): `_scope` chỉ kiểm `answer_source == documents`, lượt `retrieval_status=error` vẫn tính là tài liệu nên
+  câu "Hiện tôi chưa tra cứu được tài liệu…" được Xác nhận và xuất bản v1. Nay `error`, `partial_error`, `incomplete`
+  trả 422 `turn_not_reviewable` (mã đã có, widget đã xử lý), áp cho cả nháp. Test `tests/learning_ai/test_review_scope.py`.
+- Lỗi 2 (chưa sửa, chờ quyết định): khóa bản duyệt tính từ câu LLM chuẩn hoá. Cùng câu gõ cho hai câu khác nhau
+  ("…bộ điều khiển?" và "…bộ điều khiển CNC?") nên trượt khóa; nhánh gần nghĩa đạt luật chữ nhưng dưới ngưỡng vector 0,95.
+  2/10 lần hỏi lại đúng câu không nhận bản đã duyệt. Diễn đạt khác không nhận ở 10/10 lần (giới hạn đã biết).
+- Rủi ro theo D-020: nhân viên Xác nhận câu sai ("4 bộ", "chưa xác nhận được") thì mọi người nhận "Phản hồi đã xác nhận".
+- Kiểm CRM DEV thật (chỉ đọc) 3 ngày: 0 lượt lỗi, 2 phiếu duyệt. Truy xuất danh mục: [website-qa LOG](../website-qa/LOG.md).
+
 ## 2026-12-17 · Mở nháp cho toàn bộ CRM DEV (D-022) · loại: thay đổi
 
 - Theo yêu cầu người dùng, bỏ giới hạn hai ID tại FeedbackService.access. Giữ kiểm tra tenant và vai trò, không cấp thêm quyền duyệt hàng chờ. Tắt bằng crm-drafts nếu cần.

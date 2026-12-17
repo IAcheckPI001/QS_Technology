@@ -11,6 +11,7 @@ from app.modules.chatbot.orchestration import collect_results
 from app.modules.chatbot.prompts.answer import ANSWER_PROMPTS
 from app.modules.chatbot.prompts.answer_conditions import condition_prompt
 from app.modules.chatbot.providers.openai import OpenAIProvider
+from app.modules.chatbot.retrieval.catalog_listing import PROMPT as CATALOG_PROMPT, catalog_payload, is_catalog_listing
 from app.modules.chatbot.retrieval.evidence import evidence_gaps
 from app.modules.chatbot.retrieval.review_paraphrase import conditions_enabled
 from app.modules.chatbot.schemas.default import ChannelType
@@ -152,6 +153,10 @@ class AnswerComposer:
         ]
         if sources:
             parts.append(f"<sources>{to_json(sources)}</sources>")
+        listing = settings.retrieval_catalog_listing_enabled and any(
+            is_catalog_listing(sq) for sq in state.analysis.sub_queries)
+        if listing:
+            parts.append(f"<catalog>{to_json(catalog_payload())}</catalog>")
         clarification = state.analysis.clarification
         if clarification is not None:
             payload = clarification.model_dump(mode="json")
@@ -166,6 +171,8 @@ class AnswerComposer:
             for message in state.context.conversation.history[-2:]
         ]
         prompt = self._prompt
+        if listing:
+            prompt += CATALOG_PROMPT
         if settings.retrieval_evidence_enabled and sources:
             prompt += (
                 "\nKiểm từng ý theo đúng model và điều kiện trong nội dung nguồn. "

@@ -9,8 +9,10 @@ scheduler marks it `handler_not_configured`.
 import logging
 from collections.abc import Sequence
 
+from app.core.config import settings
 from app.core.tracing import span
 from app.modules.chatbot.retrieval import Retriever
+from app.modules.chatbot.retrieval.catalog_listing import CATALOG_LISTING, is_catalog_listing
 from app.modules.chatbot.retrieval.audience import DEFAULT_AUDIENCES
 from app.modules.chatbot.schemas.system import (
     Analysis,
@@ -54,13 +56,16 @@ def build_retrieval_requests(
         answer_mode=plan.answer_mode,
     )
 
+    listing = settings.retrieval_catalog_listing_enabled and is_catalog_listing(sub_query)
+
     def request(target: RetrievalTarget) -> RetrievalRequest:
         return RetrievalRequest(
             task_id=task_id,
             domain=target.domain,
             scopes=target.scopes,
             model_filter=plan.model_filter,
-            product_scope_mode=plan.product_scope_mode,
+            product_scope_mode=(CATALOG_LISTING if listing and target.domain == "product_catalog"
+                                else plan.product_scope_mode),
             control_interface=sub_query.entities.control_interface,
             spec_attributes=sub_query.entities.spec_attributes,
             queries=[query],

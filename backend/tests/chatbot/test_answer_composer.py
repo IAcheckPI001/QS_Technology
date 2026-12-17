@@ -108,6 +108,34 @@ def test_build_messages_includes_clarification_and_failed_retrieval():
     assert results["retrieve"]["error"] == "handler_not_configured"
 
 
+def test_catalog_listing_uses_fixed_product_lines(monkeypatch):
+    """Toma 2026-12-18: 7 dòng theo đúng thứ tự, 11 mã kể cả bản EtherCAT."""
+    from app.core.config import settings
+
+    analysis = _analysis(_sub_query("Hiện tại công ty có bao nhiêu bộ điều khiển?", "lookup.product_catalog"))
+    monkeypatch.setattr(settings, "retrieval_catalog_listing_enabled", True)
+    messages = AnswerComposer(FakeProvider()).build_messages(_state("bao nhiêu bộ điều khiển", analysis))
+
+    catalog = json.loads(re.search(r"<catalog>(.*)</catalog>", messages[-1]["content"]).group(1))
+    assert [line["name"] for line in catalog["lines"]] == [
+        "F54", "F86", "F10T", "Astro 10S", "Astro 6AH", "Astro 6AV", "Astro 10i"]
+    assert (catalog["line_count"], catalog["code_count"]) == (7, 11)
+    assert "<catalog>" in messages[0]["content"]
+
+    monkeypatch.setattr(settings, "retrieval_catalog_listing_enabled", False)
+    messages = AnswerComposer(FakeProvider()).build_messages(_state("bao nhiêu bộ điều khiển", analysis))
+    assert "<catalog>" not in messages[-1]["content"] and "<catalog>" not in messages[0]["content"]
+
+
+def test_catalog_block_skipped_for_single_model_question(monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "retrieval_catalog_listing_enabled", True)
+    analysis = _analysis(_sub_query("F86 có mấy trục?", "lookup.product_info", ["F86"]))
+    messages = AnswerComposer(FakeProvider()).build_messages(_state("F86 có mấy trục", analysis))
+    assert "<catalog>" not in messages[-1]["content"]
+
+
 def test_stream_yields_provider_chunks():
     provider = FakeProvider(["Xin chào", "!"])
     state = _state("Xin chào", _analysis(_sub_query("Xin chào", "other.chitchat")))
