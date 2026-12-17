@@ -7,6 +7,18 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-17 · Đánh giá D-022 trước khi bật DEV · loại: đánh giá
+
+- Bổ sung cờ riêng cho crm-api, SQL qs_crm_dev, kiểm tách schema và dọn nháp hết hạn. Đã chạy migration hai lần trong Docker tạm. Chưa thay đổi máy chủ.
+- [A/B trong lab](../../reports/2026-12-17-review-draft/ab.md) đạt 60/60 ca chặn lỗi. Bản B lấy được 4/20 cách hỏi lại ở 50.000 hàng. Giữ cờ tắt, cần kiểm tra tìm kiếm gần đúng với dữ liệu đại diện hơn.
+
+## 2026-12-17 · D-022 thử sửa qua nháp AI · loại: quyết định
+
+- Người dùng yêu cầu triển khai theo mock trong lab và dùng OpenAI. Mỗi lượt chỉ có một phiếu nên tách nháp khỏi đường ghi thật.
+- Cờ CRM_REVIEW_DRAFTS_ENABLED mặc định tắt. Lab dùng 5286, 8893, 8892 và service key thử, bảng tạm có RLS. Không thay đổi SSE, lịch sử hay dịch vụ DEV.
+- [Hợp đồng](../../api_guidelines.md) và [kiểm chứng](../../reports/2026-12-17-review-draft/lab.md) bằng Chromium, PostgreSQL, pgvector và OpenAI với dữ liệu mẫu.
+- Chưa áp dụng cho dữ liệu dùng chung. Cần đánh giá thêm trước khi triển khai.
+
 ## 2026-12-17 · Nạp danh sách model kỹ thuật cho widget CRM · loại: thay đổi
 
 - [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) triển khai 72fbc22. crm-api đọc model theo cùng repository và phạm vi phiên khi khởi động, trước khi tạo các stage. Không đổi demo hay schema.

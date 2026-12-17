@@ -13,6 +13,20 @@ Chỉ ghi ánh xạ khi xuất bản phiên bản trong cùng giao dịch, khôn
 
 Trong [P1](../../reports/2026-12-17-p1-rerank/README.md), khi bật thêm `RETRIEVAL_EVIDENCE_ENABLED`, so bộ thuật ngữ kỹ thuật trước khi dùng một ứng viên gần nghĩa ở cả đường đọc và đường sửa. Nguồn duyệt duy nhất hợp lệ được giữ trước các nhóm tài liệu. Quyền, cách gắn khóa, ngưỡng 0,95 và phiên bản không đổi. [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) thêm CRM_REVIEW_IO_ALIAS_ENABLED. Khi đã bật khóa phụ, chỉ thử nhãn rỗng và io cho một model vận hành có cùng câu gốc, lịch sử, đúng một chiều ngõ vào hoặc ra trùng bản viết lại. Không bỏ qua xung đột hoặc đổi domain. [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) Khi bật CRM_REVIEW_PARAPHRASE_ENABLED cùng khóa phụ, dùng cùng mẫu và sàn ứng viên ở đường đọc và chọn đích sửa. Không lưu khóa vĩnh viễn cho một lần gần nghĩa. [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) Dùng cùng phép chuẩn hóa cách hỏi tính năng, điện áp và phản hồi tốc độ ở đường đọc và tìm bản cần sửa. Không ghép chéo kho khi phân tích thay đổi. [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) Không mở rộng ngưỡng theo mẫu điều kiện mới. Kiểm tra riêng bản nằm sai kho, duyệt lại với nguồn kỹ thuật trong lab.
 
+## Biên tập bằng góp ý trong lab (D-022)
+
+Sau `CRM_REVIEW_DRAFTS_ENABLED` mặc định tắt. [Hợp đồng](../../api_guidelines.md) và
+[cách chạy](../../reports/2026-12-17-review-draft/lab.md). Trong phiên riêng và hàng chờ chuyên gia,
+`review/drafts.py` đọc lại lượt, kiểm quyền, nguồn và đích D-020. `review/editor.py` nhận câu hỏi,
+bản gốc, trích đoạn có quyền, bản hiện hành, đề xuất, vòng gần nhất và góp ý. Model trả JSON.
+Kiểm schema, riêng tư, điều kiện kỹ thuật và ý sửa. Cần làm rõ thì chưa có bản để lưu. [A/B](../../reports/2026-12-17-review-draft/ab.md).
+
+`crm_review_drafts` tách khỏi hàng chờ và truy xuất. Mỗi tenant, người, lượt và chế độ có một nháp,
+hiệu lực 30 phút từ khi tạo hoặc cập nhật, dọn khi có thao tác nháp. Mỗi yêu cầu soạn có mã giữ chỗ
+để loại kết quả trả muộn. Xác nhận kiểm mã, vòng, SHA-256 và phiên bản đích. Xóa nội dung và vector tạm
+cùng giao dịch ghi phiếu, giữ mã để thử lại. Chỉ một bản trong `verified_answers` cho mỗi khóa.
+Hủy xóa nháp. CRM DEV dọn mỗi phút khi bật cờ. Soạn và so sánh dùng chung `review/technical_values.py`.
+
 ## Phân quyền và duyệt trong widget QS (D-021)
 
 Khi bật `CRM_REVIEW_ENABLED`, nhóm `CRM_REVIEW_EXPERTS` của `qs_technology` mặc định chỉ có DEFAULT_CRM_AGENT_ID. Khai báo thêm chuyên gia trong cấu hình riêng của từng môi trường.
@@ -180,7 +194,7 @@ có trace cho `/ai/learning`.
 
 ## Ranh giới với luồng khác
 
-- Privacy dùng `chatbot/providers/ollama_model.py`. Chỉ worker embedding của phản hồi CRM dùng OpenAI ở nhánh này.
+- Privacy thông thường dùng `chatbot/providers/ollama_model.py`. Phản hồi CRM dùng OpenAI cho embedding và có thể dùng cho biên tập nháp trong lab D-022. Widget lab chỉ lọc theo mẫu.
 - `RegistrySnapshot` cần dùng chung với registry của chatbot (`chatbot/extraction/registry.py`),
   nhưng registry đó chưa có key `topics`, `connectors`, `parameters`, `alarm_codes`.
 - Bước [9] sẽ đưa tri thức vào retrieval của [website-qa](../website-qa/README.md); chưa nối.

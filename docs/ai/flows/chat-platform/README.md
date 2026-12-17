@@ -4,6 +4,9 @@ D-019 dùng `history_id` từ `done` đã commit. [Phản hồi CRM](../learning
 session, tenant, integration và nhân viên. Không lấy lease chat khi chờ hoặc nhận kết quả.
 D-021 dùng key widget cho kiểm quyền và quyết định của chuyên gia. Callback cũ có key riêng
 và bị chặn ở tenant dùng D-021. Route cũ của các integration khác giữ nguyên.
+[D-022](../learning/README.md) chỉ thử trong PostgreSQL tạm. Cờ `CRM_REVIEW_DRAFTS_ENABLED`
+mặc định tắt. Nháp không có trong lịch sử, trace hoặc truy vấn tri thức. BFF giữ cookie staff.
+CRM DEV chỉ cho phép bảng nháp riêng với RLS, khóa ngoại nội bộ và tác vụ dọn định kỳ. [Điều kiện triển khai](../../rules/deploy-rules.md).
 [SDK localhost](../../reports/crm_widget_embed.md) tạo key tạm cho lab. Đăng xuất xóa cookie staff, không xóa lịch sử trong DB. Chế độ Supabase lưu bốn bảng thử tách biệt với public trong schema qs_widget_lab.
 Snapshot lưu `retrieval_domains` theo thứ tự tra cứu để chọn domain cho tri thức bổ sung khi không có hit. [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) triển khai nhóm cờ riêng cho crm-api qua crm-profile, giữ nguyên giao thức SSE. [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) dùng hàm nạp model chung cho API chính và crm-api trước khi tạo agent, giữ nguyên demo.
 

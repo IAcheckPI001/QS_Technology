@@ -48,6 +48,33 @@ Lỗi trả detail gồm code, message và request_id. Login cần JSON (400 inv
 
 Riêng lab 8793 nhận `user_id` thử trực tiếp, không cần `crm_access_token` trong yêu cầu duyệt. Cổng 8792 chỉ dùng kho PostgreSQL và service key tạm. BFF thường giữ điều kiện xác minh D-021.
 
+## Soạn nháp trước khi duyệt CRM (D-022, chỉ lab)
+
+Sau `CRM_REVIEW_ENABLED` và `CRM_REVIEW_DRAFTS_ENABLED`, `POST /chat/crm/reviews/access` trả thêm
+`drafts: true`. Khi tắt, trường này vắng mặt và thao tác cũ giữ nguyên. Khi bật, chặn `edit` và
+`resolve` kèm `correction` gửi trực tiếp bằng 409 `draft_required`. Hỏi, xác nhận nguyên bản, duyệt
+nguyên đề xuất và từ chối vẫn dùng D-019–021. Callback tích hợp không dùng hợp đồng nháp.
+
+Mọi đường dưới đây là POST tương đối với `/chat/crm/reviews`, service key widget CRM. Phần chung gồm
+`user_id`, `history_id` và đúng một trong `session_id` (chủ lượt) hoặc `queue_version` (chuyên gia, số
+nguyên ≥ 0 của bản đang hiển thị). BFF dùng `POST /api/chat/staff/reviews` và tên hành động trong bảng,
+lấy phiên từ cookie staff, không tin role, tenant, session, đích xuất bản hoặc đáp án trình duyệt gửi.
+
+| Đường dẫn | Hành động | Dữ liệu thêm | Trả 200 |
+|---|---|---|---|
+| `/drafts` | `draft` | `mode` là `notes` hoặc `rewrite`, `content` dài 1–8000 ký tự, `previous` gồm draft_id, revision, digest từ vòng trước, bắt buộc với rewrite | history_id, draft_id UUID, revision ≥ 1, digest SHA-256 hex, answer, changes, clarification rỗng, base_version, current_answer hoặc chỉ clarification khi cần hỏi lại |
+| `/drafts/context` | `draft_context` | Không | base_version, current_answer hoặc null |
+| `/drafts/{draft_id}/confirm` | `draft_confirm` | revision và digest | ReviewResult của D-019, thêm approved_by (staff, expert hoặc null). Cùng bộ ba là khóa chống ghi lặp |
+| `/drafts/{draft_id}/cancel` | `draft_cancel` | revision và digest | `{"cancelled":true}` |
+
+Ở BFF, draft_id của confirm và cancel nằm trong body. Khi bật, status có thể trả thêm approved_by
+cho bản còn hiện hành. Khi giữ phiên bản, confirm và status trả nội dung thực tế của phiên bản đó,
+kể cả sau khi đã có phiên bản mới. Không đổi SSE. Lỗi theo D-019, thêm 404 review_not_found khi cờ tắt, 409
+draft_expired khi không còn nháp của người này, 409 review_outdated khi sai vòng, dấu, phiên bản,
+nguồn hoặc đang biên tập, 422 draft_scope_changed khi đổi phạm vi, 422 draft_unverified khi thiếu
+căn cứ hoặc sai ý rõ ràng, 503 draft_provider_unavailable khi lỗi model hoặc sai schema. Không gửi
+văn bản nháp trong thông báo lỗi. Xem [kiểm thử](reports/2026-12-17-review-draft/lab.md).
+
 ## Duyệt câu trả lời CRM (D-019, thử nghiệm)
 
 Riêng [server localhost 8791](reports/review_lab_2026-12-15.md) dùng lại POST /chat/crm và các

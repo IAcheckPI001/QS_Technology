@@ -10,8 +10,8 @@ Khi có tenant tra cứu duyệt và bật `CRM_REVIEW_SEMANTIC_KEY_ENABLED`, Ex
 
 ## CRM đã xác thực (D-021)
 
-`ChatbotWidget` có `crmAuth` dùng `CrmChat` gọi BFF kiểm quyền. Chuyên gia lưu [bản sửa](../learning/README.md) một lần mỗi lượt đủ điều kiện.
-Khi mở widget, hàng chờ cập nhật mỗi 30 giây. Quyết định kèm phiên bản đã xem.
+`ChatbotWidget` có `crmAuth` dùng `CrmChat` gọi BFF kiểm quyền. Chuyên gia lưu [bản sửa](../learning/README.md) một lần mỗi lượt đủ điều kiện. Hàng chờ cập nhật mỗi 30 giây khi mở. Quyết định kèm phiên bản đã xem.
+[Lab D-022](../../reports/2026-12-17-review-draft/lab.md) dùng chung DraftEditor cho nhân viên, chuyên gia và hàng chờ khi access trả drafts. Nhập góp ý, mở rộng, đối chiếu hoặc sửa nhiều vòng. Chỉ xác nhận nháp nguyên vẹn qua BFF. SSE giữ nguyên.
 [SDK CRM](../../reports/crm_widget_embed.md) dùng iframe và BFF. Trên DEV, cả ERP, localhost:3000 và Workspace có thể nhúng SDK theo ID. Workspace dùng ID nhân viên thử riêng, gọi trực tiếp /api/chat/staff và dùng cùng kho CRM DEV. Trang /demo dùng kho riêng.
 
 ### Thử ba nút trên máy phát triển

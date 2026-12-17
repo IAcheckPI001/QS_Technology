@@ -8,6 +8,23 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-17 · Đánh giá D-022 trước khi bật DEV · loại: đánh giá
+
+- Đã thử Chromium trên widget lab với hai vai đến v3. Lần chạy riêng đo trung vị 1.277 ms khi soạn và 95 ms khi xác nhận. Không đổi Fast Path, prompt chat hay xếp hạng.
+- [A/B trong lab](../../reports/2026-12-17-review-draft/ab.md) đạt 60/60 ca chặn lỗi. Bản B lấy được 4/20 cách hỏi lại ở 50.000 hàng. Giữ cờ tắt, cần kiểm tra tìm kiếm gần đúng với dữ liệu đại diện hơn.
+
+## 2026-12-17 · D-022 thử sửa qua nháp AI · loại: quyết định
+
+- Người dùng yêu cầu triển khai theo mock trong lab và dùng OpenAI. Mỗi lượt chỉ có một phiếu nên tách nháp khỏi đường ghi thật.
+- Widget CRM và hàng chờ dùng chung khung nhập góp ý, đối chiếu, chỉnh toàn văn, mở rộng và xác nhận qua BFF. Giữ Hỏi và Xác nhận. Khi không có cờ, Sửa dùng hợp đồng cũ.
+- [Hợp đồng](../../api_guidelines.md) và [kiểm chứng](../../reports/2026-12-17-review-draft/lab.md) bằng Chromium, PostgreSQL, pgvector và OpenAI với dữ liệu mẫu.
+- Chưa áp dụng cho dữ liệu dùng chung. Cần đánh giá thêm trước khi triển khai.
+
+## 2026-12-17 · Bản mẫu sửa câu trả lời theo góp ý · loại: tài liệu
+
+- [Sửa bằng góp ý](../../reports/2026-12-17-review-draft/README.md) chạy ngoại tuyến. Bản mẫu widget có ô góp ý trống mở rộng được, kiểm nháp, sửa tiếp và đối chiếu trong cùng tin nhắn.
+- Kiểm bằng Playwright trên Chromium ở 8 chiều rộng. Chưa đổi ứng dụng, dữ liệu, API hay DEV. Chưa gọi model thật.
+
 ## 2026-12-17 · Nạp danh sách model kỹ thuật cho widget CRM · loại: thay đổi
 
 - [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) khắc phục trường hợp chỉ nhận F86 khi bắt đầu phục vụ. Chuyển hàm nạp sang retrieval/coverage.py, dùng lại tại app/main.py và scripts/widget_dev.py. Giữ quyền, API, SSE và SQL.

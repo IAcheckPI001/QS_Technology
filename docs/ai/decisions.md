@@ -1,6 +1,6 @@
 # Sổ quyết định liên luồng
 
-Cập nhật: 2026-12-15
+Cập nhật: 2026-12-17
 
 Chỉ ghi quyết định ảnh hưởng từ hai luồng trở lên hoặc tới quy tắc chung. Quyết định của
 một luồng ghi thành mục loại "quyết định" trong `LOG.md` của luồng đó. Không sửa dòng cũ:
@@ -30,6 +30,7 @@ quyết định bị thay thế thì đổi cột Trạng thái và thêm dòng 
 | D-019 | 2026-12-15 | learning, website-qa, chat-platform, crm-agent | Chỉ CRM gửi duyệt. Nhân viên Xác nhận được xuất bản trực tiếp. Hỏi và Sửa chuyển chuyên gia. Gửi model AI, `user_id` là người nhận. CRM gọi lại QS theo yêu cầu. | Nhân viên tiếp tục nhắn trong khi chờ. | Chủ dự án xác nhận trong trao đổi 2026-12-15 | Phần "Sửa chuyển chuyên gia" và việc loại website bị thay bởi D-020. [Bản thử nghiệm](flows/learning/README.md), cờ mặc định tắt. Hợp đồng CRM và ngưỡng tìm gần chưa nghiệm thu. |
 | D-020 | 2026-12-15 | learning, website-qa, chat-platform, crm-agent | Vòng duyệt v2: nhân viên Xác nhận hoặc Sửa rồi Xác nhận thì xuất bản trực tiếp; Hỏi gửi chuyên gia. Câu đã duyệt nằm ở `verified_answers`, không sửa `doc_chunks_v2`. Website dùng mọi câu đã duyệt có nguồn public, sau cờ riêng mặc định tắt. Nhân viên sửa câu do chuyên gia duyệt thì chuyển chuyên gia. Câu hỏi cùng ý mà câu trả lời khác: luật so mã, con số kèm đơn vị, từ phủ định/chiều; giữ đủ thì là bổ sung (nhân viên xuất bản), thiếu hoặc đổi thì là mâu thuẫn (chuyển chuyên gia). Chấp nhận mâu thuẫn chỉ bằng lời có thể lọt. | Nhân viên sửa nhanh; chuyên gia chỉ xử lý phần tranh chấp; website hưởng tri thức đã duyệt. Hệ quả: nội dung nhân viên tự xác nhận lên website không qua chuyên gia. [Kế hoạch](reports/crm_review_loop_v2_plan_2026-12-15.md). | Chủ dự án duyệt kế hoạch trong trao đổi 2026-12-15 | Đã có code và kiểm thử. D-021 thay đường giao ticket ở tenant dùng widget. |
 | D-021 | 2026-12-16 | learning, website-qa, chat-platform | QS duyệt ngay trong widget theo tenant và user_id đã xác minh. Giữ chuyên gia cũ, thêm chuyên gia qua CRM_REVIEW_EXPERTS. Quyền Agent riêng. | Thay đường gửi ticket và callback của D-019 cho tenant đã cấu hình. D-020 vẫn bảo vệ tri thức chuyên gia. | Chủ dự án chọn B, xác nhận ID ngày 2026-12-16 | [Thiết kế và giới hạn](flows/learning/README.md). Đã kiểm Supabase rollback với provider giả, chưa nối CRM thật. |
+| D-022 | 2026-12-17 | learning, website-qa, chat-platform | Tách vòng góp ý AI khỏi phiếu D-021. Chỉ ghi khi xác nhận đúng bản đã xem. | Mỗi lượt chỉ có một phiếu, cần soạn và kiểm lại nhiều vòng. [Kết quả](reports/2026-12-17-review-draft/lab.md) | Người dùng yêu cầu thử theo mock và dùng khóa OpenAI | Chỉ lab, mặc định tắt |
 
 ## Ghi chú
 

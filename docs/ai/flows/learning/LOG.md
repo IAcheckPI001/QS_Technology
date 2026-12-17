@@ -8,6 +8,23 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-17 · Đánh giá D-022 trước khi bật DEV · loại: đánh giá
+
+- Bộ kiểm thông số dùng chung cho soạn nháp và so sánh D-020. Giữ nhãn và cảnh báo khi định dạng. Khớp nội dung đã xuất bản giữa xác nhận, thử lại và mở lại phiên.
+- [A/B trong lab](../../reports/2026-12-17-review-draft/ab.md) đạt 60/60 ca chặn lỗi. Bản B lấy được 4/20 cách hỏi lại ở 50.000 hàng. Giữ cờ tắt, cần kiểm tra tìm kiếm gần đúng với dữ liệu đại diện hơn.
+
+## 2026-12-17 · D-022 thử sửa qua nháp AI · loại: quyết định
+
+- Người dùng yêu cầu triển khai theo mock trong lab và dùng OpenAI. Mỗi lượt chỉ có một phiếu nên tách nháp khỏi đường ghi thật.
+- Bổ sung dịch vụ soạn, bảng nháp riêng, API, kiểm quyền và phiên bản khi xác nhận. Nhân viên và chuyên gia dùng cùng đường xuất bản D-020–021. Đã tái hiện và thêm kiểm tra mất lệnh kỹ thuật khi định dạng lại.
+- [Hợp đồng](../../api_guidelines.md) và [kiểm chứng](../../reports/2026-12-17-review-draft/lab.md) bằng Chromium, PostgreSQL, pgvector và OpenAI với dữ liệu mẫu.
+- Chưa áp dụng cho dữ liệu dùng chung. Cần đánh giá thêm trước khi triển khai.
+
+## 2026-12-17 · Bản mẫu sửa câu trả lời theo góp ý · loại: tài liệu
+
+- [Sửa bằng góp ý](../../reports/2026-12-17-review-draft/README.md) chạy ngoại tuyến. Đề xuất tách góp ý, soạn nháp và xác nhận đúng phiên bản trước khi ghi hoặc chuyển chuyên gia. Giữ D-020 và D-021.
+- Kiểm bằng Playwright trên Chromium ở 8 chiều rộng. Chưa đổi ứng dụng, dữ liệu, API hay DEV. Chưa gọi model thật.
+
 ## 2026-12-17 · Triển khai và đo P1.4.9, C2 trên CRM DEV · loại: đánh giá
 
 - [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) áp crm_review_lookups.sql trong qs_crm_dev, kiểm quyền và khóa ngoại. Bật khóa phụ, I/O và đối chiếu điều kiện.

@@ -15,7 +15,7 @@ CRM DEV đã bật ghi và đọc câu duyệt. Quyền chuyên gia lấy từ `
   mặc định tắt. Có xác thực service key và kiểm chủ phiên, UI, hàng chờ, callback, phiên bản,
   job embedding và truy xuất CRM. [Đã kiểm PostgreSQL 16 cục bộ](../../reports/crm_review_validation_2026-12-15.md).
 - Backend đã theo D-020: Xác nhận/Sửa xuất bản trực tiếp, kiểm câu gần nghĩa khi xuất bản, phân loại
-  bổ sung/mâu thuẫn, bản chuyên gia chỉ chuyên gia thay. Widget hiện nút "Lưu và xác nhận" và lý do
+  bổ sung/mâu thuẫn, bản chuyên gia chỉ chuyên gia thay. [Sửa bằng góp ý](../../reports/2026-12-17-review-draft/lab.md) đã kiểm trên widget lab với OpenAI và PostgreSQL tạm, mặc định tắt. Widget vẫn hiện nút "Lưu và xác nhận" và lý do
   khi bị chuyển chuyên gia. Website dùng câu đã duyệt public sau `CRM_REVIEW_WEBSITE_ENABLED`. Tin gửi CRM có lý do và bản hiện hành;
   quyết định bắt buộc kèm `version` để chặn phát lại quyết định cũ.
 - [D-021](README.md) kiểm quyền chuyên gia theo tenant và user_id. Hai chuyên gia mặc định của
@@ -52,11 +52,7 @@ CRM DEV đã bật ghi và đọc câu duyệt. Quyền chuyên gia lấy từ `
 
 ## Kết quả kiểm gần nhất
 
-CRM DEV P1.1, [kiểm thử qua BFF có rollback](../../reports/analysis_fast_path_2026-12-16.md#hỏi-lại-sau-duyệt-trên-widget-crm-dev). 14/14 lượt trùng khóa trích đúng bản đang hiệu lực, 2/6 biến thể trích câu đã duyệt. 55 test liên quan đạt.
-
-Sau bước 5 vòng duyệt v2: backend đạt 1.659 test, bỏ qua 16 với `QS_REVIEW_DOCKER=1`;
-hai bài PostgreSQL và pgvector Docker đều đạt. Frontend đạt 141 test khi chạy tuần tự (lần trước, chưa chạy lại).
-Xem [nhật ký](LOG.md) và [cách chạy lại](../../reports/crm_review_validation_2026-12-15.md).
+[Lab D-022](../../reports/2026-12-17-review-draft/ab.md) kiểm đến v3 qua hàng chờ chuyên gia, giữ đúng biên nhận sau nâng phiên bản. Đạt 60/60 ca chặn lỗi và 15/15 ý sửa mẫu bằng OpenAI. Backend đạt 1.985 bài, bỏ qua 16. Kho giả lập 50.000 bản ghi chỉ tìm lại 4/20 câu diễn đạt khác ở bản B. Chưa bật DEV.
 
 ## Bước tiếp theo cho CRM
 
