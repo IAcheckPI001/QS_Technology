@@ -1,4 +1,4 @@
-"""P1.5, chỉ dùng khi công cụ đánh giá truyền tên phiên bản tường minh."""
+"""P1.5, dùng khi đánh giá hoặc thử nghiệm có giới hạn trên CRM DEV."""
 import re
 
 from app.modules.chatbot.extraction.registry import MAX_SUB_QUERIES

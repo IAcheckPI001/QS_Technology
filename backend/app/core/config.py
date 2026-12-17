@@ -154,6 +154,7 @@ class Settings(BaseSettings):
     crm_review_paraphrase_enabled: bool = Field(default=False, alias="CRM_REVIEW_PARAPHRASE_ENABLED")
     crm_review_preserve_query_enabled: bool = Field(default=False, alias="CRM_REVIEW_PRESERVE_QUERY_ENABLED")
     crm_review_conditions_enabled: bool = Field(default=False, alias="CRM_REVIEW_CONDITIONS_ENABLED")
+    crm_dev_c2_tester: str = Field(default="", alias="CRM_DEV_C2_TESTER")
     crm_review_io_alias_enabled: bool = Field(default=False, alias="CRM_REVIEW_IO_ALIAS_ENABLED")
     retrieval_section_rank_enabled: bool = Field(default=False, alias="RETRIEVAL_SECTION_RANK_ENABLED")
     retrieval_evidence_enabled: bool = Field(default=False, alias="RETRIEVAL_EVIDENCE_ENABLED")

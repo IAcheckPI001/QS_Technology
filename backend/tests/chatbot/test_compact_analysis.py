@@ -6,6 +6,8 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.modules.chatbot.analysis.analyzer import AnalysisError, QueryAnalyzer
+from app.core.config import settings
+from app.modules.chatbot.analysis.dev_profile import use_c2
 from app.modules.chatbot.analysis.prompt import compact
 from app.modules.chatbot.extraction.schema_builder import build_output_schema
 from app.modules.chatbot.stages.analysis_stage import AnalysisStage
@@ -39,6 +41,51 @@ def test_compact_is_lossless_for_nonempty_fields():
 def test_copy_not_permitted_outside_one_query(ctx):
     with pytest.raises(ValueError, match="invalid_copy_scope"):
         compact.expand(result("="), ctx + "<query>F86</query>")
+
+
+def pilot(monkeypatch, q):
+    state = crm(q)
+    state.principal = state.principal.model_copy(update={
+        "subject_id": "qs_crm_widget", "tenant_id": "qs_crm_dev",
+        "authn_method": "service_key", "acting_user_id": "tester",
+    })
+    state.request_context.verified_tenant = "qs_crm_dev"
+    monkeypatch.setattr(settings, "crm_review_conditions_enabled", True)
+    monkeypatch.setattr(settings, "retrieval_evidence_enabled", True)
+    monkeypatch.setattr(settings, "crm_dev_c2_tester", "tester")
+    return state
+
+
+def test_c2_is_for_the_dev_pipeline_tester_only(lab, monkeypatch):
+    state = pilot(monkeypatch, "F86 báo lỗi khi chạy chương trình.")
+    assert use_c2(state)
+    for obj, name, value in [
+        (state.principal, "acting_user_id", "another"),
+        (state.principal, "tenant_id", "other"),
+        (state.request_context, "widget_agent", True),
+        (state.request_context, "verified_tenant", None),
+        (settings, "crm_review_conditions_enabled", False),
+        (settings, "crm_dev_c2_tester", ""),
+    ]:
+        with monkeypatch.context() as m:
+            m.setattr(obj, name, value)
+            assert not use_c2(state)
+
+
+@pytest.mark.parametrize("invalid", [True, False])
+def test_dev_compact_falls_back_only_on_invalid_structure(lab, monkeypatch, invalid):
+    q = "F86 báo lỗi khi chạy chương trình."
+    state = pilot(monkeypatch, q)
+    provider = AsyncMock()
+    provider.chat_complete_json.side_effect = [
+        {"sub_queries": [{}]} if invalid else result("="),
+        analysis_output(sub_query(q, "guide.operation", ["F86"])),
+    ]
+    asyncio.run(AnalysisStage(provider).execute(state))
+    calls = provider.chat_complete_json.await_args_list
+    assert len(calls) == 1 + invalid
+    assert calls[0].kwargs["response_format"]["json_schema"]["schema"] == compact.compact_schema()
+    assert state.analysis.sub_queries[0].standalone_query == q
 
 
 @pytest.mark.parametrize("case", ["language", "multi", "pending", "missing"])

@@ -13,6 +13,8 @@ from pydantic import AwareDatetime, Field, SecretStr, model_validator
 from app.modules.chatbot.schemas.default import Branch, ChannelType, Identifier, SystemModel
 
 PrincipalType = Literal["service"]
+WIDGET_INTEGRATION = "qs_crm_widget"
+CRM_DEV_TENANT = "qs_crm_dev"
 # workspace_flow_test: lượt thử của Quản lý luồng (D-016), không có service key; chỉ có khi FLOW_TEST_ENABLED.
 AuthnMethod = Literal["service_key", "workspace_flow_test"]
 # Nguồn của lượt (D-016): route chat thật luôn "live"; chỉ route gửi thử của Quản lý luồng đặt "test".

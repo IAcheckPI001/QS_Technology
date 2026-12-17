@@ -2,6 +2,7 @@ import logging
 
 from app.core.config import settings
 from app.core.tracing import current_span
+from app.modules.chatbot.analysis.dev_profile import hybrid_arm, use_c2
 from app.modules.chatbot.analysis.standalone_lookup import check_technical_intent, standalone_lookup
 from app.modules.chatbot.analysis.prompt.compact import VERSIONS
 from app.modules.chatbot.retrieval.review_paraphrase import conditions_enabled
@@ -40,6 +41,11 @@ class AnalysisStage:
         self._refine = prompt_version == "v3"
         self._standard_prompt = prompt_version in (None, "v2", *VERSIONS) and intent_desc_version is None
         self._fast_path_channel = fast_path_channel
+        self._compact = (
+            QueryAnalyzer(provider=provider, n_examples=n_examples, timeout_s=timeout_s, prompt_version="v4_compact")
+            if settings.crm_dev_c2_tester and prompt_version is None and intent_desc_version is None
+            and routing_version is None else None
+        )
 
     def build_context_analysis(self, context: RunContext) -> str:
         parts = []
@@ -91,7 +97,17 @@ class AnalysisStage:
         context = state.context
         last_models = context.conversation.state.last_models
         active_model = context.conversation.state.active_model
-        data = await self.analyzer.analyze_raw(self.build_context_analysis(context))
+        analyzer = self.analyzer
+        if self._compact and use_c2(state) and hybrid_arm(state) == "B3":
+            analyzer = self._compact
+        payload = self.build_context_analysis(context)
+        try:
+            data = await analyzer.analyze_raw(payload)
+        except AnalysisError as exc:
+            if analyzer is not self._compact or exc.code != "analysis_invalid_output":
+                raise
+            current_span().set(compact_invalid=True)
+            data = await self.analyzer.analyze_raw(payload)
         # Bằng chứng là tin nhắn thật của người dùng, không phải context.query.origin:
         # khi agent gọi tra cứu, origin là câu agent tự viết và có thể chứa model
         # người dùng chưa từng nhắc. Ở luồng chat, hai giá trị này trùng nhau.

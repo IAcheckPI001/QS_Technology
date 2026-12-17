@@ -1,10 +1,10 @@
 """Chính sách cho integration BFF riêng. CRM backend phải xác minh token và user_id trước khi gọi."""
 from app.core.config import DEFAULT_CRM_AGENT_ID, settings
 from app.modules.chatbot.schemas.default import ChannelType
-from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
+from app.modules.chatbot.schemas.security.principal import (
+    CRM_DEV_TENANT, WIDGET_INTEGRATION, PrincipalContext, RequestContext,
+)
 
-WIDGET_INTEGRATION = "qs_crm_widget"
-CRM_DEV_TENANT = "qs_crm_dev"
 CALLBACK_INTEGRATION = "qs_crm_review"
 REVIEWER_ID = DEFAULT_CRM_AGENT_ID  # Người nhận callback cũ, không dùng để cấp quyền duyệt widget.
 
