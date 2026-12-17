@@ -8,6 +8,18 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-18 · Deploy 3f4967f và kiểm nhân viên, chuyên gia trên CRM DEV · loại: triển khai, kiểm chứng
+
+- Gộp với `01d0f5d` (sửa nháp F54 của phiên khác), đẩy `feature/deploy_ai_service`, chạy deploy.sh: 6/6 healthy;
+  crm-api bật `CRM_REVIEW_DRAFT_RELAXED`, `RETRIEVAL_CATALOG_LISTING_ENABLED` qua Compose.
+- Kiểm qua BFF 127.0.0.1:8787 (Origin dev-ai, cookie phiên, ID thử cho hai nhân viên, ID chuyên gia mặc định) với
+  `QS_CRM_ROLLBACK=1`, rồi deploy lại chế độ thường; không còn dữ liệu thử. 18/19 đạt: câu đếm ra 7 dòng/11 mã;
+  sửa thẳng bị `draft_required`; nháp ngoài nguồn có `warnings` và xuất bản; nhân viên B nhận bản đã duyệt; đổi số
+  → `contradiction`; chuyên gia nháp với queue_version cũ vẫn duyệt v2; nháp mở trước đó → `expert_owned` thay cho 409;
+  dấu nháp sai vẫn 409.
+- Chưa đạt: chuyên gia gọi Xác nhận nhận 502 `chat_unavailable` vì BFF đổi mọi 403 thành 502 (backend trả đúng 403
+  `reviewer_forbidden`). Widget không hiện nút này cho chuyên gia. Script: `/srv/qs-technology/dev_review_e2e.py`.
+
 ## 2026-12-18 · Nới luồng nháp D-022 sau cờ · loại: quyết định
 
 - Toma yêu cầu tắt draft_scope_changed, draft_unverified, draft_expired, review_outdated trong luồng Sửa/Xác nhận.

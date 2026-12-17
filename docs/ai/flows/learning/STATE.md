@@ -54,8 +54,8 @@ CRM DEV đã bật ghi và đọc câu duyệt. Quyền chuyên gia lấy từ `
 
 ## Kết quả kiểm gần nhất
 
-2026-12-18, widget CRM DEV in-process, rollback, 10 lần chạy câu "hiện tại công ty có bao nhiêu bộ điều khiển": đã chặn
-xuất bản lượt tra cứu lỗi (`turn_not_reviewable`); hỏi lại đúng câu nhận bản duyệt 8/10. Chi tiết ở [LOG](LOG.md).
+2026-12-18, CRM DEV `3f4967f` (nháp nới, danh mục 7 dòng), qua BFF ở chế độ rollback: 18/19 ca nhân viên và chuyên gia đạt;
+còn BFF đổi 403 của chuyên gia thành 502. Chặn duyệt lượt tra cứu lỗi đã deploy. Chi tiết ở [LOG](LOG.md).
 
 [Lab D-022](../../reports/2026-12-17-review-draft/ab.md) kiểm đến v3 qua hàng chờ chuyên gia, giữ đúng biên nhận sau nâng phiên bản. Đạt 60/60 ca chặn lỗi và 15/15 ý sửa mẫu bằng OpenAI. Backend đạt 1.985 bài, bỏ qua 16. Kho giả lập 50.000 bản ghi chỉ tìm lại 4/20 câu diễn đạt khác ở bản B. Đã áp SQL, bật nháp cho mọi nhân viên và chuyên gia trên CRM DEV.
 
