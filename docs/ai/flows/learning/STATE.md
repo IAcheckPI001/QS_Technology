@@ -1,6 +1,6 @@
 # Trạng thái luồng learning
 
-Cập nhật: 2026-12-17 · Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo. · CRM DEV dùng qs_crm_dev, quyền duyệt theo CRM_REVIEW_EXPERTS. Không yêu cầu token cho thao tác duyệt.
+Cập nhật: 2026-12-18 · CRM DEV chạy ce8ef79. Đã kiểm sửa và xuất bản v1 cho F54 và danh sách bộ điều khiển. Cả 4 lượt hỏi lại trong phiên cũ và mới dùng đúng nguồn duyệt. AI có thể đổi cách trình bày danh sách. Kho qs_widget_dev tách khỏi qs_crm_dev và public. CRM DEV dùng CRM_REVIEW_EXPERTS, không yêu cầu token khi duyệt.
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
