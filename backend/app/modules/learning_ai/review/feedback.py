@@ -21,7 +21,7 @@ from app.modules.chatbot.retrieval.retriever import QueryEmbedder
 from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.schemas.security.principal import PrincipalContext
 from app.modules.chatbot.schemas.system.security import SecurityAction
-from app.modules.chatbot.services.crm_widget import CALLBACK_INTEGRATION, REVIEWER_ID, WIDGET_INTEGRATION
+from app.modules.chatbot.services.crm_widget import CALLBACK_INTEGRATION, CRM_DEV_TENANT, REVIEWER_ID, WIDGET_INTEGRATION
 from app.modules.chatbot.services.session_access import session_accessible
 from app.modules.chatbot.services.turn_sources import summarize_turn
 from app.modules.chatbot.sources import without_source_ids
@@ -157,8 +157,13 @@ class FeedbackService:
                 or not principal.acting_user_id):
             raise ReviewError(403, "integration_forbidden")
         experts = settings.crm_review_experts.get(principal.tenant_id, ())
+        drafts = settings.crm_review_drafts_enabled
+        if principal.tenant_id == CRM_DEV_TENANT or settings.crm_widget_user_id_only:
+            # Phân nhóm thử nghiệm, không cấp quyền chuyên gia theo ID.
+            drafts = (drafts and settings.crm_widget_user_id_only and principal.tenant_id == CRM_DEV_TENANT
+                      and principal.acting_user_id in {"workspace-dev-staff", "qs-p15-dev-test"})
         return ReviewAccess(role="expert" if principal.acting_user_id in experts else "staff",
-                            drafts=True if settings.crm_review_drafts_enabled else None)
+                            drafts=True if drafts else None)
 
     async def pending(self, principal: PrincipalContext) -> list[PendingReview]:
         if self.access(principal).role != "expert":
@@ -242,10 +247,11 @@ class FeedbackService:
 
     async def updates(self, principal: PrincipalContext, lookup: ReviewLookup) -> list[ReviewUpdate]:
         await self._check_session(principal, lookup.session_id)
+        drafts = self.access(principal).drafts
         rows = await self.reviews.updates(principal.tenant_id, lookup.session_id, lookup.history_ids,
-                                          **({"drafts": True} if settings.crm_review_drafts_enabled else {}))
+                                          **({"drafts": True} if drafts else {}))
         updates = [ReviewUpdate.model_validate(row) for row in reversed(rows)]
-        if settings.crm_review_drafts_enabled:
+        if drafts:
             for update in updates:
                 if update.answer:
                     update.answer = without_source_ids(update.answer)
@@ -271,8 +277,9 @@ class FeedbackService:
             raise ReviewError(409, "review_outdated")
 
     async def submit(self, principal: PrincipalContext, payload: Feedback, *, draft=None) -> ReviewResult:
-        expert = self.access(principal).role == "expert"
-        if settings.crm_review_drafts_enabled and payload.action == "edit" and draft is None:
+        access = self.access(principal)
+        expert = access.role == "expert"
+        if access.drafts and payload.action == "edit" and draft is None:
             raise ReviewError(409, "draft_required")
         if expert and payload.action != "edit":
             raise ReviewError(403, "reviewer_forbidden")
@@ -344,9 +351,10 @@ class FeedbackService:
 
     async def decide_widget(self, principal: PrincipalContext, history_id: UUID, payload: WidgetDecision,
                             *, draft=None) -> ReviewResult:
-        if self.access(principal).role != "expert":
+        access = self.access(principal)
+        if access.role != "expert":
             raise ReviewError(403, "reviewer_forbidden")
-        if settings.crm_review_drafts_enabled and payload.correction and draft is None:
+        if access.drafts and payload.correction and draft is None:
             raise ReviewError(409, "draft_required")
         return await self._decide(principal, history_id, payload, actor=principal.acting_user_id,
                                   widget=True, draft=draft)

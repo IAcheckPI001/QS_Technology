@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-17 · Thử giới hạn trên CRM DEV (D-022) · loại: quyết định
+
+- Người dùng yêu cầu deploy. Chỉ bật nháp cho widget Workspace dùng chung ID workspace-dev-staff và qs-p15-dev-test. Giữ quyền chuyên gia theo cấu hình hiện có.
+- Kiểm cùng điều kiện tại access, soạn, xác nhận, sửa trực tiếp và status. Đã áp SQL trong qs_crm_dev, kiểm RLS và quyền trình duyệt. Chưa triển khai rộng vì truy xuất gần đúng còn bỏ sót.
+
 ## 2026-12-17 · Đánh giá D-022 trước khi bật DEV · loại: đánh giá
 
 - Đã thử Chromium trên widget lab với hai vai đến v3. Lần chạy riêng đo trung vị 1.277 ms khi soạn và 95 ms khi xác nhận. Không đổi Fast Path, prompt chat hay xếp hạng.

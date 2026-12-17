@@ -60,6 +60,24 @@ def test_preserve_explicit_edits():
         check_revision("Không cho máy chạy thật.", "Cho máy chạy thật.", "Chia bước.")
 
 
+def test_dev_draft_cohort(monkeypatch):
+    from app.modules.chatbot.schemas.security.principal import PrincipalContext
+    from app.modules.learning_ai.review.feedback import FeedbackService
+
+    monkeypatch.setattr(settings, "crm_review_drafts_enabled", True)
+    monkeypatch.setattr(settings, "crm_widget_user_id_only", True)
+    monkeypatch.setattr(settings, "crm_review_experts", {"qs_crm_dev": {"expert"}})
+    principal = PrincipalContext(subject_id="qs_crm_widget", principal_type="service",
+                                 authn_method="service_key", tenant_id="qs_crm_dev")
+    for user in ("workspace-dev-staff", "qs-p15-dev-test"):
+        access = FeedbackService.access(principal.acting_for(user))
+        assert access.drafts and access.role == "staff"
+    for user in ("other", "expert"):
+        assert FeedbackService.access(principal.acting_for(user)).drafts is None
+    monkeypatch.setattr(settings, "crm_review_drafts_enabled", False)
+    assert FeedbackService.access(principal.acting_for("workspace-dev-staff")).drafts is None
+
+
 class Editor:
     def __init__(self):
         self.calls = []

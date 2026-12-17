@@ -8,6 +8,11 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-17 · Thử giới hạn trên CRM DEV (D-022) · loại: quyết định
+
+- Người dùng yêu cầu deploy. Chỉ bật nháp cho widget Workspace dùng chung ID workspace-dev-staff và qs-p15-dev-test. Giữ quyền chuyên gia theo cấu hình hiện có.
+- Kiểm cùng điều kiện tại access, soạn, xác nhận, sửa trực tiếp và status. Đã áp SQL trong qs_crm_dev, kiểm RLS và quyền trình duyệt. Chưa triển khai rộng vì truy xuất gần đúng còn bỏ sót.
+
 ## 2026-12-17 · Đánh giá D-022 trước khi bật DEV · loại: đánh giá
 
 - Bộ kiểm thông số dùng chung cho soạn nháp và so sánh D-020. Giữ nhãn và cảnh báo khi định dạng. Khớp nội dung đã xuất bản giữa xác nhận, thử lại và mở lại phiên.

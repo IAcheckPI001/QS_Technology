@@ -7,7 +7,7 @@ Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supab
 
 ## Tóm tắt
 
-- [D-022](../../reports/2026-12-17-review-draft/ab.md) tắt mặc định. Đã kiểm SQL riêng qs_crm_dev, kiểm tra khóa ngoại, RLS và chặn rơi về public trong Docker. Chưa áp SQL hoặc thay dịch vụ DEV.
+- [D-022](../../reports/2026-12-17-review-draft/ab.md) tắt mặc định. Đã kiểm SQL riêng qs_crm_dev, kiểm tra khóa ngoại, RLS và chặn rơi về public trong Docker. Đã áp SQL, chỉ thử trên CRM DEV cho workspace-dev-staff và qs-p15-dev-test.
 
 - [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) trên 0c2a072 giữ cấu hình p149 tại crm-api. Thử C2 rồi tắt. Bảng crm_review_lookups có RLS, tách schema CRM DEV. Không đổi API hay quyền. [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) ở 72fbc22 dùng cùng bước khởi động với API chính. Cần khởi động lại crm-api để nhận model mới sau khi nạp và duyệt.
 

@@ -2,7 +2,6 @@
 from hashlib import sha256
 from uuid import UUID
 
-from app.core.config import settings
 from app.modules.chatbot.sources import without_source_ids
 
 from ..repositories.drafts import DraftRepository
@@ -21,9 +20,10 @@ class DraftService:
         self.provider = provider
 
     async def _open(self, principal, payload):
-        if not settings.crm_review_drafts_enabled:
+        access = self.feedback.access(principal)
+        if not access.drafts:
             raise ReviewError(404, "review_not_found")
-        expert = self.feedback.access(principal).role == "expert"
+        expert = access.role == "expert"
         if payload.queue_version is not None:
             if not expert:
                 raise ReviewError(403, "reviewer_forbidden")
