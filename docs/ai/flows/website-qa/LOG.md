@@ -8,6 +8,13 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-17 · Nạp danh sách model kỹ thuật cho widget CRM · loại: thay đổi
+
+- [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) khắc phục trường hợp chỉ nhận F86 khi bắt đầu phục vụ. Chuyển hàm nạp sang retrieval/coverage.py, dùng lại tại app/main.py và scripts/widget_dev.py. Giữ quyền, API, SSE và SQL.
+- Đã triển khai 72fbc22. 20 cặp chat DEV giảm trung bình 2,74 → 2,40 giây, p90 tăng 3,27 → 3,53 giây. Nhận đúng chunk đích 1 → 14/14, câu kỹ thuật đạt đầy đủ 1 → 10/14.
+- Kiểm chứng bằng test_retrieval_v2_wiring.py và pytest tests với QS_REVIEW_DOCKER=1, đạt 1.910, bỏ qua 16. npm test đạt 159, build đạt. Lint còn 1.059 lỗi và 5 cảnh báo giống trước.
+- Mở tiếp việc giải thích nguồn 6AVE, ràng buộc mô phỏng và điều kiện tuổi thọ dao. Chưa đo trình duyệt ERP.
+
 ## 2026-12-17 · Triển khai và đo P1.4.9, C2 trên CRM DEV · loại: đánh giá
 
 - [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) triển khai 8f5dc1e và 0c2a072 qua deploy.sh. Thêm lựa chọn thử trong dev_profile.py, dev_single_answer.py, AnalysisStage và AnswerComposer, kiểm bằng test_compact_analysis.py. Mặc định tắt, không đổi contract.

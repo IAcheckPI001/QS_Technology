@@ -7,6 +7,11 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-17 · Nạp danh sách model kỹ thuật cho widget CRM · loại: thay đổi
+
+- [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) triển khai 72fbc22. crm-api đọc model theo cùng repository và phạm vi phiên khi khởi động, trước khi tạo các stage. Không đổi demo hay schema.
+- Đã xác minh log thêm 5 model và 6 dịch vụ healthy. Hai giao dịch thử đã rollback.
+
 ## 2026-12-17 · Triển khai và đo P1.4.9, C2 trên CRM DEV · loại: đánh giá
 
 - [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) deploy.sh đọc crm-profile để cấu hình riêng crm-api. Giữ p149 sau thử C2. Không đổi auth hay SSE. Chuyển hằng tenant và integration sang schemas/security/principal.py để tránh import vòng.

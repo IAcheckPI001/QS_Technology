@@ -1,5 +1,5 @@
 # Trạng thái luồng crm-agent
-Cập nhật: 2026-12-15 (P0-02.1/2 và phân quyền widget CRM thử nghiệm) · CRM DEV chọn Agent theo CRM_WIDGET_AGENT_IDS. Token nhân viên chỉ phục vụ tool, tra tài liệu luôn giới hạn public.
+Cập nhật: 2026-12-17 (P0-02.1/2 và phân quyền widget CRM thử nghiệm) · CRM DEV chọn Agent theo CRM_WIDGET_AGENT_IDS. Token nhân viên chỉ phục vụ tool, tra tài liệu luôn giới hạn public. [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) dùng chung danh sách 6 model kỹ thuật với pipeline, chưa đo riêng agent có token.
 
 Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 

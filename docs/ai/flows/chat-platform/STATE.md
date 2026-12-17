@@ -7,7 +7,7 @@ Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supab
 
 ## Tóm tắt
 
-- [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) trên 0c2a072 giữ cấu hình p149 tại crm-api. Thử C2 rồi tắt. Bảng crm_review_lookups có RLS, tách schema CRM DEV. Không đổi API hay quyền.
+- [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) trên 0c2a072 giữ cấu hình p149 tại crm-api. Thử C2 rồi tắt. Bảng crm_review_lookups có RLS, tách schema CRM DEV. Không đổi API hay quyền. [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) ở 72fbc22 dùng cùng bước khởi động với API chính. Cần khởi động lại crm-api để nhận model mới sau khi nạp và duyệt.
 
 - [Thử nghiệm nhận lại câu duyệt](../../reports/2026-12-17-review-lookup/README.md) thêm hai trường tùy chọn trong snapshot nội bộ. Container tạm trên DEV đã kiểm import và quy tắc tra khóa. Dịch vụ DEV đang chạy vẫn ở P1.1, chưa thêm bảng hay bật cờ.
 - DEV đã nạp tokenizer trước khi phục vụ trên ba API. API chính lưu trace vào public, widget CRM lưu vào qs_crm_dev, demo tắt. Không có tác vụ tự xóa trace. [Kế hoạch so sánh model trên DEV](../../reports/2026-12-17-chatbot-plan/evaluation.md) chưa chạy.
