@@ -150,6 +150,7 @@ class Settings(BaseSettings):
     # Endpoint học tri thức chưa có xác thực: chỉ bật khi kiểm thử nội bộ.
     learning_api_enabled: bool = Field(default=False, alias="LEARNING_API_ENABLED")
     crm_review_enabled: bool = Field(default=False, alias="CRM_REVIEW_ENABLED")
+    crm_review_drafts_enabled: bool = Field(default=False, alias="CRM_REVIEW_DRAFTS_ENABLED")
     crm_review_semantic_key_enabled: bool = Field(default=False, alias="CRM_REVIEW_SEMANTIC_KEY_ENABLED")
     crm_review_paraphrase_enabled: bool = Field(default=False, alias="CRM_REVIEW_PARAPHRASE_ENABLED")
     crm_review_preserve_query_enabled: bool = Field(default=False, alias="CRM_REVIEW_PRESERVE_QUERY_ENABLED")

@@ -298,6 +298,24 @@ export function createRouter({ config, ai, logger = console }) {
             // Chuyên gia có thể duyệt trước khi chat. Danh tính đã đối chiếu token ở trên,
             // không nhận role, tenant, reviewer_id hay session_id do trình duyệt gửi.
             const { action, history_id, decision, correction, version } = payload;
+            if (['draft', 'draft_context', 'draft_confirm', 'draft_cancel'].includes(action)) {
+                const { queue_version, draft_id, revision, digest, previous, mode, content } = payload;
+                const queued = queue_version !== undefined;
+                const needsId = action === 'draft_confirm' || action === 'draft_cancel';
+                if (!isUuid(history_id) || (needsId && !isUuid(draft_id))
+                    || (queued && (!Number.isSafeInteger(queue_version) || queue_version < 0))) {
+                    throw new HttpError(400, 'invalid_request', 'Invalid draft request.');
+                }
+                const sessionId = queued ? undefined : readUuidCookie(req, STAFF_SESSION_COOKIE);
+                if (!queued && !sessionId) throw new HttpError(404, 'session_not_found', 'No CRM session.');
+                const upstream = await ai.staffDraft({
+                    userId, sessionId, action, history_id, queue_version, draft_id, revision, digest,
+                    previous: previous && { draft_id: previous.draft_id, revision: previous.revision, digest: previous.digest },
+                    mode, content,
+                });
+                if (!upstream.ok) return relayError(res, ctx, upstream);
+                return sendJson(res, ctx, 200, await upstream.json());
+            }
             if (action === 'access' || action === 'pending' || action === 'resolve') {
                 if (action === 'resolve' && (!isUuid(history_id) || !['approve', 'reject'].includes(decision)
                     || !Number.isSafeInteger(version) || version < 0)) {

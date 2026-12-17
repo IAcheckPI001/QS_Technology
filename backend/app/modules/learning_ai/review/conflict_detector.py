@@ -7,14 +7,14 @@ so sánh ngữ nghĩa; không để LLM tự quyết xung đột.
 from __future__ import annotations
 
 import hashlib
-import re
 import unicodedata
-from decimal import Decimal
+
 
 from ..schemas.common import Applicability, ApplicabilityScope
 from ..schemas.content import ParameterConfigContent, SpecFactContent, WiringContent
 from ..schemas.knowledge_record import ConflictRef, KnowledgeRecord
 from ..schemas.registry import RegistrySnapshot
+from .technical_values import normalize_quantity
 
 
 def resolve_models(a: Applicability, reg: RegistrySnapshot) -> set[str] | None:
@@ -37,19 +37,6 @@ def models_overlap(a: Applicability, b: Applicability, reg: RegistrySnapshot) ->
 
 def _norm(s: str | None) -> str:
     return " ".join(unicodedata.normalize("NFC", (s or "")).lower().split())
-
-
-_SCALES = {"kHz": ("Hz", 3), "MHz": ("Hz", 6), "mHz": ("Hz", -3),
-           "mV": ("V", -3), "kV": ("V", 3), "mA": ("A", -3), "ms": ("s", -3)}
-
-
-def normalize_quantity(value: str, unit: str | None) -> tuple:
-    # Không đoán dấu phân cách hàng nghìn, mã dạng 001 hay chữ hoa/thường của tiền tố SI.
-    value, unit = value.strip(), (unit or "").strip()
-    if re.fullmatch(r"[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", value):
-        base, exponent = _SCALES.get(unit, (unit, 0))
-        return Decimal(f"{value}e{exponent}"), base
-    return value, unit
 
 
 def _keyed(record: KnowledgeRecord) -> dict[tuple, set[tuple]]:

@@ -9,35 +9,17 @@ from collections import Counter
 import re
 from typing import Literal
 
-from app.modules.chatbot.retrieval.codes import extract_codes
 from app.modules.chatbot.retrieval.conditions import condition_terms
 from app.modules.chatbot.sources import without_source_ids
 from app.util.normalize import make_casefold_view, normalize_nfc
 
-from .conflict_detector import normalize_quantity
+from .technical_values import values as _values
 
 Comparison = Literal["same", "supplement", "contradiction"]
 
-_UNITS = {unit.casefold(): unit for unit in
-          ("kHz", "Hz", "kV", "mV", "V", "mA", "A", "kW", "W", "mm/s", "mm", "ms", "s", "rpm", "°C", "%")}
-# Chữ thường "mhz" không phân biệt mili và mega: giữ nguyên, nên khác với "MHz".
-_QUANTITY = re.compile(r"(?<![\w.,#/])([+\-−]?\d+(?:[.,]\d+)?)(?:\s*(MHz|mHz|°C|mm/s|[A-Za-z%]+))?(?![\w/])")
 _SENTENCE = re.compile(r"(?<=[.!?;:])\s+|\n+")
 _MARKER = re.compile(r"^(?:[-*•]+|\d+[.)])\s+")
 _NEGATIONS = {"không", "chưa", "cấm", "no", "not", "without"}
-
-
-def _unit(unit: str | None) -> str | None:
-    if unit is None or unit in ("MHz", "mHz"):
-        return unit
-    return _UNITS.get(unit.casefold(), unit.casefold())
-
-
-def _values(text: str) -> Counter:
-    values = Counter(("code", code) for code in extract_codes(text))
-    for number, unit in _QUANTITY.findall(text):
-        values[("qty", normalize_quantity(number.replace("−", "-"), _unit(unit or None)))] += 1
-    return values
 
 
 def _sentences(text: str) -> list[str]:

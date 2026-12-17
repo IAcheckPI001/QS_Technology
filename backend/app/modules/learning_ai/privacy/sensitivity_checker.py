@@ -13,6 +13,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from ..json_provider import JsonCompletionProvider
+
 from pydantic import ValidationError
 
 from ..ingestion.source_document import SourceDocument, SourceUnit
@@ -53,12 +55,9 @@ Quy tắc:
 """
 
 
-class JsonCompletionProvider(Protocol):
+class SensitivityProvider(JsonCompletionProvider, Protocol):
     @property
     def model(self) -> str: ...
-
-    async def chat_complete_json(self, messages: list[dict[str, str]],
-                                 response_format: dict[str, Any] | None = None) -> dict[str, Any]: ...
 
 
 @dataclass
@@ -77,7 +76,7 @@ def _unit_payload(u: SourceUnit) -> dict[str, str]:
 
 
 class SensitivityChecker:
-    def __init__(self, provider: JsonCompletionProvider, *, window_tokens: int,
+    def __init__(self, provider: SensitivityProvider, *, window_tokens: int,
                  token_counter: Callable[[str], int]) -> None:
         self._provider = provider
         self._window_tokens = window_tokens

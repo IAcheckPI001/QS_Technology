@@ -52,6 +52,7 @@ class WidgetDecision(DecisionFields):
 
 class ReviewAccess(BaseModel):
     role: Literal["staff", "expert"]
+    drafts: Literal[True] | None = None
 
 
 ReviewReason = Literal["contradiction", "expert_owned", "source_changed", "ambiguous", "concurrent_update"]
@@ -86,6 +87,7 @@ class ReviewLookup(BaseModel):
 
 
 class ReviewUpdate(ReviewResult):
+    approved_by: Literal["staff", "expert"] | None = None
     question: str | None = None
     original: str | None = None
 

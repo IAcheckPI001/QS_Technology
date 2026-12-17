@@ -32,6 +32,7 @@ from app.modules.chatbot.stages.analysis_stage import AnalysisStage
 from app.modules.learning_ai.feedback_router import router as feedback
 from app.modules.learning_ai.privacy.pipeline import PrivacyPipeline
 from app.modules.learning_ai.privacy.sensitivity_checker import CheckOutcome
+from app.modules.learning_ai.repositories.drafts import DraftRepository
 from app.modules.learning_ai.review.worker import embed_batch
 from scripts.widget_supabase import lab_engine
 
@@ -64,8 +65,20 @@ async def index_pending(factory, provider):
         await asyncio.sleep(30)
 
 
+async def purge_drafts(factory):
+    while True:
+        try:
+            async with factory() as db:
+                await DraftRepository(db).purge()
+        except Exception as exc:
+            log.warning("DEV draft cleanup failed: %s", type(exc).__name__)
+        await asyncio.sleep(60)
+
+
 @asynccontextmanager
 async def lifespan(app):
+    if settings.crm_review_drafts_enabled and not CRM:
+        raise RuntimeError("Drafts require isolated CRM DEV")
     key = os.environ.get("CRM_WIDGET_API_KEY" if CRM else "QS_DEMO_KEY", "")
     if (len(key) < 48 or not settings.crm_review_enabled or not settings.openai_api_key
             or settings.embedding_dimensions != 1536 or settings.crm_chat_flow != ("agent" if CRM else "pipeline")):
@@ -86,6 +99,7 @@ async def lifespan(app):
         stack.push_async_callback(engine.dispose)
         stack.push_async_callback(provider.close)
         isolated = lab_engine(engine, schema=TENANT,
+                              require_drafts=settings.crm_review_drafts_enabled,
                               require_review_lookup=settings.crm_review_semantic_key_enabled)
         if rollback:
             conn = await stack.enter_async_context(isolated.connect())
@@ -138,13 +152,15 @@ async def lifespan(app):
             deps.get_turn_lease: lambda: SessionTurnLease(ChatTurnLeaseRepository(factory), settings.chat_turn_lease_s),
             deps.get_trace_repository: lambda: traces,
         })
-        worker = None if rollback else asyncio.create_task(index_pending(factory, provider))
+        workers = [] if rollback else [asyncio.create_task(index_pending(factory, provider))]
+        if not rollback and settings.crm_review_drafts_enabled:
+            workers.append(asyncio.create_task(purge_drafts(factory)))
         try:
             yield
         finally:
-            if worker:
+            for worker in workers:
                 worker.cancel()
-                await asyncio.gather(worker, return_exceptions=True)
+            await asyncio.gather(*workers, return_exceptions=True)
             if rollback:
                 log.info("Rolling back DEV smoke transaction (active=%s)", tx.is_active)
 

@@ -30,6 +30,7 @@ from app.util.embeddings import validate_vectors
 from app.util.knowledge_key import knowledge_key
 
 from ..repositories.reviews import ReviewRepository
+from ..repositories.drafts import DraftRepository
 from ..ingestion.source_document import build_source_document
 from ..privacy.pipeline import PrivacyPipeline
 from ..privacy.schemas import PrivacyCheckUnavailable
@@ -135,6 +136,12 @@ def _unsafe(answer: str) -> bool:
     return not answer or bool(find_regex_spans(answer)) or SecurityStage().inspect(answer).action == SecurityAction.BLOCK
 
 
+def _keep_expert_draft(draft, current, answer):
+    # Giữ quyền duyệt của chuyên gia. Duyệt lần đầu trên bản nhân viên vẫn nâng quyền.
+    return bool(draft and current and current["approved_by"] == "expert"
+                and compare_answers(current["answer"], answer) == "same")
+
+
 class FeedbackService:
     def __init__(self, reviews: ReviewRepository, history: HistoryRepository, sessions: ChatSessionRepository,
                  privacy: PrivacyPipeline | None, embedder: QueryEmbedder | None = None):
@@ -150,7 +157,8 @@ class FeedbackService:
                 or not principal.acting_user_id):
             raise ReviewError(403, "integration_forbidden")
         experts = settings.crm_review_experts.get(principal.tenant_id, ())
-        return ReviewAccess(role="expert" if principal.acting_user_id in experts else "staff")
+        return ReviewAccess(role="expert" if principal.acting_user_id in experts else "staff",
+                            drafts=True if settings.crm_review_drafts_enabled else None)
 
     async def pending(self, principal: PrincipalContext) -> list[PendingReview]:
         if self.access(principal).role != "expert":
@@ -197,7 +205,7 @@ class FeedbackService:
             raise ReviewError(409, "ambiguous_knowledge")
         return found[0] if found else None
 
-    async def _target(self, tenant: str, key: str, scope: dict):
+    async def _target(self, tenant: str, key: str, scope: dict, *, vector=None):
         """Bản đã duyệt cùng ý: trùng khóa, hoặc đúng một hàng gần nghĩa cùng điều kiện như lúc truy xuất."""
         strict = settings.crm_review_semantic_key_enabled
         if strict:
@@ -205,7 +213,8 @@ class FeedbackService:
         current = await self.reviews.current(tenant, key)
         if current is not None:
             return key, current, None, False
-        vector = await self._embed(scope["question"])
+        if vector is None:
+            vector = await self._embed(scope["question"])
         expand = bool(scope.get("expand") and review_paraphrase.enabled())
         minimum = review_paraphrase.CANDIDATE_FLOOR if expand else settings.crm_review_similarity
         near = [row for row in await self.reviews.nearest(
@@ -233,11 +242,38 @@ class FeedbackService:
 
     async def updates(self, principal: PrincipalContext, lookup: ReviewLookup) -> list[ReviewUpdate]:
         await self._check_session(principal, lookup.session_id)
-        rows = await self.reviews.updates(principal.tenant_id, lookup.session_id, lookup.history_ids)
-        return [ReviewUpdate.model_validate(row) for row in reversed(rows)]
+        rows = await self.reviews.updates(principal.tenant_id, lookup.session_id, lookup.history_ids,
+                                          **({"drafts": True} if settings.crm_review_drafts_enabled else {}))
+        updates = [ReviewUpdate.model_validate(row) for row in reversed(rows)]
+        if settings.crm_review_drafts_enabled:
+            for update in updates:
+                if update.answer:
+                    update.answer = without_source_ids(update.answer)
+        return updates
 
-    async def submit(self, principal: PrincipalContext, payload: Feedback) -> ReviewResult:
+    async def draft_sources(self, draft, key, current, scope, ambiguous):
+        if draft and (key != draft["knowledge_key"] or ambiguous != draft["ambiguous"]
+                      or (current["version"] if current else 0) != draft["base_version"]):
+            raise ReviewError(409, "review_outdated")
+        if current and (not current["valid"] or current["domain"] != scope["domain"]
+                        or list(current["product_models"]) != scope["models"]
+                        or current["internal_only"] != scope["internal"]):
+            raise ReviewError(409, "review_outdated")
+        refs = scope["sources"] or (current["sources"] if current else [])
+        if not await self.reviews.sources_valid(refs, scope["internal"]):
+            raise ReviewError(409, "review_outdated")
+        return refs
+
+    async def _consume(self, draft, key, current, scope, ambiguous=False):
+        # Kiểm lại trong giao dịch ghi, kể cả khi nháp đã qua kiểm tra trước lúc soạn.
+        await self.draft_sources(draft, key, current, scope, ambiguous)
+        if not await DraftRepository(self.reviews.db).consume(draft):
+            raise ReviewError(409, "review_outdated")
+
+    async def submit(self, principal: PrincipalContext, payload: Feedback, *, draft=None) -> ReviewResult:
         expert = self.access(principal).role == "expert"
+        if settings.crm_review_drafts_enabled and payload.action == "edit" and draft is None:
+            raise ReviewError(409, "draft_required")
         if expert and payload.action != "edit":
             raise ReviewError(403, "reviewer_forbidden")
         turn = await self._owned_turn(principal, payload.session_id, payload.history_id)
@@ -254,10 +290,13 @@ class FeedbackService:
         if payload.proposed and SecurityStage().inspect(payload.proposed).action == SecurityAction.BLOCK:
             raise ReviewError(422, "unsafe_knowledge")
         await self._check_privacy(turn.session_id, texts)
-        key, current, vector, ambiguous = await self._target(principal.tenant_id, key, scope)
+        key, current, vector, ambiguous = await self._target(
+            principal.tenant_id, key, scope, vector=draft["vector_json"] if draft else None)
         if scope.get("linked_key") and (not current or key != scope["linked_key"]):
             raise ReviewError(409, "review_outdated")
         await self._check_session(principal, turn.session_id)
+        if draft:
+            await self._consume(draft, key, current, scope, ambiguous)
         if expert:
             if ambiguous:
                 raise ReviewError(409, "ambiguous_knowledge")
@@ -266,7 +305,8 @@ class FeedbackService:
                 if (chunk.get("verified_key") == key and
                         (not current or int(chunk["doc_version"]) != current["version"])):
                     raise ReviewError(409, "review_outdated")
-            outcome, reason = "publish", None
+            unchanged = _keep_expert_draft(draft, current, answer)
+            outcome, reason = ("keep" if unchanged else "publish"), None
         else:
             outcome, reason = decide_route(payload.action, answer, current, ambiguous=ambiguous)
         sources = scope["sources"] or (current["sources"] if current else [])
@@ -302,13 +342,17 @@ class FeedbackService:
             raise ReviewError(403, "reviewer_forbidden")
         return await self._decide(principal, history_id, payload, actor=REVIEWER_ID, widget=False)
 
-    async def decide_widget(self, principal: PrincipalContext, history_id: UUID, payload: WidgetDecision) -> ReviewResult:
+    async def decide_widget(self, principal: PrincipalContext, history_id: UUID, payload: WidgetDecision,
+                            *, draft=None) -> ReviewResult:
         if self.access(principal).role != "expert":
             raise ReviewError(403, "reviewer_forbidden")
-        return await self._decide(principal, history_id, payload, actor=principal.acting_user_id, widget=True)
+        if settings.crm_review_drafts_enabled and payload.correction and draft is None:
+            raise ReviewError(409, "draft_required")
+        return await self._decide(principal, history_id, payload, actor=principal.acting_user_id,
+                                  widget=True, draft=draft)
 
     async def _decide(self, principal: PrincipalContext, history_id: UUID, payload: DecisionFields,
-                      *, actor: str, widget: bool) -> ReviewResult:
+                      *, actor: str, widget: bool, draft=None) -> ReviewResult:
         row = await self.reviews.get(principal.tenant_id, history_id)
         if row is None or row["review_route"] != "expert":
             raise ReviewError(404, "review_not_found")
@@ -327,6 +371,8 @@ class FeedbackService:
             current = await self.reviews.current(row["tenant_id"], row["knowledge_key"])
             if payload.version != (current["version"] if current else 0):
                 raise ReviewError(409, "review_outdated")
+            if draft:
+                await self._consume(draft, row["knowledge_key"], current, _scope(turn)[1])
             if row["base_version"] != payload.version:
                 row = await self.reviews.escalate(row, reason="concurrent_update", base=payload.version)
         if row["status"] != "pending":
@@ -351,8 +397,12 @@ class FeedbackService:
             else:
                 _, scope = _scope(turn)
                 sources = scope["sources"] or (current["sources"] if current else [])
-                row = await self._publish(row, scope, current, answer, sources, approved_by="expert",
-                                          actor=actor, correction=payload.correction, embedding=vector)
+                if _keep_expert_draft(draft, current, answer):
+                    row = await self.reviews.resolve(row, status="published", actor=actor,
+                                                     correction=payload.correction, version=current["version"])
+                else:
+                    row = await self._publish(row, scope, current, answer, sources, approved_by="expert",
+                                              actor=actor, correction=payload.correction, embedding=vector)
         await self.reviews.commit()
         return _result(row, turn)
 

@@ -3,12 +3,13 @@ import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { reviewCrmAnswer } from '../services/chatbot.service.js';
 import styles from './Chatbot.module.css';
+import DraftEditor from './DraftEditor.jsx';
 
 // Mã nguồn [S1], [S1, S2] chỉ có nghĩa trong lượt gốc; backend cũng bỏ khi lưu (sources.without_source_ids).
 const SOURCE_REFS = /\s*\[[^[\]]*\bS\d+\b[^[\]]*\]/g;
 const withoutSourceRefs = (text) => String(text || '').replace(SOURCE_REFS, '').trim();
 
-export default function ReviewActions({ auth, message, onResult, submit = reviewCrmAnswer, describeError, editOnly = false }) {
+export default function ReviewActions({ auth, message, onResult, submit = reviewCrmAnswer, describeError, editOnly = false, drafts = false }) {
     const { t } = useTranslation();
     const [draft, setDraft] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -72,11 +73,15 @@ export default function ReviewActions({ auth, message, onResult, submit = review
     const summary = result && (
         <div role="status" className={styles.reviewResult}>
             <strong>{t(`chatbot.reviewStatus.${result.status}`, { version: result.version })}</strong>
+            {result.approved_by && <span> · {t('chatbot.draft.' + result.approved_by)}</span>}
             {result.reason && <p>{t(`chatbot.reviewReason.${result.reason}`)}</p>}
             {result.answer && result.answer !== message.content && <p>{result.answer}</p>}
         </div>
     );
     if (result && result.status !== 'local') return summary;
+    if (drafts && editing) return <DraftEditor auth={auth} submit={submit} historyId={message.historyId}
+        original={original} expert={editOnly} onResult={onResult} onCancel={cancel} />;
+    const openEditor = () => setDraft(drafts ? '' : original);
     const button = (action, label, disabled = false) => (
         <button type="button" ref={label === 'reviewEdit' ? editRef : undefined} className={styles.choiceButton} disabled={busy || disabled}
             onClick={action}>{t(`chatbot.${label}`)}</button>
@@ -84,7 +89,7 @@ export default function ReviewActions({ auth, message, onResult, submit = review
     if (editOnly && !editing) {
         return (<>
             {summary}
-            <button type="button" ref={editRef} className={styles.expertEdit} onClick={() => setDraft(original)}>
+            <button type="button" ref={editRef} className={styles.expertEdit} onClick={openEditor}>
                 <Pencil size={14} aria-hidden="true" />
                 {t('chatbot.reviewEdit')}
             </button>
@@ -100,7 +105,7 @@ export default function ReviewActions({ auth, message, onResult, submit = review
             {!editing ? (
                 <>
                     {button(() => send('ask'), 'askReviewer')}
-                    {button(() => setDraft(original), 'reviewEdit')}
+                    {button(openEditor, 'reviewEdit')}
                     {button(() => send('confirm'), 'reviewConfirm')}
                 </>
             ) : (

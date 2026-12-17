@@ -15,6 +15,19 @@ _CURRENT_COLUMNS = """
 """
 
 
+# Lượt giữ nguyên phiên bản có thể chứa đề xuất khác cách trình bày. Truy về đúng
+# lượt đã xuất bản phiên bản đó, kể cả khi verified_answers đã được nâng phiên bản.
+_RECEIPT = """
+    left join verified_answers v on v.tenant_id=r.tenant_id and v.knowledge_key=r.knowledge_key
+                                and v.version=r.published_version
+    left join crm_reviews origin on v.version is null and origin.tenant_id=r.tenant_id
+          and origin.knowledge_key=r.knowledge_key and origin.published_version=r.published_version
+          and origin.base_version < origin.published_version
+    left join chat_history original on original.id=origin.history_id
+"""
+_ANSWER = "coalesce(v.answer,origin.correction,origin.proposed,original.answer,r.correction,r.proposed,h.answer)"
+
+
 class ReviewRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -89,18 +102,31 @@ class ReviewRepository:
             where history_id=:id and status='pending' returning *
         """), dict(id=row["history_id"], reason=reason, base=base, key=key))).mappings().one()
 
-    async def updates(self, tenant, session_id, ids):
-        return (await self.db.execute(text("""
+    async def published_receipt(self, tenant, history_id):
+        return (await self.db.execute(text(f"""
+            select {_ANSWER} as answer,v.approved_by
+            from crm_reviews r join chat_history h on h.id=r.history_id
+            {_RECEIPT}
+            where r.tenant_id=:tenant and r.history_id=:id and r.status='published'
+        """), dict(tenant=tenant, id=history_id))).mappings().one_or_none()
+
+    async def updates(self, tenant, session_id, ids, *, drafts=False):
+        return (await self.db.execute(text(f"""
             select r.history_id,r.status,r.published_version as version,
+                   case when :drafts and r.status='published' then v.approved_by end as approved_by,
                    case when r.status in ('pending','conflict') then r.review_reason end as reason,
-                   case when r.status='published' then coalesce(r.correction,r.proposed,h.answer) end as answer,
+                   case when r.status='published' then
+                       case when :drafts then {_ANSWER} else coalesce(r.correction,r.proposed,h.answer) end
+                   end as answer,
                    case when :restore then h.query_origin end as question,
                    case when :restore then h.answer end as original
             from crm_reviews r join chat_history h on h.id=r.history_id
+            {_RECEIPT}
             where r.tenant_id=:tenant and h.session_id=:session and h.channel='crm'
               and (:restore or r.history_id=any(cast(:ids as uuid[])))
             order by h.created_at desc,h.id desc limit :bound
-        """), dict(tenant=tenant, session=session_id, ids=ids, restore=not ids, bound=len(ids) or 20))).mappings().all()
+        """), dict(tenant=tenant, session=session_id, ids=ids, restore=not ids, bound=len(ids) or 20,
+                   drafts=drafts))).mappings().all()
 
     async def publish(self, row, *, question, answer, domain, models, internal, sources, approved_by,
                       embedding=None, model=None):

@@ -17,6 +17,15 @@ case "$profile" in
   *) echo "Invalid CRM DEV profile" >&2; exit 1 ;;
 esac
 flags=("CRM_REVIEW_SEMANTIC_KEY_ENABLED=$p149" "QS_CRM_P149=$p149" "CRM_DEV_C2_TESTER=$tester")
+drafts=false
+if [[ -f crm-drafts ]]; then
+  case "$(cat crm-drafts)" in
+    on) drafts=true ;;
+    off) ;;
+    *) echo "Invalid CRM DEV draft switch" >&2; exit 1 ;;
+  esac
+fi
+flags+=("QS_CRM_DRAFTS=$drafts")
 sudo caddy validate --config "$PWD/$cfg/Caddyfile"
 sudo env REV="$rev" "${flags[@]}" docker compose -f "$cfg/compose.yaml" config -q
 git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker build --network host --build-arg BUNDLE_CHAT_TOKENIZERS=1 -t "qs-api:$rev" -

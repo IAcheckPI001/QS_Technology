@@ -9,6 +9,7 @@ import styles from './ReviewQueue.module.css';
 export default function CrmChat({ crmAuth, hidden, ...props }) {
     const { t } = useTranslation();
     const [role, setRole] = useState(null);
+    const [drafts, setDrafts] = useState(false);
     const [pending, setPending] = useState([]);
     const [queue, setQueue] = useState(false);
     const [error, setError] = useState(false);
@@ -29,6 +30,7 @@ export default function CrmChat({ crmAuth, hidden, ...props }) {
                     ? await reviewCrmAnswer(auth, { action: 'pending' }, signal) : [];
                 if (signal.aborted) return;
                 setRole(access.role);
+                setDrafts(access.drafts === true);
                 setPending(rows);
                 setError(false);
                 if (access.role === 'expert') timer = setTimeout(load, 30000);
@@ -63,11 +65,12 @@ export default function CrmChat({ crmAuth, hidden, ...props }) {
         }
     }
 
-    return <Chatbot {...props} crmAuth={crmAuth} hidden={hidden} reviewRole={role} showQueue={queue}
+    return <Chatbot {...props} crmAuth={crmAuth} hidden={hidden} reviewRole={role} showQueue={queue} drafts={drafts}
         toolbar={() => error ? (
             <button type="button" className={styles.retry} onClick={refresh}>{t('chatbot.reviewRetry')}</button>
         ) : role === 'expert' && (
             <ExpertTabs pending={pending} decide={decide} showQueue={queue} setShowQueue={setQueue}
+                draftAuth={drafts ? crmAuth : null} onReviewed={refresh}
                 describeError={(err) => t(['review_outdated', 'review_already_resolved'].includes(err.code)
                     ? 'chatbot.reviewOutdated' : 'chatbot.reviewError')} />
         )} />;

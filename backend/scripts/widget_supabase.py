@@ -6,7 +6,7 @@ SCHEMA = "qs_widget_lab"
 TENANT = "qs_widget_localhost"
 
 
-def lab_engine(engine, *, schema=SCHEMA, require_review_lookup=False):
+def lab_engine(engine, *, schema=SCHEMA, require_review_lookup=False, require_drafts=False):
     if schema not in {SCHEMA, "qs_widget_dev", "qs_crm_dev"}:
         raise ValueError("Chỉ dùng schema thử")
     # ORM khai báo schema public, còn repository duyệt và retrieval dùng SQL không ghi schema.
@@ -25,6 +25,12 @@ def lab_engine(engine, *, schema=SCHEMA, require_review_lookup=False):
         """
         if require_review_lookup:
             guard += " and 'crm_review_lookups'::regclass = 'qs_widget_lab.crm_review_lookups'::regclass"
+        if require_drafts:
+            guard += """ and 'crm_review_drafts'::regclass = 'qs_widget_lab.crm_review_drafts'::regclass
+                and exists (select from pg_class where oid='crm_review_drafts'::regclass
+                            and relrowsecurity and relpersistence='u')
+                and exists (select from pg_constraint where conrelid='crm_review_drafts'::regclass
+                            and confrelid='qs_widget_lab.chat_history'::regclass and contype='f')"""
         if not connection.exec_driver_sql(guard.replace(SCHEMA, schema)).scalar_one():
             raise RuntimeError("Kho thử chưa được tách khỏi public")
 

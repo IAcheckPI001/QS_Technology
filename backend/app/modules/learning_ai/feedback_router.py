@@ -15,6 +15,10 @@ from app.modules.chatbot.repositories.history_repository import HistoryRepositor
 from app.modules.chatbot.schemas.security.principal import PrincipalContext
 
 from .repositories.reviews import ReviewRepository
+from .review.drafts import DraftService
+from .schemas.drafts import (
+    Clarify, ComposeDraft, DraftAction, DraftCancelled, DraftContext, DraftPreview, DraftResult, DraftScope,
+)
 from .review.feedback import FeedbackService, ReviewError
 from .schemas.feedback import (
     Feedback, PendingReview, ReviewAccess, ReviewDecision, ReviewLookup, ReviewResult, ReviewUpdate,
@@ -42,6 +46,37 @@ async def submit_feedback(payload: Feedback, principal: PrincipalContext = Depen
     return await service.submit(principal.acting_for(payload.user_id), payload)
 
 
+def draft_service(request: Request, service: FeedbackService = Depends(feedback_service)):
+    provider = getattr(request.app.state, "review_editor", getattr(request.app.state, "chatbot_provider", None))
+    return DraftService(service, provider)
+
+
+@router.post("/drafts", response_model=DraftPreview | Clarify)
+async def prepare_draft(payload: ComposeDraft, principal: PrincipalContext = Depends(get_crm_principal),
+                        service: DraftService = Depends(draft_service)):
+    return await service.prepare(principal.acting_for(payload.user_id), payload)
+
+
+@router.post("/drafts/context", response_model=DraftContext)
+async def draft_context(payload: DraftScope, principal: PrincipalContext = Depends(get_crm_principal),
+                        service: DraftService = Depends(draft_service)):
+    return await service.prepare(principal.acting_for(payload.user_id), payload)
+
+
+@router.post("/drafts/{draft_id}/confirm", response_model=DraftResult)
+async def confirm_draft(draft_id: UUID, payload: DraftAction,
+                        principal: PrincipalContext = Depends(get_crm_principal),
+                        service: DraftService = Depends(draft_service)):
+    return await service.confirm(principal.acting_for(payload.user_id), draft_id, payload)
+
+
+@router.post("/drafts/{draft_id}/cancel", response_model=DraftCancelled)
+async def cancel_draft(draft_id: UUID, payload: DraftAction,
+                       principal: PrincipalContext = Depends(get_crm_principal),
+                       service: DraftService = Depends(draft_service)):
+    return await service.cancel(principal.acting_for(payload.user_id), draft_id, payload)
+
+
 @router.post("/status", response_model=list[ReviewUpdate], response_model_exclude_none=True)
 async def review_status(payload: ReviewLookup,
                         principal: PrincipalContext = Depends(get_crm_principal),
@@ -56,7 +91,7 @@ async def review_decision(history_id: UUID, payload: ReviewDecision,
     return await service.decide(principal, history_id, payload)
 
 
-@router.post("/access", response_model=ReviewAccess)
+@router.post("/access", response_model=ReviewAccess, response_model_exclude_none=True)
 async def review_access(payload: WidgetIdentity, principal: PrincipalContext = Depends(get_crm_principal),
                         service: FeedbackService = Depends(feedback_service)):
     return service.access(principal.acting_for(payload.user_id))

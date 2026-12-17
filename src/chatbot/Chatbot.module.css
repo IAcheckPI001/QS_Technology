@@ -279,6 +279,81 @@
 
 .reviewEditing { scroll-margin-block: 16px; }
 
+.chatContent:has(.draftEditor) :is(.composer, .footerNote, .charCount),
+.chatContent:has(.draftEditor) .assistantMessage:not(:has(.draftEditor)) :is(.choiceGroup, .expertEdit) {
+    display: none;
+}
+.draftEditor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid #e1ebed;
+    color: #21434b;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.draftHead, .draftButtons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.draftHead span {
+    padding: 2px 7px;
+    color: #815009;
+    background: #fff1cd;
+    border-radius: 10px;
+    font-size: 12px;
+}
+.draftEditor .draftHead button {
+    margin: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    color: #116774;
+    background: #e8f4f5;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.draftEditor summary { color: #086878; font-weight: 600; cursor: pointer; }
+.draftEditor p { white-space: pre-wrap; margin: 5px 0; }
+.draftEditor [role=status] { color: #4c6472; font-size: 13px; }
+.draftEditor [role=alert] { color: #9c371d; }
+.draftEditor .draftButtons button {
+    padding: 7px 9px;
+    border: 1px solid #b4d2d7;
+    border-radius: 9px;
+    color: #0a626e;
+    background: #fff;
+    margin: 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+}
+.draftEditor .draftButtons button:first-child { background: #106c79; color: white; border-color: #106c79; }
+.draftEditor button:disabled { opacity: .55; cursor: default; }
+.draftEditor button:focus-visible { outline: 2px solid #147e8e; outline-offset: 1px; }
+.draftEditor.draftFull {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: white;
+    margin: 0;
+    padding: 14px;
+    overflow-y: auto;
+}
+.draftFull textarea.reviewDraft { flex: 1 0 135px; max-height: none; resize: none; }
+@media (max-width: 600px) {
+    .draftEditor .draftButtons button { min-height: 44px; }
+}
+
 .reviewDraft {
     width: 100%;
     min-height: 88px;

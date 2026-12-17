@@ -41,7 +41,7 @@ const AnswerMarkdown = memo(function AnswerMarkdown({ text, sources, staff, mess
 });
 
 function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, trial, toolbar,
-    reviewRole = 'staff', showQueue = trial?.showQueue }) {
+    reviewRole = 'staff', drafts = false, showQueue = trial?.showQueue }) {
     const { t, i18n } = useTranslation();
     const [messages, setMessages] = useState(() => trial?.session.messages ?? []);
     const session = trial?.session;
@@ -389,6 +389,7 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, tr
                                         {((crmAuth && reviewRole) || trial?.submit) && message.historyId && !message.choice && (
                                             <ReviewActions
                                                 auth={crmAuth}
+                                                drafts={drafts}
                                                 editOnly={trial?.expert || reviewRole === 'expert'}
                                                 submit={trial?.submit}
                                                 describeError={trial?.errorText}
