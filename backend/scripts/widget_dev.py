@@ -21,6 +21,7 @@ from app.modules.chatbot.repositories.doc_chunk_v2_repository import DocChunkV2R
 from app.modules.chatbot.repositories.trace_repository import TraceRepository
 from app.util.token_counter import count_tokens
 from app.modules.chatbot.retrieval import Retriever, RetrieverConfig
+from app.modules.chatbot.retrieval.coverage import load_technical_coverage
 from app.modules.chatbot.routers.chat import router as chat
 from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.schemas.security.principal import PrincipalContext
@@ -98,14 +99,16 @@ async def lifespan(app):
             await db.execute(text("select 1 from verified_answers limit 1"))
             if traces is not None:
                 await db.execute(text("select trace_id from qs_crm_dev.chat_traces limit 0"))
+        repository = DocChunkV2Repository(session_factory=factory)
+        if CRM:
+            await load_technical_coverage(repository, logger=log)
         app.state.chatbot_provider = provider
         app.state.chatbot_asset_signer = TextSources()
         app.state.chatbot_analysis_stage = AnalysisStage(
             provider, timeout_s=30,
             fast_path_channel=ChannelType.CRM if CRM and settings.chat_analysis_fast_path_enabled else None,
         )
-        app.state.chatbot_retriever = Retriever(provider, DocChunkV2Repository(session_factory=factory),
-                                                RetrieverConfig.from_settings(settings))
+        app.state.chatbot_retriever = Retriever(provider, repository, RetrieverConfig.from_settings(settings))
         if CRM:
             # Không dùng lại cache schema giữa các phiên CRM.
             config = settings.model_copy(update={"crm_schema_cache_s": 0})

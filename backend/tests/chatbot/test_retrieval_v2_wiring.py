@@ -5,6 +5,7 @@ import asyncio
 import copy
 import logging
 from typing import Any
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -33,8 +34,8 @@ class _Session:
     async def __aexit__(self, *exc: Any) -> None:
         return None
 
-    async def execute(self, sql: Any, params: dict[str, Any]) -> _Result:
-        self.calls.append((str(sql), params))
+    async def execute(self, sql: Any, params: dict[str, Any] | None = None) -> _Result:
+        self.calls.append((str(sql), params or {}))
         return _Result(self.rows)
 
 
@@ -109,3 +110,46 @@ def test_settings_retrieval_approved_only(monkeypatch) -> None:
     assert Settings(_env_file=None).retrieval_approved_only is True
     monkeypatch.setenv("RETRIEVAL_APPROVED_ONLY", "false")
     assert Settings(_env_file=None).retrieval_approved_only is False
+
+
+@pytest.mark.parametrize("crm", [True, False])
+def test_dev_widget_loads_coverage_only_at_crm_startup(crm, coverage, monkeypatch):
+    from fastapi import FastAPI
+    from scripts import widget_dev as widget
+
+    config = widget.settings.model_copy(update={
+        "crm_review_enabled": True, "openai_api_key": "test", "embedding_dimensions": 1536,
+        "crm_chat_flow": "agent" if crm else "pipeline", "crm_widget_agent_ids": frozenset({"agent"}),
+        "crm_review_experts": {"qs_technology": frozenset({"expert"})},
+        "crm_api_base_url": "https://erp.qstcnc.com", "crm_query_audit_log": False,
+        "chat_tokenizer_warmup": False, "chat_trace_persist": False,
+    })
+    monkeypatch.setenv("CRM_WIDGET_API_KEY" if crm else "QS_DEMO_KEY", "t" * 48)
+    monkeypatch.setattr(widget, "CRM", crm)
+    monkeypatch.setattr(widget, "TENANT", "qs_crm_dev" if crm else "qs_widget_dev")
+    monkeypatch.setattr(widget, "settings", config)
+    monkeypatch.setattr(widget, "rollback", False)
+    monkeypatch.setattr(widget, "OpenAIProvider", Mock(return_value=AsyncMock()))
+    monkeypatch.setattr(widget, "engine", AsyncMock())
+    monkeypatch.setattr(widget, "lab_engine", Mock())
+    monkeypatch.setattr(widget, "build_agent_runner", Mock())
+    monkeypatch.setattr(widget, "index_pending", AsyncMock())
+    session = _Session([{"model": name} for name in ("F86", "F54", "F10T", "6AH", "6AVE", "10iV", "XYZ")])
+    factory = Mock(return_value=session)
+    monkeypatch.setattr(widget, "async_sessionmaker", Mock(return_value=factory))
+    expected = {"F86", "F54", "F10T", "6AH", "6AVE", "10iV"} if crm else {"F86"}
+
+    async def run():
+        app = FastAPI()
+        async with widget.lifespan(app):
+            assert set(coverage["technical_docs"]) == expected
+            repo = app.state.chatbot_retriever._repository
+            assert repo._session_factory is factory and repo.options.approved_only
+            queries = [(sql, opts) for sql, opts in session.calls if "doc_chunks_v2" in sql]
+            assert len(queries) == int(crm)
+            if crm:
+                sql, params = queries[0]
+                assert "is_active" in sql and "audience = 'public'" in sql
+                assert "review_status = 'approved'" in sql and params == {"approved_only": True}
+
+    asyncio.run(run())

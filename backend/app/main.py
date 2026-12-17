@@ -16,7 +16,7 @@ from app.modules.chatbot.agent.setup import build_agent_runner
 from app.modules.chatbot.providers.anthropic import AnthropicProvider
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.providers.supabase_storage import AssetSigner
-from app.modules.chatbot.extraction.registry import extend_technical_coverage
+from app.modules.chatbot.retrieval.coverage import load_technical_coverage
 from app.modules.chatbot.repositories.doc_chunk_v2_repository import DocChunkV2Repository, MatchV2Options
 from app.modules.chatbot.retrieval import QueryEmbedder, Retriever, RetrieverConfig
 from app.modules.chatbot.stages.analysis_stage import AnalysisStage
@@ -34,20 +34,6 @@ def build_doc_repository() -> DocChunkV2Repository:
 
 def build_retriever(embedder: QueryEmbedder, repository: DocChunkV2Repository) -> Retriever:
     return Retriever(embedder, repository, RetrieverConfig.from_settings(settings))
-
-
-async def load_technical_coverage(repository: DocChunkV2Repository) -> list[str]:
-    """Thêm vào registry các model có tài liệu kỹ thuật trong `doc_chunks_v2`; lỗi DB thì giữ registry tĩnh."""
-    try:
-        added = extend_technical_coverage(await repository.technical_docs_models())
-    except Exception:
-        logger.warning("Không nạp được coverage technical_docs từ doc_chunks_v2; dùng registry tĩnh", exc_info=True)
-        return []
-    logger.info(
-        "Coverage technical_docs từ doc_chunks_v2 (approved_only=%s): thêm %s",
-        repository.options.approved_only, ", ".join(added) or "không model nào",
-    )
-    return added
 
 
 @asynccontextmanager
