@@ -68,7 +68,7 @@ def test_dev_draft_cohort(monkeypatch):
     monkeypatch.setattr(settings, "crm_widget_user_id_only", True)
     monkeypatch.setattr(settings, "crm_review_experts", {"qs_crm_dev": {"expert"}})
     principal = PrincipalContext(subject_id="qs_crm_widget", principal_type="service",
-                                 authn_method="service_key", tenant_id="qs_crm_dev")
+                                 authn_method="service_key", tenant_id="qs_crm_dev", credential_id="qs_crm_dev")
     for user in ("workspace-dev-staff", "qs-p15-dev-test"):
         access = FeedbackService.access(principal.acting_for(user))
         assert access.drafts and access.role == "staff"
