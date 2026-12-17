@@ -8,6 +8,13 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-17 · Triển khai và đo P1.4.9, C2 trên CRM DEV · loại: đánh giá
+
+- [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) triển khai 8f5dc1e và 0c2a072 qua deploy.sh. Thêm lựa chọn thử trong dev_profile.py, dev_single_answer.py, AnalysisStage và AnswerComposer, kiểm bằng test_compact_analysis.py. Mặc định tắt, không đổi contract.
+- B đạt 15/20 so với 13/20 của A. Trung bình tới done 3,06 → 2,18 giây. Đã tắt C2 sau khi đo 2,76 giây và 13/20. Giữ B trên CRM DEV.
+- Kiểm chứng: pytest tests với QS_REVIEW_DOCKER=1 đạt 1.908, bỏ qua 16. npm test đạt 159, build đạt. Lint còn 1.059 lỗi và 5 cảnh báo giống trước. 60/60 lượt SSE hoàn tất trong giao dịch cô lập.
+- Mở tiếp: widget chưa nạp thêm model có tài liệu kỹ thuật như API chính. Cần kiểm riêng F54 và F10T. Chưa kiểm trình duyệt ERP thật.
+
 ## 2026-12-17 · Thử model và prompt phân tích, trả lời trong lab · loại: thay đổi
 
 - [P1.5.1–2](../../reports/2026-12-17-p15-model-prompt/README.md) thêm compact.py và evals/analysis_profiles.py, cập nhật prompt_builder.py, analyzer.py, analysis_stage.py và kiểm thử phiên bản, schema, chọn nhánh. Giữ v2 mặc định và contract bên ngoài.

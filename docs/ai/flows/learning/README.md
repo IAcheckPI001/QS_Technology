@@ -7,7 +7,7 @@ Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực ti�
 
 ## Thử nghiệm nhận lại bản duyệt
 
-`CRM_REVIEW_SEMANTIC_KEY_ENABLED` mặc định tắt. Khi bật, luồng tìm nguồn và chọn bản sửa dùng cùng [tập khóa](../../../../backend/app/modules/chatbot/repositories/review_keys.py). Khóa chính vẫn tính theo câu viết lại. Khóa phụ dùng câu gốc, ý định, thuộc tính, giao tiếp và lịch sử, kèm model, domain, quyền và tenant. Với ba model Fast Path, chỉ nhóm mẫu đầy đủ hỏi số trục mới được tra chung các khóa cũ. Không tự chuyển đổi dữ liệu cũ.
+`CRM_REVIEW_SEMANTIC_KEY_ENABLED` mặc định tắt. [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) dùng SQL 9a trong qs_crm_dev và kiểm bảng cùng schema ngay khi kết nối. Khi bật, luồng tìm nguồn và chọn bản sửa dùng cùng [tập khóa](../../../../backend/app/modules/chatbot/repositories/review_keys.py). Khóa chính vẫn tính theo câu viết lại. Khóa phụ dùng câu gốc, ý định, thuộc tính, giao tiếp và lịch sử, kèm model, domain, quyền và tenant. Với ba model Fast Path, chỉ nhóm mẫu đầy đủ hỏi số trục mới được tra chung các khóa cũ. Không tự chuyển đổi dữ liệu cũ.
 
 Chỉ ghi ánh xạ khi xuất bản phiên bản trong cùng giao dịch, không tạo từ lần gần vector hoặc xác nhận giữ nguyên phiên bản. Hai khóa khác nhau cùng khớp khiến đường đọc quay về tài liệu và đường sửa báo `ambiguous_knowledge`. Khi bản đã hiện không còn khớp, từ chối ghi đè. Phải kiểm lại nguồn và phiên bản. [Đánh giá và giới hạn](../../reports/2026-12-17-review-lookup/README.md).
 

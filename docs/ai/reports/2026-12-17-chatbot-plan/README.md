@@ -71,7 +71,7 @@ Dùng 32 ca đã biết, 40 ca Fast Path cũ và các ca đối chứng để đ
 
 ## 5. Ngày 7–11 · P1 chọn model trên đường chạy thật
 
-[Thử nghiệm P1.4 trong lab](../2026-12-17-p14-analysis/README.md) giữ v2 do mất hai bản duyệt khi thử v3. [P1.4.5–6](../2026-12-17-p145-p146/README.md) sửa truy xuất trong lab, chưa bật DEV. [P1.4.7](../2026-12-17-p147-paraphrase/README.md) kiểm thêm biến thể và ghép nhầm cả khi đọc và sửa. [P1.4.8](../2026-12-17-p148-analysis/README.md) đo riêng phân tích, viết lại và phản hồi. Cần rà soát bản duyệt cũ sai kho trước khi mở rộng. [P1.4.9](../2026-12-17-p149-conditions/README.md) đo 30 câu phức tạp, 7 cặp diễn đạt và 8 cặp sinh lại, chưa bật DEV. [P1.5.1–2](../2026-12-17-p15-model-prompt/README.md) thử model và prompt trên 120 câu, so 30 câu phức tạp. Chưa đổi DEV vì chưa đồng thời đạt tốc độ và chất lượng.
+[Thử nghiệm P1.4 trong lab](../2026-12-17-p14-analysis/README.md) giữ v2 do mất hai bản duyệt khi thử v3. [P1.4.5–6](../2026-12-17-p145-p146/README.md) sửa truy xuất trong lab, chưa bật DEV. [P1.4.7](../2026-12-17-p147-paraphrase/README.md) kiểm thêm biến thể và ghép nhầm cả khi đọc và sửa. [P1.4.8](../2026-12-17-p148-analysis/README.md) đo riêng phân tích, viết lại và phản hồi. Cần rà soát bản duyệt cũ sai kho trước khi mở rộng. [P1.4.9](../2026-12-17-p149-conditions/README.md) đo 30 câu phức tạp, 7 cặp diễn đạt và 8 cặp sinh lại, chưa bật DEV. [P1.5.1–2](../2026-12-17-p15-model-prompt/README.md) thử model và prompt trên 120 câu, so 30 câu phức tạp. Chưa đổi DEV vì chưa đồng thời đạt tốc độ và chất lượng. [A/B CRM DEV](../2026-12-17-crm-dev-ab/README.md) sau đó đã bật P1.4.5–9, tắt C2 sau 60 lượt.
 
 ### P11 · Sửa định tuyến mà không làm mất Fast Path P1.1 đã có
 

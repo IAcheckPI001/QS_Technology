@@ -7,7 +7,7 @@ Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supab
 
 ## Tóm tắt
 
-- [Thử nghiệm P1](../../reports/2026-12-17-p1-rerank/README.md) bổ sung cờ `RETRIEVAL_EVIDENCE_ENABLED` mặc định tắt, chỉ bật trong tiến trình kiểm thử. Không đổi Compose, SQL, sự kiện SSE hoặc quyền. [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) thêm hai cờ mặc định tắt và digest review_io_alias trong snapshot khi đủ điều kiện. [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) Tắt mặc định, chưa đưa lên DEV. [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) Chưa đưa lên DEV. Không đổi dữ liệu phiên hoặc API. [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) Mặc định tắt, không đổi cấu hình DEV.
+- [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) trên 0c2a072 giữ cấu hình p149 tại crm-api. Thử C2 rồi tắt. Bảng crm_review_lookups có RLS, tách schema CRM DEV. Không đổi API hay quyền.
 
 - [Thử nghiệm nhận lại câu duyệt](../../reports/2026-12-17-review-lookup/README.md) thêm hai trường tùy chọn trong snapshot nội bộ. Container tạm trên DEV đã kiểm import và quy tắc tra khóa. Dịch vụ DEV đang chạy vẫn ở P1.1, chưa thêm bảng hay bật cờ.
 - DEV đã nạp tokenizer trước khi phục vụ trên ba API. API chính lưu trace vào public, widget CRM lưu vào qs_crm_dev, demo tắt. Không có tác vụ tự xóa trace. [Kế hoạch so sánh model trên DEV](../../reports/2026-12-17-chatbot-plan/evaluation.md) chưa chạy.

@@ -7,6 +7,11 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-17 · Triển khai và đo P1.4.9, C2 trên CRM DEV · loại: đánh giá
+
+- [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) deploy.sh đọc crm-profile để cấu hình riêng crm-api. Giữ p149 sau thử C2. Không đổi auth hay SSE. Chuyển hằng tenant và integration sang schemas/security/principal.py để tránh import vòng.
+- Kiểm 6/6 dịch vụ healthy và xác nhận trạng thái khóa phụ, trace, rollback. Chưa đo hiển thị trong trình duyệt.
+
 ## 2026-12-17 · Thử cờ kiểm điều kiện cho CRM · loại: thay đổi
 
 - [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) trong lab. Thêm cờ trong app/core/config.py, không đổi Compose, SQL, HTTP, SSE hoặc snapshot.

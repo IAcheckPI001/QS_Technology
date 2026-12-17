@@ -8,6 +8,11 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-17 · Triển khai và đo P1.4.9, C2 trên CRM DEV · loại: đánh giá
+
+- [A/B CRM DEV](../../reports/2026-12-17-crm-dev-ab/README.md) áp crm_review_lookups.sql trong qs_crm_dev, kiểm quyền và khóa ngoại. Bật khóa phụ, I/O và đối chiếu điều kiện.
+- Hỏi chuyên gia, duyệt câu chỉnh rồi hỏi lại nhận 3/3 ở B. Hoàn tác giao dịch, giữ dữ liệu cũ. Còn 3 biến thể K03 sai kho ở bộ mô phỏng.
+
 ## 2026-12-17 · Rà soát kho của bản duyệt khi thay đổi định tuyến · loại: thay đổi
 
 - [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) trong lab. Đổi review_paraphrase.py và test_review_paraphrase.py, kiểm đích sửa, duyệt v2 và nguồn hết hạn. Không tự chuyển kho.
