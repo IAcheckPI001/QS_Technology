@@ -7,6 +7,48 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-17 · Thử cờ kiểm điều kiện cho CRM · loại: thay đổi
+
+- [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) trong lab. Thêm cờ trong app/core/config.py, không đổi Compose, SQL, HTTP, SSE hoặc snapshot.
+- Mặc định tắt, không đổi cấu hình DEV.
+- Kiểm chứng: pytest tests với QS_REVIEW_DOCKER=1 đạt 1.889, bỏ qua 16. npm test đạt 159, build đạt. Lint còn 1.059 lỗi và 5 cảnh báo như P1.4.8.
+- Chưa kiểm / mở tiếp: độ trễ widget và tính ổn định trên hội thoại chưa dùng để phát triển. Chưa bật DEV.
+
+## 2026-12-17 · Cờ phân tích nhanh câu độc lập trên CRM · loại: thay đổi
+
+- [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) trong lab. Chạy đối chứng bằng PostgreSQL tạm, dùng vector đã tính cho cả hai nhánh. Không đổi Compose, SQL hoặc SSE.
+- Chưa đưa lên DEV. Không đổi dữ liệu phiên hoặc API.
+
+## 2026-12-17 · Cờ nhận diện câu cùng tác vụ · loại: thay đổi
+
+- [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) trong lab. Không thêm migration, trường HTTP, SSE hoặc biến Compose. Giữ ngưỡng chung 0,95, cho mẫu đúng tác vụ lấy ứng viên từ 0,70.
+- Tắt mặc định, chưa đưa lên DEV.
+
+## 2026-12-17 · Lưu dấu nhận dạng phụ của câu I/O trong lab · loại: thay đổi
+
+- [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) chỉ trong lab. ChatbotService lưu review_io_alias tùy chọn trong snapshot nội bộ. RunState và RetrievalRequest loại trường này khỏi serialization.
+- Kiểm bằng test_review_sections.py và A/B trên pgvector tạm. Hai cờ mặc định tắt. Không đổi API, SSE, Compose hoặc schema DB. Chưa triển khai DEV.
+
+## 2026-12-17 · Cờ thử reranking trong lab · loại: thay đổi
+
+- `app/core/config.py` thêm `RETRIEVAL_EVIDENCE_ENABLED` mặc định tắt. Có span nội bộ `retrieval.rerank` khi xếp lại. Không thay Compose, hợp đồng SSE hoặc dữ liệu đang phục vụ.
+- [Kết quả](../../reports/2026-12-17-p1-rerank/README.md) backend với PostgreSQL tạm đạt 1.771 test, 16 bỏ qua. Chưa có số đo độ trễ từ trình duyệt.
+
+## 2026-12-17 · Cờ thử tra khóa phụ của bản duyệt · loại: thay đổi
+
+- Thêm `CRM_REVIEW_SEMANTIC_KEY_ENABLED` mặc định tắt, Compose DEV chỉ chuyển cờ cho crm-api. `widget_supabase.py` kiểm bảng đúng schema khi bật. Snapshot nội bộ có thể chứa `review_lookup` hoặc `review_blocked`. Không thay HTTP/SSE.
+- [Kết quả](../../reports/2026-12-17-review-lookup/README.md) đã kiểm SQL trên PostgreSQL tạm và import bản thử trên DEV. Không bật cờ hay áp SQL cho dịch vụ đang chạy. Hướng dẫn ở [deploy-rules](../../rules/deploy-rules.md).
+
+## 2026-12-17 · Đề xuất đo từng bước và diễn tập quay lui trên DEV · loại: tài liệu
+
+- [Kế hoạch DEV](../../reports/2026-12-17-chatbot-plan/README.md) tách model phân tích và sinh trong thí nghiệm, giữ kiểm quyền, lease, lịch sử và SSE, đo thời gian hiển thị qua widget.
+- Chưa thay đổi dịch vụ hoặc hợp đồng. [900 lượt trong lịch](../../reports/2026-12-17-chatbot-plan/schedule.csv) chưa chạy.
+
+## 2026-12-16 · Cờ Fast Path và phân biệt lượt gọi LLM trong trace · loại: triển khai
+
+- Bật CHAT_ANALYSIS_FAST_PATH_ENABLED trên api và crm-api của DEV theo [P1.1](../../reports/analysis_fast_path_2026-12-16.md), mặc định ứng dụng tắt. Không đổi API, schema lưu trữ hay loại sự kiện SSE.
+- Kiểm chứng cả hai API healthy, pytest 1692 đạt, 21 bỏ qua. P0 đã push tại 1a4ffec. Còn theo dõi trích dẫn trục PLC và độ trễ khi tải cao.
+
 ## 2026-12-16 · Tokenizer sẵn sàng trước lượt đầu và trace CRM DEV tách biệt · loại: triển khai, kiểm chứng
 
 - Theo yêu cầu P0, đã triển khai bản 4ddbfbe-p0 từ mã đang sửa trên feature/deploy_ai_service, chưa commit hoặc push. Dockerfile và deploy/dev đóng gói hai tokenizer, app/main.py và scripts/widget_dev.py nạp theo cấu hình trong lifespan.

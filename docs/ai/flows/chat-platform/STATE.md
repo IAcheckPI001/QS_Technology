@@ -1,12 +1,16 @@
 # Trạng thái chat-platform
-Cập nhật: 2026-12-16 · DEV bật SSE status trên api, demo-api và crm-api, [đo A/B](../../reports/widget_status_ab_2026-12-16.md). Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF. (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.) · Widget CRM DEV dùng service key riêng và schema qs_crm_dev. Chỉ nhận user_id do CRM truyền, không xác minh phiên.
+Cập nhật: 2026-12-17 · DEV bật SSE status trên api, demo-api và crm-api, [đo A/B](../../reports/widget_status_ab_2026-12-16.md). Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF. (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.) · Widget CRM DEV dùng service key riêng và schema qs_crm_dev. Chỉ nhận user_id do CRM truyền, không xác minh phiên.
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
 Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supabase Session Pooler IPv4 với TLS verify-full.
 
 ## Tóm tắt
-- DEV đã nạp tokenizer trước khi phục vụ trên ba API. API chính lưu trace vào public, widget CRM lưu vào qs_crm_dev, demo tắt. Không có tác vụ tự xóa trace.
+
+- [Thử nghiệm P1](../../reports/2026-12-17-p1-rerank/README.md) bổ sung cờ `RETRIEVAL_EVIDENCE_ENABLED` mặc định tắt, chỉ bật trong tiến trình kiểm thử. Không đổi Compose, SQL, sự kiện SSE hoặc quyền. [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) thêm hai cờ mặc định tắt và digest review_io_alias trong snapshot khi đủ điều kiện. [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) Tắt mặc định, chưa đưa lên DEV. [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) Chưa đưa lên DEV. Không đổi dữ liệu phiên hoặc API. [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) Mặc định tắt, không đổi cấu hình DEV.
+
+- [Thử nghiệm nhận lại câu duyệt](../../reports/2026-12-17-review-lookup/README.md) thêm hai trường tùy chọn trong snapshot nội bộ. Container tạm trên DEV đã kiểm import và quy tắc tra khóa. Dịch vụ DEV đang chạy vẫn ở P1.1, chưa thêm bảng hay bật cờ.
+- DEV đã nạp tokenizer trước khi phục vụ trên ba API. API chính lưu trace vào public, widget CRM lưu vào qs_crm_dev, demo tắt. Không có tác vụ tự xóa trace. [Kế hoạch so sánh model trên DEV](../../reports/2026-12-17-chatbot-plan/evaluation.md) chưa chạy.
 
 - Nút chọn khi bot hỏi lại (D-017, 2026-12-04): event SSE `choice` (sau `sources`, trước `done`), `message.choice_ref` tùy chọn, `GET /history` trả `choice`; sau `CHAT_CHOICE_EVENTS_ENABLED` (mặc định tắt). Không SQL mới, không mã lỗi mới; code + test fake, chưa bật trên dev.
 - Endpoint ảnh thử của Quản lý luồng và signer lịch sử riêng đã gỡ (2026-12-02); `get_asset_signer` chỉ ký ảnh Storage (D-014). Test đặt `APP_ENV_FILE=""` nên không phụ thuộc `.env` máy.
@@ -54,7 +58,7 @@ Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supab
 
 ## Kết quả kiểm gần nhất
 
-2026-12-16 [Đo P0](../../reports/widget_p0_2026-12-16.md) trên DEV. Đã đối chiếu 7 lượt Chromium với 7 trace CRM và đọc lại hai trace Website. Backend 1670 đạt, 21 bỏ qua.
+2026-12-16 [P0](../../reports/widget_p0_2026-12-16.md) và [P1.1](../../reports/analysis_fast_path_2026-12-16.md) trên DEV. Trace stage.analysis ghi analysis_mode, rule_id khi khớp và fallback. Backend 1692 đạt, 21 bỏ qua.
 
 2026-12-14 [Báo cáo và kiểm thử P0](../../reports/chat_p0_2026-12-14.md). Đã kiểm thứ tự ASGI, lỗi ghi, hủy, mất xác nhận commit, phục hồi sau lỗi, nhả lease và đọc từ kết nối khác. Không còn phụ thuộc vào thời điểm FastAPI đóng dependency để commit history.
 

@@ -1,0 +1,31 @@
+id,question,hybrid,A_first_est,A_full_est,B3_first_est,B3_full_est,C_first_est,C_full_est,C2_first_est,C2_full_est
+K01,"Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung.",B3,9786,11115,7280,8923,6807,8206,7457,9149
+K02,"F86, chỗ coi trạng thái từng ngõ vào trên màn ở mục nào nhỉ? Đang cần biết công tắc cửa có đổi trạng thái hay chưa, chưa cần sửa PLC.",B3,6685,7638,6250,7766,6553,7577,6094,7279
+K03,F10T phần bù mòn dao theo X nó tính theo đường kính hay bán kính? Tra hộ cả chỗ nào quy định cái này với.,B3,7551,9565,9059,10807,9432,11007,7377,10156
+K04,"Anh cần trang nói về thứ tự về gốc các trục trên Astro 10I, muốn xem Z có về trước X Y được không. Nhớ mang máng có mục sắp thứ tự.",B3,10611,12141,8191,9418,10206,11635,8678,10355
+K06,"Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?",B3,7458,9085,9982,11548,9642,11149,9684,11095
+K07,"Ý anh là chân báo đã đạt tốc độ gửi ngược về bộ ấy, không phải đường ra điều tốc. Tìm lại giúp đúng phần đó.",A,7333,8783,7133,8579,7171,8629,11167,12536
+K07_21,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.",B3,3765,5257,3232,4893,3111,5075,3878,5385
+K07_31,"Trên F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ.",B3,5503,6454,2327,3564,3195,4395,2360,3642
+K08,"Nhầm, cần xem giới hạn mềm chiều âm của Z. Chỉ tra tên mục và đơn vị thôi, chưa đổi gì.",A,8068,8980,8025,9297,8357,9200,11505,12383
+M02,Con F86 muốn chép bài từ USB vô để mai rút USB ra vẫn còn thì bấm chỗ nào? Máy em đang hiện tiếng Anh.,B3,8055,9380,7686,8965,7336,8648,9240,10627
+M02_21,Làm sao chép chương trình từ F86 sang USB vậy?,B3,2301,3569,2382,3614,3161,4244,4125,5616
+M02_31,Cách copy chương trình từ bộ nhớ máy F86 ra USB?,B3,3495,4294,2560,3892,2782,3276,2894,3969
+M03,"Bên bán vừa lắp cho mình F10T. Mình chỉ muốn xem đường chạy của bài trên màn hình trước, chưa muốn máy chạy thật. Xem ở đâu ạ?",B3,7133,8328,7272,8352,6271,7268,6580,7857
+M03_21,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,B3,3957,4876,3456,4629,4943,6183,2572,4574
+M03_31,"F10T đang chạy gia công, có xem được mô phỏng đồng thời không?",A,2353,3323,3504,3981,2362,3427,2928,4124
+M07,"Em cắm vô rồi, nó có hiện cái ổ nhưng mở ra trống trơn. Trên laptop vẫn thấy file .nc mà?",A,9326,11124,7787,9132,8343,9969,8436,9750
+N02_21,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,B3,3496,4289,2754,3379,3230,3955,2689,3491
+N02_31,F86 có hỗ trợ cảm ứng khi đeo găng tay không?,B3,3145,4062,2637,3123,2264,3223,2492,3913
+N03_21,F10T có chức năng bù dao theo trục Z không?,B3,10129,10314,7256,8168,6930,7925,6534,7715
+N03_31,F10T có hỗ trợ bù chiều dài dao theo Z không?,B3,7152,8108,7834,8674,7661,8760,7830,9043
+N04_21,F54 có hỗ trợ RTCP khi chạy 5 trục không?,A,7268,7740,7502,7871,7421,8472,8098,9115
+N04_31,"F54 có hỗ trợ TCP không, mình không hỏi RTCP?",B3,7302,8049,6332,6752,6004,6808,7384,8188
+N05_21,Điện áp cấp nguồn cho ngõ ra F86 là bao nhiêu?,B3,9828,10245,7072,7880,6934,7929,6578,7557
+N05_31,F86 lấy nguồn cấp cho cảm biến 24 V ở chân nào?,B3,10898,12189,6823,7535,7227,8149,7636,9090
+N06_21,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,B3,2099,3004,3954,4758,3516,4871,3634,4434
+N06_31,F10T có hỗ trợ quản lý tuổi thọ dao theo số lần gia công không?,B3,2665,3004,2403,3219,2312,3178,5089,6487
+S02,"Con F86 bấm chạy nó cứ đứng im, đồng hồ thời gian vẫn đếm, màn hình ko báo đỏ gì hết. Hôm qua vẫn chạy.",B3,8172,9285,7331,8183,8114,9218,6678,8165
+S03,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?",B3,9345,10721,8261,9835,8156,10438,7371,9095
+S04,"Astro 10I đang chạy lâu lâu tự về màn hình khởi động, nhất là lúc bật hút bụi. Nó có lưu lại chạy đến đâu không?",A,7647,9070,6994,8688,7490,9123,7697,9319
+S08,"Đính chính, màn trên máy ko ghi lỗi, cái chữ AL.07 ở cục driver bên trong cơ. Có phải hỏng bộ bên mình ko?",A,11549,12603,7806,9493,8042,9455,7355,8569

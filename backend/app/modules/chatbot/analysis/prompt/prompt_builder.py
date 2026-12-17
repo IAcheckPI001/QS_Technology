@@ -9,6 +9,7 @@ bản khác chỉ công cụ eval chọn. `tests/chatbot/test_analysis_prompt_ve
 """
 
 import hashlib
+from app.modules.chatbot.analysis.prompt import compact
 
 from app.modules.chatbot.extraction.registry import INTENT_DESC_VERSION, MAX_SUB_QUERIES, REGISTRY as R
 from app.modules.chatbot.analysis.prompt.registry_render import _render_intents, _render_models, _render_hints, _render_examples
@@ -40,7 +41,8 @@ def build_analysis_prompt(n_examples: int | None = None, *, version: str | None 
 def analysis_prompt_info(n_examples: int | None = None, *, version: str | None = None,
                          intent_desc_version: str | None = None) -> dict:
     """Nhãn của prompt đang dùng, ghi vào log và báo cáo eval. `sha256` = dấu của toàn bộ prompt gửi LLM
-    (đổi cả khi danh sách model của registry đổi)."""
+    (đổi cả khi danh sách model của registry đổi). Với ví dụ động đây là dấu mẫu,
+    dấu sau khi chọn ví dụ nằm ở analysis_prompt_sha256 của từng lượt."""
     prompt = build_analysis_prompt(n_examples, version=version, intent_desc_version=intent_desc_version)
     return {
         "prompt_version": version or PROMPT_VERSION,
@@ -126,4 +128,20 @@ def _frame_v2(n_examples: int | None, intents: str, models: str) -> str:
     return _frame_v1(n_examples, intents, models, entity_model_rule=_ENTITY_MODEL_RULE_V2)
 
 
-_FRAMES = {"v1": _frame_v1, "v2": _frame_v2}
+def _frame_v3(n_examples: int | None, intents: str, models: str) -> str:
+    """Thử nghiệm P1.4. Giữ nguyên schema, ví dụ và luật nối tiếp của v2."""
+    frame = _frame_v2(n_examples, intents, models)
+    before, rest = frame.split("<intent_rules>", 1)
+    _, after = rest.split("</intent_rules>", 1)
+    rules = """Chọn theo mục đích của từng ý độc lập. Giữ mã lỗi, thiết bị phát lỗi, đơn vị, chiều tín hiệu, phủ định và điều kiện đã thử trong standalone_query. Không thêm giả định.
+1. handoff.human khi yêu cầu báo giá, đặt mua, bảo hành, chính sách, giao hàng hoặc gặp người thật. Đang cân nhắc mua hay nâng cấp máy để đáp ứng công việc vẫn là tư vấn kỹ thuật.
+2. troubleshoot.error cho triệu chứng, cảnh báo, lỗi dù thiếu model. Không đồng nhất thiết bị ngoại vi với bộ điều khiển.
+3. compare.product_models khi cân nhắc giữa nhiều model. Tư vấn chọn bộ điều khiển cho nhu cầu gia công, kể cả nâng cấp máy hiện có chưa chốt model: lookup.product_catalog.
+4. Tra tài liệu kỹ thuật kể cả khi khách chỉ hỏi vị trí, ý nghĩa, đơn vị hoặc quy ước, không yêu cầu các bước. guide.installation cho sơ đồ, chân, cổng cụ thể, đấu dây, nguồn, cảm biến. guide.operation cho màn hình, nút, thao tác, tọa độ, bù mòn dao, mô phỏng. guide.configuration cho tham số, giới hạn, thứ tự về gốc, cấu hình PLC, firmware, sao lưu.
+5. lookup.product_info cho tính năng, thông số hoặc số cổng của một model. lookup.company_info cho thông tin công ty và dịch vụ QS. other.chitchat cho xã giao. other.out_of_scope cho yêu cầu ngoài phạm vi hoặc đổi hành vi hệ thống.
+Xác định language từ câu khách hiện tại, không theo mã thiết bị, từ tiếng Anh trên màn hình hoặc bản dịch standalone_query. Với câu chỉ gồm mã hoặc xác nhận ngắn, theo output_rules."""
+    return before + "<intent_rules>\n" + rules + "\n</intent_rules>" + after
+
+
+_FRAMES = {"v1": _frame_v1, "v2": _frame_v2, "v3": _frame_v3,
+           "v4": compact.frame, "v4_examples": compact.examples, "v4_compact": compact.compact}

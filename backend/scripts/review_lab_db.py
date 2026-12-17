@@ -41,7 +41,8 @@ async def postgres():
                 for table in (ChatSession, ChatHistory):
                     await conn.run_sync(table.__table__.create)
                 raw = (await conn.get_raw_connection()).driver_connection
-                for script in ["doc_chunks_v2.sql", "crm_reviews.sql", "crm_reviews.sql"]:
+                for script in ["doc_chunks_v2.sql", "crm_reviews.sql", "crm_reviews.sql",
+                               "crm_review_lookups.sql", "crm_review_lookups.sql"]:
                     await raw.execute((SQL / script).read_text(encoding="utf-8"))
             yield async_sessionmaker(engine, expire_on_commit=False)
         finally:

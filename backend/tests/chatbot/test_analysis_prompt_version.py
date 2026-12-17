@@ -23,7 +23,10 @@ from app.modules.chatbot.extraction.registry import (
     INTENT_DESC_VERSION, REGISTRY, RegistryError, intent_descriptions,
 )
 
-FRAME_SHA = {"v1": "9b0f93a482f1", "v2": "d3bc882e244a"}
+FRAME_SHA = {
+    "v1": "9b0f93a482f1", "v2": "d3bc882e244a", "v3": "23b2c9fd22dd",
+    "v4": "0ca21b798006", "v4_examples": "619dff976828", "v4_compact": "772b70ba6ab2",
+}
 INTENT_DESC_SHA = {"v1": "3520bd6b00ae"}
 
 

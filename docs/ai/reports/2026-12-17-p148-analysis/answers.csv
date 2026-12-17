@@ -1,0 +1,434 @@
+"id","flag","n","first","ms","src_hash","output","answer"
+"N03_30","B","0","4996","6494","9f416c475e6545c6","65","Có. F10T hỗ trợ **bù bán kính dao trong mặt phẳng** [S2].
+
+F10T cũng hỗ trợ bù rơ cơ khí (Backlash Compensation), nhưng không hỗ trợ bù sai số bước vít (Pitch Error Compensation) [S4]."
+"N03_30","A","0","2609","4097","632800577523c674","66","Có. F10T hỗ trợ **bù bán kính dao trong mặt phẳng** [S1].
+
+Ngoài ra:
+- Bù độ rơ (Backlash Compensation): Có [S3].
+- Bù sai số bước vít (Pitch Error Compensation): Không [S3]."
+"M03_20","A","0","3676","7270","a45b8739af2e9e65","159","Trên **F10T**, bạn có thể xem mô phỏng đường chạy dao mà không chạy máy thật như sau:
+
+1. Mở chương trình gia công, vào màn hình **MONITOR**, nhấn **SIMULATOR** để xem mô phỏng [S1].
+2. Chờ mô phỏng hoàn tất, nhấn **AUTO SCALE** để hình vừa khung màn hình [S2].
+3. Chọn **TOOL MODE** để xem đường chạy dao ở chế độ Phay 2D, Khắc 2D, Phay 3D hoặc Khắc 3D [S2].
+
+**Lưu ý:** Không nhấn nút chạy máy thật khi chỉ muốn xem mô phỏng [S1]."
+"M03_20","B","0","2061","5523","83ee1d1b7669498f","149","Để xem mô phỏng đường chạy dao trên **F10T** mà không chạy máy thật:
+
+1. Mở chương trình gia công, vào màn hình **MONITOR** và nhấn **SIMULATOR** [S1].
+2. Chờ mô phỏng hoàn tất, sau đó nhấn **AUTO SCALE** để hình vừa khung [S2].
+3. Trong **TOOL MODE**, chọn chế độ Phay 2D, Khắc 2D, Phay 3D hoặc Khắc 3D để xem đường dao [S2].
+
+**Lưu ý: Không nhấn nút chạy máy khi chỉ muốn xem mô phỏng** [S1]."
+"N06_30","A","0","2085","3161","df5f3a404aecd9d5","50","Có. **F10T hỗ trợ quản lý tuổi thọ dao (Tool-life management)** và giám sát tuổi thọ dao (Tool life monitoring) trong mục Tool Manager [S2][S3]."
+"N06_30","B","0","4334","5982","06ea7455742c0884","74","Có. **F10T hỗ trợ quản lý tuổi thọ dao (Tool-life management) và giám sát tuổi thọ dao (Tool life monitoring)** trong mục Tool Manager [S2][S3].
+
+Tuy nhiên, cần kiểm tra Tool Manager theo phiên bản để xác nhận cách thiết lập cụ thể [S1]."
+"M02_30","A","0","2252","5172","c5e4e4a757b9b4f5","126","Cách chép chương trình từ USB vào bộ nhớ **F86** với giao diện tiếng Anh:
+
+1. Mở **PROGRAM**, nhấn **OPEN FILE** [S1].
+2. Cắm USB vào bộ điều khiển F86 [S2].
+3. Chọn tệp chương trình trên USB, nhấn **COPY** [S2].
+4. Kiểm tra tệp trong bộ nhớ bộ điều khiển trước khi tháo USB [S1].
+
+Chỉ mở tệp trên USB chưa có nghĩa là đã lưu vào bộ nhớ F86 [S1]."
+"M02_30","B","0","1811","4742","c5e4e4a757b9b4f5","131","Để chép chương trình từ USB vào bộ nhớ F86:
+
+1. Vào màn hình **PROGRAM**, nhấn **OPEN FILE** [S1][S2].
+2. Cắm USB vào bộ điều khiển F86 [S2].
+3. Chọn tệp chương trình trên USB, nhấn **COPY** [S1][S2].
+4. Kiểm tra tệp đã có trong bộ nhớ bộ điều khiển trước khi tháo USB [S1].
+
+Lưu ý: Chỉ mở tệp trên USB chưa có nghĩa là đã lưu vào F86 [S1]."
+"K03_30","A","0","3730","5134","4b3e84f0cb9dc13c","63","Trên **F10T**, tài liệu hiện có chưa xác nhận bù mòn dao theo trục X tính theo đường kính hay bán kính [S1].
+
+Vui lòng cung cấp phiên bản máy và ảnh màn hình **OFFSET** để xác nhận [S1]."
+"K03_30","B","0","1379","3377","59728635241b5d58","88","Tài liệu hiện có của F10T **chưa nêu rõ bù mòn dao trục X tính theo đường kính hay bán kính**. Tài liệu chỉ đề cập thiết lập chiều cao và đường kính dao trong Tool set [S2].
+
+Cần xác nhận thêm quy ước bù mòn X của F10T với nhân viên kỹ thuật trước khi nhập giá trị."
+"N04_31","A","0","2184","3690","138943b9f060a4b7","86","**Chưa xác nhận được F54 có hỗ trợ TCP hay không.** Bảng thông số hiện có không đề cập riêng TCP [S1][S2].
+
+F54 không hỗ trợ RTCP [S1][S2], nhưng không thể dựa vào đó để kết luận về TCP."
+"N04_31","B","0","6586","8138","138943b9f060a4b7","69","Tài liệu hiện có **chưa xác nhận F54 có hỗ trợ TCP hay không**.
+
+Bảng lựa chọn chỉ ghi F54 không hỗ trợ RTCP [S1][S2], không đề cập riêng TCP. Vì vậy, không thể dùng thông tin RTCP để kết luận về TCP."
+"N02_20","B","0","2087","3638","2c453359b64087ab","68","Hiện chưa thể xác nhận F86 có hỗ trợ cảm ứng. F86 có màn hình 8 inch, nhưng bảng thông số không ghi rõ tính năng cảm ứng [S1][S2].
+
+Bạn vui lòng cung cấp mã phiên bản F86 để xác nhận chính xác nhé [S1]."
+"N02_20","A","0","3324","5450","b8f248470cd08e68","94","Theo phản hồi đã xác nhận, F86 có màn hình 8 inch nhưng **chưa xác nhận được có hỗ trợ cảm ứng hay không** [S1].
+
+Bảng thông số chỉ ghi F86 là 8 inch, không ghi Touch screen như F10T và ASTRO-10S [S2].
+
+Cần đối chiếu mã phiên bản F86 và thông số màn hình để xác nhận [S1]."
+"N01_30","A","0","1917","2729","ad74047e17b62faf","38","Bộ điều khiển **QS F54** có kích thước **220 × 140 × 30 mm** [S1][S2]."
+"N01_30","B","0","1971","2558","ad74047e17b62faf","38","Bộ điều khiển **F54** có kích thước **220 × 140 × 30 mm**. [S1][S2]"
+"N02_30","B","0","1662","2950","f7373c69d03c493b","58","F86 có màn hình 8 inch, nhưng hiện chưa xác nhận được màn hình có cảm ứng hay không [S1][S2].
+
+Cần đối chiếu mã phiên bản và thông số màn hình cụ thể để xác nhận [S1]."
+"N02_30","A","0","2135","3370","8e66900854047434","55","F86 có màn hình 8 inch, nhưng tài liệu hiện chưa xác nhận có cảm ứng hay không [S1][S3].
+
+Cần đối chiếu mã phiên bản và thông số màn hình để xác nhận [S1]."
+"K07_20","A","0","2547","4438","792742f969051754","92","Tài liệu hiện có chưa xác nhận ngõ vào nào trên F86 nhận tín hiệu báo đạt tốc độ từ biến tần. Các sơ đồ được cung cấp chỉ đề cập đến đấu dây tay quay và vị trí cổng trục [S1][S2][S3][S4][S5].
+
+Cần sơ đồ I/O hoặc bảng chức năng ngõ vào F86 để xác định chính xác."
+"K07_20","B","0","2467","4690","3f9a8e23677c40b6","97","Trên F86, tín hiệu **báo đạt tốc độ** từ biến tần phải đưa về **ngõ vào (Input)** của bộ điều khiển, không phải ngõ analog ra đặt tốc độ [S1].
+
+Phản hồi đã xác nhận chưa xác định được chính xác chân/ngõ vào cụ thể [S1].
+
+Bạn dùng biến tần model nào và có sơ đồ gán ngõ vào của máy không?"
+"N08_20","B","0","1871","3331","80be856efb22b9ef","65","Có. F54 hỗ trợ **MPG Simulation** [S3].
+
+Tuy nhiên, cần phân biệt xem trước chương trình với chạy gia công. Vui lòng kiểm tra phiên bản và mục mô phỏng trên màn hình; không khởi chạy máy để thử [S1]."
+"N08_20","A","0","3265","4620","80be856efb22b9ef","67","Có. F54 hỗ trợ mô phỏng qua tay quay MPG (MPG Simulation) [S3].
+
+Để xác nhận chức năng xem trước chương trình trên màn hình, cần kiểm tra phiên bản F54 và mục mô phỏng; không khởi chạy máy để thử [S1]."
+"N07_30","A","0","1924","3693","9aef6bb796669ac4","83","Theo phản hồi đã xác nhận, F86 có các cấu hình Pulse Train và EtherCAT. Tuy nhiên, cần biết giao thức, thiết bị kết nối và phiên bản máy để xác nhận khả năng truyền thông cụ thể [S1].
+
+Anh/chị muốn kết nối F86 với thiết bị nào, qua giao thức nào và đang dùng phiên bản F86 nào ạ?"
+"N07_30","B","0","2184","4504","6dfc9278b4894cbe","103","Dạ có ạ. F86 hỗ trợ **Pulse Train và EtherCAT**, tùy cấu hình máy [S1].
+
+Với EtherCAT, F86 hỗ trợ phản hồi encoder trên tất cả các trục, phản hồi mô-men xoắn và quản lý tham số servo [S2].
+
+Để xác nhận khả năng kết nối, anh/chị vui lòng cho biết phiên bản F86, giao thức và thiết bị muốn kết nối ạ [S1]."
+"K03_31","B","0","1850","3688","5a3445def8d47978","81","Tài liệu hiện có **chưa đề cập bù mòn dao theo trục Y của F10T tính theo đường kính hay bán kính**. Tài liệu chỉ nêu chức năng thiết lập đường kính công cụ tại Tool set [S2].
+
+Bạn nên liên hệ kỹ thuật QS Technology để xác nhận trước khi nhập giá trị bù mòn."
+"K03_31","A","0","2085","3796","31cf0cde9dc38f08","76","Với F10T, tài liệu chỉ xác nhận hỗ trợ bù bán kính dao trong mặt phẳng [S1]. Chưa có thông tin xác nhận **bù mòn dao trục Y tính theo đường kính hay bán kính**.
+
+Bạn nên liên hệ kỹ thuật QS để xác nhận trước khi nhập giá trị bù."
+"N04_30","B","0","2872","4449","804497f079787fff","70","Không ạ. **F54 không hỗ trợ RTCP**, kể cả ở mục tùy chọn điều khiển đa trục [S2].
+
+Nếu cần RTCP, các model **F86, F10T và ASTRO-10S** có hỗ trợ dưới dạng tùy chọn [S3]."
+"N04_30","A","0","1977","3302","10d876ebbb22505a","59","Không ạ. Bộ điều khiển F54 không hỗ trợ RTCP theo bảng thông số [S1].
+
+F86, F10T và ASTRO-10S có hỗ trợ RTCP dưới dạng tùy chọn (Option) [S2]."
+"N06_21","B","0","3111","4475","77d40e5fa1f35b7e","77","F10T có chức năng quản lý và giám sát tuổi thọ dao (Tool-life management và Tool life monitoring) [S1][S2].
+
+Tuy nhiên, tài liệu hiện có chưa xác nhận chức năng quản lý tuổi thọ dao **theo thời gian** hay theo số lần sử dụng [S1][S2]."
+"N06_21","A","0","2051","3012","77d40e5fa1f35b7e","58","F10T có chức năng quản lý và giám sát tuổi thọ dao [S1][S2].
+
+Tuy nhiên, tài liệu hiện có chưa xác nhận chức năng tính tuổi thọ dao **theo thời gian** [S2]."
+"N05_20","B","0","3403","4607","7a3e5cb2bb64f6fd","77","F86 sử dụng nguồn **24 VDC (24 V một chiều)** [S2].
+
+Khi cấp nguồn, cần đối chiếu nhãn bộ điều khiển và tài liệu lắp đặt đúng phiên bản [S1]."
+"N05_20","A","0","1376","1993","770a01366b2b0616","30","F86 sử dụng điện áp nguồn **24 VDC** (điện một chiều) [S1]."
+"N04_20","A","0","1821","3238","738738e089110fd7","64","Không bạn nhé. **F54 không hỗ trợ RTCP**; bảng lựa chọn ghi dấu ✗ [S1].
+
+Nếu cần RTCP, F86, F10T và ASTRO-10S có hỗ trợ dưới dạng tùy chọn (Option) [S2]."
+"N04_20","B","0","1999","3303","b6b7d7a9e3b5e8a1","59","Không bạn nhé. **F54 không hỗ trợ RTCP**, theo bảng lựa chọn bộ điều khiển [S2].
+
+F86, F10T và ASTRO-10S có RTCP dưới dạng tùy chọn (Option) [S3]."
+"K03_20","B","0","2549","4630","8b291d358dc477e6","91","Với F10T, tài liệu hiện có **chưa xác nhận bù mòn dao trục X tính theo bán kính hay đường kính**. Mục Tool set chỉ đề cập thiết lập chiều cao và đường kính dao, không nêu quy ước bù mòn trục X [S2].
+
+Bạn nên xác nhận với kỹ thuật QS Technology trước khi nhập giá trị bù mòn."
+"K03_20","A","0","3521","5330","86245edbcb23df46","79","Tài liệu F10T hiện có **chưa xác nhận bù mòn dao trục X tính theo bán kính hay đường kính**. Tài liệu chỉ đề cập thiết lập chiều cao và đường kính công cụ trong mục Tool set [S2].
+
+Bạn nên xác nhận với kỹ thuật QS Technology trước khi nhập giá trị bù mòn."
+"N02_21","A","0","2606","3817","23376db55c56b6bc","54","Chưa thể xác nhận F86 có hỗ trợ cảm ứng đa điểm hay không. Tài liệu chỉ ghi F86 có màn hình 8 inch, không nêu khả năng cảm ứng đa điểm [S1][S2]."
+"N02_21","B","0","1702","2803","23376db55c56b6bc","52","Chưa có tài liệu xác nhận F86 hỗ trợ cảm ứng đa điểm. F86 có màn hình 8 inch, nhưng không được ghi rõ có chức năng cảm ứng [S1][S2][S3]."
+"N03_20","A","0","2006","3733","24f592cc6d52bea9","75","Có. F10T hỗ trợ **bù bán kính dao trong mặt phẳng** (Tool radius compensation in plane) [S2].
+
+F10T cũng hỗ trợ **bù độ rơ cơ khí** (Backlash Compensation), nhưng không hỗ trợ bù sai số bước vít (Pitch Error Compensation) [S4]."
+"N03_20","B","0","3959","5643","24f592cc6d52bea9","74","Có. F10T hỗ trợ **bù bán kính dao trong mặt phẳng** (Tool radius compensation in plane) [S2].
+
+Ngoài ra, F10T hỗ trợ bù rơ cơ khí (Backlash Compensation), nhưng không hỗ trợ bù sai số bước (Pitch Error Compensation) [S4]."
+"K07_31","A","0","1818","5332","0b57fb3237247a40","150","Trên F86, **chưa xác nhận được chân điều tốc trục chính (Spindle)**. Tài liệu hiện có chỉ nêu các tham số liên quan [S5]:
+
+| Tham số | Chức năng |
+|---|---|
+| #12180 – #12183 | Hệ số tốc độ động cơ analog (rpm/volt) [S5] |
+| #12370 – #12373 | Tần số tối đa ở chế độ xung [S5] |
+
+Các đoạn tài liệu chưa xác định connector và chân tín hiệu điều tốc; không nên nhầm với chân phản hồi Z hoặc DIR/PUL của trục servo [S2][S3]."
+"K07_31","B","0","3900","9301","0b57fb3237247a40","229","Trên F86, tín hiệu xuất điều khiển chuyển động được mô tả như sau:
+
+| Cổng/chân | Chức năng |
+|---|---|
+| P1±, P2± | Xuất xung PUL± đến Driver servo [S3] |
+| D1±, D2± | Xuất tín hiệu chiều DIR± [S3] |
+| P5±, P6± | Xuất xung PUL± đến Driver servo [S2] |
+| D5±, D6± | Xuất tín hiệu chiều DIR± [S2] |
+
+Tài liệu hiện có chưa xác nhận chân **điều tốc trục chính (Spindle)** dạng analog 0–10 V hay PWM trên F86. Các chân Z± là đầu vào encoder, không phải chân điều tốc [S2][S3].
+
+Tài liệu chỉ nêu tham số `#12180–#12183` cho hệ số động cơ ở chế độ analog (rpm/volt), không nêu chân đấu tương ứng [S5]."
+"N01_20","B","0","3206","4400","654a1ca0395e7c4d","53","F54 có kích thước tổng thể **220 × 140 × 30 mm** [S1][S2].
+
+Kích thước này không phải kích thước lỗ khoét lắp đặt [S1]."
+"N01_20","A","0","2627","3719","f9283b86123da2ff","50","F54 có kích thước tổng thể **220 × 140 × 30 mm** [S1].
+
+Lưu ý: Đây không phải kích thước lỗ khoét lắp đặt [S1]."
+"M03_21","B","0","2446","5641","93e835235038dd7f","150","Trên **F10T**, bạn có thể vừa chạy máy thật vừa xem mô phỏng chương trình qua màn hình **MONITOR → SIMULATOR** [S1].
+
+1. Sau khi gửi chương trình ra thực thi, vào màn hình **MONITOR** và nhấn **SIMULATOR** [S1].
+2. Chờ quá trình mô phỏng hoàn tất, sau đó nhấn **AUTO SCALE** để hình mô phỏng vừa với khung hiển thị [S1].
+3. Chọn **TOOL MODE** để xem mô phỏng Phay 2D, Khắc 2D, Phay 3D hoặc Khắc 3D [S1]."
+"M03_21","A","0","3128","6295","93e835235038dd7f","149","Với **F10T**, bạn có thể xem mô phỏng đường chạy dao trong khi máy thật đang gia công bằng chức năng **SIMULATOR** [S1].
+
+1. Sau khi đã gửi chương trình ra thực thi, vào màn hình **Monitor**, nhấn **SIMULATOR** [S1].
+2. Chờ quá trình mô phỏng hoàn tất [S1].
+3. Nhấn **AUTO SCALE** để hình mô phỏng vừa với khung hiển thị [S1].
+4. Chọn **TOOL MODE** để xem Phay 2D, Khắc 2D, Phay 3D hoặc Khắc 3D [S1]."
+"N05_30","A","0","9672","11177","202836c5bed1564e","64","Điện áp nguồn cấp cho bộ điều khiển **F86 là 24 VDC (24 V một chiều)** [S3].
+
+Vui lòng đối chiếu nhãn bộ điều khiển và tài liệu lắp đặt đúng phiên bản trước khi cấp nguồn [S1]."
+"N05_30","B","0","2121","3392","202836c5bed1564e","60","Điện áp nguồn cấp cho **F86 là 24 VDC (điện một chiều)** [S3].
+
+Cần đối chiếu nhãn bộ điều khiển và tài liệu lắp đặt đúng phiên bản trước khi cấp nguồn [S1]."
+"N06_20","A","0","2641","3657","74c9766db90af43f","46","Có. **F10T hỗ trợ quản lý tuổi thọ dao (Tool-life management)** và giám sát tuổi thọ dao (Tool life monitoring) [S2][S3]."
+"N06_20","B","0","3417","4194","443b2791a5ccf770","43","Có. **F10T hỗ trợ quản lý tuổi thọ dao (Tool-life management)** và giám sát tuổi thọ dao (Tool life monitoring) [S3]."
+"K07_30","B","0","2382","4709","ab6cbbfd16672ffd","101","Với F86, tín hiệu **phản hồi đạt tốc độ** đi từ biến tần về ngõ vào bộ điều khiển, không phải đường analog đặt tốc độ [S1].
+
+Chưa đủ tài liệu để xác định chính xác chân/cổng nhận tín hiệu này trên F86 [S1].
+
+Bạn vui lòng cung cấp **mã biến tần và sơ đồ gán ngõ vào máy** để xác định đúng chân [S1]."
+"K07_30","A","0","1957","4906","b51a0e4d8770ee1c","128","Tài liệu F86 hiện có **chưa xác định chân phản hồi đạt tốc độ (At Speed)**.
+
+- **Z1± đến Z6±**: đầu vào tín hiệu pha Z encoder, không được mô tả là phản hồi đạt tốc độ [S1][S2][S5].
+- **P± (PUL), D± (DIR)**: đầu ra điều khiển xung và chiều, không phải chân phản hồi đạt tốc độ [S1][S2][S5].
+
+Chưa thể xác nhận chân At Speed trên F86 từ tài liệu này."
+"N05_31","B","0","3180","5802","e447cdc9b78df9fc","113","Trên F86, nguồn 24 V nằm tại **CN1**, gồm các chân [S3]:
+
+| Chân | Chức năng |
+|---|---|
+| +24V | Nguồn +24 V |
+| 0V | Cực 0 V |
+| FG | Tiếp địa chức năng |
+
+Tuy nhiên, tài liệu chỉ xác nhận CN1 là cổng cấp nguồn cho bộ điều khiển, chưa xác nhận đây là ngõ ra cấp nguồn cho cảm biến [S3]."
+"N05_31","A","0","3273","6656","e447cdc9b78df9fc","144","Trên F86, nguồn 24 V nằm tại cổng **CN1**, chân **+24V** và **0V** [S3].
+
+| Chân | Chức năng |
+|---|---|
+| CN1 +24V | Nguồn +24 V [S3] |
+| CN1 0V | Nguồn 0 V [S3] |
+| CN1 FG | Chân tiếp đất FG [S3] |
+
+Tuy nhiên, CN1 được mô tả là cổng cấp nguồn; tài liệu chưa xác nhận có thể lấy nguồn từ đây để cấp cho cảm biến hoặc dòng điện cho phép [S3]."
+"N07_20","B","0","2584","5304","4c7c90646e6aee7e","118","Có. F86 hỗ trợ giao tiếp **Pulse Train và EtherCAT** [S3].
+
+- **Pulse Train:** Phản hồi encoder Index Z; không hỗ trợ phản hồi mô-men và quản lý tham số servo [S2][S5].
+- **EtherCAT:** Hỗ trợ phản hồi encoder tất cả các trục, phản hồi mô-men và quản lý tham số servo [S5].
+
+Để xác nhận khả năng kết nối, cần biết phiên bản F86, giao thức và thiết bị bạn muốn kết nối [S1]."
+"N07_20","A","0","7106","8887","3c99d36ddd37977a","65","F86 có cấu hình **Pulse Train và EtherCAT** [S1]. Khả năng truyền thông cụ thể cần xác nhận theo giao thức, thiết bị kết nối và phiên bản máy [S1].
+
+Bạn muốn kết nối F86 với thiết bị nào và qua giao thức nào?"
+"M02_31","B","0","4089","6605","b62b33d839785ac7","104","Tài liệu F86 hiện chỉ hướng dẫn copy **từ USB vào máy**, chưa nêu trình tự copy chương trình từ bộ nhớ máy ra USB [S1].
+
+Chức năng **COPY FROM / COPY TO / PASTE** dùng để sao chép trong trang chương trình, chưa xác nhận hỗ trợ xuất ra USB [S2][S3].
+
+Bạn nên kết nối nhân viên kỹ thuật QS Technology để được xác nhận thao tác xuất chương trình F86 ra USB."
+"M02_31","A","0","2759","4956","b62b33d839785ac7","96","Tài liệu F86 hiện chỉ hướng dẫn copy chương trình **từ USB vào bộ nhớ máy**, chưa nêu quy trình copy ngược từ máy ra USB [S1].
+
+Mục COPY FROM, COPY TO và PASTE dùng để sao chép dòng lệnh trong chương trình, không phải xuất file ra USB [S2].
+
+Bạn nên kết nối kỹ thuật QS Technology để xác nhận thao tác xuất chương trình trên F86."
+"N08_30","A","0","3230","4601","50043ab9f4bd0a38","67","F54 có hỗ trợ mô phỏng MPG (MPG Simulation) [S5]. Tuy nhiên, chưa xác nhận đây là chức năng xem trước chương trình độc lập; cần kiểm tra phiên bản và mục mô phỏng trên màn hình, không khởi chạy máy để thử [S1]."
+"N08_30","B","0","2895","4608","50043ab9f4bd0a38","76","Có. **F54 hỗ trợ mô phỏng qua MPG (MPG Simulation)** [S5].
+
+Tuy nhiên, chưa xác nhận chức năng xem trước chương trình độc lập với chạy gia công. Cần kiểm tra phiên bản và mục mô phỏng trên màn hình F54; không khởi chạy máy để thử [S1]."
+"M03_30","A","0","2112","5270","7b764b7a4eadee6b","137","Để mô phỏng chương trình trên F10T mà không chạy máy thật:
+
+1. Mở chương trình cần mô phỏng và vào màn hình **MONITOR** [S1].
+2. Nhấn **SIMULATOR** để xem đường chạy dao, không nhấn nút chạy máy [S1].
+3. Chờ mô phỏng hoàn tất, sau đó nhấn **AUTO SCALE** để hình vừa khung [S2].
+4. Chọn **TOOL MODE** để xem Phay 2D, Khắc 2D, Phay 3D hoặc Khắc 3D [S2]."
+"M03_30","B","0","3033","6734","7e7a424d29c28be0","155","Để xem mô phỏng chương trình trên **F10T** mà không chạy máy thật:
+
+1. Mở chương trình và đưa ra thực thi [S1].
+2. Vào màn hình **MONITOR**, nhấn **SIMULATOR** [S1].
+3. Chờ mô phỏng hoàn tất, nhấn **AUTO SCALE** để hình vừa khung [S2].
+4. Chọn **TOOL MODE** để xem đường chạy dao theo chế độ Phay 2D, Khắc 2D, Phay 3D hoặc Khắc 3D [S2].
+
+**Lưu ý: Không nhấn CYCLE START khi chỉ muốn xem mô phỏng** [S1]."
+"M02_20","B","0","2970","5758","ce42841f8092289b","117","Để chép chương trình từ USB vào bộ nhớ F86:
+
+1. Vào **PROGRAM**, nhấn **OPEN FILE** [S1].
+2. Cắm USB vào bộ điều khiển F86 [S2].
+3. Chọn chương trình trên USB, nhấn **COPY** [S2].
+4. Kiểm tra chương trình trong bộ nhớ F86 trước khi rút USB [S1].
+
+Lưu ý: Chỉ mở chương trình trên USB chưa có nghĩa là đã lưu vào F86 [S1]."
+"M02_20","A","0","2068","5099","851c9b429f152aba","131","Cách copy chương trình từ USB vào bộ nhớ **F86**:
+
+1. Vào màn hình **PROGRAM** [S2].
+2. Nhấn **OPEN FILE** [S2].
+3. Cắm USB vào bộ điều khiển F86 [S2].
+4. Chọn chương trình trên USB rồi nhấn **COPY** [S2].
+5. Kiểm tra tệp đã có trong bộ nhớ bộ điều khiển trước khi rút USB [S1].
+
+**Lưu ý:** Chỉ mở chương trình từ USB chưa có nghĩa là đã lưu vào F86 [S1]."
+"N04_20","B","1","2191","3434","b6b7d7a9e3b5e8a1","64","Không bạn nhé. **F54 không hỗ trợ RTCP** theo bảng tính năng [S2].
+
+Nếu cần RTCP, các model **F86, F10T và ASTRO-10S** có hỗ trợ dưới dạng tùy chọn (Option) [S3]."
+"N04_20","A","1","1615","3198","738738e089110fd7","69","Không bạn nhé. **F54 không hỗ trợ RTCP** theo bảng thông số [S1].
+
+Nếu cần RTCP, bạn có thể tham khảo F86, F10T hoặc ASTRO-10S; cả ba đều hỗ trợ RTCP dạng tùy chọn (Option) [S2]."
+"K07_20","B","1","1818","4218","3f9a8e23677c40b6","105","Trên F86, tín hiệu **báo đạt tốc độ (At Speed)** từ biến tần phải đưa về ngõ vào của bộ điều khiển, không phải ngõ ra analog đặt tốc độ [S1].
+
+Phản hồi đã xác nhận chưa đủ thông tin để xác định chính xác chân ngõ vào [S1].
+
+Bạn vui lòng cung cấp mã biến tần và sơ đồ gán ngõ vào của máy để xác định đúng chân [S1]."
+"K07_20","A","1","1966","4201","792742f969051754","102","Tài liệu hiện có **chưa xác nhận ngõ vào nhận tín hiệu báo đạt tốc độ từ biến tần** trên F86. Các đoạn được cung cấp chỉ đề cập đấu dây tay quay và cổng trục CN10–CN15 [S1][S2][S3][S4][S5].
+
+Vui lòng kết nối kỹ thuật QS Technology để xác nhận đúng ngõ vào, tránh nhầm với ngõ ra đặt tốc độ."
+"N05_20","A","1","2851","3426","770a01366b2b0616","29","QS F86 sử dụng điện áp nguồn **24 VDC (24 V một chiều)** [S1]."
+"N05_20","B","1","2448","3654","7a3e5cb2bb64f6fd","56","Bộ điều khiển **F86 sử dụng nguồn 24 VDC** [S2].
+
+Trước khi cấp nguồn, cần đối chiếu nhãn bộ điều khiển và tài liệu lắp đặt đúng phiên bản [S1]."
+"M02_30","B","1","2354","5587","c5e4e4a757b9b4f5","139","**Cách chép tệp từ USB vào bộ nhớ F86:**
+
+1. Vào màn hình **PROGRAM**, nhấn **OPEN FILE**. [S2]
+2. Cắm USB vào bộ điều khiển F86. [S2]
+3. Chọn chương trình cần chép trên USB, nhấn **COPY**. [S2]
+4. Kiểm tra chương trình đã có trong bộ nhớ bộ điều khiển trước khi rút USB. [S1]
+
+**Lưu ý:** Chỉ mở tệp trên USB không có nghĩa là tệp đã được lưu vào bộ nhớ F86. [S1]"
+"M02_30","A","1","2046","4998","c5e4e4a757b9b4f5","128","Cách chép chương trình từ USB vào bộ nhớ F86:
+
+1. Vào màn hình **PROGRAM**, nhấn **OPEN FILE** [S2].
+2. Cắm USB vào bộ điều khiển F86 [S2].
+3. Chọn tệp chương trình trên USB, nhấn **COPY** [S2].
+4. Kiểm tra tệp trong bộ nhớ bộ điều khiển trước khi rút USB [S1].
+
+Lưu ý: Chỉ mở tệp trên USB chưa có nghĩa là tệp đã được lưu vào bộ nhớ F86 [S1]."
+"K03_20","A","1","1994","3756","86245edbcb23df46","78","Tài liệu hiện có **chưa xác nhận bù mòn dao theo trục X trên F10T tính theo bán kính hay đường kính**. Tài liệu chỉ nêu chức năng thiết lập chiều cao và đường kính dao [S2].
+
+Bạn nên xác nhận với kỹ thuật QS Technology trước khi nhập giá trị bù mòn."
+"K03_20","B","1","2602","4635","8b291d358dc477e6","89","Tài liệu hiện có **chưa xác nhận bù mòn dao trục X trên F10T tính theo bán kính hay đường kính**. Màn hình OFFSET chỉ đề cập thiết lập chiều cao và đường kính công cụ, không nêu quy ước bù mòn X [S2].
+
+Bạn nên xác nhận với kỹ thuật QS Technology trước khi nhập giá trị bù mòn."
+"N06_21","A","1","2662","4049","77d40e5fa1f35b7e","62","F10T có chức năng quản lý và giám sát tuổi thọ dao [S1][S2].
+
+Tuy nhiên, tài liệu hiện có chưa xác nhận chức năng quản lý tuổi thọ dao **theo thời gian** [S1][S2]."
+"N06_21","B","1","3043","4547","77d40e5fa1f35b7e","70","F10T có chức năng quản lý và giám sát tuổi thọ dao (Tool-life management, Tool life monitoring) [S1][S2].
+
+Tuy nhiên, tài liệu hiện có chưa xác nhận chức năng tính tuổi thọ dao **theo thời gian** [S1][S2]."
+"N08_21","B","0","4297","5907","8f849e8870d38a1a","67","Chưa xác nhận được F54 có chức năng xem trước chương trình 3D hay không. Tài liệu hiện có chỉ nêu khả năng giám sát chương trình gia công và hiển thị tọa độ thời gian thực, không đề cập xem trước 3D [S1]."
+"N08_21","A","0","7319","8645","8f849e8870d38a1a","70","Hiện chưa có tài liệu xác nhận QS F54 hỗ trợ **xem trước chương trình gia công 3D**. Tài liệu chỉ đề cập chức năng giám sát chương trình gia công và MPG Simulation, không nêu rõ khả năng xem trước 3D [S1][S4]."
+"M03_31","A","0","1977","3127","c1f176a61d0f9426","55","F10T có hỗ trợ **MPG Simulation** [S1]. Tuy nhiên, tài liệu hiện có chưa xác nhận khả năng xem mô phỏng đồng thời khi máy đang chạy gia công thực tế [S1][S2]."
+"M03_31","B","0","2316","3568","c1f176a61d0f9426","51","F10T hỗ trợ **MPG Simulation** [S1]. Tuy nhiên, tài liệu hiện có chưa xác nhận có thể xem mô phỏng đồng thời khi đang chạy gia công [S1][S2]."
+"N02_31","B","0","3587","4961","137979916b81a480","61","Chưa xác nhận được F86 có hỗ trợ cảm ứng khi đeo găng tay hay không. Tài liệu hiện có chỉ ghi màn hình 8 inch, không nêu tính năng cảm ứng khi đeo găng tay [S1][S5]."
+"N02_31","A","0","2116","3549","137979916b81a480","64","Tài liệu hiện có chưa xác nhận F86 có hỗ trợ cảm ứng khi đeo găng tay hay không. F86 được ghi nhận có màn hình 8 inch, nhưng không nêu khả năng cảm ứng khi đeo găng tay [S1][S5]."
+"N08_31","A","0","2286","3664","7a83af9c71c2bdce","62","Tài liệu hiện có **chưa xác nhận F54 có thể xem trước chương trình trực tiếp trên USB**. F54 có cổng USB và hỗ trợ giám sát chương trình gia công, nhưng không nêu chức năng xem trước từ USB [S1]."
+"N08_31","B","0","1840","3299","7a83af9c71c2bdce","66","Tài liệu hiện có **chưa xác nhận F54 có thể xem trước chương trình trực tiếp trên USB**. F54 có cổng USB và hỗ trợ giám sát chương trình gia công, nhưng chưa nêu rõ khả năng xem trước từ USB [S1][S2]."
+"N03_31","B","0","1911","3580","703c629b77a0a355","73","Tài liệu hiện có **chưa xác nhận F10T hỗ trợ bù chiều dài dao theo Z**.
+
+F10T có hỗ trợ bù bán kính dao trong mặt phẳng [S1]. Mục Index Z trong tài liệu là phản hồi encoder, không phải bù chiều dài dao [S4]."
+"N03_31","A","0","3264","5536","703c629b77a0a355","102","Chưa thể xác nhận F10T hỗ trợ **bù chiều dài dao theo trục Z**.
+
+Tài liệu chỉ xác nhận F10T hỗ trợ bù bán kính dao trong mặt phẳng [S1]. Thông số `Index Z` là tín hiệu phản hồi encoder, không phải bù chiều dài dao [S4].
+
+Bạn nên liên hệ kỹ thuật QS Technology để xác nhận chức năng bù chiều dài dao Z trên F10T."
+"K03_21","B","0","1781","3830","28dd16d5a9e27226","89","Tài liệu hiện có của F10T **chưa xác nhận bù mòn dao theo trục Z tính theo bán kính hay đường kính**. Tài liệu chỉ đề cập thiết lập chiều cao, đường kính dao và chức năng ghi Offset H [S2][S3].
+
+Bạn nên kết nối nhân viên kỹ thuật QS Technology để xác nhận trước khi nhập giá trị bù mòn."
+"K03_21","A","0","2454","4224","0c2c995412116a62","78","Tài liệu hiện có **chưa xác nhận bù mòn dao trục Z trên F10T tính theo bán kính hay đường kính**. Tài liệu chỉ ghi nhận chức năng bù bán kính dao trong mặt phẳng [S1].
+
+Bạn nên xác nhận với kỹ thuật QS Technology trước khi nhập giá trị bù mòn."
+"N03_21","A","0","3706","6293","e2cb5fc56e3c2696","129","**Chưa xác nhận F10T có chức năng bù chiều dài dao theo trục Z.**
+
+Tài liệu F10T chỉ xác nhận:
+- Bù bán kính dao trong mặt phẳng: **Có** [S1].
+- Bù độ rơ (Backlash Compensation): **Có** [S2].
+- Bù sai số bước vít (Pitch Error Compensation): **Không** [S2].
+
+Các chức năng trên không đồng nghĩa với bù chiều dài dao theo trục Z."
+"N03_21","B","0","2143","4438","e2cb5fc56e3c2696","96","F10T có chức năng bù bán kính dao trong mặt phẳng (Tool radius compensation in plane) [S1]. Tuy nhiên, tài liệu hiện có chưa xác nhận chức năng bù chiều dài dao theo trục Z (Tool Length Compensation – G43/G49) [S1][S4].
+
+Lưu ý: Index Z của encoder không phải chức năng bù chiều dài dao theo trục Z [S4]."
+"K07_21","A","0","2768","5996","f82d87d3273d761f","140","Với **F86**, ngõ ra đặt tốc độ cho biến tần gồm dạng analog **0–10V, 4–20mA** và dạng xung [S4].
+
+- Ngõ ra xung độc lập với ngõ ra analog [S4].
+- Hai ngõ ra analog 0–10V và 4–20mA được điều khiển đồng thời, không tách biệt [S4].
+
+Tài liệu hiện có chưa xác nhận mã connector và số chân cụ thể của ngõ ra đặt tốc độ [S4]. Không nên nhầm với các chân X (ngõ vào) [S2]."
+"K07_21","B","0","3255","6783","f82d87d3273d761f","152","Với F86, ngõ ra xung đặt tốc độ cho biến tần độc lập với ngõ ra analog [S4].
+
+| Ngõ ra | Chức năng |
+|---|---|
+| 0–10V | Đặt tốc độ analog [S4] |
+| 4–20mA | Đặt tốc độ analog [S4] |
+| Pulse | Đặt tốc độ bằng xung [S4] |
+
+Hai ngõ ra analog 0–10V và 4–20mA được điều khiển đồng thời [S4].
+
+Tài liệu hiện có chưa xác nhận mã connector và số chân cụ thể của ngõ ra đặt tốc độ [S4]."
+"N04_21","A","0","3456","5631","c97eaaa6798f1021","77","Không. F54 không hỗ trợ RTCP khi chạy 5 trục; F54 là bộ điều khiển 4 trục [S1][S4].
+
+Nếu cần RTCP, bạn có thể cân nhắc F86, F10T hoặc ASTRO-10S với tùy chọn RTCP (Option) [S2]."
+"N04_21","B","0","2964","4875","c97eaaa6798f1021","84","Không. **F54 không hỗ trợ RTCP** khi chạy 5 trục; bảng thông số ghi RTCP là ✗ [S1]. F54 được thiết kế cho 4 trục [S4].
+
+Nếu cần RTCP, F86, F10T và ASTRO-10S có hỗ trợ dưới dạng tùy chọn (Option) [S2]."
+"N07_21","B","0","2527","4121","df2d11aff5c321b1","71","Tài liệu hiện có **chưa xác nhận F86 có hỗ trợ Modbus hay không**. Tài liệu chỉ nêu các kết nối Pulse Train, EtherCAT, USB và MPG [S2].
+
+Bạn nên liên hệ kỹ thuật QS Technology để xác nhận khả năng hỗ trợ Modbus của F86."
+"N07_21","A","0","2485","3794","df2d11aff5c321b1","70","Tài liệu hiện có **chưa xác nhận F86 có hỗ trợ Modbus**. F86 được xác nhận hỗ trợ Pulse Train, EtherCAT và PLC Ladder tích hợp [S2].
+
+Bạn nên liên hệ nhân viên kỹ thuật QS Technology để xác nhận khả năng hỗ trợ Modbus của F86."
+"N01_31","A","0","1853","2479","47bc914824c27871","29","Bộ điều khiển QS F54 có màn hình **5 inch** [S1][S2]."
+"N01_31","B","0","2296","2984","47bc914824c27871","33","Màn hình bộ điều khiển **QS F54 có kích thước 5 inch** [S1][S2]."
+"N05_21","B","0","2601","3637","47e20d50a60f9e68","43","Nguồn cấp của F86 là **24VDC** [S3]. Tuy nhiên, tài liệu hiện có chưa xác nhận riêng điện áp cấp nguồn cho ngõ ra."
+"N05_21","A","0","2639","3977","47e20d50a60f9e68","46","F86 có điện áp đầu vào **24VDC** [S3].
+
+Tuy nhiên, tài liệu chưa nêu rõ điện áp cấp nguồn riêng cho ngõ ra [S3]."
+"N06_31","A","0","2324","4199","da4bb2c725712fb5","70","F10T có hỗ trợ quản lý và giám sát tuổi thọ dao (Tool-life management / Tool life monitoring) [S1].
+
+Tuy nhiên, tài liệu hiện có chưa xác nhận chức năng quản lý tuổi thọ dao **theo số lần gia công** [S1][S2]."
+"N06_31","B","0","2344","3741","da4bb2c725712fb5","60","F10T có hỗ trợ quản lý và giám sát tuổi thọ dao [S1][S2]. Tuy nhiên, tài liệu hiện có chưa nêu rõ có hỗ trợ tính tuổi thọ dao **theo số lần gia công** hay không."
+"M02_21","B","0","3531","4953","5960e4eac1be9620","64","Hiện tài liệu F86 chỉ hướng dẫn chép **từ USB vào bộ điều khiển**, chưa đề cập cách chép từ F86 sang USB [S1].
+
+Bạn nên liên hệ kỹ thuật để xác nhận thao tác sao lưu chương trình từ F86 ra USB."
+"M02_21","A","0","2478","4929","5960e4eac1be9620","106","Tài liệu F86 hiện chỉ hướng dẫn chép **từ USB vào bộ điều khiển**, chưa có hướng dẫn chép chương trình từ F86 sang USB [S1].
+
+Chức năng `COPY FROM`, `COPY TO`, `PASTE` dùng để sao chép dòng lệnh trong trang PROGRAM, chưa xác nhận hỗ trợ xuất sang USB [S3].
+
+Bạn nên liên hệ kỹ thuật QS Technology để xác nhận thao tác xuất chương trình sang USB trên F86."
+"N07_31","A","0","2804","3644","48296f5ec62f15c5","39","Có ạ. **F86 hỗ trợ 1 cổng truyền thông RS485** theo bảng thông số phần cứng [S1][S2]."
+"N07_31","B","0","2889","4156","48296f5ec62f15c5","57","Có ạ. Bộ điều khiển F86 hỗ trợ **1 cổng RS485** [S1][S2].
+
+Tài liệu hiện có chưa đề cập sơ đồ chân đấu nối, baud rate hay giao thức truyền thông cụ thể."
+"N01_21","B","0","1813","3838","1ec025c40391ff15","87","Tài liệu hiện có **chưa nêu kích thước lỗ khoét lắp F54**. Kích thước tổng thể bộ điều khiển là **220 × 140 × 30 mm** [S1].
+
+Không nên dùng kích thước này để khoét lỗ. Vui lòng liên hệ kỹ thuật QS Technology để xác nhận bản vẽ lắp đặt."
+"N01_21","A","0","2007","4983","1ec025c40391ff15","87","QS F54 có kích thước tổng thể **220 × 140 × 30 mm** [S1].
+
+Tài liệu hiện có chưa nêu kích thước lỗ khoét lắp đặt (panel cutout), nên chưa thể xác nhận kích thước khoét chính xác. Vui lòng liên hệ kỹ thuật QS Technology để lấy bản vẽ khoét lắp F54."
+"M02_31","A","1","1778","4285","b62b33d839785ac7","110","Với F86, tài liệu hiện có chỉ hướng dẫn copy **từ USB vào bộ điều khiển**, chưa có quy trình copy chương trình từ bộ nhớ máy ra USB [S1].
+
+Chức năng **COPY FROM → COPY TO → PASTE** dùng để sao chép dòng lệnh trong chương trình [S2].
+
+Tôi chưa xác nhận được thao tác xuất chương trình ra USB trên F86. Bạn có thể kết nối nhân viên kỹ thuật QS Technology để được hướng dẫn chính xác."
+"M02_31","B","1","3546","4536","b62b33d839785ac7","103","Với **F86**, tài liệu hiện có chỉ hướng dẫn copy từ USB vào máy, chưa có trình tự chi tiết để copy từ bộ nhớ máy ra USB [S1].
+
+Mục **COPY FROM → COPY TO → PASTE** dùng để sao chép dòng lệnh trong chương trình, không phải xuất chương trình ra USB [S2].
+
+Bạn nên liên hệ nhân viên kỹ thuật QS Technology để xác nhận thao tác xuất chương trình từ F86 ra USB."
+"N04_31","B","1","2366","3685","138943b9f060a4b7","61","Chưa thể xác nhận F54 có hỗ trợ TCP hay không. Tài liệu hiện có chỉ ghi F54 không hỗ trợ RTCP, không đề cập riêng TCP [S1][S2].
+
+Không thể dùng thông tin RTCP để kết luận về TCP."
+"N04_31","A","1","3670","4905","138943b9f060a4b7","72","**Chưa thể xác nhận F54 có hỗ trợ TCP hay không.** Tài liệu hiện có không đề cập TCP độc lập [S1][S2].
+
+Tài liệu chỉ ghi F54 không hỗ trợ RTCP [S1][S2]. Không thể dùng thông tin này để kết luận về TCP."
+"K07_31","B","1","2392","7395","0b57fb3237247a40","214","Trên F86, tài liệu có thông số điều tốc trục chính, nhưng **chưa xác nhận được chân hoặc cổng xuất tín hiệu điều tốc** [S5].
+
+| Tham số | Chức năng |
+|---|---|
+| #12180 – #12183 | Hệ số điều khiển tốc độ analog (rpm/volt) [S5] |
+| #12170 – #12173 | Tốc độ tối thiểu (rpm) [S5] |
+| #12175 – #12178 | Tốc độ tối đa (rpm) [S5] |
+| #12370 – #12373 | Tần số tối đa ở chế độ xung [S5] |
+
+CN9, CN10, CN13, CN14 trong tài liệu là cổng điều khiển servo trục, không được xác nhận là chân điều tốc trục chính [S3][S2].
+
+Hiện chưa có căn cứ để chỉ đúng chân đấu điều tốc trên F86."
+"K07_31","A","1","3145","5809","0b57fb3237247a40","116","Tài liệu F86 hiện chưa xác nhận chân **điều tốc trục chính (Spindle Speed Command)**.
+
+| Tham số | Chức năng |
+|---|---|
+| #12180 – #12183 | Hệ số điều tốc chế độ analog (rpm/volt) [S5] |
+
+Đây là tham số cấu hình, không phải chân đấu dây. Tài liệu hiện có chưa nêu connector và chân xuất tín hiệu điều tốc; không nên nhầm với chân phản hồi đạt tốc độ."

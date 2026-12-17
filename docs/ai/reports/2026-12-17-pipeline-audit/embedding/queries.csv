@@ -1,0 +1,217 @@
+﻿id,tokens,sha256,question
+G101,38,e54770aa6015c337ac8d67b2468d90c38942ba46cafcf79ea8b1013c2028e218,Tốc độ về home của các trục F54 chỉnh ở tham số nào? Mặc định bao nhiêu?
+G102,56,d50ec7124a2dab57ee259d19273f8a98b5801d3a187950f4a3e4c96d95a85243,"F54 chạy cung tròn bị rung gần cảm biến, tham số giới hạn tốc độ theo bán kính cung tròn nằm ở đâu?"
+G103,27,13b98b7b8d96373dfa7ef2e0e2f4ce3063729646d1099fba624ee448e1ec9497,Các kiểu về home của trục trên F54 gồm những loại nào?
+G104,27,30f75d3ecaabdcfa0188a52171de51816d84a9f01841604a9d822fed273b36b8,Muốn đổi chiều về home của trục F54 thì chỉnh tham số nào?
+G105,22,f6dedcc345cd535040591ddb49af22c890fde42201a3656ccb21c0949b453ed8,Công tắc home trục X của F54 đấu vào chân nào?
+G106,26,ee3a1252978ec6bcf69386836e4657c51a57f38958cdbd02c5e387455d14447e,Nút dừng khẩn cấp của F54 đấu vào chân nào?
+G107,49,e041b5c858413c7292f6c0b08ee7ddcdf455ee3f442eb2e14443b990598a0f36,Quy trình đo chiều dài dao tự động trên F54 gồm mấy giai đoạn? Sai lệch bao nhiêu thì báo lỗi?
+G108,27,a552f9640b778a7ff88476bfd7698aad121116308adb0261fbfb52b6ec300ad5,Cách nạp dữ liệu PLC vào Astro 10i bằng USB như thế nào?
+G109,27,d85335360bdec5e76634cc64b9aa85bb847caee71402152651e1a8b37c8556cd,Astro 10i lưu lịch sử lỗi ra USB bằng cách nào?
+G110,15,43a9202b5ff1094bbcb633af13d87d6f3deb70212d44824a2c09b3d76fca9e7f,Cách nạp PLC vào F86 bằng USB?
+G111,26,0785bbf325c7123a1ad9bb240fa88cf3ea310fc6536c9dc9dce6769ec410d462,"F86 có mô phỏng đường chạy dao không, bấm nút nào?"
+G112,35,2ea03e7dbfe6cb4f72bd3039a3cb6bb254831315f7439dde9e45d6a7bfa06d34,Cổng CN3 trên F86 dùng để điều khiển biến tần analog trục chính như thế nào?
+G113,28,09ad07e8452f034c9114857961e18784d5d783b3a3e426ec7a7bf57514eb1bef,Sơ đồ đấu tín hiệu analog 0-10V từ F54 sang biến tần INVT?
+G114,24,fe70ed6bda9eff6e32f9000a86cfbe24592c024d0981a522a043dc94a5164551,Cổng CN1 của 6AVE cấp nguồn bao nhiêu V?
+G115,31,340405da15b7740ea35b6c36761cb8a441b706bcf93fdd9059adbc6833f42c0c,Bộ 6AVE hết pin CR2032 thì dữ liệu nào bị mất và báo lỗi gì?
+G116,27,4474654a522e3f70bdec3642befc298f48faaadab684f78e6cb862663ed6e53c,F10T lấy tâm phôi nhanh theo 4 điểm như thế nào?
+G117,31,9ed15be70f664ae4275716a04182d150f1817dddde9174becc09a44a927568de,Astro 10i hỗ trợ bao nhiêu hệ tọa độ phôi mở rộng?
+G118,33,102dd8a6c54ff0d80ca1661fd29d32b2e46e89a4f91a8d3720f8c089bdb1038e,"Tham số hướng về home của Astro 10i là gì, giá trị nào là chiều đảo?"
+CK01,23,4c0eab4ef9023994a7a8244bfb2d8855f1bd139bc8da581d92e3652aea734997,Kích thước bộ điều khiển F54 là bao nhiêu?
+CK02,23,d76223db6ea7dd89e4062c18f900316ac9d79492f8f3f8ac92f24c6891688f35,F86 hỗ trợ những giao tiếp điều khiển nào?
+CK03,16,05ecbabb6473c73acd7ab3971d94002f603a90938e2ab3a578a41fbe58bcc945,Look-ahead của Astro 10i bao nhiêu dòng?
+CK04,17,166d29a11b025e3d5bed9b10a257bea0920953beffbd1839ce3258fb2f77f97e,F54 có bù sai số hành trình (pitch error) không?
+CK05,20,774ed211c560d988c71e7fe89eb4e3a2c62a062739057d41ff7df45676dcf647,Bộ điều khiển nào của QS có chức năng RTCP?
+CK06,20,0d2896397ed0e9d50de0fd10b559eaa46eb53b1f112eea30d1e5ccbcb764d744,So sánh F86 và F10T khác nhau những gì?
+CK07,20,c3d25f6f356fd54922e864396236572bd31d81e3cd4dd387cd975ebc1bf061e9,Astro 6AH điều khiển vòng hở hay vòng kín?
+CK08,23,8f297c1631cd1ebf15620eedef7a46725daf82170dbe9bd4a5eb1884f7ffc9a1,Màn hình bộ điều khiển F10T có cảm ứng không?
+CK09,24,f21c7b34f717e74358635b8fa70ddff79bfc5575b10dfd2482748282272d56da,Trọn bộ hệ thống của F54 gồm những thiết bị gì?
+CK10,14,8cad594a7d51faf9fcbe47a4584d27239ae0dd60167807b4baea7274dad2dfbb,F86 có quản lý tuổi thọ dao không?
+CK11,22,48e016ffc0c06dadeff69faa9dfcf5eb8a1e00b65e99c8caab438e97aa585039,Astro 6AV có tích hợp sẵn tay quay MPG không?
+CK12,24,f086becec8e515087e96d2716bc12fc1569a9ac54b29751867255904ad56b4d8,Astro 10S điều khiển được tối đa bao nhiêu trục?
+CK13,23,7df947f23ab8e6dc27d84352c7fb19390ff507d7c066c05f9b908e063f181e00,I/O tích hợp của F86 khi dùng EtherCAT là bao nhiêu?
+CK14,23,b81c1854f4ec5203c44c1f8f73e383381444b46cb5d31c61afb5b8dfbc3a295c,Torque feedback của Astro 6AH hỗ trợ ở giao tiếp nào?
+CK15,25,349b4dacd7579e6932d2f08a395cfbd84f2aaa7c32afa77dccfeef9c0dae9454,Điện áp nguồn cấp cho Astro 10i là bao nhiêu?
+CK16,22,65d29e4ccf6f984b2be3673e1e419cee843285d9e6d4ff24d6542906c5223f19,Những bộ điều khiển nào hỗ trợ Mechatrolink?
+CK17,12,7966f191b0a68c9c7f253b5e2ea47f42e715079df12a16f34aa6369a2151f767,kich thuoc bo dieu khien astro 6av
+CK18,13,1b16f6d81e6797d125cb9612e18eb07d3dd21b63d9bb2a034efcdff7cf1ffaf5,What is the block processing time of the F10T controller?
+CK19,28,654cc9493a30e1eee59ba92fc008a3b58057cbd9f0975117490eab231e6eba45,Số hệ tọa độ chương trình tối đa của F54 là bao nhiêu?
+CK20,30,5be6076b7e790a8901770db609a048ec00eef259ca3ed3e8ddf889f5761ee44d,"Astro 10i có những điểm gì nổi bật về bàn phím, núm xoay?"
+axis_F54_0,12,19367171e0a5a466babcd6a58b345d74b34db41e2e0e3a94269a93c557b9a79a,F54 có bao nhiêu trục?
+axis_F54_1,11,4eb8c880d8498d381c189f861bbdd1b3af7300bdb74def8acff34794e0c7d521,F54 có bao nhiêu trục
+axis_F54_2,14,43f9bcfb3c8c559fb43e8e7ddfb69d4ac3597ddf38bf3c59b1d0e428cfa54d16,F54 có bao nhiêu trục ạ?
+axis_F54_3,11,b38105e2e1a7686a6c6cf11344bef269d7ccd5bb793c7ad7a8296a6249d48914,F54 bao nhiêu trục?
+axis_F54_4,11,5d47c50caf95aad7ed32241de90c4802991c4373ce5968ad9c6c4098ca0abc8a,F54 hỗ trợ mấy trục?
+axis_F54_5,24,bee643c101cb3a283f3dbe05aabaea04e92622d3e2d61b2dc4c09c4cf007f562,Bộ điều khiển F54 điều khiển được bao nhiêu trục?
+axis_F54_6,19,5c2a0394e8af6dfee81d588231fb1d9ec3c484f5b23e991c1f09b2dfbc03140b,Số trục tối đa của F54 là bao nhiêu?
+axis_F54_7,13,affe7ca1756feb50531f2595bbd7aad683afdc7326f5fd0e241075d7b127e5d0,F54 có bao nhiêu trục PLC?
+axis_F54_8,23,8fe2254a0ebe748ffb76a79ea96c504f4592e503e11d412c75d2ffb5a36fceec,F54 có bao nhiêu trục nội suy đồng thời?
+axis_F54_9,15,7a1c52ed0b4e7ed43ea466f41dc8eb3740216524fcbcc0120feb6302ca9e0341,F54 có bao nhiêu trục chính?
+axis_F54_10,16,be540fad91aa7d465824123b313ff80a2a53ee7080a8ee4b8fe96fc1060e24fd,F54 có bao nhiêu trục không dùng PLC?
+axis_F54_11,17,5682b6b35c13d1ff083090a3df7299adc206b18f23221b3f01c75546bfea2b6a,F54 có bao nhiêu trục khi dùng EtherCAT?
+axis_F86_0,12,d08706b24e51ff775afb240c97483076c280f9467eaa02a803547af766cf90e0,F86 có bao nhiêu trục?
+axis_F86_1,11,7844ddfd4c9c00754dcb5e6d77d8ec1f5fe7d6a13a3cabb8adbf1d73b50701f1,F86 có bao nhiêu trục
+axis_F86_2,14,c214dd3b3fdf48b64296db0c788ed1c9ca1c69dde8c8558aec88d32feb67903e,F86 có bao nhiêu trục ạ?
+axis_F86_3,11,0eff30db0daff7d8f29bb97269cacd08f60e13d289765b6f7f24cd7ab1dc9cf7,F86 bao nhiêu trục?
+axis_F86_4,11,b7fdd799325b9f6c38358938b9520e741380836a73413842835dcce9cd1616ae,F86 hỗ trợ mấy trục?
+axis_F86_5,24,d83b1022dbfaa12fb2c997f3d048b2e3a7d50e93b9a143c28785a53f44a16394,Bộ điều khiển F86 điều khiển được bao nhiêu trục?
+axis_F86_6,19,26ff29ae4bc15b3917224be36749ab121bb91c6a730d56d8247a65d95d517bc6,Số trục tối đa của F86 là bao nhiêu?
+axis_F86_7,13,8dd5f49e3e90768eb867a5c27fa3dce89e0ec588d530e8589b01452223136c70,F86 có bao nhiêu trục PLC?
+axis_F86_8,23,d0a9942b7d275098ab8131e846cdac44ca617449e6edfe311b57d5910e07dc1b,F86 có bao nhiêu trục nội suy đồng thời?
+axis_F86_9,15,3a8b89c233b1a8d138f7741dcf0e344ccdf2d31ce320eca9624dc4ff7087e657,F86 có bao nhiêu trục chính?
+axis_F86_10,16,a9039dc551ed7947a6402854b8f67004d2e5a04a31c1589f582aff75192ec193,F86 có bao nhiêu trục không dùng PLC?
+axis_F86_11,17,3b3bf12e8acd824119163b893b60f87fa1700c6fde04f5ed012b25f605019742,F86 có bao nhiêu trục khi dùng EtherCAT?
+axis_F10T_0,13,d9aac3e455bdb97a188036c4327702a494d4d273318186d7ed68cc2f2b14efd1,F10T có bao nhiêu trục?
+axis_F10T_1,12,15dcd95d851dc1b088690a1e9f052fde90ec12b88365133ae81ac478a748c8eb,F10T có bao nhiêu trục
+axis_F10T_2,15,3f10529f13ec3515d3342086c4b6ed6b7eba179fc1719cc72e544d7be4ff3166,F10T có bao nhiêu trục ạ?
+axis_F10T_3,12,ae3dc3f34429a12d95d0b638c77539386a10433a7204f88780933b7e98562b7b,F10T bao nhiêu trục?
+axis_F10T_4,12,bea5f627b9a2e8e6355095ef6c64233acabbf4081df456b9f2e17eacbe504418,F10T hỗ trợ mấy trục?
+axis_F10T_5,25,55a984c6e2e63a3ab5f2a024bbd1e563cfaa07e4ce8dee4edfd0e88a0907dc21,Bộ điều khiển F10T điều khiển được bao nhiêu trục?
+axis_F10T_6,20,4d01a5d91418f720640bcca9c4faca9207ed731b62815b7505e3fcc4604cf596,Số trục tối đa của F10T là bao nhiêu?
+axis_F10T_7,14,e74ec39edc39f1d6e785585731d1eb3135407caa8104326cb206ad3f830a1e7b,F10T có bao nhiêu trục PLC?
+axis_F10T_8,24,cd87063c60a8073783221d29199049ee2e1e887ea595c0e024aadf0353bc743d,F10T có bao nhiêu trục nội suy đồng thời?
+axis_F10T_9,16,861c51255a9e3cdde0d0d2fc341841989b95fd20708a8b015d37d4ef28270819,F10T có bao nhiêu trục chính?
+axis_F10T_10,17,5bd8ce5c6c68af1061a11b974965f829bf2e346357398d697ca2269e9a2db2f0,F10T có bao nhiêu trục không dùng PLC?
+axis_F10T_11,18,c1236f208b42fe580c232ac206da7800d5f41fc9299fe94a7a702c7ce2225814,F10T có bao nhiêu trục khi dùng EtherCAT?
+pair_M01_0,26,e9345bcaadea1feaa5c6cb237639c7b2e6165ba4a92e1fb29cdb9b74054c9fb7,F54 dãy tọa độ nào là vị trí trên phôi gỗ?
+pair_M01_1,30,01a7939440fe93cd5cf56d948e717cbf98bb8d211606d04b097d1a8714ee70c3,"F54 dãy tọa độ nào là vị trí máy, không phải phôi gỗ?"
+pair_M02_0,20,47f4b9024b7ef8fbad2300656ccb1bca3117d61dc675444d8864eb82d0710f87,F86 làm sao chép file từ USB vào bộ nhớ máy?
+pair_M02_1,20,5075a513e7a220edd7b0dc2b0650be1e27332b83436e1b8baf0be0628adbab71,F86 làm sao chép file từ bộ nhớ máy vào USB?
+pair_M03_0,32,91efa6e0e7cfd39006a14ad45aa6f4715f4ddd1a4d51e0003e4ef1c71d785556,F10T xem mô phỏng chương trình mà máy không chạy bằng cách nào?
+pair_M03_1,33,29682eae8911faf8fffe5ab0e2d796791886325c292f4a71dc08f21cb6b0d786,F10T chạy chương trình gia công thật thay vì mô phỏng bằng cách nào?
+pair_M07_0,26,644b3aab09ad19bf2253f52bc4cee1f1e44ab4c8875edf6a9fe59ee6a63ada06,F86 nhận USB nhưng không thấy file .nc dù máy tính nhìn thấy.
+pair_M07_1,21,b1adf9fd5591f7312a12bb4c324bc912552fe91c984d68bb7c3a202a51bfaae9,F86 không nhận USB dù máy tính nhìn thấy file .nc.
+pair_S04_0,35,81d7686ecb45ac91603c9cdb8673a4977f1386059a8b9c9d287f9cc77f68ec8a,"Bật hút bụi thì Astro 10iV khởi động lại, có lưu điểm dừng không?"
+pair_S04_1,39,e8238340df5ba0f86ef49ac298b688eacc72a88655669051af6fffbefeaab810,"Astro 10iV đang tạm dừng, không hề khởi động lại, có lưu điểm dừng không?"
+pair_S08_0,34,5c75061dbdd51dd2ce079138cab65d3f501270d65e546bb329272a3a4cde1284,"Driver của F10T báo AL.07 nhưng bộ điều khiển không báo lỗi, có hỏng bộ không?"
+pair_S08_1,33,a15842b5807570221e009c6cc73075c04dac2ffb68afdd240845430a95a99887,"Bộ điều khiển F10T báo AL.07 nhưng driver không báo lỗi, có hỏng bộ không?"
+pair_K02_0,30,3685478c3cb2948622884a98432740af53b9af2312c5638ea936b3a6fd155a00,Trên F86 vào đâu để xem trạng thái từng ngõ vào mà chưa sửa PLC?
+pair_K02_1,30,9ded39b88feefc8b5ba5da5710eb29801c5c37fd309541cd72f594e3ccd69d59,Trên F86 vào đâu để xem trạng thái từng ngõ ra mà chưa sửa PLC?
+pair_K03_0,26,b87635ed821e5eb851593c28b1d76a8c5763ab1ee0014ef0bcb1942132fe5378,F10T bù mòn dao trục X tính đường kính hay bán kính?
+pair_K03_1,29,106365ac8e01656d83ccd3df282c1bdf10769e34e654453143d1c29c9b7b0270,F10T tọa độ lập trình trục X tính đường kính hay bán kính?
+pair_K06_0,43,41b85d9bc6584ff55dfda942c5af2524ce80d9a38cea7d78d8a500e5e549eaee,"F54 nối thẳng, bước vít me 10 mm, 10000 xung lệnh mỗi vòng thì xung/mm bao nhiêu?"
+pair_K06_1,41,0fe5b7e374b3ee8a1f93598e4ff1a673efa468faaf5f0d908d8eafd08770cf6c,"F54 nối thẳng, bước vít me 10 mm, encoder 10000 xung mỗi vòng thì xung/mm bao nhiêu?"
+pair_K07_0,33,47243f262593f033b13d70c9f24c38264eeb36d46b1627051e6fe800b0379c92,"F86 tìm chân phản hồi đạt tốc độ, không hỏi chân điều tốc"
+pair_K07_1,33,95b166d2983d3b34c132afc8e39b9dd010a2062613c2711ffba7cde85ae37c9f,"F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ"
+B01-orig,72,f387b2e4b4838b20941f80ec703b574aea40217907352f2f9364363ca1835c2c,"Xưởng em cắt tủ bếp, máy 1 đầu 3 trục giờ muốn thêm cái mâm xoay làm chân bàn. Tầm nào vừa đủ, đỡ phải đổi bộ lần nữa?"
+B01-A-0,78,b13fe8adb2eb911335086003043c35f69aa955408f80b2cb52d3892a37f1f84d,Xưởng cắt tủ bếp đang dùng máy một đầu 3 trục và muốn bổ sung mâm xoay làm chân bàn; nên chọn model hoặc cấu hình nào đủ dùng để tránh phải nâng cấp lại?
+B01-B-0,82,514675b37838f1db42e587b0be28d0c99aab1a7ac8f874926085f86b5b24ec04,Xưởng cắt tủ bếp đang dùng máy một đầu 3 trục và muốn thêm mâm xoay để làm chân bàn; nên chọn model hoặc giải pháp nào đủ dùng để tránh phải nâng cấp lần nữa?
+B02-orig,58,3c192b90897c4b101664a8c183b5f15816250d9d3a309b1612523b2d95316477,"Báo giúp em khác nhau giữa F54 với F86 được không, thợ bên em hay chạy file nặng với thay dao tự động, con nào đỡ chờ hơn?"
+B02-A-0,50,413a201e6cc3ea4b5643853a31e1e2eabede70d485d9676a95f983d5f691999a,"So sánh F54 với F86 về khả năng chạy file nặng và thay dao tự động, model nào giảm thời gian chờ hơn?"
+B02-B-0,52,a70187bd70d380b26cb782d505cd996692ff2fa6c2e7db2be197edc08d970e42,"So sánh F54 với F86 về khả năng xử lý file nặng và thay dao tự động, model nào giúp giảm thời gian chờ?"
+B03-orig,61,e753f63c9a7271465d488b3d32b45875fc5c2b4c9ba8a30b15fa9ce3084a8fa0,"Máy tiện cũ của anh có mâm dao 8 vị trí với encoder trục chính, đang tiện ren. Đổi qua F10T giữ lại được mấy món đấy ko hay mua cả bộ?"
+B03-A-0,60,2636abb5ce2919f841c56904d49970884cf53ff462c82005e1e25d8582dabba2,Máy tiện cũ có mâm dao 8 vị trí và encoder trục chính đang tiện ren; khi đổi sang F10T có thể giữ lại các thiết bị này hay phải mua cả bộ?
+B03-B-0,67,6cf2b5cf7cfd707cbcf652036aa4222e6188a6beb89cac72dd1e88f6cb5b4079,Máy tiện cũ có mâm dao 8 vị trí và encoder trục chính đang dùng để tiện ren; khi nâng cấp sang F10T có giữ lại được các thiết bị này không hay cần mua cả bộ?
+B04-orig,42,f8020a98c10c6273f2ed3587bf2248b9bed3eb62e440436aea90ce0385446a9e,"Minh tinh lay astro 10i, xuong ko co mang, tho chi quen cam usb. Dung vay co phai mua them may tinh de canh may ko?"
+B04-A-0,52,fe57097b7eff1fce4ef18896507976751bac06e3e61ae08b4aca44e7a63e129c,"Tôi định lấy Astro 10i, xưởng không có mạng và thợ chỉ quen dùng USB. Có cần mua thêm máy tính để cạnh máy không?"
+B04-B-0,58,a6be3ee95f6cc9fd63df0367c485476cf89f5dd8873a5706d090b158ec96a527,"Nếu mua bộ điều khiển Astro 10iV mà xưởng không có mạng và thợ chỉ quen dùng USB, có cần mua thêm máy tính để vận hành máy CNC không?"
+B05-orig,49,8f56687b97d63f538e6acd509f783ebf2b54486ec89d902b7f600cd05d1675d7,Bên bạn có bộ nào cho máy 2 đầu cắt chạy 2 hình khác nhau cùng một lúc không? Hai đầu chung bàn nhé.
+B05-A-0,57,33409597ee4973a0a8b99eb430cf7fac67640941fe8b8ad07035bceeda2067a5,"Có bộ điều khiển nào phù hợp cho máy 2 đầu cắt chạy 2 hình khác nhau cùng lúc, với hai đầu chung một bàn không?"
+B05-B-0,48,66434d0a058d418a0b7b65b5e59a93e45ef9d1dbfc5fc11d068e7017483ec4a2,"Có bộ điều khiển nào cho máy hai đầu cắt chung một bàn, có thể chạy hai hình khác nhau cùng lúc không?"
+B07-orig,54,6eac2d11813f6d482cdd96c1069f4a55ef39a7f2c4c5bbf248eea9a8a3855448,"Mấy bộ servo nhà tôi chỉ nhận xung thôi, vậy trong hai con đấy con nào lắp đỡ tốn hơn? Ưu tiên giữ lại driver."
+B07-A-0,50,75be6dbae3197eee136d8d1d086858c732f2d42989b0bc9eafd8ddf0678137c4,"Trong hai model F54 và F86, model nào lắp đặt ít tốn kém hơn khi các bộ servo chỉ nhận xung, ưu tiên giữ lại driver?"
+B07-B-0,51,3bde1bc80fed730753bd00de91dd2b730d6f980e4573ba99c39b91cd96e8598d,"Trong hai bộ điều khiển F54 và F86, bộ nào lắp ít tốn kém hơn khi servo chỉ nhận Pulse Train, ưu tiên giữ lại driver?"
+B08-orig,46,8938b7a65edbb6c66ed8f83fc1abaf184f7f9a53fd682fd4f835abc1143726b6,"Còn cái máy kia bên em là phay khuôn, 3 trục thôi. Mua giống vậy cho thợ học 1 lần được không?"
+B08-A-0,52,9cb5736154879c92dc7c5d6bfbbededecb0f7fc9b8ac950be21dc33fd340a83f,Máy phay khuôn 3 trục có thể mua cùng loại như F10T đã định đặt cho máy tiện để thợ chỉ cần học một lần không?
+B08-B-0,41,ba360d91df47fce3d7c7735bd03c526f44963963223654638f951dcc78828721,Có thể mua F10T cho máy phay khuôn 3 trục để thợ chỉ cần học một lần như máy tiện không?
+K01-orig,51,280f1b8ce33ae034f490a32e10304d49a6851e00c7caf6b9faebb9d79d9c9351,"Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung."
+K01-A-0,39,a46270a5426d41fd95d40f85f60577a6c8a9acc4efa923a7ad1fc0aa1e8abf0f,"Trang sơ đồ giắc tay quay của F54 để đối chiếu A, B và chân chung khi dây cũ mất tem"
+K01-B-0,47,0020af8a561448ea8fb2e808948a8082f80c521bf834c9536ed5898b1197ee3c,"Cho mình xin trang sơ đồ giắc tay quay của F54 để đối chiếu A, B và chân chung trên dây cũ bị mất tem"
+K02-orig,65,a00c1cc151750cca74ce6b0d2ef75017d2a00e42539253d805de2b0c5ebf4d29,"F86, chỗ coi trạng thái từng ngõ vào trên màn ở mục nào nhỉ? Đang cần biết công tắc cửa có đổi trạng thái hay chưa, chưa cần sửa PLC."
+K02-A-0,48,939cdde140325ed4eb7c77926f334beb46c1ed77a82f847a67df3829bcfea7a0,"Trên F86, xem trạng thái từng ngõ vào ở mục nào để kiểm tra công tắc cửa đã đổi trạng thái hay chưa?"
+K02-B-0,61,205a0d231ad7be0f3dde406ebc5da8de6050cc2d5a1956980c52085d4ab59722,"Trên F86, mục nào trên màn hình hiển thị trạng thái từng ngõ vào để kiểm tra công tắc cửa đã đổi trạng thái hay chưa, không cần sửa PLC?"
+K03-orig,53,bfa3b280e1de950e78530076a02959d26a0db33287d91a25778acfa8c9794168,F10T phần bù mòn dao theo X nó tính theo đường kính hay bán kính? Tra hộ cả chỗ nào quy định cái này với.
+K03-A-0,51,0375f7e11bcb3fcf0c2b049d83248682272cd9d1e533a458d7ad6d0a9bb18e9d,"Trên F10T, phần bù mòn dao theo X được tính theo đường kính hay bán kính, và quy định này nằm ở đâu?"
+K03-B-0,59,559d7ae48134a854adb93ac1b57c721eedb47446d11139b9024c29ec8edfe977,"Trên F10T, phần bù mòn dao theo trục X được tính theo đường kính hay bán kính, và tài liệu quy định điều này nằm ở đâu?"
+K04-orig,63,3e1fb42c3ca07c344e174268315f4d748b305d7d2659eac8150b6d0831151da8,"Anh cần trang nói về thứ tự về gốc các trục trên Astro 10I, muốn xem Z có về trước X Y được không. Nhớ mang máng có mục sắp thứ tự."
+K04-A-0,37,7c6db495c8c561ed2f3484f3cbb01ab622dbfc0ed9352a6ca8840d20c4155bf6,"Trên Astro 10iV, có thể sắp thứ tự về gốc để trục Z về trước X và Y không?"
+K04-B-0,49,7f5720696cfcb8e6472d4ee1cb9689d8097337c3f251f9590daad2cd1b4570e6,"Trên bộ điều khiển Astro 10iV, hướng dẫn cấu hình thứ tự về gốc các trục để Z về trước X và Y"
+K06-orig,71,f7c16cd146d72cbc1bc57b0343a99dc7ced28091a7ff47371fefeb845b5efd5d,"Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?"
+K06-A-0,82,ec778e8eb36c98e881fbc6a71ed4162264d5e44dd5639f8d92c105f1f1f52109,"Với bộ điều khiển F54, trục X dùng vít me bước 10 mm, motor 1 vòng tương ứng 10000 xung và nối thẳng, cần điền giá trị xung/mm nào trong máy và có cần tính tỉ số điện tử không?"
+K06-B-0,69,10caa2a7dfe806c42c9117fd183f20d2674922f630f160edb0fd821885fff39e,"Cách xác định giá trị xung/mm hoặc tỉ số điện tử cần nhập cho trục X trên F54 với vít me bước 10 mm, motor 1 vòng tương ứng 10000 xung và nối thẳng"
+K07-orig,58,3f4c4dd9652da99d369acb8dc2d8faa2c2b0b94ba022111a45ede63fa6517bb0,"Ý anh là chân báo đã đạt tốc độ gửi ngược về bộ ấy, không phải đường ra điều tốc. Tìm lại giúp đúng phần đó."
+K07-A-0,49,01608d2c2e978062e3665fe3d2e0c6ad36db2811527804b2d0aa42dd4b64e54d,"Tìm thông tin về chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc"
+K07-B-0,50,794e73b1fa91cf2696077648f82ef874824d46cbd7a14db06a57bc52f02725dd,"Tìm lại sơ đồ chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc"
+K08-orig,46,f888efe55bf79b7de3831d59487f9e6e7b875134906acefea22069695768bef4,"Nhầm, cần xem giới hạn mềm chiều âm của Z. Chỉ tra tên mục và đơn vị thôi, chưa đổi gì."
+K08-A-0,33,30de7d3670aefb09eadf1f3dc0915f797e7632e2c3084ab1784761ff6877106b,Tên mục và đơn vị của giới hạn mềm chiều âm trục Z trên máy tiện F10T
+K08-B-0,40,38a139a235c616ed7e26bb757333a58ecce5880d2e6a579ab254b94fcebb5503,"Tra tên mục và đơn vị của giới hạn mềm chiều âm trục Z trên F10T, chưa thay đổi thông số"
+M01-orig,64,4cc6cdf8bd2d7cba831d6c9d081390638ea81a80baaa0f7f419f799fff8b308f,"Em mới nhận F54, nhìn trên màn hình có hai dãy số tọa độ, cái nào là vị trí trên tấm gỗ vậy anh? Em sợ đặt nhầm gốc."
+M01-A-0,56,8a3e39b9e714eb73dc5cedb24dad347c7bc51eb34a5a717b335ec750ae2a22b8,Trên màn hình F54 có hai dãy số tọa độ; dãy nào biểu thị vị trí trên tấm gỗ để tránh đặt nhầm gốc?
+M01-B-0,55,3250ec11bf1b83684ebe946570d835f66fd7074bf004bae0709aad9bde775504,Trên màn hình F54 có hai dãy số tọa độ; dãy nào thể hiện vị trí trên tấm gỗ để tránh đặt nhầm gốc?
+M02-orig,54,53891fbd6f8463b241e84f816a6342686e6ce76d6cd525caa18ed806ac86b2df,Con F86 muốn chép bài từ USB vô để mai rút USB ra vẫn còn thì bấm chỗ nào? Máy em đang hiện tiếng Anh.
+M02-A-0,58,d8623af48dcd4a8239dc5494b1b91cd28b7e82e491a53b4dc0640e5ecf47ba59,Cách chép chương trình từ USB vào bộ điều khiển F86 để chương trình vẫn còn sau khi rút USB; giao diện máy đang hiển thị tiếng Anh.
+M02-B-0,54,174b199617a2c995bfbcac5edb9fc18764b3dda2b8decb07a6484f930dae0800,"Các bước chép chương trình từ USB vào F86 để chương trình vẫn còn sau khi rút USB, khi giao diện máy đang hiển thị tiếng Anh"
+M03-orig,67,9f5ec7e829cf3fe7f3cdd8cb14a52f61e8da8498313636f2e37273919fde7816,"Bên bán vừa lắp cho mình F10T. Mình chỉ muốn xem đường chạy của bài trên màn hình trước, chưa muốn máy chạy thật. Xem ở đâu ạ?"
+M03-A-0,41,265d897990e5991b4159029b22b1f1ca3fea5374ca675e114cc80c950ec10566,Các bước xem mô phỏng đường chạy chương trình trên màn hình F10T mà không cho máy chạy thật
+M03-B-0,39,6da0792dd9656e62474cb7af3afcf010bb4f6ce19b3e04e9ef7fecfa0d06e52f,Cách xem mô phỏng đường chạy của chương trình trên màn hình F10T mà không cho máy chạy thật
+M04-orig,35,74f51c7551cf44b41f37721b9f3011bbbe6aec1ec61826a234419a6685710e76,"astro 10i bên e toàn chữ tàu, có đổi qua tiếng việt đc ko, e ko đọc được menu"
+M04-A-0,31,77ed026a35d5662720eecc38651c3fdfb04ed2ab83cac39bf266eb321c71f016,Astro 10iV có thể đổi ngôn ngữ menu từ tiếng Trung sang tiếng Việt không?
+M04-B-0,32,b6b4796ccf4383553e7ea9da8d22cd15a68815b9ca91a31ea82ebd5ed49bcffe,Có thể đổi ngôn ngữ menu của bộ điều khiển Astro 10i sang tiếng Việt không?
+M06-orig,66,ddde31cf92671e2422949b30aa10f3227caa1df75cc335a420967e2cd7bbf4ed,"mới tập xài f54. bấm mũi tên 1 cái nó nhích có tí rồi dừng, muốn giữ tay nó đi liên tục chứ ko bấm từng phát thì sao"
+M06-A-0,37,78bbf50e34117ee29c3462e193d4f967f6382b70341bf9b29c17019e7426328b,Cách giữ nút mũi tên để F54 di chuyển liên tục thay vì chỉ nhích một lần
+M06-B-0,57,a514d01ea49fa2a7a149505595020b2b51a747cc5cd7c67c42135ea41dffdec2,"Trên F54, làm thế nào để giữ nút mũi tên cho máy di chuyển liên tục thay vì chỉ nhích một đoạn rồi dừng?"
+M07-orig,45,9e615fbc80840ad08c32ea8c60ffe6fb78a0d4174bb562ddde84d43372fc757b,"Em cắm vô rồi, nó có hiện cái ổ nhưng mở ra trống trơn. Trên laptop vẫn thấy file .nc mà?"
+M07-A-0,58,b19d417a6439df5a41acfbdd0eb188a92efd51d389131441d4b0952052fbb0d6,"Ổ đĩa trên F86 hiện nhưng mở ra trống, dù laptop vẫn thấy file .nc; cách khắc phục khi lần đầu chép chương trình từ máy tính"
+M07-B-0,53,e3b26c21457034681f9e194f85ecf382604c3457e5bb15d71ab2d9f810a5cb42,"F86: Đã cắm thiết bị, máy hiện ổ nhưng mở ra trống; trong khi laptop vẫn thấy file .nc. Cần xử lý thế nào?"
+M08-orig,52,ec3fe734fcdc2eb93fecb56a57ba4e38f6cc56d3d81533b5ea3470546833784a,"À khoan, em muốn lưu lại hết thông số gốc trước đã, lỡ nghịch sai còn khôi phục được. Lưu ra đâu anh?"
+M08-A-0,61,48d57a3b4e9f44461bd80163d4347aa927cc98eda81e24fd1f7fc0690cefe4ac,"Cách sao lưu toàn bộ thông số gốc trên bộ điều khiển F10T để có thể khôi phục khi chỉnh sai, và nên lưu bản sao lưu ở đâu?"
+M08-B-0,51,68fde0ec2c37614ce081fabf9031c3c64b3f7d05cfa83294d8d406cd3b687211,Cách sao lưu toàn bộ thông số gốc trên F10T trước khi chỉnh sửa và lưu bản sao ở đâu để có thể khôi phục
+RC02-orig,152,e692c47012e0e57704d5b344e453e4dd63b7cb7b8f9106023acfe1591a37de7c,[CRM - ẩn nội dung]
+RC02-B-0,120,c6e9ec9a6ffd0833cc3cd19bb30d09b9ae2e9448c45f3d1036e158f5d1d01ebc,[CRM - ẩn nội dung]
+RC03-orig,22,b69753ae54c59d0adf4dc9f61d9dbe4a6c0034c3fbd0106657262f41086bb094,[CRM - ẩn nội dung]
+RC03-A-0,16,2e75c548a9f9840bc2c191f949c57f35aae36e744534e8b5115210995fcaa738,[CRM - ẩn nội dung]
+RC03-B-0,23,1124a8e2d652ce9cf9942238dd81977991148b31a813dddb037ea34e9fc978aa,[CRM - ẩn nội dung]
+RC14-orig,77,088edf0e3a0d98d6545bbc105c8ef2e75ab737042818daf9ec908abf5a607a3c,[CRM - ẩn nội dung]
+RC14-A-1,24,cb59f6565cee4d23fc9e7b22faf8d9123edf7c00041fbce698b82097e3449d67,[CRM - ẩn nội dung]
+RC14-B-1,24,cb59f6565cee4d23fc9e7b22faf8d9123edf7c00041fbce698b82097e3449d67,[CRM - ẩn nội dung]
+S01-orig,68,1c205273e0369edef6bcf95f3898b8c5ad51ee45e0235184601245a12f11a990,"F54 nhà e chạy 10 tấm thì tới tấm thứ 6 chữ nó lệch dần về bên phải, file y chang. Tắt mở lại có lúc lại đúng. Do file hay do máy anh?"
+S01-A-0,68,86b8e092563b0ee9608ce70465db0619ee4e4f92d9a30fe7d57c029bd1720f01,F54 chạy 10 tấm thì đến tấm thứ 6 chữ lệch dần về bên phải dù file giống nhau; tắt mở lại có lúc đúng. Nguyên nhân do file hay do máy?
+S01-B-0,69,e2fed76676de26ac175f317ea3aa06c5c2e4c5c454253173a5205501487ebdd6,"F54 khi chạy 10 tấm, từ tấm thứ 6 chữ lệch dần sang bên phải dù file giống nhau; tắt mở lại đôi lúc lại đúng. Nguyên nhân do file hay do máy?"
+S02-orig,61,5b3b520579949066efd6ab6128c9187f3c3e14d08393aebd0065445a6b1924ad,"Con F86 bấm chạy nó cứ đứng im, đồng hồ thời gian vẫn đếm, màn hình ko báo đỏ gì hết. Hôm qua vẫn chạy."
+S02-A-0,65,7a0a4ebbb381004e0dd5bb0614dbc24b2a29d539010e0e299fe54a07eb36b774,"Bộ điều khiển F86 bấm chạy nhưng máy đứng im, đồng hồ thời gian vẫn đếm, màn hình không báo đỏ; hôm qua máy vẫn chạy"
+S02-B-0,86,0138772c975e5b884c104eac44ce83e4b3788a41f3ebbf67219e0eeb0bc0f88e,"Bộ điều khiển F86 bấm chạy nhưng máy đứng im, đồng hồ thời gian vẫn đếm và màn hình không báo đỏ; hôm qua máy vẫn chạy. Chẩn đoán nguyên nhân và cách khắc phục."
+S03-orig,45,eb4ddd80f59a72aa12c24c6ed373b886d5aa9e8298ce11752b3655aa0ca785dd,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?"
+S03-A-0,38,894096498a4a31c2c8c9f3702ccc27cc38e09f801434a5b2335714afdd9ed5c9,F10T tiện ngoài nhập 20 nhưng đo ra gần 40 trong cả hai lần; có phải đặt dao sai không?
+S03-B-0,61,1742366c3c690e39d56f9280f4b39e17fda2cabce000b635ed788c446a2927e3,"Bộ điều khiển F10T tiện ngoài: nhập kích thước 20 nhưng đo được gần 40, thử hai lần đều như vậy. Có phải đặt dao sai không?"
+S04-orig,63,70ae346a5fa0d5d3b36189f8db9fe516ec672de26955cd9a9db9eb8468c558ba,"Astro 10I đang chạy lâu lâu tự về màn hình khởi động, nhất là lúc bật hút bụi. Nó có lưu lại chạy đến đâu không?"
+S04-A-0,62,0d834de8aadef29983a5fbc691f58e493413dd024c706881cd15ade1776fa284,"Astro 10I thỉnh thoảng tự về màn hình khởi động, nhất là lúc bật hút bụi; có lưu lại vị trí đang chạy đến đâu không?"
+S04-B-0,108,a21be06f3811cb35e9f7cbb10e25fad3efeec8b8c043b7403b86dae5d96f6df4,"Bộ điều khiển Astro 10i thỉnh thoảng tự quay về màn hình khởi động, đặc biệt khi bật hút bụi; cần chẩn đoán nguyên nhân và hướng dẫn khắc phục, đồng thời hỏi máy có lưu lại vị trí đang chạy đến đâu không"
+S06-orig,56,7dd434b67a9c08b37f123efce9f1aa0d128c7d8dfcf93bf9f651055eabd525b1,"f54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa, nó bị sao a? thợ bảo nối tắt cho đỡ báo có được k"
+S06-A-0,59,0748509b8248a82497d2cd67ebd9498fa7b33ff570abd3144bcc32d53f0579f2,"F54 hiện chữ “over travel” ngay lúc bật máy dù bàn đang ở giữa; nguyên nhân có thể là gì, và có nên nối tắt để hết báo không?"
+S06-B-0,52,6860afda88b87b23077ef15b079f7d6eb7f811cacf17f6c9e254bcf664a78e03,F54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa; máy bị sao và có thể nối tắt để đỡ báo không?
+S07-orig,44,e6757d3011aaa83d1951e3dd1b06d43135504bf14a3bc391425345b82214d118,"Em đổi sang file khác rồi, cứ qua đúng chỗ đấy trên bàn là nó giật, chạy chậm cũng giật."
+S07-A-0,45,cabda5c480381216b10f7d7c0a4282e43bf76511c5cb112dfebefecd380303ce,"F86 vẫn bị giật khi chạy qua đúng vị trí đó trên bàn, dù đã đổi sang file khác và chạy chậm"
+S07-B-0,43,9882e42f4b56ae065ee3b0441d0d74f522c3e7e586bc6cbf5c97eb4285bae927,Máy F86 vẫn giật khi đi qua đúng vị trí đó trên bàn dù đã đổi sang file khác và chạy chậm
+S08-orig,52,ee365f58fde7cacb83a24e90902aed61fd60d72bdb30371404f12d7ed67c8529,"Đính chính, màn trên máy ko ghi lỗi, cái chữ AL.07 ở cục driver bên trong cơ. Có phải hỏng bộ bên mình ko?"
+S08-A-0,47,acf2b40e1d59b4d71d3a4f17fd190cead81def14c3d6058280a04dca08137203,Driver bên trong máy hiển thị AL.07 lúc đổi dao; cần chẩn đoán có phải bộ điều khiển F10T bị hỏng không
+S08-B-0,60,3b4a2fe6e47153680876e0cb2b061926570ae63565ef0a8851fe308f44945e4a,Đính chính: màn hình trên máy không ghi lỗi; mã AL.07 hiển thị trên driver bên trong khi đổi dao. Hỏi liệu bộ điều khiển QS có bị hỏng không.
+K06r10,79,06e35221d99d18508e2f2b693e90909aab28b09d08b295a3ae1adfa641a274c5,"Với F54, trục X dùng vít me bước 10 mm, động cơ 1 vòng tương ứng 10000 xung và nối thẳng, cần điền bao nhiêu xung/mm trong máy hay còn phải tính tỉ số điện tử?"
+M01r10,55,3250ec11bf1b83684ebe946570d835f66fd7074bf004bae0709aad9bde775504,Trên màn hình F54 có hai dãy số tọa độ; dãy nào thể hiện vị trí trên tấm gỗ để tránh đặt nhầm gốc?
+M07r10,56,f8c39b9c863a871595b7d92c6cf04db8d961713c16686615e7fd3977716585d1,"Trên F86, sau khi cắm thiết bị thì ổ đĩa hiện lên nhưng mở ra trống, trong khi laptop vẫn thấy file .nc; cách khắc phục?"
+M02r10,67,37a26cc9facd1f72c1114e1b39cfbf3b3ef379b66fc359db767b3096a0e8d565,"Trên F86, khi giao diện đang hiển thị tiếng Anh, cần bấm chỗ nào để chép chương trình từ USB vào máy để có thể rút USB mà chương trình vẫn còn?"
+K02r10,53,86a0b56ae530f81167f46b2f1280f087c9f1c23ea279b823b11a6bb2523807d9,"Trên F86, vào mục nào trên màn hình để xem trạng thái từng ngõ vào và kiểm tra công tắc cửa đã đổi trạng thái chưa?"
+K03r10,52,070cc7276ab655035a567e833e66a5ee29e01a5855a8503b7ca90a52afaff0aa,"Trên F10T, phần bù mòn dao theo X được tính theo đường kính hay bán kính? Tài liệu quy định điều này ở đâu?"
+K07r10,49,01608d2c2e978062e3665fe3d2e0c6ad36db2811527804b2d0aa42dd4b64e54d,"Tìm thông tin về chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc"
+S08r10,38,019d7857ea981c751d0e67be3cfd8cee0fff0415e466ba173b192e8b694bd5df,Driver bên trong máy hiển thị AL.07 khi đổi dao; có phải bộ điều khiển F10T bị hỏng không?
+S04r10,93,52a10a2db01a283a25b56f2ceea1d5d9bd813c5bb16b459e791ceb4653bb8404,"Bộ điều khiển Astro 10iV thỉnh thoảng tự về màn hình khởi động, nhất là khi bật hút bụi; cách chẩn đoán nguyên nhân và khắc phục, đồng thời có lưu lại vị trí đang chạy đến đâu không?"
+M03r10,42,748e3dfd5746171eed6840aee82b30f31b800debd9925f5c7b2d1faa730199f9,Các bước xem mô phỏng đường chạy của chương trình trên màn hình F10T mà không cho máy chạy thật
+K06r20,90,30a8a8c5b7a18bf6355d66c46cef854d3802ee7f5d6d6936a03c7096c9bc9a45,"Trên bộ điều khiển F54, với trục X dùng vít me bước 10 mm, động cơ 1 vòng tương ứng 10000 xung và nối thẳng, cần nhập bao nhiêu xung/mm vào ô trong máy hay còn phải tính tỉ số điện tử?"
+K02r20,60,f969a13582659aa42539343a612711028657e426e76ff176fba1d2f3878a769f,"Trên F86, xem trạng thái từng ngõ vào ở mục nào trên màn hình để kiểm tra công tắc cửa có đổi trạng thái hay chưa, không cần sửa PLC"
+S04r20,79,143806a4be23e15735dc834b3f928e1ba805aaad953989fe7becea93b207e8f7,"Bộ điều khiển Astro 10I thỉnh thoảng tự trở về màn hình khởi động, nhất là khi bật hút bụi; đây có phải sự cố và có lưu lại vị trí đang chạy đến đâu không?"
+K03r20,49,2fb39f5560d4f37e7dd354c493effa6a65295b44be923521f9909941396f2d94,"F10T tính phần bù mòn dao theo trục X theo đường kính hay bán kính, và quy định này nằm ở đâu?"
+M01r20,59,3b88bea738ee0f717f7c45cd594d770e99b53c5d0bc049204d26d68e13050ca7,"Trên F54, trong hai dãy số tọa độ hiển thị, dãy nào biểu thị vị trí trên tấm gỗ và cách tránh đặt nhầm gốc?"
+K07r20,47,07574444b57f7c3fac4a426cb3121530cc48f2b2e4a816a460b2f70e09b50104,"Tìm thông tin chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc"
+S08r20,40,162f7b7cbd4ad3c4bbcf593d2f7a5fb865b65ea76fc58842fc5b8eb3656d2739,Driver bên trong máy hiện chữ AL.07 khi đổi dao; đây có phải là hỏng bộ điều khiển F10T không?
+M07r20,48,98d4a7aaddb55ffba7fcc53b777c4d9343e92fd567aabfb9e2173ccdd3434d46,"F86 hiện ổ đĩa nhưng mở ra trống, trong khi laptop vẫn thấy file .nc khi lần đầu chép chương trình từ máy tính"
+M02r20,59,7333d2820dd9d35de6b022a10ba0ee66c1381549d06c4fe8174bce08bd89fc7a,"Các bước chép chương trình từ USB vào bộ điều khiển F86 để chương trình vẫn còn sau khi rút USB, khi giao diện đang hiển thị tiếng Anh"
+M03r20,41,e2a1bbfe66895aae7f61d20a7a990f4b7244450523a3b63fed0b8ae8b0f553ea,Xem mô phỏng đường chạy của bài trên màn hình F10T ở đâu mà không cho máy chạy thật?
+K07r30,54,496b01d4e2825b5c18d4eec3c4f24d7286e3e948c3bacf61c89d702e079776a7,"Tìm thông tin về chân báo đã đạt tốc độ từ biến tần gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc"
+M01r30,56,8a3e39b9e714eb73dc5cedb24dad347c7bc51eb34a5a717b335ec750ae2a22b8,Trên màn hình F54 có hai dãy số tọa độ; dãy nào biểu thị vị trí trên tấm gỗ để tránh đặt nhầm gốc?
+K03r30,53,b72d33d1910a7d933f3ad79c042fde0dca2f6780062a028078a488ddaedb6f25,"Trên F10T, phần bù mòn dao theo trục X được tính theo đường kính hay bán kính, và quy định này nằm ở đâu?"
+S04r30,71,d4dfb88e28ed4df6bbd2c07b77fb61a140b93ab53a8065fd1ebc7c3e282de710,"Bộ điều khiển Astro 10i thỉnh thoảng tự trở về màn hình khởi động, đặc biệt khi bật hút bụi; có lưu lại vị trí chương trình đã chạy đến không?"
+K06r30,87,7a8ac0b993c30b84696785733d7a3bee10b5991395d83ee2650d9a2130739e52,"Trên bộ điều khiển F54, với trục X có vít me bước 10, motor 1 vòng tương ứng 10000 xung và nối thẳng, cần nhập bao nhiêu xung/mm vào ô cài đặt, hay còn phải tính tỉ số điện tử?"
+M02r30,59,6ed7381b8b6d00fc0177be302246c8d5585efdce773f8739b1fc07d3c7813672,"Trên F86 đang hiển thị tiếng Anh, cần chọn mục nào để sao chép chương trình từ USB vào bộ nhớ máy để vẫn còn sau khi rút USB?"
+M03r30,39,6da0792dd9656e62474cb7af3afcf010bb4f6ce19b3e04e9ef7fecfa0d06e52f,Cách xem mô phỏng đường chạy của chương trình trên màn hình F10T mà không cho máy chạy thật
+K02r30,48,ccb9535d9b145e442b2df1e3280fb8dc10c10ad0c2d2d081420c12b9288dc954,"Trên F86, xem trạng thái từng ngõ vào ở mục nào để kiểm tra công tắc cửa có đổi trạng thái hay chưa?"
+M07r30,65,87505d4615a03c8fbf79a6fd1f5cacb098061ffad5aba65eb2c39a14ff850e4d,"Đã cắm thiết bị vào F86 để chép chương trình lần đầu; F86 hiện ổ đĩa nhưng mở ra trống, trong khi laptop vẫn thấy file .nc. Cách khắc phục?"
+S08r30,38,2a174288b6f71d06ad04994bc61c145e8ddd888b870cebba1a1edfc247038622,Bộ driver bên trong F10T hiển thị AL.07 khi đổi dao; hỏi có phải thiết bị QS bị hỏng không

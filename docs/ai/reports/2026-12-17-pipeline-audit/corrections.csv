@@ -1,0 +1,11 @@
+﻿id,reviewer,n_sources,synthetic_answer
+M01,expert,3,"Trên F54 cần phân biệt tọa độ máy và hệ tọa độ phôi đang chọn. Trang COORDINATE có Absolute, Relative và Distance to go. Chưa biết hệ gốc nào đang dùng thì xin ảnh nhãn hai dãy trước khi thao tác. Không mặc định là G54."
+M02,staff,2,"F86, hướng dẫn vận hành mục 3.3.1 trang 44. Mở PROGRAM rồi OPEN FILE. Chọn tệp trên USB và nhấn COPY. Kiểm tra tệp trong bộ nhớ bộ điều khiển trước khi tháo USB. Chỉ mở tệp trên USB chưa xác nhận đã lưu."
+M03,staff,2,"F10T, mục 3.5.1 trang 62. Khi chương trình đã được mở, trên màn hình MONITOR chọn SIMULATOR để xem trước. AUTO SCALE chỉnh hình vừa khung. Không bấm nút chạy máy để xem trước."
+M07,staff,2,"F86 nhận ổ USB nhưng chưa hiện tệp .nc. Đối chiếu đúng thư mục và bộ lọc trong PROGRAM, OPEN FILE. Xin ảnh danh sách và tên đầy đủ của tệp. Tài liệu hướng dẫn chép không xác nhận mọi phiên bản đọc .nc. Giữ nguyên dữ liệu trên USB."
+S04,expert,3,Astro 10iV tự khởi động lại khi bật hút bụi. Dừng sử dụng và nhờ kỹ thuật kiểm tra nguyên nhân trước. Phần tiếp tục chương trình không xác nhận máy tự lưu chính xác điểm dừng sau khi reset. Không cho chạy tiếp dựa vào số dòng. Xin ảnh trạng thái sau khi khởi động lại.
+S08,expert,2,"Mã AL.07 nằm trên driver, chưa phải lỗi đã xác nhận của F10T. Cần hãng và mã driver, ảnh cảnh báo nếu có sẵn để tra đúng tài liệu. Không kết luận bộ điều khiển hỏng."
+K02,staff,2,"F86, tài liệu vận hành trang 73 mục 3.7. Vào DIAGNOSTIC rồi NC bit để quan sát trạng thái bit. Cần đối chiếu địa chỉ đầu vào cửa theo sơ đồ hoặc bảng gán của máy. Không ép bit hay sửa PLC."
+K03,expert,0,"Trên F10T, bù mòn dao theo X và quy ước tọa độ lập trình là hai thông tin khác nhau. Các trích đoạn hiện có chưa xác nhận tính bù mòn theo đường kính hay bán kính. Xin phiên bản máy và ảnh mục OFFSET trước khi kết luận."
+K06,staff,1,"Nếu 10.000 là số xung lệnh thực tế cần cho một vòng sau khi tính tỉ số điện tử, nối thẳng vít me bước 10 mm mỗi vòng thì 10.000 / 10 = 1.000 xung/mm. Không dùng trực tiếp độ phân giải encoder. Xác minh tỉ số điện tử và đơn vị trước khi nhập."
+K07,expert,3,"F86 cần tín hiệu từ biến tần báo đã đạt tốc độ đưa về ngõ vào bộ điều khiển. Đường analog ra đặt tốc độ đi theo chiều ngược lại. Chưa đủ dữ liệu để chốt chân, xin mã biến tần và sơ đồ gán ngõ vào máy."

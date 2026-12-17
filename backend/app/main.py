@@ -20,6 +20,7 @@ from app.modules.chatbot.extraction.registry import extend_technical_coverage
 from app.modules.chatbot.repositories.doc_chunk_v2_repository import DocChunkV2Repository, MatchV2Options
 from app.modules.chatbot.retrieval import QueryEmbedder, Retriever, RetrieverConfig
 from app.modules.chatbot.stages.analysis_stage import AnalysisStage
+from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.stages.answer_composer import AnswerComposer
 from app.modules.learning_ai.ingestion.service import PrivacyConfigurationError, create_privacy_pipeline
 
@@ -114,6 +115,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.chatbot_provider = provider
     application.state.chatbot_retriever = retriever
     application.state.chatbot_agent_runner = agent_runner
+    application.state.chatbot_analysis_stage = (
+        AnalysisStage(provider, fast_path_channel=ChannelType.WEBSITE)
+        if provider is not None and settings.chat_analysis_fast_path_enabled else None
+    )
 
     website_test_providers: dict[str, OpenAIProvider] = {}
     application.state.website_test_analysis = None

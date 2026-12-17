@@ -5,6 +5,14 @@ Bản mô tả đầy đủ trước 2026-11-11: [LOG-archive-2026-11-11.md](LOG
 
 Bốn bảng qs_widget_dev tách khỏi public và localhost. Duyệt trực tiếp, chỉ lọc theo mẫu trong demo. [Vận hành](../../rules/deploy-rules.md).
 
+## Thử nghiệm nhận lại bản duyệt
+
+`CRM_REVIEW_SEMANTIC_KEY_ENABLED` mặc định tắt. Khi bật, luồng tìm nguồn và chọn bản sửa dùng cùng [tập khóa](../../../../backend/app/modules/chatbot/repositories/review_keys.py). Khóa chính vẫn tính theo câu viết lại. Khóa phụ dùng câu gốc, ý định, thuộc tính, giao tiếp và lịch sử, kèm model, domain, quyền và tenant. Với ba model Fast Path, chỉ nhóm mẫu đầy đủ hỏi số trục mới được tra chung các khóa cũ. Không tự chuyển đổi dữ liệu cũ.
+
+Chỉ ghi ánh xạ khi xuất bản phiên bản trong cùng giao dịch, không tạo từ lần gần vector hoặc xác nhận giữ nguyên phiên bản. Hai khóa khác nhau cùng khớp khiến đường đọc quay về tài liệu và đường sửa báo `ambiguous_knowledge`. Khi bản đã hiện không còn khớp, từ chối ghi đè. Phải kiểm lại nguồn và phiên bản. [Đánh giá và giới hạn](../../reports/2026-12-17-review-lookup/README.md).
+
+Trong [P1](../../reports/2026-12-17-p1-rerank/README.md), khi bật thêm `RETRIEVAL_EVIDENCE_ENABLED`, so bộ thuật ngữ kỹ thuật trước khi dùng một ứng viên gần nghĩa ở cả đường đọc và đường sửa. Nguồn duyệt duy nhất hợp lệ được giữ trước các nhóm tài liệu. Quyền, cách gắn khóa, ngưỡng 0,95 và phiên bản không đổi. [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) thêm CRM_REVIEW_IO_ALIAS_ENABLED. Khi đã bật khóa phụ, chỉ thử nhãn rỗng và io cho một model vận hành có cùng câu gốc, lịch sử, đúng một chiều ngõ vào hoặc ra trùng bản viết lại. Không bỏ qua xung đột hoặc đổi domain. [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) Khi bật CRM_REVIEW_PARAPHRASE_ENABLED cùng khóa phụ, dùng cùng mẫu và sàn ứng viên ở đường đọc và chọn đích sửa. Không lưu khóa vĩnh viễn cho một lần gần nghĩa. [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) Dùng cùng phép chuẩn hóa cách hỏi tính năng, điện áp và phản hồi tốc độ ở đường đọc và tìm bản cần sửa. Không ghép chéo kho khi phân tích thay đổi. [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) Không mở rộng ngưỡng theo mẫu điều kiện mới. Kiểm tra riêng bản nằm sai kho, duyệt lại với nguồn kỹ thuật trong lab.
+
 ## Phân quyền và duyệt trong widget QS (D-021)
 
 Khi bật `CRM_REVIEW_ENABLED`, nhóm `CRM_REVIEW_EXPERTS` của `qs_technology` mặc định chỉ có DEFAULT_CRM_AGENT_ID. Khai báo thêm chuyên gia trong cấu hình riêng của từng môi trường.

@@ -1,0 +1,77 @@
+﻿id,source,document,version,page,section,file,line,sha256
+M01,S1,f54-operation-en,1.0,37,3.2 COORDINATE PAGE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,40,047ee3e70e64a127ff6f3430a52909da6462722feaa173a444e89270447a6447
+M01,S2,f54-operation-en,1.0,36,3.1 MAIN PAGE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,38,aa0b463e93e3400dbd2e12411481a63cc604252125fa4f2d009a2f4179adc986
+M01,S3,f54-operation-en,1.0,55,3.4.1 MANUAL DATA INPUT › Step 1:,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,64,286053252c6fd4cd6b40695141ca674036e693c38eb85c585758ceb46029786b
+M02,S1,f86-operation-en,1.0,44,3.3.1 COPY DATA FROM USB TO CONTROLLER › Step 1:,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,54,e4c2525ecacbb6e7f31cb2b725ed21d3566234e152ac7d6c2fd56e5febd7e4f0
+M02,S2,f86-operation-en,1.0,43,3.3 PROGRAM PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,51,b79a7c2f928680cc22f5fcccd0a6125cf7ee9b94a5dfd7a9165f2d98dc07b0f7
+M03,S1,f10t-operation-vi,1.0,62,"3.5.1 MÔ PHÒNG CHUONG TRINH, DUNG CHAY DAO",f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,83,4a126930534a2a882564ba6c77dab7dc196e0e9d0d7f79f12610c276c13c6730
+M03,S2,f10t-operation-vi,1.0,61,3.5 MÀN HINH MONITOR,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,80,8447532c56eb543f94bf890482f0f11afa2b4f22b412bfe6fa8a2113f6631e40
+M04,S1,10iv-operation-en,1.0,87,3.8 PARAMETER PAGE,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,93,361d9468939fa38bb55b4568cdfc1db6474ea0d5e5deeaa294b88bb0a2a89e73
+M04,S2,qs_product_catalogue,2026-11-25,14,QS ASTRO 10i,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,19,47dee6e5873dfe3e640cbac7ed91f1734a5847d03f1c9be9fbb87f7acc090542
+M06,S1,f54-operation-en,1.0,37,3.2 COORDINATE PAGE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,40,047ee3e70e64a127ff6f3430a52909da6462722feaa173a444e89270447a6447
+M06,S2,f54-operation-en,1.0,104,CHAPTER 4. › PARAMETER INSTRUCTIONS,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,141,060489ed3fa0a30a72ce39587d3eadb8d67773f80d1a8904adabf8ce35cae1fb
+M07,S1,f86-operation-en,1.0,43,3.3 PROGRAM PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,51,b79a7c2f928680cc22f5fcccd0a6125cf7ee9b94a5dfd7a9165f2d98dc07b0f7
+M07,S2,f86-operation-en,1.0,44,3.3.1 COPY DATA FROM USB TO CONTROLLER › Step 1:,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,54,e4c2525ecacbb6e7f31cb2b725ed21d3566234e152ac7d6c2fd56e5febd7e4f0
+M08,S1,f10t-operation-vi,1.0,90,3.11 CÀI ĐĂT THÔNG S HÊ THNG,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,123,a70f4ceb0be280e52a9c7e30516c4421a620f63f45afbffe2ac80242e591df0b
+M08,S2,f10t-operation-vi,1.0,90,3.11 CÀI ĐĂT THÔNG S HÊ THNG,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,124,a2f54f560e79842234164bb9469817b0634c3e7804e23f9bed76e1d6edb826ed
+M08,S3,f10t-operation-vi,1.0,79,3.7 MÀN HINH BÀO TRì,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,103,07207b56d292359b34eabbb04b689a7b0203703083353f8049f5cd46d1e46466
+M08,S4,f10t-operation-vi,1.0,81,3.9 MÀN HINH PARAMETER,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,109,3060b1829006483c76aea9a00af3f31e21f57073a96c669eddab97ee9a2d2558
+B01,S1,qs_product_catalogue,2026-11-25,8,QS F54,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,1,7472976e81fa3a1fa210bd9c8b4f63a71d731d22829411780d3e59f7c7aa358b
+B01,S2,qs_product_catalogue,2026-11-25,9,QS F86,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,4,de9d55182f875f65e038399987150db454f749e27e625eae0f993e334f2f7a5f
+B01,S3,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › Multi axis control mode (Optional)",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,25,821a7b10e8a45f55b2bc0946f0e844e5bf77ed7dbb5f377d99c663cecb8652f9
+B02,S1,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › General",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,22,a6fa8a1615ff22da0b5a5339df26d6feda99b4d28bd0d0d1e5f0117a09004e03
+B02,S2,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › Tool Manager",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,27,0b527c4d65743dc2557a2da3c23a33f96ca5589e0921f437978fd9a386cf9e4b
+B02,S3,qs_product_catalogue,2026-11-25,8,QS F54,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,1,7472976e81fa3a1fa210bd9c8b4f63a71d731d22829411780d3e59f7c7aa358b
+B02,S4,qs_product_catalogue,2026-11-25,9,QS F86,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,4,de9d55182f875f65e038399987150db454f749e27e625eae0f993e334f2f7a5f
+B03,S1,qs_product_catalogue,2026-11-25,10,QS F10T,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,7,83dccd1aa82fc0488c3d27c0830ac5a8067a73e11b4eef9dfccd5d177e752e0e
+B03,S2,qs_product_catalogue,2026-11-25,10,QS F10T › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS),qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,8,460055a3e3efbc4750fee920b4e07b23c9c0c5098e26ce271f0a0359dc007ec4
+B03,S3,f10t-installation-vi,1.0,1,F10T - Hướng dẫn lắp đặt,f10t-installation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,1,995ca2805bf1b182d7a311e0783dc9c549bef60be7dabea235a84bc1b66834b5
+B04,S1,10iv-operation-en,1.0,57,3.3.1 COPY DATA FROM USB TO CONTROLLER › Step 1:,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,54,e4c2525ecacbb6e7f31cb2b725ed21d3566234e152ac7d6c2fd56e5febd7e4f0
+B04,S2,10iv-operation-en,1.0,58,3.3.2 EXECUTE PROGRAM › Step 1:,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,55,bde7b5165e1f0a139fc0cff3d40cd8c694975996a035ee35f70a3beb46b42ef5
+B04,S3,qs_product_catalogue,2026-11-25,14,QS ASTRO 10i,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,19,47dee6e5873dfe3e640cbac7ed91f1734a5847d03f1c9be9fbb87f7acc090542
+B05,S1,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › General",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,22,a6fa8a1615ff22da0b5a5339df26d6feda99b4d28bd0d0d1e5f0117a09004e03
+B05,S2,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › Multi axis control mode (Optional)",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,25,821a7b10e8a45f55b2bc0946f0e844e5bf77ed7dbb5f377d99c663cecb8652f9
+B07,S1,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › General",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,22,a6fa8a1615ff22da0b5a5339df26d6feda99b4d28bd0d0d1e5f0117a09004e03
+B07,S2,qs_product_catalogue,2026-11-25,8,QS F54 › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS),qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,2,61cc763933282baacf4cd987adafcd24d823bbe194a8486a64b6a2f0634e83fb
+B07,S3,qs_product_catalogue,2026-11-25,9,QS F86 › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS),qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,5,1d09dc802a0851aeb3d57c7cb88922fb98d4f31eec59a52cffc1fe1b6a07334f
+B08,S1,qs_product_catalogue,2026-11-25,10,QS F10T,qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,7,83dccd1aa82fc0488c3d27c0830ac5a8067a73e11b4eef9dfccd5d177e752e0e
+B08,S2,f10t-installation-vi,1.0,1,F10T - Hướng dẫn lắp đặt,f10t-installation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,1,995ca2805bf1b182d7a311e0783dc9c549bef60be7dabea235a84bc1b66834b5
+B08,S3,qs_product_catalogue,2026-11-25,6,"Selection table (F54, F86, F10T, 10S) › Tool Manager",qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,27,0b527c4d65743dc2557a2da3c23a33f96ca5589e0921f437978fd9a386cf9e4b
+S01,S1,f54-operation-en,1.0,104,CHAPTER 4. › PARAMETER INSTRUCTIONS,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,142,70c9be118322db938378437c2b70e5b53e79071c5bc4cbb1ceba52748121cc44
+S01,S2,f54-operation-en,1.0,69,3.6 MAINTENANCE PAGE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,85,dd96f37d693e3c9ceec5750fd83618a49947153d550971541682f3e41501c3ae
+S01,S3,f54-operation-en,1.0,37,3.2 COORDINATE PAGE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,40,047ee3e70e64a127ff6f3430a52909da6462722feaa173a444e89270447a6447
+S02,S1,f86-operation-en,1.0,37,3.1 MAIN PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,41,2d112d2590dfb44bc384d0508f7f1feaa6c7db3d86344ab1b4785e97d095bd69
+S02,S2,f86-operation-en,1.0,62,3.5 MONITOR PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,72,7a80ca8f3fe2f72e62a28d2b029f8bc7fb7b519d9004831ea68fb77ce65348a0
+S02,S3,f86-operation-en,1.0,34,2.9.2 INPUT SIGNAL,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,37,70d24533f5a41487e71e9b180ccd2bf75f7bc117f7c502539886b2d368d744ae
+S03,S1,f10t-operation-vi,1.0,55,3.4 MÀN HINH OFFSET,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,70,47b25ed5e4a8d59c7f6e92a0c0396e01a53b84a07f23fddd728b7bc76f184026
+S03,S2,f10t-installation-vi,1.0,1,F10T - Hướng dẫn lắp đặt,f10t-installation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,1,995ca2805bf1b182d7a311e0783dc9c549bef60be7dabea235a84bc1b66834b5
+S04,S1,10iv-operation-en,1.0,82,3.5.3.2 CONTINUE THE WORKING PROCESS FROM THE LAST STOPPED COMMAND,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,83,25619d8be8366ea9f26df4019e41cea4d537422a7b7f551f3e6513bb43c2a3f8
+S04,S2,10iv-operation-en,1.0,79,3.5.3 AUTO OPTION MODE,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,79,7d175249c83e241061dae23396365b7743708cce4c3d59df903d9ae604dfe3ef
+S04,S3,10iv-operation-en,1.0,18,2.1 POWER SUPPLY › Note:,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,11,b7794c666c2065bd482bbb30301dfc7eeee95c8520e9b45da58d2703015626de
+S06,S1,f54-operation-en,1.0,33,2.9.2 INPUT SIGNAL,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,34,972091213ddbb004f7aa5ef4342bea5be38adae4cfa42116e15fa5d6734861d0
+S06,S2,f54-operation-en,1.0,69,3.6 MAINTENANCE PAGE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,85,dd96f37d693e3c9ceec5750fd83618a49947153d550971541682f3e41501c3ae
+S06,S3,f54-operation-en,1.0,104,CHAPTER 4. › PARAMETER INSTRUCTIONS,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,142,70c9be118322db938378437c2b70e5b53e79071c5bc4cbb1ceba52748121cc44
+S07,S1,f86-operation-en,1.0,62,3.5 MONITOR PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,72,7a80ca8f3fe2f72e62a28d2b029f8bc7fb7b519d9004831ea68fb77ce65348a0
+S07,S2,f86-operation-en,1.0,73,3.7 DIAGNOSTIC PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,90,bd4044b68ac47e05929de83480636ff0b8a63d36912e8f152187fdd39229fd36
+S08,S1,f10t-operation-vi,1.0,79,3.7 MÀN HINH BÀO TRì,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,103,07207b56d292359b34eabbb04b689a7b0203703083353f8049f5cd46d1e46466
+S08,S2,f10t-operation-vi,1.0,80,3.8 MÀN HINH CHN ĐOÁN,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,106,04eb5c78b21a3e08fa13e925db1b9a0bc9bb4b7fb26b9595838d513c73aa6993
+K01,S1,f54-operation-en,1.0,26,2.7.1 4 AXIS TYPE – DIFFERENTIAL OUTPUT SIGNAL,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,26,e75019fa5c64bcf2096da47963c7081c9ee7b499dc40ca58ca0aae2d1c556866
+K01,S2,f54-operation-en,1.0,28,2.7.3 4 AXIS TYPE – NPN OUTPUT SIGNAL,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,28,92f4227ffdd648351cdbdd85bdbe4c0aa0a8867aee0a72e01082cac7feb5ac1d
+K01,S3,f54-operation-en,1.0,30,2.7.5 4 AXIS TYPE – PNP OUTPUT TYPE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,30,df610b830cfd75c5ea69b100e19b0006199a3adb547db8b579a8ed4a0951d387
+K01,S4,f54-operation-en,1.0,27,2.7.2 6 AXIS TYPE – DIFFERENTIAL OUTPUT SIGNAL,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,27,7eb426dce54744b4d194794c1b108e4c3a772678ad0cf595fe0e2b29454e6a62
+K01,S5,f54-operation-en,1.0,29,2.7.4 6 AXIS TYPE – NPN OUTPUT SIGNAL,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,29,fb117a610a0501823872210a23cae926a108b9967d80517455ea8a982907e7d1
+K01,S6,f54-operation-en,1.0,31,2.7.6 6 AXIS TYPE – PNP OUTPUT TYPE,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,31,b56d5dc6662b26c8b5922cce335447ce0eb8c314e95456ed88b97a86cac28775
+K02,S1,f86-operation-en,1.0,73,3.7 DIAGNOSTIC PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,90,bd4044b68ac47e05929de83480636ff0b8a63d36912e8f152187fdd39229fd36
+K02,S2,f86-operation-en,1.0,34,2.9.2 INPUT SIGNAL,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,37,70d24533f5a41487e71e9b180ccd2bf75f7bc117f7c502539886b2d368d744ae
+K03,S1,f10t-operation-vi,1.0,55,3.4 MÀN HINH OFFSET,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,70,47b25ed5e4a8d59c7f6e92a0c0396e01a53b84a07f23fddd728b7bc76f184026
+K03,S2,f10t-installation-vi,1.0,1,F10T - Hướng dẫn lắp đặt,f10t-installation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,1,995ca2805bf1b182d7a311e0783dc9c549bef60be7dabea235a84bc1b66834b5
+K04,S1,10iv-operation-en,1.0,106,CHAPTER 4. › PARAMETER INSTRUCTIONS,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,115,f40e78ce80bec58837a6624d18ff9f8613e7fdd125269a42dafb71574f6dfa10
+K04,S2,10iv-operation-en,1.0,107,CHAPTER 4. › PARAMETER INSTRUCTIONS,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,116,f13d6db85c239390f9bc46ce63ec05f317bab2ce29d61ecc2581e88c983f03ce
+K04,S3,10iv-operation-en,1.0,108,CHAPTER 4. › PARAMETER INSTRUCTIONS,10iv-operation-en/crm-1.6-b/build/doc_chunks_v2.jsonl,117,dfeca7f2432e85e4756a940d337fd2ee1d1ed45286394aec27564c0c860f3035
+K06,S1,f54-operation-en,1.0,104,CHAPTER 4. › PARAMETER INSTRUCTIONS,f54-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,141,060489ed3fa0a30a72ce39587d3eadb8d67773f80d1a8904adabf8ce35cae1fb
+K06,S2,qs_product_catalogue,2026-11-25,8,QS F54 › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS),qs_catalog/curated-b2/build/doc_chunks_v2.jsonl,2,61cc763933282baacf4cd987adafcd24d823bbe194a8486a64b6a2f0634e83fb
+K07,S1,f86-operation-en,1.0,34,2.9.2 INPUT SIGNAL,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,37,70d24533f5a41487e71e9b180ccd2bf75f7bc117f7c502539886b2d368d744ae
+K07,S2,f86-operation-en,1.0,21,2.5 CONNECT ANALOG SIGNAL TO INVERTER › Note:,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,24,7470f7ef52b2d218ecd9b8213989ece28e9b66c1de5abf8629b086b665d3e7bf
+K07,S3,f86-operation-en,1.0,73,3.7 DIAGNOSTIC PAGE,f86-operation-en/crm-1.6-a/build/doc_chunks_v2.jsonl,90,bd4044b68ac47e05929de83480636ff0b8a63d36912e8f152187fdd39229fd36
+K08,S1,f10t-operation-vi,1.0,103,CHAPTER 4. › BÀNG CHÚ THÍCH THÔNG S,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,141,70c9be118322db938378437c2b70e5b53e79071c5bc4cbb1ceba52748121cc44
+K08,S2,f10t-operation-vi,1.0,103,CHAPTER 4. › BÀNG CHÚ THÍCH THÔNG S,f10t-operation-vi/crm-1.2-a/build/doc_chunks_v2.jsonl,142,692a61bf905d5c2f32a1834530f60c8210759c77701440a79d7432bc7d1a0e3c

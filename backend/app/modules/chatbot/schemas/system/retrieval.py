@@ -86,6 +86,9 @@ class RetrievalRequest(SystemModel):
 
     task_id: NonEmptyStr
     verified_tenant: Identifier | None = None
+    review_lookup: str | None = Field(default=None, exclude=True)
+    review_expand: bool = Field(default=False, exclude=True)
+    review_io_alias: str | None = Field(default=None, exclude=True)
     domain: NonEmptyStr
     scopes: list[NonEmptyStr] = Field(default_factory=list)
     model_filter: list[NonEmptyStr] | None = None
@@ -141,6 +144,7 @@ class ChunkMatch(ChunkRecord):
 
     vector_score: float
     verified_question: str | None = None
+    verified_exact: bool = Field(default=False, exclude=True)
     keyword_score: float | None = None
     fused_score: float
     # Chỉ match_doc_chunks_v2 trả (D-009): khóa, vai trò, loại chunk và điểm/hạng từng nhánh (trace, đánh giá).

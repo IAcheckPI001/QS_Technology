@@ -8,6 +8,87 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-17 · Thử model và prompt phân tích, trả lời trong lab · loại: thay đổi
+
+- [P1.5.1–2](../../reports/2026-12-17-p15-model-prompt/README.md) thêm compact.py và evals/analysis_profiles.py, cập nhật prompt_builder.py, analyzer.py, analysis_stage.py và kiểm thử phiên bản, schema, chọn nhánh. Giữ v2 mặc định và contract bên ngoài.
+- Trên 30 câu phức tạp, ước tính trung bình 7,89 → 7,16 giây với B3 nhưng giảm 30 → 29/33 bản duyệt. C khôi phục 30/33. C2 đạt 27/30 câu trả lời, mất 7,76 giây. Chưa triển khai DEV.
+- Kiểm chứng: phát lại 120 câu, kiểm 372 lượt truy xuất và 120 câu trả lời. pytest tests với QS_REVIEW_DOCKER=1 đạt 1.905, bỏ qua 16. npm test đạt 159, build đạt. Lint còn 1.059 lỗi và 5 cảnh báo như P1.4.9.
+- Chưa kiểm / mở tiếp: dữ liệu mới độc lập, chuyên gia chấm và đo trực tiếp ở widget. Cần tách triệu chứng khỏi điều kiện ở S08.
+
+## 2026-12-17 · Kiểm điều kiện và phân tích câu kỹ thuật CRM · loại: thay đổi
+
+- [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) trong lab. Đổi standalone_lookup.py, analysis_stage.py, answer_composer.py và thêm answer_conditions.py. Đo bằng 92 phản hồi và test_conditional_lookup.py.
+- Trong lab, trung bình hoàn tất 30 câu phức tạp 10,14 → 8,52 giây. 20 câu vẫn qua v2 gần như không giảm.
+- Kiểm chứng: pytest tests với QS_REVIEW_DOCKER=1 đạt 1.889, bỏ qua 16. npm test đạt 159, build đạt. Lint còn 1.059 lỗi và 5 cảnh báo như P1.4.8.
+- Chưa kiểm / mở tiếp: độ trễ widget và tính ổn định trên hội thoại chưa dùng để phát triển. Chưa bật DEV.
+
+## 2026-12-17 · Phân tích nhanh câu CRM có đủ thông tin · loại: thay đổi
+
+- [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) trong lab. Thêm standalone_lookup.py và test_standalone_lookup.py. Giữ nguyên prompt, dùng cờ riêng. Gặp một hồi quy ở bản duyệt bù mòn trục X nằm sai kho.
+- Trong lab, đúng ý định và kho 45 → 48/48, nhận bản duyệt 16 → 21/24 khi diễn đạt lại. Chưa bật DEV.
+
+## 2026-12-17 · Kiểm câu hỏi diễn đạt lại khi lấy nguồn duyệt · loại: thay đổi
+
+- [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) trong lab. Thêm review_paraphrase.py, truyền review_expand nội bộ và đối chiếu ứng viên trước rerank. Chưa đổi prompt hay widget.
+- Với phân tích cố định, tăng 6 → 22/30 câu tương đương và chặn ca sai về tuổi thọ dao.
+
+## 2026-12-17 · Ưu tiên mục kỹ thuật khi xếp hạng · loại: thay đổi
+
+- [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) chỉ trong lab. Retriever và evidence.py ưu tiên tiêu đề khớp nghiệp vụ với dấu hiệu trong bảng. Nguồn cuối 14 → 18/28 trên v3 và 16 → 17/28 trên v2.
+- Kiểm bằng test_review_sections.py và A/B trên pgvector tạm. K04 có bảng tham số nhưng chưa xác nhận thứ tự. Giữ mặc định tắt và cần bộ câu hỏi độc lập.
+
+## 2026-12-17 · Thử khung phân tích v3 · loại: thay đổi
+
+- [P1.4](../../reports/2026-12-17-p14-analysis/README.md) thêm lựa chọn trong prompt_builder, analysis/refine.py và AnalysisStage. Không đổi mặc định v2 hoặc contract.
+- 36 cặp phân tích, 28 cặp truy xuất, 10 cặp bản duyệt và 4 cặp lời đáp. K03 và K04 vào đúng kho nhưng mất nguồn dưới top-k. Giữ v2 vì B mất hai bản duyệt. Đã kiểm test_analysis_refine và test_analysis_prompt_version.
+- Cần kiểm khóa K02, phân loại lại bản duyệt K03 với chuyên gia và kiểm ngữ cảnh B08 trước khi thử DEV.
+
+## 2026-12-17 · Xếp hạng lại và kiểm tra nguồn sau cắt · loại: thay đổi
+
+- [P1 trong lab](../../reports/2026-12-17-p1-rerank/README.md) chạy 5 vòng đối chứng. Giữ nguồn chính 24 → 34/38 khi cố định truy vấn và 11 → 14/28 khi qua phân tích. 40 cặp lời đáp có 10 tốt hơn, 28 ngang điểm và 2 kém hơn.
+- `retrieval/evidence.py`, `retriever.py` và `stages/answer_composer.py` thêm quy tắc sau cờ mặc định tắt. Đã kiểm `tests/chatbot/test_evidence.py`, không thay giới hạn 6/5 hay HTTP và SSE.
+- Còn lỗi nhận ngôn ngữ ở S02, thiếu ứng viên và nhầm xuất xứ nguồn ở M07. Chưa kiểm bộ giữ kín hoặc widget thật.
+
+## 2026-12-17 · Tách nguồn số trục khỏi trục chính · loại: thay đổi
+
+- `execution_stage.py`, `retrieval/review_lookup.py`, repository v2 và `retriever.py` dùng điều kiện chung với luồng duyệt. `answer_composer.py` chỉ thêm chỉ thị về hai nhãn cho truy vấn spindle khi bật thử nghiệm. Giữ nguyên API và Fast Path.
+- [82 cặp trong lab](../../reports/2026-12-17-review-lookup/README.md) nhận đúng 30/30 câu hỏi lại và 24/24 biến thể số trục, ghép sai 0/15. Trong 12 câu sinh về trục chính, 9 câu hỏi rõ ý khách. Chưa đo trên trình duyệt.
+
+## 2026-12-17 · Đo truy vấn thật của hai prompt trên kho thử · loại: đánh giá
+
+- [Báo cáo embedding](../../reports/2026-12-17-pipeline-audit/embedding/README.md) ghi nhận 211 đầu vào, 8.735 token, đối chiếu 28 câu có đoạn tham chiếu và 38 câu có nhãn chunk. Nới giới hạn tăng số nguồn đúng trong ngữ cảnh nhưng không tăng số trúng trong ba vị trí đầu.
+- Phân tích nhận đúng spindle ở cả hai prompt. Nguồn duyệt về số trục xuất hiện nhầm cho cả ba model, 3/4 lời đáp F54 lệch thuộc tính trong lab. Đã cập nhật phạm vi thử tiếp. Chưa đổi API, cấu hình, SQL hay dữ liệu DEV.
+
+## 2026-12-17 · Kiểm tra theo bước bằng Codex và PostgreSQL tạm · loại: đánh giá
+
+- [Khảo sát và số liệu](../../reports/2026-12-17-pipeline-audit/README.md) gồm 37 trace, 96 lượt phân tích, 60 câu có vector lưu sẵn, 30 lời đáp. B tăng nhãn đầu đúng từ 43 lên 47/48 nhưng p90 phân tích tăng. Tìm kết hợp có nhóm nguồn đích ở 41/48 ca, giữ trang đích ở 24/48.
+- [Phạm vi thử tiếp](../../reports/2026-12-17-chatbot-plan/evaluation.md) tách tác động của prompt, điều kiện, chọn nguồn và bước sinh. Chưa có vector câu viết lại A/B. Không sửa prompt chạy thật, model, API hay dữ liệu DEV.
+
+## 2026-12-17 · Lập kế hoạch kiểm an toàn và chọn model trên DEV · loại: tài liệu
+
+- [Kế hoạch P0–P3](../../reports/2026-12-17-chatbot-plan/README.md) và [quy trình A/B/C](../../reports/2026-12-17-chatbot-plan/evaluation.md) tách số đo trước thay đổi, hồi quy an toàn và đợt so sánh model trên 100 ca giữ kín.
+- [Danh sách việc](../../reports/2026-12-17-chatbot-plan/backlog.csv) và [lịch phân bổ](../../reports/2026-12-17-chatbot-plan/schedule.csv) là dữ liệu kế hoạch. Chưa xây bộ giữ kín, chạy API hay thay đổi model, schema, SSE hoặc cấu hình.
+- Còn kiểm quyền và ngân sách API dự án, xác minh bằng kỹ thuật viên và đo widget thật.
+
+## 2026-12-17 · Sol đạt điểm trả lời cao nhất, Luna 6 nhanh nhất qua Codex · loại: đánh giá, kiểm chứng
+
+- Chốt [32 tình huống và tiêu chí](../../reports/2026-12-17-models/questions.psv) trước khi tham khảo prompt trong đợt đo. Tách 96 lượt phân tích khỏi 96 lượt sinh với tài liệu cấp cố định. Không gọi API của DEV, không đổi giao diện, contract, model hay cấu hình dịch vụ.
+- Kiểm chứng [báo cáo và đầu ra từng ca](../../reports/2026-12-17-models/README.md). Sol 6.2 low đạt 55/64 điểm sinh, Luna 6 low 37/64, Luna 5.6 low 33/64. Trung vị tổng thời gian hai bước qua Codex lần lượt 10,85, 8,12 và 10,98 giây. Cả ba có lỗi nghiêm trọng ở S04.
+- Chromium 1440 và 390 px kiểm 32 ca, 96 đáp án và bộ lọc. npm test 159 đạt, npm run build đạt, npm run lint còn 1.059 lỗi và 5 cảnh báo đã có từ trước trong bản sao cũ và mock-preview.
+- Chưa kiểm tài khoản API dự án, chi phí API, kết quả truy xuất và thời gian widget với ba model. Cần kỹ thuật viên đánh giá độc lập và bộ câu mới trước khi triển khai.
+
+## 2026-12-16 · Widget CRM truy xuất câu đã duyệt sau Fast Path · loại: kiểm chứng
+
+- Kiểm chứng trên bản sao DEV có rollback. 14/14 lượt trùng khóa trích đúng bản hiện hành. 2/6 biến thể trích câu duyệt, 4/6 chỉ trích tài liệu. [Chi tiết kiểm thử](../../reports/analysis_fast_path_2026-12-16.md#hỏi-lại-sau-duyệt-trên-widget-crm-dev).
+- Chưa kiểm trên trình duyệt trong đợt này. API Website DEV tắt đọc kho duyệt. Không đổi hành vi ứng dụng.
+
+## 2026-12-16 · Fast Path giảm thời gian chờ ở câu số trục trên DEV · loại: triển khai, kiểm chứng
+
+- Theo yêu cầu P1.1, thêm analysis/axis_lookup.py, nối AnalysisStage qua main.py và widget_dev.py, cấu hình trong core/config.py và deploy/dev/compose.yaml. Chỉ nhận câu hỏi độc lập khớp toàn văn về F54, F86, F10T. Giữ nguyên câu truy xuất, kiểm model, lập kế hoạch và sinh theo tài liệu. Không áp cho Agent, demo hoặc đoạn hội thoại có chủ đề khác trong lịch sử đã nạp.
+- Kiểm chứng [A/B và lần kiểm lại](../../reports/analysis_fast_path_2026-12-16.md). Bản chọn 1a4ffec-p11 trên DEV từ mã chưa commit. P0 đã push tới feature/deploy_ai_service ở 1a4ffec. Bỏ phiên bản chuẩn hóa câu truy xuất vì một ca nối tiếp sai ý định.
+- test_axis_lookup.py 22 đạt. Pytest toàn bộ 1692 đạt, 21 bỏ qua. npm test 159 đạt, npm run build đạt, npm run lint còn 1059 lỗi và 5 cảnh báo trong bản sao cũ và mock-preview.
+- Chưa kiểm tải thực tế của khách. Theo dõi chất lượng trả lời về tùy chọn PLC, còn 14/60 lượt có dấu hiệu lẫn thông số.
+
 ## 2026-12-16 · Đo thời gian hiển thị thật trong iframe CRM DEV · loại: triển khai, kiểm chứng
 
 - Chatbot.jsx và useWidgetTiming.js đo khung hình có trạng thái, nội dung đầu tiên và lượt có history_id. BFF config.js, embed.js, routes.js và Caddy DEV chỉ nhận số đo theo [hợp đồng](../../api_guidelines.md). Ghép theo history_id với trace riêng của [chat-platform](../chat-platform/LOG.md).

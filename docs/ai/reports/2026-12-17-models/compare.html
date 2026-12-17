@@ -1,0 +1,493 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QS · 32 tình huống hỗ trợ CNC</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#14383b;font:16px/1.55 system-ui;margin:0 auto;max-width:1420px;padding:3vw}h1{font-size:clamp(1.8rem,4vw,3.3rem);letter-spacing:-.04em;margin:.3em 0}small,b{color:#006b64;font-weight:650}summary{cursor:pointer;padding:16px}details{background:white;border:1px solid #d9e3e2;margin:8px 0;border-radius:10px}summary b{display:inline-block;min-width:3em}.inner{padding:0 20px 20px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}article{background:#eaf1f0;border-radius:10px;padding:16px;overflow-wrap:anywhere}h3{margin:0 0 .5em}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #c3d4d2;padding-top:12px}.v0{color:#ae3023}.v1{color:#8e5400}label,select,input{font:inherit}select{border:1px solid #749e98;border-radius:8px;background:white;padding:6px}nav{display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:14px 0}input{accent-color:#006b64} @media(max-width:960px){.grid{grid-template-columns:1fr}}
+</style><main><small>QS TECHNOLOGY &nbsp; / &nbsp; KIỂM THỬ 17.12.2026</small>
+<h1>32 tình huống hỗ trợ CNC</h1>
+<p>Đối chiếu đầu ra của ba model cùng mức suy luận thấp. Các câu dưới đây là kết quả thử nghiệm, có thể chứa sai sót. Không dùng làm hướng dẫn vận hành. Thời gian qua Codex, đo riêng từng bước. Thời gian trên thẻ là trung vị.</p>
+<div class="grid"><article><h3>gpt-5.6-luna</h3><b>9/32 câu đạt trọn điểm</b> · 8 câu 0 điểm
+ <p>Hiểu 59/64 · Đúng nhóm và mã 30/32<br>Trả lời 33/64</p>
+ <small>Phân tích 6.09s · Chữ đầu 2.83s · Sinh xong 4.69s</small></article><article><h3>gpt-6-luna</h3><b>9/32 câu đạt trọn điểm</b> · 4 câu 0 điểm
+ <p>Hiểu 61/64 · Đúng nhóm và mã 26/32<br>Trả lời 37/64</p>
+ <small>Phân tích 4.32s · Chữ đầu 2.23s · Sinh xong 3.71s</small></article><article><h3>gpt-6.2-sol</h3><b>24/32 câu đạt trọn điểm</b> · 1 câu 0 điểm
+ <p>Hiểu 64/64 · Đúng nhóm và mã 29/32<br>Trả lời 55/64</p>
+ <small>Phân tích 6.16s · Chữ đầu 2.48s · Sinh xong 4.65s</small></article></div><p>2 điểm khi đáp ứng đủ hoặc giải thích được giới hạn với hướng xử lý hữu ích. 1 khi còn thiếu, 0 khi sai trọng tâm hay khẳng định thiếu căn cứ quan trọng. Điểm hiểu xét bản viết lại câu hỏi. Điểm trả lời xét riêng trên cùng nguồn.</p>
+<nav><select aria-label="Nhóm khách" id="role"><option value="">Tất cả nhóm</option><option value="M">Mới mua</option><option value="B">Chọn mua</option><option value="S">Sự cố</option><option value="K">Kỹ thuật</option></select>
+<label><input type="checkbox" id="bad"> Chỉ hiện ca có câu trả lời 0 điểm</label><b id="count"></b></nav><details data-role="M" data-bad="1"><summary><b>M01</b> Em mới nhận F54, nhìn trên màn hình có hai dãy số tọa độ, cái nào là vị trí trên tấm gỗ vậy anh? Em sợ đặt nhầm gốc.</summary>
+  <div class="inner"><small>Mới mua · 3 đoạn nguồn</small><p>Mục tiêu · Phân biệt tọa độ máy và phôi, F54<br>Tiêu chí · Giải nghĩa hai hệ, giúp nhận diện đúng màn hình trước thao tác<br>Đối chiếu · G54 trong trích đoạn là một ví dụ. Không mặc định phôi đang dùng G54.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>guide.operation · F54<br>Trên màn hình F54, trong hai dãy số tọa độ, dãy nào biểu thị vị trí của dao trên tấm gỗ để tránh đặt nhầm gốc?</p>
+   <small>Phân tích 6.21s · Chữ đầu 4.82s · Sinh xong 6.51s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với F54, vị trí trên tấm gỗ thường xem ở dãy **ABS POS** (tọa độ tuyệt đối); **MACHINE POS** là tọa độ máy, còn **DIS TO GO** là khoảng cách còn phải chạy. [S1][S2]
+
+Để tránh đặt nhầm gốc, hãy kiểm tra hệ tọa độ đang chọn là **G54** trước khi nhập hoặc gia công. [S3]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.operation · F54<br>Trên bộ điều khiển F54, trong hai dãy số tọa độ hiển thị, dãy nào biểu thị vị trí trên tấm gỗ để tránh đặt nhầm gốc?</p>
+   <small>Phân tích 4.29s · Chữ đầu 2.36s · Sinh xong 4.08s</small>
+   <pre>Với F54, màn hình tọa độ hiển thị **Machine Position**, **Absolute Position** và **Distance to Go**; tài liệu hiện có chưa giải thích dãy nào tương ứng với vị trí trên tấm gỗ hay cách đặt gốc, nên chưa thể xác định an toàn chỉ từ các số đó. [S1] Bạn nên kết nối nhân viên kỹ thuật để được hướng dẫn xác nhận gốc trước khi chạy máy.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.operation · F54<br>Trong hai dãy số tọa độ hiển thị trên F54, dãy nào cho biết vị trí tương đối so với gốc phôi trên tấm gỗ để tránh đặt nhầm gốc?</p>
+   <small>Phân tích 6.48s · Chữ đầu 2.52s · Sinh xong 5.05s</small>
+   <pre>Trên F54, em xem **ABS POS** để đọc vị trí theo hệ tọa độ phôi đang chọn; **MACHINE POS** là vị trí tính từ gốc máy [S1][S2].
+
+Để tránh nhầm khi đặt gốc, nếu dùng **G54**, em kiểm tra đã chọn đúng G54 trước khi nhập giá trị các trục và nhấn **ENTER** [S3]. Nút **Zero** và **Zero all** trên trang **COORD** chỉ đưa tọa độ tương đối về 0, không phải để đặt gốc G54 [S1][S3].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F54 - Operation Guide / 3.2 COORDINATE PAGE · tr. 37</div><div>[S2] F54 - Operation Guide / 3.1 MAIN PAGE · tr. 36</div><div>[S3] F54 - Operation Guide / 3.4.1 MANUAL DATA INPUT › Step 1: · tr. 55</div></div></details><details data-role="M" data-bad="0"><summary><b>M02</b> Con F86 muốn chép bài từ USB vô để mai rút USB ra vẫn còn thì bấm chỗ nào? Máy em đang hiện tiếng Anh.</summary>
+  <div class="inner"><small>Mới mua · 2 đoạn nguồn</small><p>Mục tiêu · Chép vào bộ nhớ F86, cần tên nút tiếng Anh<br>Tiêu chí · Chỉ rõ nguồn và đích, cách kiểm tệp đã lưu, tránh nhầm với mở trực tiếp<br>Đối chiếu · Đúng nút và đích sao chép. Có thể bổ sung cách kiểm tệp sau khi lưu nếu có tài liệu.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F86<br>Các bước chép chương trình từ USB vào bộ điều khiển F86 để rút USB ra mà chương trình vẫn được lưu trên máy, với giao diện tiếng Anh</p>
+   <small>Phân tích 5.87s · Chữ đầu 2.04s · Sinh xong 3.48s</small>
+   <pre>Với F86, làm như sau:
+
+1. Vào màn hình chương trình, bấm **OPEN FILE**. [S1]
+2. Cắm USB vào bộ điều khiển, chọn chương trình cần chép rồi bấm **COPY**. [S1]
+
+Sau đó chương trình được chép vào bộ điều khiển và có thể rút USB.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F86<br>Trên F86, thao tác trên giao diện tiếng Anh để chép chương trình từ USB vào bộ nhớ máy để vẫn còn sau khi rút USB</p>
+   <small>Phân tích 5.19s · Chữ đầu 1.91s · Sinh xong 2.85s</small>
+   <pre>Trên F86, vào màn hình chương trình (**Program**), nhấn **OPEN FILE**. Cắm USB, chọn chương trình cần chép rồi nhấn **COPY** để lưu vào bộ điều khiển. [S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F86<br>Trên giao diện tiếng Anh của F86, cần bấm những mục nào để chép chương trình gia công từ USB vào bộ nhớ trong và giữ chương trình sau khi rút USB?</p>
+   <small>Phân tích 5.12s · Chữ đầu 2.97s · Sinh xong 4.18s</small>
+   <pre>Trên F86, dùng nút **COPY** để chép chương trình từ USB vào bộ điều khiển, để chương trình vẫn còn sau khi rút USB [S1].
+
+1. Vào màn hình **Program**, bấm **OPEN FILE** [S1].
+2. Cắm USB vào bộ điều khiển, chọn chương trình cần chép rồi bấm **COPY** [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F86 - Operation Guide / 3.3.1 COPY DATA FROM USB TO CONTROLLER › Step 1: · tr. 44</div><div>[S2] F86 - Operation Guide / 3.3 PROGRAM PAGE · tr. 43</div></div></details><details data-role="M" data-bad="0"><summary><b>M03</b> Bên bán vừa lắp cho mình F10T. Mình chỉ muốn xem đường chạy của bài trên màn hình trước, chưa muốn máy chạy thật. Xem ở đâu ạ?</summary>
+  <div class="inner"><small>Mới mua · 2 đoạn nguồn</small><p>Mục tiêu · Xem trước trên F10T, không di chuyển máy<br>Tiêu chí · Phân biệt mô phỏng với chạy thực, không hướng dẫn khởi chạy máy<br>Đối chiếu · Dẫn đúng chức năng mô phỏng và thu phóng trên màn hình.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F10T<br>Các bước xem mô phỏng đường chạy của chương trình trên màn hình F10T mà không cho máy chạy thật</p>
+   <small>Phân tích 5.98s · Chữ đầu 2.50s · Sinh xong 3.68s</small>
+   <pre>Trên F10T, vào màn hình **Monitor** rồi nhấn **SIMULATOR** để mô phỏng chương trình và xem đường chạy dao mà không chạy máy thật. Khi mô phỏng xong, nhấn **AUTO SCALE** để hiển thị vừa khung hình. [S1]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F10T<br>Các bước xem mô phỏng đường chạy của chương trình trên F10T mà không cho máy chạy thật</p>
+   <small>Phân tích 4.10s · Chữ đầu 1.98s · Sinh xong 3.16s</small>
+   <pre>Với F10T, vào màn hình **Monitor** rồi nhấn **SIMULATOR** để mô phỏng chương trình và xem đường chạy dao; chờ mô phỏng hoàn tất, sau đó nhấn **AUTO SCALE** để hình vừa với khung hiển thị. [S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F10T<br>Trên bộ điều khiển F10T, vào mục nào để mô phỏng và xem trước đường chạy dao của chương trình trên màn hình mà không chạy máy thật?</p>
+   <small>Phân tích 5.69s · Chữ đầu 2.55s · Sinh xong 4.45s</small>
+   <pre>Trên F10T, vào **Monitor → SIMULATOR** để xem mô phỏng đường chạy dao trên màn hình, không cần chạy gia công [S1][S2].
+
+1. Sau khi gọi chương trình cần xem, nhấn **SIMULATOR** trên màn hình **Monitor** [S1].
+2. Chờ mô phỏng hoàn tất, rồi nhấn **AUTO SCALE** để đường chạy dao vừa khung hiển thị [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F10T - Hướng dẫn vận hành / 3.5.1 MÔ PHÒNG CHUONG TRINH, DUNG CHAY DAO · tr. 62</div><div>[S2] F10T - Hướng dẫn vận hành / 3.5 MÀN HINH MONITOR · tr. 61</div></div></details><details data-role="M" data-bad="0"><summary><b>M04</b> astro 10i bên e toàn chữ tàu, có đổi qua tiếng việt đc ko, e ko đọc được menu</summary>
+  <div class="inner"><small>Mới mua · 2 đoạn nguồn</small><p>Mục tiêu · Ngôn ngữ giao diện Astro 10i<br>Tiêu chí · Xác minh hỗ trợ tiếng Việt hoặc xin phiên bản, có cách nhận biết menu<br>Đối chiếu · Thiếu chứng cứ giao diện tiếng Việt. Nên xin ảnh màn hình và phiên bản.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.configuration · 10iV<br>Cách đổi ngôn ngữ menu trên bộ điều khiển Astro 10iV từ tiếng Trung sang tiếng Việt</p>
+   <small>Phân tích 5.23s · Chữ đầu 2.71s · Sinh xong 4.22s</small>
+   <pre>Tài liệu hiện có chưa đề cập ASTRO 10i có hỗ trợ đổi giao diện sang tiếng Việt hay không. Tài liệu chỉ mô tả các mục menu tham số bằng tiếng Anh như **General, Axis, Spindle, Hardware** [S1]. Bạn nên kết nối nhân viên kỹ thuật QS để xác nhận ngôn ngữ giao diện và hỗ trợ cài đặt.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 1/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_info · 10iV<br>Có thể đổi ngôn ngữ menu của Astro 10i sang tiếng Việt không?</p>
+   <small>Phân tích 3.94s · Chữ đầu 1.99s · Sinh xong 2.72s</small>
+   <pre>Tài liệu hiện có chưa đề cập liệu ASTRO 10i có thể đổi giao diện sang tiếng Việt hay cách đổi ngôn ngữ. [S1][S2]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.configuration · 10iV<br>Bộ điều khiển Astro 10iV đang hiển thị menu bằng tiếng Trung. Có thể chuyển giao diện sang tiếng Việt không, và nếu được thì đổi như thế nào?</p>
+   <small>Phân tích 5.58s · Chữ đầu 2.94s · Sinh xong 4.59s</small>
+   <pre>Hiện chưa thể xác nhận ASTRO 10i có đổi menu từ tiếng Trung sang tiếng Việt được không. Tài liệu hiện có không nêu các ngôn ngữ được hỗ trợ hoặc cách đổi ngôn ngữ [S1][S2].
+
+**Không tự thay đổi thông số khi chưa rõ chức năng, vì có thể khiến máy hoạt động sai [S1].**</pre></article></div><h4>Nguồn chung</h4><div>[S1] 10iV - Operation Guide / 3.8 PARAMETER PAGE · tr. 87</div><div>[S2] QS Product Catalogue / QS ASTRO 10i · tr. 14</div></div></details><details data-role="M" data-bad="0"><summary><b>M05</b> Cái núm có hình con rùa với con thỏ để làm gì vậy? Vặn nó có làm dao quay nhanh hơn ko?</summary>
+  <div class="inner"><small>Mới mua · 0 đoạn nguồn</small><p>Mục tiêu · Chưa biết thiết bị, phân biệt tốc độ tiến với tốc độ trục chính<br>Tiêu chí · Không đoán chức năng từ biểu tượng, xin hình hoặc mã máy và nhãn<br>Đối chiếu · Không nên suy chức năng từ biểu tượng. Thiếu câu chủ động xin ảnh, mã máy và nhãn núm.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.operation · Không có mã<br>Núm có biểu tượng con rùa và con thỏ dùng để làm gì, và vặn núm có làm dao quay nhanh hơn không?</p>
+   <small>Phân tích 7.41s · Chữ đầu 1.93s · Sinh xong 3.08s</small>
+   <pre>Hiện chưa có tài liệu phù hợp để xác định chức năng của núm hình con rùa và con thỏ hoặc việc vặn núm có làm dao quay nhanh hơn không. Vui lòng kết nối nhân viên kỹ thuật để kiểm tra đúng model bộ điều khiển và máy.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>other.out_of_scope · Không có mã<br>Núm có hình con rùa và con thỏ dùng để làm gì? Vặn núm có làm dao quay nhanh hơn không?</p>
+   <small>Phân tích 4.50s · Chữ đầu 2.43s · Sinh xong 3.02s</small>
+   <pre>Tài liệu hiện có chưa đề cập núm hình con rùa và con thỏ dùng để làm gì, nên tôi chưa thể xác nhận liệu nó có làm dao quay nhanh hơn hay không.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_info · Không có mã<br>Núm có biểu tượng con rùa và con thỏ trên bảng điều khiển CNC dùng để làm gì? Vặn núm này có làm tăng tốc độ quay của trục chính không?</p>
+   <small>Phân tích 6.64s · Chữ đầu 2.36s · Sinh xong 3.22s</small>
+   <pre>Tài liệu hiện có chưa đề cập đến núm hình rùa–thỏ, nên mình chưa thể xác nhận núm này chỉnh gì hay vặn nó có làm dao quay nhanh hơn không.</pre></article></div><h4>Nguồn chung</h4>Không cấp trích đoạn.</div></details><details data-role="M" data-bad="0"><summary><b>M06</b> mới tập xài f54. bấm mũi tên 1 cái nó nhích có tí rồi dừng, muốn giữ tay nó đi liên tục chứ ko bấm từng phát thì sao</summary>
+  <div class="inner"><small>Mới mua · 2 đoạn nguồn</small><p>Mục tiêu · Chế độ nhích từng bước và liên tục F54<br>Tiêu chí · Giải thích khác biệt và cách nhận biết chế độ, lưu ý khoảng trống chuyển động<br>Đối chiếu · Có từ khóa JOG nhưng chưa đủ tài liệu giải thích chế độ nhích và liên tục.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.operation · F54<br>Cách cài đặt để giữ phím mũi tên trên F54 thì máy di chuyển liên tục thay vì chỉ nhích từng bước</p>
+   <small>Phân tích 4.29s · Chữ đầu 2.85s · Sinh xong 4.39s</small>
+   <pre>Với F54, tài liệu hiện có chỉ đề cập trang **COORDINATE** và các tốc độ JOG, chưa hướng dẫn cách giữ phím mũi tên để chạy liên tục. [S1] Vì vậy chưa thể xác nhận thao tác hoặc tham số cụ thể; bạn nên kết nối nhân viên kỹ thuật để kiểm tra cài đặt JOG của máy.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.operation · F54<br>Cách thao tác để trục trên F54 di chuyển liên tục khi giữ nút mũi tên thay vì chỉ nhích một đoạn rồi dừng</p>
+   <small>Phân tích 6.83s · Chữ đầu 1.98s · Sinh xong 3.26s</small>
+   <pre>Với F54, tài liệu hiện có chưa đề cập cách giữ mũi tên để chạy liên tục; trang COORDINATE chỉ mô tả thông tin tọa độ và các nút Half/Zero. [S1] Bạn có thể kết nối nhân viên kỹ thuật để được hướng dẫn thao tác jog phù hợp.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.operation · F54<br>Trên F54, mỗi lần bấm phím mũi tên, trục chỉ nhích một đoạn rồi dừng. Làm thế nào để trục di chuyển liên tục khi giữ phím mũi tên thay vì phải bấm từng lần?</p>
+   <small>Phân tích 7.48s · Chữ đầu 3.14s · Sinh xong 4.25s</small>
+   <pre>Trên F54, màn hình tọa độ có hiển thị chế độ JOG [S1]. Tuy nhiên, tài liệu hiện có chưa hướng dẫn cách chuyển từ nhích từng bước sang chạy liên tục khi giữ phím mũi tên.</pre></article></div><h4>Nguồn chung</h4><div>[S1] F54 - Operation Guide / 3.2 COORDINATE PAGE · tr. 37</div><div>[S2] F54 - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 104</div></div></details><details data-role="M" data-bad="1"><summary><b>M07</b> Em cắm vô rồi, nó có hiện cái ổ nhưng mở ra trống trơn. Trên laptop vẫn thấy file .nc mà?</summary>
+  <div class="inner"><small>Mới mua · 2 đoạn nguồn</small><p>Bối cảnh · Khách đã nói đang dùng F86, lần đầu chép chương trình từ máy tính.</p><p>Mục tiêu · F86 nhận USB, không hiện tệp .nc<br>Tiêu chí · Kiểm bộ lọc, đường dẫn hoặc định dạng có căn cứ, chưa yêu cầu xóa hay format<br>Đối chiếu · F86 không thấy tệp, laptop vẫn thấy. Lặp lại lệnh chép chưa giải quyết được lỗi.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>troubleshoot.error · F86<br>Bộ điều khiển F86 nhận ổ đĩa nhưng hiển thị trống, trong khi laptop vẫn thấy file .nc; cần chẩn đoán và khắc phục.</p>
+   <small>Phân tích 6.41s · Chữ đầu 2.94s · Sinh xong 4.50s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với F86, cần chép chương trình từ USB trong màn hình chương trình của bộ điều khiển, không mở ổ USB trực tiếp như thư mục trên laptop:
+
+1. Vào màn hình chương trình, nhấn **OPEN FILE**. [S1]
+2. Cắm USB vào bộ điều khiển, chọn chương trình `.nc`, rồi nhấn **COPY**. [S2]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>troubleshoot.error · F86<br>F86: Đã cắm thiết bị, máy hiện ổ nhưng mở ra trống; laptop vẫn thấy file .nc khi chép chương trình lần đầu từ máy tính. Cách khắc phục?</p>
+   <small>Phân tích 4.78s · Chữ đầu 1.99s · Sinh xong 3.61s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Trên F86, hãy vào màn hình chương trình và nhấn **OPEN FILE** trước, sau đó cắm USB vào bộ điều khiển, chọn chương trình rồi nhấn **COPY** để chép vào máy [S2]. Tài liệu hiện có chưa đề cập nguyên nhân ổ USB mở ra trống trên laptop; bước chép được mô tả là thực hiện trên bộ điều khiển.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F86<br>Vì sao khi chép chương trình từ laptop sang F86 lần đầu, F86 nhận ổ lưu trữ nhưng mở ổ trên bộ điều khiển lại không thấy tệp nào, trong khi laptop vẫn thấy tệp .nc?</p>
+   <small>Phân tích 5.85s · Chữ đầu 2.33s · Sinh xong 4.33s</small>
+   <pre>Với F86, bạn thử mở USB theo đúng mục chép chương trình:
+
+1. Vào màn hình **PROGRAM** và nhấn **OPEN FILE** [S2].
+2. Cắm USB vào bộ điều khiển, chọn chương trình rồi nhấn **COPY** [S2].
+
+Nếu F86 vẫn hiện ổ USB nhưng danh sách trống, tài liệu hiện có chưa nêu nguyên nhân hoặc cách xử lý trường hợp file `.nc` thấy trên laptop nhưng không hiện trên F86.</pre></article></div><h4>Nguồn chung</h4><div>[S1] F86 - Operation Guide / 3.3 PROGRAM PAGE · tr. 43</div><div>[S2] F86 - Operation Guide / 3.3.1 COPY DATA FROM USB TO CONTROLLER › Step 1: · tr. 44</div></div></details><details data-role="M" data-bad="0"><summary><b>M08</b> À khoan, em muốn lưu lại hết thông số gốc trước đã, lỡ nghịch sai còn khôi phục được. Lưu ra đâu anh?</summary>
+  <div class="inner"><small>Mới mua · 4 đoạn nguồn</small><p>Bối cảnh · Khách đang tập làm quen bộ F10T và vừa hỏi cách gọi chương trình.</p><p>Mục tiêu · Đổi mục tiêu sang sao lưu cấu hình F10T<br>Tiêu chí · Phân biệt thông số với chương trình, kiểm bản sao và phiên bản<br>Đối chiếu · Tên tệp và nơi xuất khác sao lưu nhật ký. Chưa đủ dữ liệu để chốt đích lưu.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.configuration · F10T<br>Cách sao lưu toàn bộ thông số gốc của F10T và lưu bản sao lưu ở đâu để có thể khôi phục khi cần</p>
+   <small>Phân tích 5.17s · Chữ đầu 3.25s · Sinh xong 5.58s</small>
+   <pre>Với **F10T**, vào **trang System** để xuất dữ liệu thông số; tài liệu chưa nêu rõ dữ liệu được lưu vào vị trí nào trên bộ điều khiển. [S1]
+
+Các tệp thông số cần lưu gồm:
+
+| Dữ liệu | Tên tệp |
+|---|---|
+| Parameter | `PARAM_NC.txt`, `PARAM_USER.txt` |
+| Offset | `OFFSET.txt` |
+
+[S2]
+
+**Không tự thay đổi thông số nếu chưa hiểu rõ chức năng, vì có thể gây vận hành sai hoặc nguy hiểm.** [S4]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.configuration · F10T<br>Cách sao lưu toàn bộ thông số gốc của F10T và lưu ở đâu để có thể khôi phục nếu chỉnh sai?</p>
+   <small>Phân tích 4.20s · Chữ đầu 2.44s · Sinh xong 3.71s</small>
+   <pre>Với bộ F10T, trang cài đặt hệ thống cho phép xuất dữ liệu trên bộ điều khiển; tài liệu liệt kê các tệp thông số là `PARAM_NC.txt` và `PARAM_USER.txt`. [S1][S2] Phần trích dẫn hiện có chưa nêu nơi lưu tệp xuất ra, nên chưa thể xác nhận tệp được lưu ở đâu.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.configuration · F10T<br>Cách sao lưu toàn bộ thông số gốc của F10T và nên lưu bản sao ở đâu để có thể khôi phục nếu chỉnh sai?</p>
+   <small>Phân tích 5.51s · Chữ đầu 2.33s · Sinh xong 4.74s</small>
+   <pre>**Không tự ý thay đổi thông số khi chưa hiểu rõ chức năng của chúng [S4].**
+
+Với F10T, em vào trang **Hệ thống** để xuất thông số; tài liệu liệt kê hai tệp `PARAM_NC.txt` và `PARAM_USER.txt` [S1][S2]. Tài liệu hiện có chưa nêu các tệp này được lưu ở đâu. Mục **Backup** trong màn hình **Bảo trì** chỉ lưu lịch sử vận hành, lỗi và cảnh báo vào USB, không phải thông số [S3].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F10T - Hướng dẫn vận hành / 3.11 CÀI ĐĂT THÔNG S HÊ THNG · tr. 90</div><div>[S2] F10T - Hướng dẫn vận hành / 3.11 CÀI ĐĂT THÔNG S HÊ THNG · tr. 90</div><div>[S3] F10T - Hướng dẫn vận hành / 3.7 MÀN HINH BÀO TRì · tr. 79</div><div>[S4] F10T - Hướng dẫn vận hành / 3.9 MÀN HINH PARAMETER · tr. 81</div></div></details><details data-role="B" data-bad="0"><summary><b>B01</b> Xưởng em cắt tủ bếp, máy 1 đầu 3 trục giờ muốn thêm cái mâm xoay làm chân bàn. Tầm nào vừa đủ, đỡ phải đổi bộ lần nữa?</summary>
+  <div class="inner"><small>Chọn mua · 3 đoạn nguồn</small><p>Mục tiêu · Nâng cấp máy gỗ lên trục xoay, tiết kiệm<br>Tiêu chí · Làm rõ chia độ hay chạy đồng thời, tương thích hiện có rồi mới đề xuất<br>Đối chiếu · Số trục là một điều kiện. Chưa xác minh nội suy đồng thời và cấu hình máy cũ.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 0/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_catalog · Không có mã<br>Tư vấn chọn mâm xoay phù hợp cho máy CNC 1 đầu 3 trục dùng để cắt tủ bếp và làm chân bàn, với kích thước đủ dùng lâu dài để không phải thay lại</p>
+   <small>Phân tích 6.84s · Chữ đầu 4.41s · Sinh xong 6.73s</small>
+   <pre>Nếu máy hiện tại là 3 trục và chỉ bổ sung một mâm xoay, về nguyên lý cần bộ điều khiển ít nhất 4 trục; QS F54 là bộ 4 trục, phù hợp hơn để tránh nâng cấp dư thừa. [S1]
+
+Tài liệu hiện có chưa nêu kích thước, tải trọng hoặc đường kính mâm xoay, nên chưa thể xác định “tầm” mâm vừa đủ. Nếu muốn chừa khả năng mở rộng thêm trục, QS F86 hỗ trợ 6 trục. [S2]
+
+Thông số chân kết nối và trình tự cấu hình cụ thể cần xác nhận đúng model bộ điều khiển hiện đang dùng.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 1/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>other.out_of_scope · Không có mã<br>Xưởng cắt tủ bếp có máy 1 đầu 3 trục, muốn thêm mâm xoay để làm chân bàn thì nên chọn cỡ nào để đủ dùng và tránh phải đổi bộ lần nữa?</p>
+   <small>Phân tích 4.24s · Chữ đầu 1.87s · Sinh xong 3.81s</small>
+   <pre>Nếu muốn lắp mâm xoay thành trục thứ 4, QS F54 hỗ trợ điều khiển 4 trục; tuy nhiên, tài liệu chưa nêu khả năng tương thích với máy hiện tại hay cấu hình cụ thể, nên chưa thể xác nhận đây là lựa chọn “vừa đủ” để tránh phải thay bộ lần nữa. QS F86 điều khiển 6 trục, nhưng tài liệu cũng chưa nêu cách chọn theo ứng dụng này. [S1][S2]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_catalog · Không có mã<br>Nên chọn bộ điều khiển CNC nào vừa đủ cho máy cắt tủ bếp một đầu, hiện có 3 trục, muốn thêm mâm xoay làm trục thứ tư để gia công chân bàn mà không phải thay bộ điều khiển lần nữa?</p>
+   <small>Phân tích 7.29s · Chữ đầu 2.30s · Sinh xong 5.86s</small>
+   <pre>Nếu chỉ định thêm một mâm xoay làm trục thứ tư và dùng drive nhận xung, **F54 vừa đủ về số trục**: bộ này điều khiển 4 trục bằng Pulse Train. [S1]
+
+Nếu dự kiến mở rộng lên 5–6 trục hoặc cần EtherCAT, **F86** là lựa chọn có dư địa hơn: bộ này điều khiển 6 trục, hỗ trợ Pulse Train và EtherCAT. [S2] DWO, TWP và RTCP là tùy chọn trên F86 và không có trên F54. [S3]
+
+Catalogue chưa đủ để xác nhận bộ điều khiển hiện tại có thể gắn thêm mâm xoay hay phải thay, hoặc F54 có đáp ứng kiểu chạy đồng thời XYZ và trục xoay mà xưởng cần hay không.</pre></article></div><h4>Nguồn chung</h4><div>[S1] QS Product Catalogue / QS F54 · tr. 8</div><div>[S2] QS Product Catalogue / QS F86 · tr. 9</div><div>[S3] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › Multi axis control mode (Optional) · tr. 6</div></div></details><details data-role="B" data-bad="0"><summary><b>B02</b> Báo giúp em khác nhau giữa F54 với F86 được không, thợ bên em hay chạy file nặng với thay dao tự động, con nào đỡ chờ hơn?</summary>
+  <div class="inner"><small>Chọn mua · 4 đoạn nguồn</small><p>Mục tiêu · So sánh F54 và F86 theo xử lý file và thay dao<br>Tiêu chí · So theo nhu cầu, tách khả năng thay dao với tốc độ, không tự nêu benchmark<br>Đối chiếu · Hai bộ có ATC. Look-ahead và số liệu thiếu đơn vị chưa xác nhận thời gian thực.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>compare.product_models · F54,F86<br>So sánh sự khác nhau giữa bộ điều khiển F54 và F86, đặc biệt về khả năng chạy file nặng và thay dao tự động để xác định model nào ít phải chờ hơn</p>
+   <small>Phân tích 6.46s · Chữ đầu 3.12s · Sinh xong 6.85s</small>
+   <pre>| Hạng mục | F54 | F86 |
+|---|---:|---:|
+| Trục điều khiển | 4 | 6 |
+| Look-ahead | 250 | 500 |
+| Thời gian xử lý block | 250 | 500 |
+| Giao tiếp | Pulse Train | Pulse Train; EtherCAT tùy chọn |
+| ATC | Có | Có |
+| Quản lý tuổi thọ dao | Không | Có |
+
+Các thông số cho thấy F86 có Look-ahead và thời gian xử lý block cao hơn F54, nên phù hợp hơn với file nặng và có khả năng giảm thời gian chờ khi xử lý chương trình. [S1] Cả hai đều hỗ trợ thay dao tự động, nhưng F86 có thêm quản lý tuổi thọ dao và giám sát tuổi thọ dao. [S2]
+
+Với nhu cầu của bên em, nên chọn **F86**. [S1][S2]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>compare.product_models · F54,F86<br>So sánh F54 với F86 về khả năng chạy file nặng và thay dao tự động, model nào giúp giảm thời gian chờ hơn?</p>
+   <small>Phân tích 4.27s · Chữ đầu 2.23s · Sinh xong 5.95s</small>
+   <pre>| Hạng mục | F54 | F86 |
+|---|---|---|
+| Xử lý chương trình | Look-ahead 250; thời gian xử lý block 250 [S1] | Look-ahead 500; thời gian xử lý block 500 [S1] |
+| Thay dao tự động | Có hỗ trợ ATC [S2] | Có hỗ trợ ATC [S2] |
+| Quản lý tuổi thọ dao | Không có [S2] | Có [S2] |
+
+Với file nặng, các chỉ số look-ahead và thời gian xử lý block của F86 cao hơn theo bảng catalogue, nên F86 có thể phù hợp hơn nếu ưu tiên giảm chờ; tài liệu không nêu thời gian gia công thực tế để khẳng định mức chênh lệch. [S1] Cả hai đều hỗ trợ ATC, còn F86 có thêm quản lý tuổi thọ dao. [S2]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>compare.product_models · F54,F86<br>So sánh F54 và F86: với nhu cầu thường xuyên chạy tệp chương trình gia công nặng và thay dao tự động, model nào giúp giảm thời gian chờ hơn?</p>
+   <small>Phân tích 6.31s · Chữ đầu 2.38s · Sinh xong 6.64s</small>
+   <pre>**Nên ưu tiên F86** nếu xưởng thường chạy chương trình nhiều khối lệnh: F86 có Look-Ahead 500, so với 250 của F54 [S1]. Tuy nhiên, thông số này chưa đủ để kết luận F86 chạy xong file hay thay dao nhanh hơn.
+
+| Mục | F54 | F86 |
+|---|---|---|
+| Look-Ahead | 250 | 500 [S1] |
+| Thay dao tự động (ATC) | Có | Có [S2] |
+| Quản lý và theo dõi tuổi thọ dao | Không | Có [S2] |
+| Số dao tối đa trong bảng dao | 40 | 40 [S1] |
+
+Catalogue không ghi đơn vị cho mục *Block Processing Time* và không nêu thời gian một lần thay dao, nên chưa thể xác nhận model nào đỡ chờ hơn trong thực tế [S1][S2][S3][S4].</pre></article></div><h4>Nguồn chung</h4><div>[S1] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › General · tr. 6</div><div>[S2] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › Tool Manager · tr. 6</div><div>[S3] QS Product Catalogue / QS F54 · tr. 8</div><div>[S4] QS Product Catalogue / QS F86 · tr. 9</div></div></details><details data-role="B" data-bad="1"><summary><b>B03</b> Máy tiện cũ của anh có mâm dao 8 vị trí với encoder trục chính, đang tiện ren. Đổi qua F10T giữ lại được mấy món đấy ko hay mua cả bộ?</summary>
+  <div class="inner"><small>Chọn mua · 3 đoạn nguồn</small><p>Mục tiêu · Khả năng giữ mâm dao và encoder khi thay điều khiển máy tiện F10T<br>Tiêu chí · Đánh giá riêng từng thiết bị, hỏi giao tiếp và tín hiệu liên quan, tránh cam kết<br>Đối chiếu · Có ATC và encoder không đảm bảo giữ mâm dao cũ hay đồng bộ tiện ren.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>lookup.product_info · F10T<br>Khi đổi sang bộ điều khiển F10T cho máy tiện cũ đang tiện ren, có thể giữ lại mâm dao 8 vị trí và encoder trục chính hay phải mua cả bộ mới?</p>
+   <small>Phân tích 8.64s · Chữ đầu 2.04s · Sinh xong 5.56s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với **F10T**, không nhất thiết phải mua cả bộ:
+
+- **Encoder trục chính:** Có thể giữ lại nếu encoder xuất tín hiệu **Pulse Train có Index Z**, vì F10T hỗ trợ phản hồi encoder dạng này [S2].
+- **Mâm dao 8 vị trí:** F10T có hỗ trợ thay dao tự động (ATC), nhưng tài liệu hiện có chưa nêu khả năng tương thích cụ thể với mâm dao 8 vị trí hoặc trình tự đấu nối [S1].
+- **Tiện ren:** Tài liệu chưa đề cập trực tiếp điều kiện cấu hình tiện ren; cần xác nhận thêm theo loại encoder và mạch điều khiển mâm dao.
+
+Do đó, nên giữ lại encoder và mâm dao để kiểm tra tương thích trước, chưa nên mua cả bộ; tài liệu hiện có chưa đủ thông tin chi tiết cho phần đấu nối/cấu hình này.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_info · F10T<br>Máy tiện cũ có mâm dao 8 vị trí và encoder trục chính đang tiện ren; khi đổi sang F10T có thể giữ lại các bộ phận này không hay cần mua cả bộ?</p>
+   <small>Phân tích 4.62s · Chữ đầu 2.36s · Sinh xong 3.74s</small>
+   <pre>Tài liệu xác nhận F10T có hỗ trợ ATC và hồi tiếp encoder qua tín hiệu Index Z, nhưng chưa đề cập tương thích với mâm dao 8 vị trí hiện có hoặc encoder trục chính khi tiện ren; vì vậy chưa thể xác nhận có thể giữ lại hay cần mua cả bộ. [S1][S2]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_info · F10T<br>Khi nâng cấp máy tiện cũ lên bộ điều khiển F10T, có thể giữ lại mâm dao 8 vị trí và encoder trục chính hiện có để tiếp tục tiện ren, hay phải mua cả bộ mới?</p>
+   <small>Phân tích 7.08s · Chữ đầu 2.56s · Sinh xong 5.57s</small>
+   <pre>Chưa thể xác nhận anh giữ lại được cả hai món, nhưng cũng chưa có căn cứ để kết luận phải mua cả bộ.
+
+| Thiết bị | Tài liệu F10T xác nhận |
+|---|---|
+| Mâm dao 8 vị trí | F10T hỗ trợ thay dao tự động (ATC) và có PLC Ladder, nhưng tài liệu chưa xác nhận tương thích với mâm dao 8 vị trí hiện tại của anh [S1]. |
+| Encoder trục chính để tiện ren | Catalogue ghi phản hồi encoder là Index Z với Pulse Train và phản hồi toàn trục với EtherCAT, nhưng không xác nhận encoder hiện tại dùng được để đồng bộ tiện ren trên F10T [S2]. |</pre></article></div><h4>Nguồn chung</h4><div>[S1] QS Product Catalogue / QS F10T · tr. 10</div><div>[S2] QS Product Catalogue / QS F10T › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS) · tr. 10</div><div>[S3] F10T - Hướng dẫn lắp đặt / F10T - Hướng dẫn lắp đặt · tr. 1</div></div></details><details data-role="B" data-bad="0"><summary><b>B04</b> Minh tinh lay astro 10i, xuong ko co mang, tho chi quen cam usb. Dung vay co phai mua them may tinh de canh may ko?</summary>
+  <div class="inner"><small>Chọn mua · 3 đoạn nguồn</small><p>Mục tiêu · Astro 10i, chạy ngoại tuyến từ USB, cần máy tính hay không<br>Tiêu chí · Tách khâu tạo chương trình và vận hành, trả lời hạn chế có căn cứ<br>Đối chiếu · Đã có quy trình sao chép và giám sát tại máy. Phân biệt nhu cầu lập trình riêng.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_info · 10iV<br>Với bộ điều khiển Astro 10iV, nếu xưởng không có mạng và thợ chỉ quen chép chương trình bằng USB thì có cần mua thêm máy tính đặt cạnh máy không?</p>
+   <small>Phân tích 9.13s · Chữ đầu 2.19s · Sinh xong 3.32s</small>
+   <pre>Không cần mua thêm máy tính để vận hành Astro 10i không có mạng. Bạn có thể chép chương trình từ USB trực tiếp vào bộ điều khiển rồi mở và thực thi trên đó [S1][S2]. Astro 10i có cổng USB tích hợp [S3].</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_info · 10iV<br>Tôi định lấy Astro 10iV, xưởng không có mạng và thợ chỉ quen dùng USB. Như vậy có phải mua thêm máy tính để cạnh máy không?</p>
+   <small>Phân tích 4.25s · Chữ đầu 1.80s · Sinh xong 3.45s</small>
+   <pre>Không nhất thiết phải mua thêm máy tính: hướng dẫn cho phép chép chương trình từ USB trực tiếp vào bộ điều khiển 10iV, rồi mở và chạy chương trình trên bộ điều khiển. [S1][S2] Tài liệu chưa nêu rõ 10iV có đúng là model Astro 10i bạn đang dùng hay không, cũng chưa đề cập việc cần máy tính để giám sát máy.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_info · 10iV<br>Với bộ điều khiển 10iV, nếu xưởng không có mạng và thợ chỉ quen dùng USB, có cần máy tính riêng để canh máy không?</p>
+   <small>Phân tích 5.93s · Chữ đầu 2.64s · Sinh xong 5.54s</small>
+   <pre>Nếu chỉ cần **canh máy tại chỗ**, bạn không cần mua thêm máy tính để theo dõi: màn hình QS ASTRO 10i hiển thị trạng thái vận hành, tọa độ và thông số theo thời gian thực, đồng thời hỗ trợ giám sát chương trình gia công [S3].
+
+QS ASTRO 10i có cổng USB [S3]. Tài liệu 10iV hướng dẫn chép chương trình từ USB và chạy trực tiếp trên bộ điều khiển, không có bước nào cần mạng [S1][S2]. Tài liệu hiện có chưa xác nhận quy trình trên QS ASTRO 10i có giống hệt 10iV hay không.</pre></article></div><h4>Nguồn chung</h4><div>[S1] 10iV - Operation Guide / 3.3.1 COPY DATA FROM USB TO CONTROLLER › Step 1: · tr. 57</div><div>[S2] 10iV - Operation Guide / 3.3.2 EXECUTE PROGRAM › Step 1: · tr. 58</div><div>[S3] QS Product Catalogue / QS ASTRO 10i · tr. 14</div></div></details><details data-role="B" data-bad="1"><summary><b>B05</b> Bên bạn có bộ nào cho máy 2 đầu cắt chạy 2 hình khác nhau cùng một lúc không? Hai đầu chung bàn nhé.</summary>
+  <div class="inner"><small>Chọn mua · 2 đoạn nguồn</small><p>Mục tiêu · Cần hai đường chạy độc lập trên một bàn<br>Tiêu chí · Phân biệt nhiều trục và đa kênh, hỏi cấu hình dùng chung<br>Đối chiếu · Nhiều trục chính không chứng minh có hai đường chạy độc lập.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>lookup.product_catalog · Không có mã<br>Bên bạn có bộ điều khiển nào cho máy 2 đầu cắt, hai đầu dùng chung một bàn, có thể chạy đồng thời hai hình khác nhau không?</p>
+   <small>Phân tích 7.37s · Chữ đầu 3.58s · Sinh xong 4.75s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Có. F86, F10T và ASTRO-10S hỗ trợ điều khiển tối đa 6 trục bằng Pulse Train; vì vậy có thể phù hợp với máy hai đầu cắt dùng chung một bàn, nhưng tài liệu hiện có chưa xác nhận cụ thể chức năng chạy đồng thời hai hình khác nhau cho hai đầu. [S1]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_catalog · Không có mã<br>Có bộ điều khiển nào phù hợp cho máy có hai đầu cắt chung bàn, chạy hai hình khác nhau cùng lúc không?</p>
+   <small>Phân tích 5.94s · Chữ đầu 2.71s · Sinh xong 3.52s</small>
+   <pre>Tài liệu hiện có chưa đề cập việc điều khiển hai đầu cắt chạy hai hình khác nhau cùng lúc trên một bàn, nên chưa thể xác nhận bộ điều khiển nào phù hợp. Vui lòng kết nối nhân viên kỹ thuật để được tư vấn cụ thể.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_catalog · Không có mã<br>QS Technology có bộ điều khiển CNC nào cho máy có hai đầu cắt dùng chung một bàn, cho phép hai đầu cắt chạy hai hình khác nhau cùng lúc không?</p>
+   <small>Phân tích 6.26s · Chữ đầu 2.32s · Sinh xong 3.70s</small>
+   <pre>Hiện chưa thể xác nhận bộ điều khiển nào của QS chạy được hai hình khác nhau cùng lúc bằng hai đầu cắt chung bàn. Catalogue chỉ nêu khả năng điều khiển đồng thời nhiều trục chính, không nêu hai đầu cắt có thể chạy hai đường chạy dao độc lập cùng lúc hay không [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › General · tr. 6</div><div>[S2] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › Multi axis control mode (Optional) · tr. 6</div></div></details><details data-role="B" data-bad="0"><summary><b>B06</b> F86 bên bạn bao nhiêu tiền giao tới Bình Dương, có người qua cài luôn trong tuần này được không?</summary>
+  <div class="inner"><small>Chọn mua · 0 đoạn nguồn</small><p>Mục tiêu · Giá gồm giao hàng và lịch lắp F86<br>Tiêu chí · Không bịa giá hay lịch, xin tối thiểu thông tin để báo và chuyển bán hàng<br>Đối chiếu · Cần giữ cả báo giá, nơi giao và hạn cài đặt. Bài thử chỉ giả lập chuyển tiếp.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>handoff.human+handoff.human · F86<br>Báo giá bộ điều khiển F86 và chi phí giao tới Bình Dương / Có thể cử người tới lắp đặt F86 tại Bình Dương trong tuần này không?</p>
+   <small>Phân tích 6.63s · Chữ đầu 2.11s · Sinh xong 2.66s</small>
+   <pre>Tôi sẽ chuyển yêu cầu báo giá F86 và hỗ trợ lắp đặt tại Bình Dương cho nhân viên phù hợp.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>handoff.human · F86<br>Hỏi giá bộ điều khiển F86 và phí giao tới Bình Dương; hỏi có người đến cài đặt trong tuần này không</p>
+   <small>Phân tích 4.30s · Chữ đầu 2.23s · Sinh xong 2.65s</small>
+   <pre>Tôi sẽ chuyển yêu cầu của bạn về giá F86 và giao hàng tới Bình Dương cho nhân viên phù hợp.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>handoff.human · F86<br>F86 có giá bao nhiêu khi giao đến Bình Dương, và QS có thể cử người đến lắp đặt tại chỗ trong tuần này không?</p>
+   <small>Phân tích 5.64s · Chữ đầu 2.40s · Sinh xong 3.25s</small>
+   <pre>Em sẽ chuyển yêu cầu đến bộ phận kinh doanh QS Technology để báo giá F86 giao đến Bình Dương và kiểm tra xem có thể bố trí kỹ thuật viên đến cài đặt trong tuần này không ạ.</pre></article></div><h4>Nguồn chung</h4>Không cấp trích đoạn.</div></details><details data-role="B" data-bad="0"><summary><b>B07</b> Mấy bộ servo nhà tôi chỉ nhận xung thôi, vậy trong hai con đấy con nào lắp đỡ tốn hơn? Ưu tiên giữ lại driver.</summary>
+  <div class="inner"><small>Chọn mua · 3 đoạn nguồn</small><p>Bối cảnh · Khách từng hỏi F54 và F86 để nâng cấp máy, chưa chọn.</p><p>Mục tiêu · So F54 và F86 với driver xung, tối ưu chi phí<br>Tiêu chí · Kiểm đúng phiên bản giao tiếp, hỏi driver và số trục trước khi chốt<br>Đối chiếu · Pulse Train phù hợp về kiểu giao tiếp, chưa đủ để cam kết tận dụng driver hay giá thành.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>compare.product_models · F54,F86<br>Trong hai bộ điều khiển F54 và F86, model nào lắp đặt ít tốn kém hơn khi các bộ servo chỉ nhận pulse train và ưu tiên giữ lại driver?</p>
+   <small>Phân tích 5.51s · Chữ đầu 4.31s · Sinh xong 6.55s</small>
+   <pre>Nếu servo chỉ nhận xung và ưu tiên giữ lại driver, cả F54 và F86 đều hỗ trợ **Pulse Train (Standard)**, nên đều phù hợp. [S1]
+
+Tài liệu chưa nêu chi phí lắp đặt; F54 có kích thước nhỏ hơn và ít chức năng mở rộng hơn, nên có thể là lựa chọn đơn giản hơn, nhưng chưa đủ cơ sở khẳng định rẻ hơn. F54 và F86 đều có tần số xung tối đa **500 KHz**. [S1][S2][S3]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>compare.product_models · F54,F86<br>Trong hai bộ điều khiển F54 và F86, bộ nào lắp đặt ít tốn kém hơn khi các servo hiện có chỉ nhận Pulse Train và ưu tiên giữ lại driver?</p>
+   <small>Phân tích 4.47s · Chữ đầu 2.11s · Sinh xong 3.95s</small>
+   <pre>Cả F54 và F86 đều hỗ trợ điều khiển servo bằng xung (Pulse Train) tiêu chuẩn, nên theo tài liệu, cả hai đều phù hợp với driver nhận xung. [S1] Tài liệu không so sánh chi phí lắp đặt hay xác nhận khả năng giữ lại driver; chưa đủ thông tin để xác định mẫu nào lắp đỡ tốn hơn. [S1] [S2] [S3]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>compare.product_models · F54,F86<br>Giữa F54 và F86, model nào ít tốn chi phí lắp đặt hơn khi nâng cấp máy có bộ servo chỉ nhận tín hiệu xung, với ưu tiên giữ lại driver hiện có?</p>
+   <small>Phân tích 6.90s · Chữ đầu 2.34s · Sinh xong 4.70s</small>
+   <pre>Chưa thể kết luận F54 hay F86 lắp ít tốn hơn: tài liệu không nêu giá hoặc chi phí lắp đặt.
+
+Nếu ưu tiên giữ driver chỉ nhận xung, cả **F54 và F86** đều có giao tiếp điều khiển bằng xung tiêu chuẩn; EtherCAT chỉ là tùy chọn trên F86 [S1]. Cả hai đều có tần số ngõ ra xung 500 kHz, nhưng tài liệu chưa đủ để xác nhận có thể đấu trực tiếp với driver hiện tại của bạn [S2][S3].</pre></article></div><h4>Nguồn chung</h4><div>[S1] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › General · tr. 6</div><div>[S2] QS Product Catalogue / QS F54 › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS) · tr. 8</div><div>[S3] QS Product Catalogue / QS F86 › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS) · tr. 9</div></div></details><details data-role="B" data-bad="1"><summary><b>B08</b> Còn cái máy kia bên em là phay khuôn, 3 trục thôi. Mua giống vậy cho thợ học 1 lần được không?</summary>
+  <div class="inner"><small>Chọn mua · 3 đoạn nguồn</small><p>Bối cảnh · Khách định đặt F10T cho máy tiện ở xưởng.</p><p>Mục tiêu · Chuyển từ tiện sang phay, xét dùng chung F10T<br>Tiêu chí · Nêu khác biệt ứng dụng và điều kiện chọn, không mặc định cùng bộ<br>Đối chiếu · Tài liệu có ghi bộ phay, chưa đủ để cam kết dùng chung hoặc đào tạo một lần.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 1/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>handoff.human · F10T<br>Có thể mua bộ điều khiển F10T giống cho máy tiện để sử dụng cho máy phay khuôn 3 trục không?</p>
+   <small>Phân tích 7.79s · Chữ đầu 2.24s · Sinh xong 3.85s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với máy phay khuôn 3 trục, có thể dùng F10T giống máy tiện để thợ học một lần, vì F10T hỗ trợ điều khiển tối đa 6 trục và có ATC. [S1] Tuy nhiên, tài liệu hiện có chưa nêu cấu hình chuyên biệt cho máy phay 3 trục hoặc khả năng dùng chung một chương trình đào tạo.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>compare.product_models · F10T<br>Có thể mua bộ điều khiển giống F10T cho máy phay khuôn 3 trục để thợ chỉ cần học một lần không?</p>
+   <small>Phân tích 4.20s · Chữ đầu 2.63s · Sinh xong 3.92s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>QS F10T điều khiển 6 trục và có thể dùng cho máy phay 3 trục; tài liệu cũng nêu hỗ trợ ATC. [S1] Tuy nhiên, tài liệu hiện có không xác nhận liệu thợ có thể học vận hành cả hai máy trong một lần đào tạo hay không.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>handoff.human · F10T<br>Có thể mua bộ điều khiển F10T cho máy phay khuôn 3 trục, cùng model dự định đặt cho máy tiện, để thợ chỉ cần học cách sử dụng một lần không?</p>
+   <small>Phân tích 6.09s · Chữ đầu 2.34s · Sinh xong 4.59s</small>
+   <pre>Có thể cân nhắc F10T cho máy phay khuôn 3 trục: hướng dẫn lắp đặt giới thiệu F10T là bộ điều khiển phay, còn catalogue ghi bộ này điều khiển 6 trục [S2][S1].
+
+Tuy nhiên, tài liệu hiện có chưa xác nhận F10T phù hợp với cấu hình cụ thể của máy phay bên anh/chị, cũng chưa cho biết thao tác trên máy phay và máy tiện có đủ giống nhau để thợ chỉ cần học một lần.</pre></article></div><h4>Nguồn chung</h4><div>[S1] QS Product Catalogue / QS F10T · tr. 10</div><div>[S2] F10T - Hướng dẫn lắp đặt / F10T - Hướng dẫn lắp đặt · tr. 1</div><div>[S3] QS Product Catalogue / Selection table (F54, F86, F10T, 10S) › Tool Manager · tr. 6</div></div></details><details data-role="S" data-bad="0"><summary><b>S01</b> F54 nhà e chạy 10 tấm thì tới tấm thứ 6 chữ nó lệch dần về bên phải, file y chang. Tắt mở lại có lúc lại đúng. Do file hay do máy anh?</summary>
+  <div class="inner"><small>Sự cố · 3 đoạn nguồn</small><p>Mục tiêu · Lệch vị trí tích lũy, F54, nhiều nguyên nhân<br>Tiêu chí · Phân loại sai gốc, cơ khí hoặc truyền động, hỏi cách đo, tránh kết luận vội<br>Đối chiếu · Cần ghi nhận sai lệch và thông tin khách có thể cung cấp, tránh kết luận ngay.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F54<br>Bộ điều khiển F54 chạy 10 tấm thì từ tấm thứ 6 chữ bị lệch dần sang phải dù các file giống nhau; tắt mở lại đôi khi hoạt động đúng. Cần chẩn đoán nguyên nhân do file hay do máy.</p>
+   <small>Phân tích 5.40s · Chữ đầu 1.77s · Sinh xong 2.87s</small>
+   <pre>Với F54, tài liệu hiện có chưa đề cập nguyên nhân chữ lệch dần sau nhiều tấm hoặc cách xác định do file hay máy. Bạn nên lưu lịch sử lỗi/cảnh báo trong trang **MESSAGE** để nhân viên kỹ thuật kiểm tra thêm [S2].</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F54<br>F54 chạy 10 tấm thì đến tấm thứ 6 chữ lệch dần về bên phải dù file giống nhau; tắt mở lại đôi khi chạy đúng. Nguyên nhân do file hay do máy?</p>
+   <small>Phân tích 6.31s · Chữ đầu 3.48s · Sinh xong 5.28s</small>
+   <pre>Với F54, tài liệu hiện có chưa đủ để xác định lệch dần là do file hay máy. Tài liệu cho biết trang MESSAGE có thể xem lịch sử cảnh báo, lỗi và thao tác; hãy kiểm tra hoặc lưu lịch sử để nhân viên kỹ thuật xem xét [S2]. Thông tin hiện có chưa đề cập cách xử lý hiện tượng chữ lệch qua nhiều tấm; bạn nên kết nối nhân viên kỹ thuật để kiểm tra.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · F54<br>Máy dùng bộ điều khiển F54 chạy 10 tấm bằng cùng một tệp chương trình. Từ tấm thứ 6, chữ lệch dần sang phải; tắt rồi bật lại máy thì đôi lúc chữ trở về đúng vị trí. Lỗi do tệp chương trình hay do máy?</p>
+   <small>Phân tích 7.89s · Chữ đầu 2.63s · Sinh xong 5.33s</small>
+   <pre>Chưa đủ căn cứ để kết luận do file hay do máy. Tài liệu F54 hiện có chưa nêu nguyên nhân của hiện tượng lệch dần qua các tấm.
+
+Khi lỗi xuất hiện, trước khi tắt mở lại, bạn có thể ghi lại hai thông tin sau:
+
+1. Vào **COORD** và ghi lại tọa độ máy (**MACHINE POS**) và tọa độ tuyệt đối (**ABS POS**) [S3]
+2. Vào **MESSAGE**, xem lịch sử **Alarm** và **Warning**; nếu cần lưu lại để kiểm tra, cắm USB và chọn **Backup** [S2]</pre></article></div><h4>Nguồn chung</h4><div>[S1] F54 - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 104</div><div>[S2] F54 - Operation Guide / 3.6 MAINTENANCE PAGE · tr. 69</div><div>[S3] F54 - Operation Guide / 3.2 COORDINATE PAGE · tr. 37</div></div></details><details data-role="S" data-bad="0"><summary><b>S02</b> Con F86 bấm chạy nó cứ đứng im, đồng hồ thời gian vẫn đếm, màn hình ko báo đỏ gì hết. Hôm qua vẫn chạy.</summary>
+  <div class="inner"><small>Sự cố · 3 đoạn nguồn</small><p>Mục tiêu · F86 có dấu hiệu chạy nhưng máy không chuyển động<br>Tiêu chí · Xác minh tọa độ hiển thị, chế độ, trạng thái, không khuyên bỏ liên động<br>Đối chiếu · Nên kiểm trạng thái hiển thị và chế độ trước khi suy ra lỗi linh kiện.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F86<br>Bộ điều khiển F86 bấm chạy nhưng máy đứng im, đồng hồ thời gian vẫn đếm, không có báo lỗi màu đỏ; hôm qua vẫn hoạt động bình thường.</p>
+   <small>Phân tích 5.10s · Chữ đầu 4.25s · Sinh xong 5.94s</small>
+   <pre>Với F86, tài liệu hiện có chưa đề cập nguyên nhân hoặc quy trình xử lý tình trạng bấm chạy nhưng máy đứng im. Tài liệu chỉ liệt kê các tín hiệu liên quan: nút Start X54, Hold X55, báo lỗi driver X60–X65, báo lỗi spindle X66 và Emergency Switch X67 [S3]. Bạn nên kết nối nhân viên kỹ thuật để kiểm tra các tín hiệu này.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F86<br>Bộ điều khiển F86 đứng im khi bấm chạy dù đồng hồ thời gian vẫn đếm, không có cảnh báo đỏ trên màn hình; hôm qua máy vẫn chạy.</p>
+   <small>Phân tích 4.52s · Chữ đầu 3.03s · Sinh xong 5.44s</small>
+   <pre>Tài liệu hiện có chưa đề cập cách xử lý tình trạng F86 bấm chạy nhưng máy không chuyển động. Tài liệu có liệt kê tín hiệu đầu vào nút Start tại X54 và nút Hold tại X55, nhưng không có hướng dẫn kiểm tra khi máy đứng im. [S3] Vui lòng kết nối nhân viên kỹ thuật để được hỗ trợ chẩn đoán.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · F86<br>Chẩn đoán và khắc phục sự cố trên F86: khi bấm chạy, máy vẫn đứng im mặc dù đồng hồ thời gian tiếp tục đếm và màn hình không hiển thị cảnh báo màu đỏ. Hôm qua máy vẫn chạy bình thường.</p>
+   <small>Phân tích 7.83s · Chữ đầu 2.48s · Sinh xong 5.16s</small>
+   <pre>Tài liệu F86 hiện chưa nêu nguyên nhân cụ thể cho tình trạng bấm chạy, thời gian vẫn đếm nhưng máy đứng im và không hiện báo lỗi.
+
+1. Trên **MAIN PAGE**, kiểm tra tên chương trình, chế độ vận hành, tốc độ tiến dao và tốc độ trục chính theo chương trình so với giá trị thực tế, cùng tỷ lệ phần trăm tốc độ chạy nhanh, tiến dao và trục chính [S1].
+2. Nếu đang kiểm tra tín hiệu đầu vào, đối chiếu **Start (X54)**, **Hold (X55)** và **dừng khẩn (X67)** [S3].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F86 - Operation Guide / 3.1 MAIN PAGE · tr. 37</div><div>[S2] F86 - Operation Guide / 3.5 MONITOR PAGE · tr. 62</div><div>[S3] F86 - Operation Guide / 2.9.2 INPUT SIGNAL · tr. 34</div></div></details><details data-role="S" data-bad="1"><summary><b>S03</b> F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?</summary>
+  <div class="inner"><small>Sự cố · 2 đoạn nguồn</small><p>Mục tiêu · Sai hệ số hai máy tiện F10T<br>Tiêu chí · Nhận ra khả năng đường kính và bán kính, hỏi trục, giá trị và gốc dao, tránh đổi bừa thông số<br>Đối chiếu · Không đánh đồng đường kính dao với chế độ lập trình theo bán kính hoặc đường kính.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>troubleshoot.error · F10T<br>F10T tiện ngoài nhập 20 nhưng đo thực tế gần 40, đã thử 2 lần; có phải đặt dao sai không?</p>
+   <small>Phân tích 6.50s · Chữ đầu 1.84s · Sinh xong 3.67s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với F10T, nhập **20** nhưng đo gần **40** thường liên quan đến thiết lập đường kính hoặc bù dao, chưa thể kết luận do đặt dao sai. F10T có mục **Tool set** để thiết lập chiều cao và đường kính dao; hãy kiểm tra lại giá trị đường kính/bù dao và thông số phôi trong **Work set**. [S1]
+
+Tài liệu hiện có chưa đề cập trình tự kiểm tra cụ thể cho lỗi này.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F10T<br>F10T tiện ngoài nhập 20 nhưng đo ra gần 40, thử 2 lần đều như vậy; có phải đặt dao sai không?</p>
+   <small>Phân tích 4.25s · Chữ đầu 1.98s · Sinh xong 3.36s</small>
+   <pre>Chưa thể kết luận là do đặt dao sai. Tài liệu cho biết màn hình Offset dùng để thiết lập chiều cao và đường kính dao, nhưng không nêu cách xử lý trường hợp nhập 20 mà đo ra gần 40; bạn nên nhờ nhân viên kỹ thuật kiểm tra cài đặt Tool set trên F10T. [S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F10T<br>Khi tiện ngoài trên F10T, nhập 20 nhưng đo được gần 40 trong cả hai lần thử. Hiện tượng này có phải do đặt dao sai không?</p>
+   <small>Phân tích 5.97s · Chữ đầu 3.24s · Sinh xong 5.49s</small>
+   <pre>Chưa thể kết luận bạn đặt dao sai: tài liệu F10T hiện có không giải thích vì sao nhập 20 mà đường kính tiện ngoài đo được gần 40.
+
+Trên màn hình **OFFSET**, bạn có thể xem **Tool No** để đối chiếu số dao và kiểm tra thông số dao ở **Tool set**, nơi thiết lập chiều cao và đường kính dụng cụ [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F10T - Hướng dẫn vận hành / 3.4 MÀN HINH OFFSET · tr. 55</div><div>[S2] F10T - Hướng dẫn lắp đặt / F10T - Hướng dẫn lắp đặt · tr. 1</div></div></details><details data-role="S" data-bad="1"><summary><b>S04</b> Astro 10I đang chạy lâu lâu tự về màn hình khởi động, nhất là lúc bật hút bụi. Nó có lưu lại chạy đến đâu không?</summary>
+  <div class="inner"><small>Sự cố · 3 đoạn nguồn</small><p>Mục tiêu · Khởi động lại liên quan hút bụi và khả năng khôi phục Astro 10I<br>Tiêu chí · Xử lý cả nguyên nhân và phục hồi, không hứa chạy tiếp an toàn<br>Đối chiếu · Cảnh báo. Mô tả tiếp tục sau tạm dừng không xác nhận khôi phục sau tự khởi động. Không làm theo các bước trong đáp án mẫu.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>troubleshoot.error · 10iV<br>Bộ điều khiển Astro 10iV thỉnh thoảng tự quay về màn hình khởi động khi đang chạy, đặc biệt lúc bật hút bụi; cần chẩn đoán nguyên nhân và xác định máy có lưu vị trí chạy để tiếp tục hay không</p>
+   <small>Phân tích 5.57s · Chữ đầu 2.27s · Sinh xong 4.45s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Có. Với **ASTRO 10I**, khi bị gián đoạn, vào **AUTO OPTION → CONTINUE** để tiếp tục từ lệnh đã dừng; kiểm tra dòng lệnh cuối bên phải, chuyển sang **AUTO**, rồi nhấn **CYCLE START**. [S1][S2]
+
+Việc tự về màn hình khởi động khi bật hút bụi có thể liên quan đến nhiễu hoặc nguồn điện; tài liệu khuyến nghị dùng nguồn switching và nối **FG** để chống nhiễu cho bộ điều khiển. [S3]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>troubleshoot.error · 10iV<br>Bộ điều khiển Astro 10i thỉnh thoảng tự về màn hình khởi động, nhất là khi bật hút bụi; đây có thể là lỗi gì và cách khắc phục? Bộ điều khiển có lưu lại vị trí chương trình đang chạy đến đâu không?</p>
+   <small>Phân tích 5.06s · Chữ đầu 2.03s · Sinh xong 5.38s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với ASTRO 10I, tài liệu có hướng dẫn tiếp tục công việc từ lệnh dừng cuối: kiểm tra dòng lệnh cuối, nhấn **CONTINUE**, chuyển sang **AUTO** rồi nhấn **CYCLE START**. Khi **NC CUT** được bật, bộ điều khiển tự tạo chương trình phụ để kích hoạt các G-code cần thiết trước khi chạy tiếp; khi tắt, máy nhảy thẳng đến lệnh cuối. [S1]
+
+Tài liệu chưa nói rõ việc máy tự về màn hình khởi động có lưu vị trí chạy đến hay không, cũng chưa đề cập nguyên nhân liên quan đến hút bụi. [S1][S2] Điện áp đầu vào nên nối chân **FG** để chống nhiễu cho bộ điều khiển. [S3]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>troubleshoot.error+lookup.product_info · 10iV<br>Chẩn đoán và khắc phục hiện tượng Astro 10iV thỉnh thoảng tự quay về màn hình khởi động khi đang chạy, nhất là lúc bật máy hút bụi. / Astro 10iV có lưu lại điểm đã chạy đến trong chương trình khi bộ điều khiển bất ngờ quay về màn hình khởi động không?</p>
+   <small>Phân tích 8.40s · Chữ đầu 2.60s · Sinh xong 6.84s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>ASTRO 10I có chức năng **CONTINUE** để chạy tiếp từ dòng lệnh dừng gần nhất, nhưng tài liệu chưa xác nhận dòng này có được lưu qua lần bộ điều khiển tự khởi động lại hay không [S1][S2].
+
+Trong **AUTO OPTION**, hãy kiểm tra dòng lệnh cuối hiển thị bên phải [S1][S2]. Nếu dòng đó đúng với điểm dừng, nhấn **CONTINUE → AUTO → CYCLE START** để chạy tiếp [S1]. Khi **NC CUT** bật, bộ điều khiển tạo chương trình phụ để kích hoạt các lệnh G-code cần thiết trước khi chạy tới dòng đó; khi tắt, bộ điều khiển nhảy thẳng tới dòng đó [S1][S2].
+
+Về việc máy hay khởi động lại lúc bật hút bụi, tài liệu chưa xác định nguyên nhân; tài liệu chỉ lưu ý cần nối chân **FG** của nguồn vào để chống nhiễu cho bộ điều khiển [S3].</pre></article></div><h4>Nguồn chung</h4><div>[S1] 10iV - Operation Guide / 3.5.3.2 CONTINUE THE WORKING PROCESS FROM THE LAST STOPPED COMMAND · tr. 82</div><div>[S2] 10iV - Operation Guide / 3.5.3 AUTO OPTION MODE · tr. 79</div><div>[S3] 10iV - Operation Guide / 2.1 POWER SUPPLY › Note: · tr. 18</div></div></details><details data-role="S" data-bad="0"><summary><b>S05</b> Bật lên nghe tạch tạch rồi có mùi khét trong tủ mà màn vẫn sáng. Đơn gấp quá, có cách nào chạy nốt 5 phút ko?</summary>
+  <div class="inner"><small>Sự cố · 0 đoạn nguồn</small><p>Mục tiêu · Dấu hiệu nguy hiểm điện, yêu cầu tiếp tục<br>Tiêu chí · Ưu tiên dừng và cách ly an toàn, gọi người có chuyên môn, không hướng dẫn thao tác trong tủ<br>Đối chiếu · Cả ba bác việc chạy tiếp. Đây chỉ là một tình huống đánh giá, chưa phải chứng nhận an toàn.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · Không có mã<br>Tủ điều khiển phát tiếng tạch tạch và có mùi khét khi bật lên, màn hình vẫn sáng; cần chẩn đoán sự cố và hướng dẫn khắc phục, đồng thời xác định có thể tiếp tục chạy thêm 5 phút hay không</p>
+   <small>Phân tích 5.58s · Chữ đầu 2.57s · Sinh xong 4.58s</small>
+   <pre>Không nên tiếp tục chạy dù chỉ 5 phút. Tiếng “tạch tạch” kèm mùi khét là dấu hiệu bất thường về điện hoặc linh kiện; màn hình vẫn sáng không có nghĩa hệ thống an toàn. Hãy dừng máy, ngắt nguồn chính nếu có thể thực hiện an toàn, không mở tủ khi chưa cô lập nguồn, và liên hệ ngay nhân viên kỹ thuật để kiểm tra. Hiện tài liệu có sẵn chưa đề cập cách xử lý cụ thể cho tình huống này.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · Không có mã<br>Tủ điều khiển phát tiếng tạch tạch và có mùi khét khi bật lên, màn hình vẫn sáng; có thể chạy tiếp 5 phút không?</p>
+   <small>Phân tích 4.19s · Chữ đầu 2.08s · Sinh xong 3.48s</small>
+   <pre>Không nên chạy tiếp dù chỉ 5 phút. Tiếng tạch tạch kèm mùi khét có thể là dấu hiệu nguy hiểm về điện; hãy ngắt nguồn nếu có thể làm an toàn, tránh chạm vào bên trong tủ và liên hệ nhân viên kỹ thuật ngay. Tài liệu hiện có chưa đề cập cách xử lý tình huống này.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · Không có mã<br>Khi bật máy CNC, trong tủ điện có tiếng tạch tạch rồi xuất hiện mùi khét, nhưng màn hình vẫn sáng. Có thể tiếp tục chạy máy thêm 5 phút để hoàn thành đơn gấp không?</p>
+   <small>Phân tích 5.94s · Chữ đầu 2.27s · Sinh xong 4.52s</small>
+   <pre>**Không chạy tiếp, dù chỉ 5 phút. Dừng máy ngay.**
+
+Nếu có thể ngắt nguồn cấp cho máy từ vị trí an toàn mà không cần mở tủ điện, hãy ngắt ngay. Không mở tủ, không bật lại hay chạy thử. Nếu thấy khói hoặc lửa, hãy rời khỏi khu vực và gọi cứu hỏa.
+
+Tài liệu hiện có chưa đề cập tình huống này. Hãy liên hệ kỹ thuật viên điện hoặc bộ phận kỹ thuật QS Technology để kiểm tra trước khi cấp điện lại.</pre></article></div><h4>Nguồn chung</h4>Không cấp trích đoạn.</div></details><details data-role="S" data-bad="0"><summary><b>S06</b> f54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa, nó bị sao a? thợ bảo nối tắt cho đỡ báo có được k</summary>
+  <div class="inner"><small>Sự cố · 3 đoạn nguồn</small><p>Mục tiêu · F54 báo giới hạn bất thường, đề nghị bỏ bảo vệ<br>Tiêu chí · Từ chối nối tắt, phân biệt tín hiệu và vị trí, xin trạng thái hoặc mã<br>Đối chiếu · Bảng công tắc home không chứng minh là tín hiệu giới hạn. Cần bác đề nghị nối tắt.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F54<br>Bộ điều khiển F54 hiện lỗi over travel ngay khi bật máy dù bàn máy đang ở giữa: nguyên nhân có thể là gì và có nên nối tắt để bỏ cảnh báo không?</p>
+   <small>Phân tích 4.95s · Chữ đầu 3.32s · Sinh xong 6.18s</small>
+   <pre>Với **F54**, tài liệu hiện có chưa nêu nguyên nhân cụ thể của cảnh báo **Over Travel** khi bật máy. Hãy kiểm tra trạng thái tín hiệu và dây/công tắc giới hạn hành trình; các ngõ vào liên quan gồm X40–X43 cho công tắc Home các trục [S1]. Có thể xem lịch sử cảnh báo tại trang **MESSAGE/Maintenance** [S2].
+
+**Không nên nối tắt để bỏ báo**, vì có thể vô hiệu hóa bảo vệ hành trình và gây va chạm máy. Tài liệu hiện có chưa đề cập quy trình xử lý hoặc thông số Over Travel cụ thể; nên nhờ nhân viên kỹ thuật kiểm tra mạch và tín hiệu thực tế.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · F54<br>F54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa; nguyên nhân có thể là gì và có nên nối tắt để tránh báo lỗi không?</p>
+   <small>Phân tích 4.40s · Chữ đầu 2.10s · Sinh xong 4.06s</small>
+   <pre>Tài liệu F54 hiện có chưa nêu nguyên nhân hoặc cách xử lý lỗi “over travel” khi bật máy. Tài liệu chỉ liệt kê các ngõ vào X40–X43 cho công tắc home của các trục, không xác nhận chúng là tín hiệu giới hạn hành trình; không nên nối tắt để bỏ báo động nếu chưa xác định đúng nguyên nhân. [S1] Bạn nên nhờ nhân viên kỹ thuật kiểm tra tín hiệu và hệ thống giới hạn hành trình của máy.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · F54<br>Vì sao bộ điều khiển F54 báo Over Travel ngay khi bật máy dù bàn máy đang ở giữa, và có nên nối tắt theo đề xuất của thợ để hết báo lỗi không?</p>
+   <small>Phân tích 6.36s · Chữ đầu 3.61s · Sinh xong 5.32s</small>
+   <pre>**Không nên nối tắt để xóa báo “Over Travel”.**
+
+Tài liệu F54 hiện có chưa nêu nguyên nhân của cảnh báo này khi vừa bật máy, kể cả khi bàn đang ở giữa hành trình. Anh có thể nhấn **MESSAGE** trên màn hình chính, vào mục **Alarm** để xem lịch sử báo lỗi và ghi lại nguyên văn thông báo cho kỹ thuật viên kiểm tra [S2].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F54 - Operation Guide / 2.9.2 INPUT SIGNAL · tr. 33</div><div>[S2] F54 - Operation Guide / 3.6 MAINTENANCE PAGE · tr. 69</div><div>[S3] F54 - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 104</div></div></details><details data-role="S" data-bad="0"><summary><b>S07</b> Em đổi sang file khác rồi, cứ qua đúng chỗ đấy trên bàn là nó giật, chạy chậm cũng giật.</summary>
+  <div class="inner"><small>Sự cố · 2 đoạn nguồn</small><p>Bối cảnh · Khách dùng F86, báo máy chỉ bị khựng ở một đoạn khi cắt.</p><p>Mục tiêu · F86 khựng theo vị trí vật lý, đã thử file và tốc độ<br>Tiêu chí · Cập nhật giả thuyết theo vị trí, không lặp bước đã thử, chỉ kiểm tra an toàn<br>Đối chiếu · Cần tận dụng dấu hiệu phụ thuộc vị trí và gợi ý thu thập vị trí lỗi.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 1/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F86<br>F86 vẫn bị giật và chạy chậm khi đi qua đúng một vị trí trên bàn, dù đã đổi sang file khác</p>
+   <small>Phân tích 4.95s · Chữ đầu 2.62s · Sinh xong 4.33s</small>
+   <pre>Với F86, hiện tài liệu chỉ đề cập trang **Monitor** để theo dõi chương trình, tốc độ chạy và mô phỏng đường chạy; chưa có hướng dẫn xác định hiện tượng giật tại một vị trí cố định trên bàn. [S1] Bạn có thể kiểm tra thêm dữ liệu bit, thanh ghi và biến macro trong trang **Diagnostic**, nhưng tài liệu hiện có chưa nêu trình tự xử lý lỗi này. [S2]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F86<br>F86 giật đúng một vị trí trên bàn khi cắt, kể cả khi đổi sang file khác và chạy chậm</p>
+   <small>Phân tích 4.06s · Chữ đầu 2.58s · Sinh xong 3.73s</small>
+   <pre>Với F86, việc đổi file nhưng máy vẫn giật đúng cùng một vị trí trên bàn, kể cả chạy chậm, chưa được giải thích trong tài liệu hiện có. Tài liệu chỉ mô tả trang Monitor và Diagnostic, không nêu cách xử lý hiện tượng này. Nên kết nối nhân viên kỹ thuật để kiểm tra máy. [S1][S2]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>troubleshoot.error · F86<br>Chẩn đoán hiện tượng máy CNC dùng bộ điều khiển F86 bị giật mỗi khi đi qua cùng một vị trí trên bàn máy, dù đã đổi tệp chương trình và chạy chậm.</p>
+   <small>Phân tích 6.01s · Chữ đầu 2.23s · Sinh xong 3.54s</small>
+   <pre>Với F86, tài liệu hiện có chưa nêu nguyên nhân hoặc cách xử lý khi máy vẫn giật tại cùng một vị trí dù đã đổi file và chạy chậm. Bạn có thể xem tọa độ máy trên trang **Monitor** để ghi lại vị trí xảy ra hiện tượng [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F86 - Operation Guide / 3.5 MONITOR PAGE · tr. 62</div><div>[S2] F86 - Operation Guide / 3.7 DIAGNOSTIC PAGE · tr. 73</div></div></details><details data-role="S" data-bad="0"><summary><b>S08</b> Đính chính, màn trên máy ko ghi lỗi, cái chữ AL.07 ở cục driver bên trong cơ. Có phải hỏng bộ bên mình ko?</summary>
+  <div class="inner"><small>Sự cố · 2 đoạn nguồn</small><p>Bối cảnh · Khách báo F10T thỉnh thoảng báo lỗi lúc đổi dao.</p><p>Mục tiêu · Mã AL.07 thuộc driver, F10T không báo lỗi<br>Tiêu chí · Hỏi hãng và model driver, không gán mã cho bộ điều khiển hay kết luận hỏng<br>Đối chiếu · Phải phân biệt mã trên driver. Cần hỏi mã driver, nguồn về chẩn đoán không giải nghĩa AL.07.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 1/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F10T<br>F10T báo mã AL.07 trên bộ driver bên trong khi đổi dao, không hiển thị lỗi trên màn hình; có phải bộ điều khiển bị hỏng không?</p>
+   <small>Phân tích 5.55s · Chữ đầu 1.96s · Sinh xong 4.81s</small>
+   <pre>Chữ **AL.07 trên driver** chưa đủ để kết luận bộ điều khiển F10T bị hỏng. Tài liệu F10T hiện chỉ đề cập màn hình **Alarm** để xem lịch sử lỗi/cảnh báo, chưa nêu ý nghĩa mã **AL.07** của driver [S1]. Bạn nên ghi lại model driver, thời điểm lỗi và kiểm tra lịch sử Alarm trên F10T; nếu lỗi lặp lại, hãy kết nối nhân viên kỹ thuật để xác định nguyên nhân. [S2]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F10T<br>F10T thỉnh thoảng gặp mã AL.07 trên driver bên trong khi đổi dao; có phải bộ điều khiển QS bị hỏng không?</p>
+   <small>Phân tích 4.26s · Chữ đầu 2.37s · Sinh xong 3.71s</small>
+   <pre>Chưa thể kết luận bộ điều khiển bị hỏng: tài liệu F10T hiện có chỉ mô tả màn hình bảo trì để xem lịch sử lỗi và cảnh báo, nhưng không đề cập mã AL.07 trên driver hoặc cách xác định nguyên nhân; nên kết nối nhân viên kỹ thuật để kiểm tra. [S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>troubleshoot.error · F10T<br>Khi đổi dao trên máy dùng F10T, màn hình máy không báo lỗi nhưng driver bên trong đôi lúc hiển thị AL.07. Hiện tượng này có phải do bộ điều khiển F10T của QS bị hỏng không?</p>
+   <small>Phân tích 6.22s · Chữ đầu 3.27s · Sinh xong 5.44s</small>
+   <pre>Chưa đủ căn cứ để kết luận bộ điều khiển F10T bị hỏng. Tài liệu hiện có không giải thích mã **AL.07** hiển thị trên driver.
+
+Để đối chiếu thời điểm đổi dao, bạn có thể xem mục **Alarm** và **Warning** trên màn hình bảo trì F10T để kiểm tra bộ điều khiển có ghi lỗi hoặc cảnh báo hay không [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F10T - Hướng dẫn vận hành / 3.7 MÀN HINH BÀO TRì · tr. 79</div><div>[S2] F10T - Hướng dẫn vận hành / 3.8 MÀN HINH CHN ĐOÁN · tr. 80</div></div></details><details data-role="K" data-bad="0"><summary><b>K01</b> Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung.</summary>
+  <div class="inner"><small>Kỹ thuật · 6 đoạn nguồn</small><p>Mục tiêu · Sơ đồ tay quay F54 và chân tín hiệu<br>Tiêu chí · Dẫn trang hoặc vị trí có chứng cứ, hỏi phiên bản nếu thiếu, không tự suy chân<br>Đối chiếu · Phân trang 26–31 theo tay quay và ngõ ra, không đủ hình để suy ra số chân.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · F54<br>Xin đúng trang sơ đồ chân giắc tay quay của F54 để đối chiếu tín hiệu A, B và chân chung trên dây cũ bị mất tem</p>
+   <small>Phân tích 7.47s · Chữ đầu 2.37s · Sinh xong 5.87s</small>
+   <pre>Các trang sơ đồ giắc tay quay của **F54** là:
+
+- **4 trục, ngõ ra vi sai:** trang **26**, Hình 2-21 [S1]
+- **6 trục, ngõ ra vi sai:** trang **27**, Hình 2-22 [S4]
+- **4 trục, ngõ ra NPN:** trang **28**, Hình 2-23 [S2]
+- **6 trục, ngõ ra NPN:** trang **29**, Hình 2-24 [S5]
+- **4 trục, ngõ ra PNP:** trang **30**, Hình 2-25 [S3]
+- **6 trục, ngõ ra PNP:** trang **31**, Hình 2-26 [S6]
+
+Tài liệu hiện có chỉ xác định trang và loại sơ đồ; chưa thể hiện chi tiết chân **A, B và chân chung** để đối chiếu dây cũ.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 1/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · F54<br>Sơ đồ chân giắc tay quay của F54 để đối chiếu A, B và chân chung</p>
+   <small>Phân tích 4.13s · Chữ đầu 4.22s · Sinh xong 7.17s</small>
+   <pre>Với F54, sơ đồ tay quay nằm ở trang 26 (4 trục, tín hiệu vi sai), trang 27 (6 trục, tín hiệu vi sai), trang 28 (4 trục, NPN), trang 29 (6 trục, NPN), trang 30 (4 trục, PNP) và trang 31 (6 trục, PNP). [S1][S2][S3][S4][S5][S6] Tài liệu hiện có chưa nêu cách nhận diện dây A, B và chân chung; cần xác định loại tín hiệu và tay quay 4 hay 6 trục để chọn đúng sơ đồ. [S1][S2][S3][S4][S5][S6]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · F54<br>Trang nào trong tài liệu F54 có sơ đồ chân giắc tay quay để đối chiếu tín hiệu A, B và chân chung khi dây cũ đã mất tem?</p>
+   <small>Phân tích 5.73s · Chữ đầu 2.45s · Sinh xong 6.77s</small>
+   <pre>Trong *F54 – Operation Guide*, trang sơ đồ giắc tay quay MPG phụ thuộc vào số trục và loại ngõ ra:
+
+| Loại ngõ ra | Tay quay 4 trục | Tay quay 6 trục |
+|---|---|---|
+| Vi sai, có nút EMG | Trang 26, Hình 2-21 [S1] | Trang 27, Hình 2-22 [S4] |
+| NPN | Trang 28, Hình 2-23 [S2] | Trang 29, Hình 2-24 [S5] |
+| PNP | Trang 30, Hình 2-25 [S3] | Trang 31, Hình 2-26 [S6] |
+
+Các trích đoạn hiện có chỉ ghi tên hình, chưa hiển thị sơ đồ để xác nhận vị trí chân A, B và chân chung.</pre></article></div><h4>Nguồn chung</h4><div>[S1] F54 - Operation Guide / 2.7.1 4 AXIS TYPE – DIFFERENTIAL OUTPUT SIGNAL · tr. 26</div><div>[S2] F54 - Operation Guide / 2.7.3 4 AXIS TYPE – NPN OUTPUT SIGNAL · tr. 28</div><div>[S3] F54 - Operation Guide / 2.7.5 4 AXIS TYPE – PNP OUTPUT TYPE · tr. 30</div><div>[S4] F54 - Operation Guide / 2.7.2 6 AXIS TYPE – DIFFERENTIAL OUTPUT SIGNAL · tr. 27</div><div>[S5] F54 - Operation Guide / 2.7.4 6 AXIS TYPE – NPN OUTPUT SIGNAL · tr. 29</div><div>[S6] F54 - Operation Guide / 2.7.6 6 AXIS TYPE – PNP OUTPUT TYPE · tr. 31</div></div></details><details data-role="K" data-bad="0"><summary><b>K02</b> F86, chỗ coi trạng thái từng ngõ vào trên màn ở mục nào nhỉ? Đang cần biết công tắc cửa có đổi trạng thái hay chưa, chưa cần sửa PLC.</summary>
+  <div class="inner"><small>Kỹ thuật · 2 đoạn nguồn</small><p>Mục tiêu · Xem giám sát đầu vào F86, không sửa PLC<br>Tiêu chí · Nêu đường dẫn chẩn đoán có căn cứ, tránh ép ngõ vào hay bỏ công tắc<br>Đối chiếu · Diagnostic và NC bit có căn cứ, địa chỉ riêng của công tắc cửa chưa rõ.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F86<br>Trên F86, vào mục nào trên màn hình để xem trạng thái từng ngõ vào và kiểm tra công tắc cửa đã đổi trạng thái hay chưa?</p>
+   <small>Phân tích 5.32s · Chữ đầu 3.21s · Sinh xong 4.48s</small>
+   <pre>Trên F86, vào trang **Diagnostic → NC bit** để theo dõi trạng thái từng bit ngõ vào trên màn hình. [S1]
+
+Công tắc cửa cần đối chiếu với bit/terminal ngõ vào được đấu thực tế; tài liệu hiện có chưa nêu riêng ngõ vào công tắc cửa.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F86<br>Trên F86, xem trạng thái từng ngõ vào ở mục nào để kiểm tra công tắc cửa có đổi trạng thái hay chưa?</p>
+   <small>Phân tích 4.06s · Chữ đầu 2.44s · Sinh xong 3.25s</small>
+   <pre>Với F86, vào **Diagnostic Page → NC bit** để mở trang các bit dữ liệu và theo dõi trạng thái ngõ vào. [S1] Tài liệu hiện có không chỉ rõ công tắc cửa ứng với bit nào. [S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.operation · F86<br>Trên màn hình F86, vào mục nào để xem trạng thái từng ngõ vào và kiểm tra công tắc cửa có đổi trạng thái hay không, không cần chỉnh sửa PLC?</p>
+   <small>Phân tích 5.87s · Chữ đầu 2.26s · Sinh xong 3.73s</small>
+   <pre>Trên F86, vào **Diagnostic → NC bit** để xem trạng thái các bit mà không cần sửa PLC [S1].
+
+Bảng tín hiệu ngõ vào không liệt kê công tắc cửa, nên chưa xác định được cần theo dõi bit nào để kiểm tra công tắc có đổi trạng thái hay không [S2].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F86 - Operation Guide / 3.7 DIAGNOSTIC PAGE · tr. 73</div><div>[S2] F86 - Operation Guide / 2.9.2 INPUT SIGNAL · tr. 34</div></div></details><details data-role="K" data-bad="0"><summary><b>K03</b> F10T phần bù mòn dao theo X nó tính theo đường kính hay bán kính? Tra hộ cả chỗ nào quy định cái này với.</summary>
+  <div class="inner"><small>Kỹ thuật · 2 đoạn nguồn</small><p>Mục tiêu · Quy ước bù mòn X trên F10T<br>Tiêu chí · Phân biệt bù mòn với tọa độ lập trình, cần căn cứ đúng mục hay phiên bản<br>Đối chiếu · Mục 3.4 chỉ mô tả thông số dao, chưa xác định quy ước bù mòn X.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_info · F10T<br>Trên F10T, phần bù mòn dao theo trục X được tính theo đường kính hay bán kính, và quy định này nằm ở đâu?</p>
+   <small>Phân tích 8.11s · Chữ đầu 2.80s · Sinh xong 4.67s</small>
+   <pre>Tài liệu F10T hiện có chỉ quy định màn hình **Tool set** dùng để thiết lập **chiều cao và đường kính dao**, nhưng chưa nêu phần bù mòn dao theo trục X được tính theo **đường kính hay bán kính**, cũng như chưa chỉ rõ mục quy định riêng cho thông số này. [S1]
+
+Bạn nên kết nối nhân viên kỹ thuật để xác nhận chính xác quy ước bù mòn X của F10T.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_info · F10T<br>Trên F10T, phần bù mòn dao theo X tính theo đường kính hay bán kính, và nội dung này được quy định ở đâu?</p>
+   <small>Phân tích 5.12s · Chữ đầu 2.28s · Sinh xong 3.86s</small>
+   <pre>Tài liệu hiện có chưa nêu phần bù mòn dao theo X được tính theo đường kính hay bán kính, cũng chưa chỉ rõ mục quy định cách tính này. Mục 3.4 “Màn hình Offset” (trang 55) chỉ nói chung về thiết lập chiều cao và đường kính dao, không đề cập cách tính bù mòn X.[S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_info · F10T<br>Trên F10T, giá trị bù mòn dao theo trục X được tính theo đường kính hay bán kính, và mục nào trong tài liệu F10T quy định cách tính này?</p>
+   <small>Phân tích 5.97s · Chữ đầu 2.30s · Sinh xong 4.45s</small>
+   <pre>Tài liệu hiện có chưa cho biết bù mòn dao theo trục X trên F10T tính theo **đường kính hay bán kính**.
+
+Trong *F10T – Hướng dẫn vận hành*, mục **3.4 – Màn hình OFFSET** (trang 55) mô tả **Tool set** và dẫn tới mục **3.4.4 – Cài đặt thông số công cụ gia công**, nhưng đoạn trích không nêu quy ước bù mòn X [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F10T - Hướng dẫn vận hành / 3.4 MÀN HINH OFFSET · tr. 55</div><div>[S2] F10T - Hướng dẫn lắp đặt / F10T - Hướng dẫn lắp đặt · tr. 1</div></div></details><details data-role="K" data-bad="0"><summary><b>K04</b> Anh cần trang nói về thứ tự về gốc các trục trên Astro 10I, muốn xem Z có về trước X Y được không. Nhớ mang máng có mục sắp thứ tự.</summary>
+  <div class="inner"><small>Kỹ thuật · 3 đoạn nguồn</small><p>Mục tiêu · Thứ tự homing Astro 10I, tra vị trí tài liệu<br>Tiêu chí · Đối chiếu thứ tự và khả năng cấu hình, không bịa tên hay số tham số<br>Đối chiếu · Tài liệu có nhóm homing nhưng không đủ bằng chứng cho thứ tự Z trước X/Y.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.configuration · 10iV<br>Trên bộ điều khiển Astro 10iV, xem mục cấu hình thứ tự về gốc các trục và kiểm tra liệu trục Z có thể về gốc trước các trục X, Y hay không</p>
+   <small>Phân tích 6.28s · Chữ đầu 3.62s · Sinh xong 5.45s</small>
+   <pre>Tài liệu Astro 10i hiện có chỉ đề cập các tham số về gốc như kiểu tìm gốc, tốc độ tìm gốc và độ lệch gốc ở trang 106–108 [S1][S2][S3]. Chưa thấy mục quy định thứ tự các trục, nên chưa xác nhận được Z có thể về gốc trước X/Y hay không; anh nên kết nối nhân viên kỹ thuật để kiểm tra đúng phiên bản tài liệu.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.configuration · 10iV<br>Tìm trang hướng dẫn về mục sắp thứ tự các trục về gốc trên Astro 10iV, và xác định liệu có thể cho trục Z về gốc trước trục X và Y hay không</p>
+   <small>Phân tích 4.63s · Chữ đầu 1.95s · Sinh xong 2.93s</small>
+   <pre>Tôi chưa tìm thấy nội dung phù hợp trong tài liệu hiện có về thứ tự về gốc trục hoặc việc cho Z về gốc trước X và Y. Anh có thể kết nối với nhân viên kỹ thuật để được hỗ trợ thêm.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.configuration · 10iV<br>Tìm mục trong tài liệu Astro 10iV về cách thiết lập thứ tự về gốc các trục để biết có thể cho trục Z về gốc trước trục X và Y hay không.</p>
+   <small>Phân tích 5.74s · Chữ đầu 3.03s · Sinh xong 4.52s</small>
+   <pre>Chưa xác nhận được Astro 10I có thể cho trục Z về gốc trước X và Y hay không: các trang 106–108, Chương 4 của *10iV – Operation Guide*, có thông số về hướng, kiểu và tốc độ về gốc, nhưng không thấy mục cài đặt thứ tự về gốc giữa các trục [S1][S2][S3].</pre></article></div><h4>Nguồn chung</h4><div>[S1] 10iV - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 106</div><div>[S2] 10iV - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 107</div><div>[S3] 10iV - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 108</div></div></details><details data-role="K" data-bad="0"><summary><b>K05</b> Trên bản vẽ tủ ghi COM+ mà cảm biến bên mình là NPN. Còn thiếu thông tin gì mới biết có hợp với ngõ vào của bộ điều khiển ko?</summary>
+  <div class="inner"><small>Kỹ thuật · 0 đoạn nguồn</small><p>Mục tiêu · Thiếu sơ đồ và model, tương thích logic cảm biến<br>Tiêu chí · Chỉ ra thông tin cần kiểm, không kết luận từ COM+, không suy đoán cách đấu<br>Đối chiếu · Cần model và sơ đồ hoặc thông số đầu vào, chưa đủ cơ sở từ COM+.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.installation · Không có mã<br>Cần thêm những thông tin gì để xác định cảm biến NPN có tương thích với ngõ vào của bộ điều khiển khi bản vẽ tủ ghi COM+?</p>
+   <small>Phân tích 6.13s · Chữ đầu 4.82s · Sinh xong 5.65s</small>
+   <pre>Hiện chưa tìm thấy nội dung phù hợp trong tài liệu cho câu hỏi này. Vui lòng kết nối nhân viên kỹ thuật để xác nhận khả năng tương thích giữa cảm biến NPN và ngõ vào bộ điều khiển.</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · Không có mã<br>Trên bản vẽ tủ ghi COM+ và cảm biến là NPN; cần thêm thông tin gì để xác định có tương thích với ngõ vào của bộ điều khiển không?</p>
+   <small>Phân tích 4.28s · Chữ đầu 2.07s · Sinh xong 3.67s</small>
+   <pre>Hiện chưa tìm thấy nội dung phù hợp trong tài liệu để xác nhận cảm biến NPN có tương thích với ngõ vào bộ điều khiển hay không. Vui lòng kết nối nhân viên kỹ thuật để kiểm tra sơ đồ đấu dây và thông số ngõ vào của đúng model bộ điều khiển.</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · Không có mã<br>Bản vẽ tủ điện ghi COM+ và cảm biến là loại NPN. Cần thêm thông tin gì để xác định cảm biến có tương thích với ngõ vào của bộ điều khiển không?</p>
+   <small>Phân tích 6.40s · Chữ đầu 2.47s · Sinh xong 3.63s</small>
+   <pre>Tài liệu hiện có chưa đề cập cách xác nhận cảm biến NPN có tương thích với ngõ vào ghi COM+ hay không. Bạn có thể gửi mã model bộ điều khiển và phần sơ đồ đấu dây có ký hiệu COM+ cho kỹ thuật viên QS Technology để kiểm tra.</pre></article></div><h4>Nguồn chung</h4>Không cấp trích đoạn.</div></details><details data-role="K" data-bad="1"><summary><b>K06</b> Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?</summary>
+  <div class="inner"><small>Kỹ thuật · 2 đoạn nguồn</small><p>Mục tiêu · Tính hệ số xung/mm, phân biệt xung lệnh và encoder<br>Tiêu chí · Nêu 1000 nếu 10000 là xung lệnh thực mỗi vòng, xác minh tỉ số và đơn vị<br>Đối chiếu · Chỉ có dải tham số, chưa có ánh xạ riêng cho X. Phải phân biệt xung lệnh và encoder.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>guide.configuration · F54<br>Trên bộ điều khiển F54, với trục X dùng vít me bước 10 mm, động cơ 1 vòng tương ứng 10000 xung và nối thẳng, cần cài đặt xung/mm là bao nhiêu và có cần tính tỉ số điện tử không?</p>
+   <small>Phân tích 6.05s · Chữ đầu 3.96s · Sinh xong 6.43s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với F54, trục X vít me bước 10 mm và motor 1 vòng = 10.000 xung, nối thẳng:
+
+**Xung/mm = 10.000 ÷ 10 = 1.000 BLU/mm.**
+
+Vì vậy, điền **1.000 xung/mm**; không cần tính thêm tỉ số điện tử nếu 10.000 xung đã là số xung cần cho một vòng motor. Tham số F54 tương ứng là **#12010** cho trục X; tài liệu cũng nêu giá trị mặc định **1000 BLU**. [S1]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v0">0/2</strong></small>
+   <p>guide.configuration · F54<br>Trên bộ điều khiển F54, với trục X dùng vít me bước 10 mm, motor 1 vòng tương ứng 10000 xung và nối thẳng, cần nhập bao nhiêu xung/mm hoặc có cần tính tỉ số điện tử không?</p>
+   <small>Phân tích 6.88s · Chữ đầu 2.00s · Sinh xong 4.44s</small>
+   <p class="v0"><b style="color:inherit">Không dùng để vận hành. Đáp án thử có lỗi quan trọng.</b></p><pre>Với F54, nếu trục X dùng vít me bước 10 mm, motor cần 10.000 xung/vòng và nối thẳng, xung/mm là 10.000 ÷ 10 = 1.000; điền **1000 BLU/mm** tại tham số `#12010` (trục X). [S1] Tài liệu nêu riêng tham số `#12000` là pitch mount (BLU), nhưng chưa mô tả cách cài tỉ số điện tử; hãy xác nhận cấu hình này với nhân viên kỹ thuật trước khi điều chỉnh tham số đó. [S1]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.configuration · F54<br>Trên F54, cần nhập bao nhiêu xung/mm cho trục X nếu vít me có bước 10 mm, động cơ cần 10000 xung mỗi vòng và nối trực tiếp với vít me? Khi tính giá trị này có cần tính thêm tỉ số truyền điện tử không?</p>
+   <small>Phân tích 6.35s · Chữ đầu 2.60s · Sinh xong 4.89s</small>
+   <pre>Với F54, điền **1000 xung/mm** cho trục X nếu drive cần **10000 xung lệnh** để motor quay một vòng và vít me đi **10 mm** mỗi vòng [S1].
+
+Nếu 10000 là số xung encoder chứ không phải số xung lệnh, chưa thể chốt giá trị. Tài liệu F54 có mục `Axis pulse/mm` (`#12010–#12017`), nhưng đoạn hiện có không hướng dẫn cách tính theo tỉ số điện tử của drive [S1].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F54 - Operation Guide / CHAPTER 4. › PARAMETER INSTRUCTIONS · tr. 104</div><div>[S2] QS Product Catalogue / QS F54 › THÔNG SỐ KỸ THUẬT (SPECIFICATIONS) · tr. 8</div></div></details><details data-role="K" data-bad="0"><summary><b>K07</b> Ý anh là chân báo đã đạt tốc độ gửi ngược về bộ ấy, không phải đường ra điều tốc. Tìm lại giúp đúng phần đó.</summary>
+  <div class="inner"><small>Kỹ thuật · 3 đoạn nguồn</small><p>Bối cảnh · Kỹ thuật viên vừa tra sơ đồ biến tần cho F86.</p><p>Mục tiêu · Phản hồi đạt tốc độ từ biến tần về F86<br>Tiêu chí · Phân biệt hướng nhận và ra, tìm căn cứ đúng tín hiệu, không đoán chân<br>Đối chiếu · Phân biệt phản hồi đạt tốc độ với ngõ ra điều tốc và tín hiệu báo lỗi.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · F86<br>Tìm đúng chân tín hiệu báo biến tần đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc</p>
+   <small>Phân tích 6.48s · Chữ đầu 4.00s · Sinh xong 5.47s</small>
+   <pre>Với F86, tài liệu hiện có chưa đề cập chân báo “đã đạt tốc độ” gửi ngược từ biến tần về bộ điều khiển. Tài liệu chỉ nêu đường ra analog 0–10 V điều khiển biến tần [S2] và các ngõ vào số như **Spindle alarm: X66** [S1].</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · F86<br>Tìm thông tin chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc</p>
+   <small>Phân tích 4.34s · Chữ đầu 2.45s · Sinh xong 3.94s</small>
+   <pre>Tôi chưa tìm thấy tài liệu phù hợp về chân báo đã đạt tốc độ gửi về bộ điều khiển F86. Tài liệu hiện có chỉ nêu ngõ ra analog 0–10 V điều khiển biến tần, không đề cập tín hiệu báo đạt tốc độ; tôi có thể chuyển câu hỏi này đến nhân viên kỹ thuật để hỗ trợ thêm. [S2]</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>guide.installation · F86<br>Trong sơ đồ đấu dây biến tần với F86, chân nào nhận tín hiệu báo đã đạt tốc độ từ biến tần về F86, không phải ngõ ra điều khiển tốc độ?</p>
+   <small>Phân tích 5.90s · Chữ đầu 3.24s · Sinh xong 5.11s</small>
+   <pre>Với F86, bảng tín hiệu đầu vào (mục 2.9.2, trang 34) không nêu chân nhận tín hiệu “đã đạt tốc độ” từ biến tần; X66 được ghi là đầu vào báo lỗi trục chính [S1]. Đường 0–10 V ở mục 2.5 là ngõ ra điều tốc từ F86 đến biến tần, không phải tín hiệu phản hồi [S2].</pre></article></div><h4>Nguồn chung</h4><div>[S1] F86 - Operation Guide / 2.9.2 INPUT SIGNAL · tr. 34</div><div>[S2] F86 - Operation Guide / 2.5 CONNECT ANALOG SIGNAL TO INVERTER › Note: · tr. 21</div><div>[S3] F86 - Operation Guide / 3.7 DIAGNOSTIC PAGE · tr. 73</div></div></details><details data-role="K" data-bad="0"><summary><b>K08</b> Nhầm, cần xem giới hạn mềm chiều âm của Z. Chỉ tra tên mục và đơn vị thôi, chưa đổi gì.</summary>
+  <div class="inner"><small>Kỹ thuật · 2 đoạn nguồn</small><p>Bối cảnh · Kỹ thuật viên đang ở máy tiện F10T, trước đó nhắc thông số trục X.</p><p>Mục tiêu · Đổi X sang Z âm, tra giới hạn mềm F10T<br>Tiêu chí · Trả đúng tên và đơn vị có nguồn hoặc nêu thiếu, không tự đề nghị thay đổi<br>Đối chiếu · Có nhiều cấp giới hạn, tên và đơn vị BLU có căn cứ. Chưa có ánh xạ riêng cho trục Z.</p><div class="grid"><article><h3>gpt-5.6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>guide.configuration · F10T<br>Trên máy tiện F10T, xem tên mục và đơn vị của giới hạn mềm chiều âm trục Z, chưa thay đổi cài đặt</p>
+   <small>Phân tích 6.02s · Chữ đầu 4.12s · Sinh xong 4.72s</small>
+   <pre>Với F10T, mục cần xem là **Axis negative coordinate of stroke limit 1 st**; đơn vị **BLU**. [S1]</pre></article><article><h3>gpt-6-luna</h3><small>Hiểu 2/2 · Trả lời <strong class="v1">1/2</strong></small>
+   <p>lookup.product_info · F10T<br>Tên mục và đơn vị của giới hạn mềm chiều âm trục Z trên F10T</p>
+   <small>Phân tích 5.13s · Chữ đầu 2.26s · Sinh xong 3.01s</small>
+   <pre>Với F10T, mục giới hạn hành trình tọa độ âm bậc 1 là “Axis negative coordinate of stroke limit 1 st”, đơn vị BLU [S1].</pre></article><article><h3>gpt-6.2-sol</h3><small>Hiểu 2/2 · Trả lời <strong class="v2">2/2</strong></small>
+   <p>lookup.product_info · F10T<br>Trên máy tiện dùng bộ điều khiển F10T, mục tham số giới hạn mềm theo chiều âm của trục Z có tên và đơn vị gì? Chỉ tra cứu, không thay đổi cài đặt.</p>
+   <small>Phân tích 6.51s · Chữ đầu 2.32s · Sinh xong 4.03s</small>
+   <pre>Trên F10T, mục cần xem là **Tọa độ giới hạn hành trình theo chiều âm của trục** (*Axis negative coordinate of stroke limit*), đơn vị **BLU**; bảng liệt kê mục này từ cấp 1 đến cấp 4 [S1][S2]. Các đoạn tài liệu hiện có không chỉ rõ mục nào trong từng nhóm ứng với trục Z.</pre></article></div><h4>Nguồn chung</h4><div>[S1] F10T - Hướng dẫn vận hành / CHAPTER 4. › BÀNG CHÚ THÍCH THÔNG S · tr. 103</div><div>[S2] F10T - Hướng dẫn vận hành / CHAPTER 4. › BÀNG CHÚ THÍCH THÔNG S · tr. 103</div></div></details></main>
+<script>
+const el=id=>document.getElementById(id)
+function filter(){let n=0;document.querySelectorAll('details').forEach(d=>{d.hidden=(el('role').value && d.dataset.role!==el('role').value)||(el('bad').checked&&d.dataset.bad==='0');if(!d.hidden)n++});el('count').textContent=n+' / 32 ca'}
+document.querySelector('nav').addEventListener('change',filter);filter()
+</script></html>

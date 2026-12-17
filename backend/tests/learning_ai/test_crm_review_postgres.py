@@ -45,7 +45,17 @@ def test_widget_lab_new_session_uses_published_source(monkeypatch):
     asyncio.run(widget_lab())
 
 
-async def widget_lab():
+@pytest.mark.parametrize("evidence", [False, True])
+def test_widget_review_lookup_guards(monkeypatch, evidence):
+    monkeypatch.setattr(settings, "retrieval_evidence_enabled", evidence)
+    monkeypatch.setattr(settings, "crm_review_enabled", True)
+    monkeypatch.setattr(settings, "crm_review_semantic_key_enabled", True)
+    monkeypatch.setattr(settings, "crm_review_experts", {})
+    monkeypatch.setattr(settings, "crm_review_similarity", 0.95)
+    asyncio.run(widget_lab(strict=True))
+
+
+async def widget_lab(strict=False):
     from scripts.review_lab import create_lab, seed_catalog
     from tests.chatbot.test_chat_routes import _events
 
@@ -62,8 +72,18 @@ async def widget_lab():
             prompts.append(messages[-1]["content"])
             yield "Bản đầu"
 
-    provider = Provider(analysis_outputs=[analysis_output(sub_query(q, "lookup.product_info", ["F86"]))
-                                         for q in (first, other, other)])
+    spindle = "F86 có bao nhiêu trục chính?"
+    questions = [first, other, other]
+    if strict:
+        questions.extend([other, spindle, first, other, first])
+
+    def analysis(q):
+        sq = sub_query(q, "lookup.product_info", ["F86"])
+        if strict:
+            sq["spec_attributes"] = ["spindle" if q == spindle else "max_axis"]
+        return analysis_output(sq)
+
+    provider = Provider(analysis_outputs=[analysis(q) for q in questions])
     async with postgres() as factory:
         await seed_catalog(factory, provider)
         app = create_lab(factory, provider, _pipeline(reviewing())[0])
@@ -95,13 +115,75 @@ async def widget_lab():
             assert '"verified":true' in prompts[-1].replace(" ", "")
             link = "/lab/evidence/" + next_turn["history_id"]
             evidence = (await client.get(link)).json()
-            assert evidence[0]["question"] == first and not evidence[0]["exact"]
-            assert .8 < evidence[0]["similarity"] < .99
+            assert evidence[0]["question"] == first and evidence[0]["exact"] is strict
+            if not strict:
+                assert .8 < evidence[0]["similarity"] < .99
+            original = client.headers["authorization"]
             client.headers["authorization"] = f"Bearer {uuid4()}"
             assert (await client.get(link)).status_code == 404
             assert (await client.get("/lab/reviews")).json() == []
             await ask(other)
             assert corrected not in prompts[-1]
+            if strict:
+                client.headers["authorization"] = original
+                ask_expert = dict(ticket, history_id=next_turn["history_id"], session_id=next_turn["session_id"],
+                                  action="ask")
+                del ask_expert["proposed"]
+                pending = await client.post(root, json=ask_expert)
+                assert pending.json()["status"] == "pending", pending.text
+                correction = "F86 điều khiển 6 trục. Đính chính của chuyên gia."
+                result = await client.post(f'{root}/{next_turn["history_id"]}/decision', json=dict(
+                    reviewer_id=REVIEWER_ID, correction=correction, decision="approve", version=1))
+                assert result.json()["version"] == 2, result.text
+                updated = await ask(other)
+                assert correction in prompts[-1] and corrected not in prompts[-1]
+                updated_link = "/lab/evidence/" + updated["history_id"]
+                assert (await client.get(updated_link)).json()[0]["version"] == 2
+                corrected = correction
+                await ask(spindle)
+                assert corrected not in prompts[-1]  # vectơ giống hệt
+                lost = await ask(spindle)  # phân tích làm mất "chính"
+                assert corrected not in prompts[-1]
+                rejected = await client.post(root, json=dict(ticket, history_id=lost["history_id"],
+                                                              session_id=lost["session_id"]))
+                assert rejected.status_code == 422, rejected.text
+                async with factory.begin() as db:
+                    assert await db.scalar(text("select count(*) from crm_review_lookups")) == 1
+                    await db.execute(text("update doc_chunks_v2 set content_hash=repeat('b',64)"))
+                await ask(other)
+                assert corrected not in prompts[-1]
+                await check_conflicting_answers(factory, first, other)
+                turn = await ask(first)
+                assert corrected not in prompts[-1] and "Bản khác" not in prompts[-1]
+                rejected = await client.post(root, json=dict(ticket, history_id=turn["history_id"],
+                                                              session_id=turn["session_id"]))
+                assert rejected.status_code == 409, rejected.text
+
+
+async def check_conflicting_answers(factory, first, other):
+    from app.util.knowledge_key import knowledge_key
+
+    async with factory() as db:
+        tenant, old = (await db.execute(text("select tenant_id,knowledge_key from verified_answers"))).one()
+    scope = ("product_catalog", ["F86"], False)
+    assert old == knowledge_key(first, *scope)
+    new = knowledge_key(other, *scope)
+    hid = (await seed(factory, uuid4(), question=other, tenant=tenant))["history_id"]
+    async with factory.begin() as db:
+        reviews = ReviewRepository(db)
+        row = await reviews.submit(tenant=tenant, history_id=hid, sender="staff", action="edit",
+                                   proposed="Bản khác", key=new, base=0, route="direct", reason=None)
+        assert await reviews.publish(row, question=other, answer="Bản khác", domain=scope[0],
+                                     models=scope[1], internal=False, sources=[], approved_by="staff") == 1
+        await reviews.resolve(row, status="published", actor="staff", correction=None, version=1)
+        await db.execute(text("update doc_chunks_v2 set content_hash=(select sources->0->>'hash' "
+                              "from verified_answers where knowledge_key=:old)"), {"old": old})
+
+    async def bind(key):
+        async with factory.begin() as db:
+            return await ReviewRepository(db).bind_lookup(tenant, "a" * 64, key)
+
+    assert sorted(await asyncio.gather(bind(old), bind(new))) == [False, True]
 
 
 async def seed(factory, session, question="Bảo trì F86 thế nào?", answer="Kiểm tra định kỳ [S1].",

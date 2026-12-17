@@ -11,8 +11,10 @@ from time import perf_counter
 from typing import TYPE_CHECKING, Protocol, Sequence
 from uuid import uuid4
 
+from app.core.config import settings
 from app.core.tracing import span
-from app.modules.chatbot.retrieval.conditions import question_conditions
+from app.modules.chatbot.retrieval.evidence import rerank
+from app.modules.chatbot.retrieval.review_lookup import matches_review
 from app.modules.chatbot.retrieval.table_columns import trim_model_columns
 from app.modules.chatbot.schemas.default import SourceMetadata
 from app.modules.chatbot.schemas.system import (
@@ -58,6 +60,9 @@ class ChunkSearchRepository(Protocol):
         spec_boost: float,
         audiences: Sequence[str],
         verified_tenant: str | None = None,
+        review_lookup: str | None = None,
+        review_io_alias: str | None = None,
+        review_expand: bool = False,
     ) -> list[ChunkMatch]: ...
 
     async def fetch_by_ids(self, ids: list[int], audiences: Sequence[str], *,
@@ -176,6 +181,16 @@ class Retriever:
                     for hit in hits
                 ]
             else:
+                # Không nâng hạng bản duyệt nếu đường đọc/sửa chưa bật kiểm điều kiện P0.
+                if settings.retrieval_evidence_enabled and (
+                    not targets[0].verified_tenant or settings.crm_review_semantic_key_enabled
+                ):
+                    with span("retrieval.rerank", "internal", candidates=len(ranked)):
+                        ranked = rerank(
+                            ranked, query.query, [m for run in ranked_runs for m in run.models or []],
+                            section_rank=settings.retrieval_section_rank_enabled
+                            and all(run.request.domain == "technical_docs" for run in ranked_runs),
+                        )
                 kept = _diverse_top(ranked, self._config.final_chunk_top_k, self._config.max_context_parents)
                 hits = await self._expand_parents(kept, audiences, verified_tenant=targets[0].verified_tenant)
             search_span.set(
@@ -244,12 +259,17 @@ class Retriever:
                 spec_boost=self._config.spec_boost,
                 audiences=request.audiences,
                 **({"verified_tenant": request.verified_tenant} if request.verified_tenant else {}),
+                **({"review_expand": True} if request.verified_tenant and request.review_expand else {}),
+                **({"review_io_alias": request.review_io_alias}
+                   if request.verified_tenant and request.review_io_alias else {}),
+                **({"review_lookup": request.review_lookup} if request.verified_tenant and request.review_lookup else {}),
             )
             if request.verified_tenant:
                 # Nếu có nhiều câu đã xác nhận gần nhau, không lựa ngẫu nhiên theo thứ tự ANN.
-                signature = question_conditions(request.queries[0].query)
                 learned = [m for m in matches if m.verified_key and m.verified_question
-                           and question_conditions(m.verified_question) == signature]
+                           and ((settings.crm_review_semantic_key_enabled and m.verified_exact) or matches_review(
+                               request.queries[0].query, m.verified_question,
+                               models=list(models or []), similarity=m.vector_score, expand=request.review_expand))]
                 matches = [m for m in matches if not m.verified_key]
                 if len(learned) == 1:
                     matches.extend(learned)

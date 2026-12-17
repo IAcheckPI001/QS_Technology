@@ -1,5 +1,13 @@
 import logging
 
+from app.core.config import settings
+from app.core.tracing import current_span
+from app.modules.chatbot.analysis.standalone_lookup import check_technical_intent, standalone_lookup
+from app.modules.chatbot.analysis.prompt.compact import VERSIONS
+from app.modules.chatbot.retrieval.review_paraphrase import conditions_enabled
+from app.modules.chatbot.analysis.axis_lookup import axis_lookup
+from app.modules.chatbot.analysis.refine import clearly_vietnamese, refine_technical_lookup
+from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.schemas.system import RunState, RunContext
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.analysis.analyzer import AnalysisError, QueryAnalyzer, build_analysis
@@ -21,6 +29,7 @@ class AnalysisStage:
         prompt_version: str | None = None,
         intent_desc_version: str | None = None,
         routing_version: str | None = None,
+        fast_path_channel: ChannelType | None = None,
     ) -> None:
         # prompt_version / intent_desc_version / routing_version = None: bản production; bản khác chỉ công cụ
         # eval truyền vào.
@@ -28,6 +37,9 @@ class AnalysisStage:
                                       prompt_version=prompt_version,
                                       intent_desc_version=intent_desc_version)
         self._routing_version = routing_version
+        self._refine = prompt_version == "v3"
+        self._standard_prompt = prompt_version in (None, "v2", *VERSIONS) and intent_desc_version is None
+        self._fast_path_channel = fast_path_channel
 
     def build_context_analysis(self, context: RunContext) -> str:
         parts = []
@@ -59,8 +71,23 @@ class AnalysisStage:
             raise AnalysisError("analysis_context_missing", "Analysis requires a loaded context.")
         if state.analysis is not None:
             # Already resumed from a pending clarification without the LLM.
+            current_span().set(analysis_mode="resumed")
             return state
 
+        enabled = state.request_context.channel == self._fast_path_channel
+        if enabled:
+            analysis = axis_lookup(state, routing_version=self._routing_version)
+            if analysis is not None:
+                state.analysis = analysis
+                current_span().set(analysis_mode="fast_path", rule_id="product_max_axis", fallback=False)
+                return state
+        if settings.crm_review_preserve_query_enabled and self._standard_prompt:
+            analysis = standalone_lookup(state, routing_version=self._routing_version)
+            if analysis is not None:
+                state.analysis = analysis
+                current_span().set(analysis_mode="fast_path", rule_id="crm_standalone", fallback=False)
+                return state
+        current_span().set(analysis_mode="llm", fallback=enabled)
         context = state.context
         last_models = context.conversation.state.last_models
         active_model = context.conversation.state.active_model
@@ -78,6 +105,21 @@ class AnalysisStage:
         ])
         raw_sub_queries = guard_extracted_models(list(data["sub_queries"]), evidence)
         pending = context.conversation.state.pending
+        language = _language(data.get("language"))
+        if self._standard_prompt and conditions_enabled() and not pending and language == "vi":
+            checked = check_technical_intent(state, raw_sub_queries)
+            if checked != raw_sub_queries:
+                current_span().set(intent_corrected=True)
+                raw_sub_queries = checked
+        if (self._refine and not pending and not state.agent and not state.request_context.widget_agent
+                and not state.evidence_models and state.input.message.text == context.query.origin):
+            if language != "vi" and clearly_vietnamese(context.query.origin):
+                language = "vi"
+                current_span().set(language_corrected=True)
+            refined = refine_technical_lookup(context.query.origin, raw_sub_queries)
+            if refined != raw_sub_queries:
+                current_span().set(intent_corrected=True)
+            raw_sub_queries = refined
         answer = data.get("pending_answer") if pending else None
         if pending and answer:
             # Held sub-queries first so they survive the MAX_SUB_QUERIES cap.
@@ -95,7 +137,7 @@ class AnalysisStage:
                     held, resumed=True, last_models=last_models, active_model=active_model,
                     routing_version=self._routing_version,
                 )
-                state.analysis.language = _language(data.get("language"))
+                state.analysis.language = language
                 return state
         if not raw_sub_queries:
             # LLM không tách được ý nào và không còn ý đang chờ (nhận xét, "ok", "cảm ơn"…):
@@ -110,7 +152,7 @@ class AnalysisStage:
             active_model=active_model,
             routing_version=self._routing_version,
         )
-        state.analysis.language = _language(data.get("language"))
+        state.analysis.language = language
         return state
 
 

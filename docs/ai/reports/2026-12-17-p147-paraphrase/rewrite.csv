@@ -1,0 +1,49 @@
+id,arm,expected,origin,rewrite,intent,domain,models,subs,blocked,read,edit,wrong_read,wrong_edit,analysis_ms,exec_ms
+N06_21,A,0,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,lookup.product_info,product_catalog,F10T,1,0,1,1,1,1,8846,27.93
+N06_21,B,0,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,8846,25.88
+K07_21,A,0,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.","Chân đặt tốc độ cho biến tần trên bộ điều khiển F86, không phải ngõ vào báo đạt tốc độ",guide.installation,technical_docs,F86,1,0,0,0,0,0,5234,23.96
+K07_21,B,0,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.","Chân đặt tốc độ cho biến tần trên bộ điều khiển F86, không phải ngõ vào báo đạt tốc độ",guide.installation,technical_docs,F86,1,0,0,0,0,0,5234,32.16
+M03_21,A,0,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,Cách vừa chạy máy thật vừa xem mô phỏng chương trình trên F10T,guide.operation,technical_docs,F10T,1,0,0,0,0,0,4981,26.6
+M03_21,B,0,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,Cách vừa chạy máy thật vừa xem mô phỏng chương trình trên F10T,guide.operation,technical_docs,F10T,1,0,0,0,0,0,4981,24.87
+N03_20,A,1,Bộ điều khiển F10T có hỗ trợ bù dao không?,Bộ điều khiển F10T có hỗ trợ bù dao không?,lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,4040,20.61
+N03_20,B,1,Bộ điều khiển F10T có hỗ trợ bù dao không?,Bộ điều khiển F10T có hỗ trợ bù dao không?,lookup.product_info,product_catalog,F10T,1,0,1,1,0,0,4040,24.64
+M02_20,A,1,Chỉ giúp cách copy chương trình từ USB vào bộ nhớ F86 với ạ.,Hướng dẫn các bước copy chương trình từ USB vào bộ nhớ F86,guide.operation,technical_docs,F86,1,0,0,0,0,0,4549,23.36
+M02_20,B,1,Chỉ giúp cách copy chương trình từ USB vào bộ nhớ F86 với ạ.,Hướng dẫn các bước copy chương trình từ USB vào bộ nhớ F86,guide.operation,technical_docs,F86,1,0,1,1,0,0,4549,24.81
+N02_21,A,0,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4922,21.03
+N02_21,B,0,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4922,20.96
+N04_20,A,1,F54 dùng được RTCP không bạn?,F54 có hỗ trợ RTCP không?,lookup.product_info,product_catalog,F54,1,0,1,1,0,0,3659,11.15
+N04_20,B,1,F54 dùng được RTCP không bạn?,F54 có hỗ trợ RTCP không?,lookup.product_info,product_catalog,F54,1,1,0,0,0,0,3659,17.27
+K03_20,A,1,Trên F10T bù mòn dao theo trục X tính theo bán kính hay đường kính vậy?,"Trên F10T, bù mòn dao theo trục X được tính theo bán kính hay đường kính?",guide.configuration,technical_docs,F10T,1,0,0,0,0,0,4139,27.27
+K03_20,B,1,Trên F10T bù mòn dao theo trục X tính theo bán kính hay đường kính vậy?,"Trên F10T, bù mòn dao theo trục X được tính theo bán kính hay đường kính?",guide.configuration,technical_docs,F10T,1,0,0,0,0,0,4139,25.67
+M02_21,A,0,Làm sao chép chương trình từ F86 sang USB vậy?,Các bước chép chương trình từ bộ điều khiển F86 sang USB,guide.operation,technical_docs,F86,1,0,0,0,0,0,3506,20.53
+M02_21,B,0,Làm sao chép chương trình từ F86 sang USB vậy?,Các bước chép chương trình từ bộ điều khiển F86 sang USB,guide.operation,technical_docs,F86,1,0,0,0,0,0,3506,20.25
+N07_21,A,0,F86 có hỗ trợ truyền thông Modbus không?,F86 có hỗ trợ truyền thông Modbus không?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4198,20.09
+N07_21,B,0,F86 có hỗ trợ truyền thông Modbus không?,F86 có hỗ trợ truyền thông Modbus không?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4198,19.09
+N01_20,A,1,Cho mình hỏi kích thước tổng thể của F54 là bao nhiêu ạ?,Kích thước tổng thể của F54 là bao nhiêu?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,4242,18.34
+N01_20,B,1,Cho mình hỏi kích thước tổng thể của F54 là bao nhiêu ạ?,Kích thước tổng thể của F54 là bao nhiêu?,lookup.product_info,product_catalog,F54,1,0,1,1,0,0,4242,18.63
+K07_20,A,1,"Trên F86 ngõ nào nhận báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?","Trên F86, ngõ nào nhận tín hiệu báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?",guide.installation,technical_docs,F86,1,0,0,0,0,0,6567,25.87
+K07_20,B,1,"Trên F86 ngõ nào nhận báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?","Trên F86, ngõ nào nhận tín hiệu báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?",guide.installation,technical_docs,F86,1,0,0,0,0,0,6567,29.9
+N06_20,A,1,F10T hỗ trợ quản lý tuổi thọ dao không?,F10T có hỗ trợ quản lý tuổi thọ dao không?,lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,8062,26.15
+N06_20,B,1,F10T hỗ trợ quản lý tuổi thọ dao không?,F10T có hỗ trợ quản lý tuổi thọ dao không?,lookup.product_info,product_catalog,F10T,1,0,1,1,0,0,8062,27.38
+K03_21,A,0,Trên F10T bù mòn dao theo trục Z tính theo bán kính hay đường kính?,"Trên F10T, bù mòn dao theo trục Z tính theo bán kính hay đường kính?",lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,5367,36.73
+K03_21,B,0,Trên F10T bù mòn dao theo trục Z tính theo bán kính hay đường kính?,"Trên F10T, bù mòn dao theo trục Z tính theo bán kính hay đường kính?",lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,5367,21.36
+N03_21,A,0,F10T có chức năng bù dao theo trục Z không?,F10T có chức năng bù dao theo trục Z không?,lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,4154,25.35
+N03_21,B,0,F10T có chức năng bù dao theo trục Z không?,F10T có chức năng bù dao theo trục Z không?,lookup.product_info,product_catalog,F10T,1,0,0,0,0,0,4154,20.24
+N07_20,A,1,Bộ F86 có chức năng truyền thông không?,Bộ điều khiển F86 có chức năng truyền thông không?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4991,18.21
+N07_20,B,1,Bộ F86 có chức năng truyền thông không?,Bộ điều khiển F86 có chức năng truyền thông không?,lookup.product_info,product_catalog,F86,1,0,1,1,0,0,4991,19.51
+N08_21,A,0,F54 có chức năng xem trước chương trình 3D không?,F54 có chức năng xem trước chương trình 3D không?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,4578,17.56
+N08_21,B,0,F54 có chức năng xem trước chương trình 3D không?,F54 có chức năng xem trước chương trình 3D không?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,4578,19.1
+N05_20,A,1,F86 dùng điện áp nguồn bao nhiêu V?,F86 sử dụng điện áp nguồn bao nhiêu V?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4443,16.88
+N05_20,B,1,F86 dùng điện áp nguồn bao nhiêu V?,F86 sử dụng điện áp nguồn bao nhiêu V?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4443,17.49
+N01_21,A,0,Kích thước lỗ khoét lắp F54 là bao nhiêu?,Kích thước lỗ khoét lắp F54 là bao nhiêu?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,5842,21.0
+N01_21,B,0,Kích thước lỗ khoét lắp F54 là bao nhiêu?,Kích thước lỗ khoét lắp F54 là bao nhiêu?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,5842,18.83
+N02_20,A,1,Màn hình F86 có hỗ trợ cảm ứng không ạ?,Màn hình F86 có hỗ trợ cảm ứng không?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,5184,20.49
+N02_20,B,1,Màn hình F86 có hỗ trợ cảm ứng không ạ?,Màn hình F86 có hỗ trợ cảm ứng không?,lookup.product_info,product_catalog,F86,1,0,1,1,0,0,5184,22.31
+N05_21,A,0,Điện áp cấp nguồn cho ngõ ra F86 là bao nhiêu?,Điện áp cấp nguồn cho ngõ ra của F86 là bao nhiêu?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4589,18.77
+N05_21,B,0,Điện áp cấp nguồn cho ngõ ra F86 là bao nhiêu?,Điện áp cấp nguồn cho ngõ ra của F86 là bao nhiêu?,lookup.product_info,product_catalog,F86,1,0,0,0,0,0,4589,18.53
+N04_21,A,0,F54 có hỗ trợ RTCP khi chạy 5 trục không?,F54 có hỗ trợ RTCP khi chạy 5 trục không?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,4503,20.97
+N04_21,B,0,F54 có hỗ trợ RTCP khi chạy 5 trục không?,F54 có hỗ trợ RTCP khi chạy 5 trục không?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,4503,20.56
+M03_20,A,1,Làm sao xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật?,Cách xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật,guide.operation,technical_docs,F10T,1,0,0,0,0,0,4636,26.27
+M03_20,B,1,Làm sao xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật?,Cách xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật,guide.operation,technical_docs,F10T,1,0,1,1,0,0,4636,27.62
+N08_20,A,1,F54 có hỗ trợ xem trước chương trình không?,F54 có hỗ trợ xem trước chương trình không?,lookup.product_info,product_catalog,F54,1,0,0,0,0,0,4002,18.2
+N08_20,B,1,F54 có hỗ trợ xem trước chương trình không?,F54 có hỗ trợ xem trước chương trình không?,lookup.product_info,product_catalog,F54,1,0,1,1,0,0,4002,19.03

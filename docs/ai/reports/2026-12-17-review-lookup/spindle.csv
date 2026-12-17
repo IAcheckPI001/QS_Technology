@@ -1,0 +1,13 @@
+case,flag,variant,model,first_ms,done_ms,input_tokens,output_tokens,both_labels,clarifies,answer_test_only
+F54,on,0,gpt-6-luna,4295,5491,10759,63,1,1,"Với F54, **Max. Spindle là 1**; **Max. Spindle Simultaneous Control là 2**. Bạn muốn xác minh số trục chính tối đa hay số trục chính có thể điều khiển đồng thời? [S2][S1]"
+F86,on,0,gpt-6-luna,2288,3204,11267,51,1,0,"Với F86, **Max. Spindle là 2**; **Max. Spindle Simultaneous Control là 4**. Đây là hai thông số riêng biệt trong tài liệu. [S1][S2]"
+F10T,on,0,gpt-6-luna,2296,3048,11281,41,1,0,"Với F10T: **Max. Spindle là 2**, còn **Max. Spindle Simultaneous Control là 4**. [S1][S2]"
+F54,on,1,gpt-6-luna,5070,6346,11194,67,1,1,"Với F54, tài liệu nêu **Max. Spindle: 1** và **Max. Spindle Simultaneous Control: 2**. Bạn muốn xác minh số trục chính tối đa hay số trục chính có thể điều khiển đồng thời? [S1][S2]"
+F86,on,1,gpt-6-luna,2412,3676,11267,71,1,1,F86 có **Max. Spindle: 2** và **Max. Spindle Simultaneous Control: 4**; đây là hai thông số riêng biệt. Bạn muốn xác minh số lượng trục chính tối đa hay số trục chính có thể điều khiển đồng thời? [S1] [S2]
+F10T,on,1,gpt-6-luna,2384,2972,11281,34,1,0,- **Max. Spindle:** 2.[S1] - **Max. Spindle Simultaneous Control:** 4.[S2]
+F54,on,2,gpt-6-luna,2422,3376,11194,73,1,1,"Với F54, tài liệu ghi **Max. Spindle: 1** và **Max. Spindle Simultaneous Control: 2**; đây là hai thông số riêng biệt.[S1][S2] Bạn muốn xác minh số trục chính tối đa hay số trục chính có thể điều khiển đồng thời?"
+F86,on,2,gpt-6-luna,1951,3017,11267,61,1,1,F86 có **Max. Spindle: 2**; **Max. Spindle Simultaneous Control: 4**. Bạn muốn xác minh số trục chính tối đa hay số trục chính có thể điều khiển đồng thời? [S1][S2]
+F10T,on,2,gpt-6-luna,2176,3319,11281,64,1,1,"Với F10T, **Max. Spindle là 2**; **Max. Spindle Simultaneous Control là 4**. Bạn muốn xác minh số trục chính tối đa hay số trục chính có thể điều khiển đồng thời? [S1][S2]"
+F54,on,3,gpt-6-luna,1876,3410,11194,57,1,1,"Với F54, **Max. Spindle là 1** và **Max. Spindle Simultaneous Control là 2**; tài liệu nêu hai thông số khác nhau nên bạn muốn xác minh mục nào? [S1][S2]"
+F86,on,3,gpt-6-luna,2330,3430,11267,62,1,1,F86 có **Max. Spindle: 2** và **Max. Spindle Simultaneous Control: 4**. Bạn muốn xác minh số lượng trục chính tối đa hay số trục chính có thể điều khiển đồng thời? [S1][S2]
+F10T,on,3,gpt-6-luna,2182,3332,11281,64,1,1,"Với F10T, **Max. Spindle là 2**; **Max. Spindle Simultaneous Control là 4**. [S1][S2] Bạn muốn xác minh số trục chính tối đa hay số trục chính có thể điều khiển đồng thời?"

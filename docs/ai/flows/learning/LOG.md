@@ -8,6 +8,62 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-17 · Rà soát kho của bản duyệt khi thay đổi định tuyến · loại: thay đổi
+
+- [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) trong lab. Đổi review_paraphrase.py và test_review_paraphrase.py, kiểm đích sửa, duyệt v2 và nguồn hết hạn. Không tự chuyển kho.
+- Cùng kho đạt 30/33 ở cả hai nhánh. Sau hai bản duyệt kỹ thuật mô phỏng đạt 33/33 ở B.
+- Kiểm chứng: pytest tests với QS_REVIEW_DOCKER=1 đạt 1.889, bỏ qua 16. npm test đạt 159, build đạt. Lint còn 1.059 lỗi và 5 cảnh báo như P1.4.8.
+- Chưa kiểm / mở tiếp: độ trễ widget và tính ổn định trên hội thoại chưa dùng để phát triển. Chưa bật DEV.
+
+## 2026-12-17 · Đối chiếu bản duyệt sau khi phân tích lại · loại: thay đổi
+
+- [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) trong lab. Kiểm cả đích sửa và đọc, 0/24 ca đổi điều kiện bị ghép sai. Không chuyển bản cũ tự động.
+- Trong kho tạm nhận đúng 21/24 câu. Duyệt lại bù mòn X với nguồn kỹ thuật đưa kết quả lên 23/24 trong thử nghiệm riêng.
+
+## 2026-12-17 · Bảo vệ đích sửa khi khách đổi cách hỏi · loại: thay đổi
+
+- [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) trong lab. Kiểm hành trình nhân viên sửa, hỏi lại khác cách, chuyên gia duyệt v2 và nguồn hết hiệu lực trong test_review_paraphrase.py.
+- Giữ 75/75 ca trùng, nhận 22/30 biến thể khi kiểm soát phân tích. Chưa ghép nhầm 45 ca đổi điều kiện trong lab.
+
+## 2026-12-17 · Tra biến thể nhãn I/O khi hỏi lại · loại: thay đổi
+
+- [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) chỉ trong lab. review_lookup.py, review_keys.py và feedback.py tra tối đa hai digest cùng phạm vi. Đọc và đích sửa 8 → 9/10, đạt 10/10 sau duyệt lại K03 mô phỏng.
+- Kiểm bằng test_review_sections.py và A/B trên pgvector tạm. Không tự chuyển kho. Vẫn chỉ khớp 6/18 biến thể diễn đạt. Không đổi dữ liệu DEV.
+
+## 2026-12-17 · Kiểm bản duyệt khi xếp hạng lại (D-020) · loại: đánh giá
+
+- [126 cặp qua 5 vòng](../../reports/2026-12-17-p1-rerank/README.md) không có trường hợp lệch giữa nguồn lấy được và đích sửa. Giữ 75/75, ghép sai 0/33 và nhận 6/18 khi diễn đạt lại. Cả 12 câu gần nghĩa còn thiếu có cosine dưới 0,95.
+- `retrieval/review_lookup.py` kiểm thêm thuật ngữ khi bật P0 và P1. `test_crm_review_postgres.py` chạy hai nhánh nhân viên và chuyên gia, kiểm nhận lại v2 qua phiên mới. Không đổi schema hay quyền.
+
+## 2026-12-17 · Chọn đúng bản khi sửa và hỏi lại (D-020) · loại: thay đổi
+
+- [Thử nghiệm P21–P22](../../reports/2026-12-17-review-lookup/README.md) tách bản số trục và trục chính, giữ khóa phụ qua các lần viết lại. Có xung đột thì không chọn để ghi đè. Cờ mặc định tắt.
+- `review/feedback.py` kiểm lại khi xuất bản, `repositories/reviews.py` lưu khóa cùng giao dịch. Thêm bảng tùy chọn `crm_review_lookups`. Không đổi API.
+- `QS_REVIEW_DOCKER=1` và pytest toàn backend đạt 1.761 test, 16 bỏ qua. Đã kiểm hai vai và phiên mới nhận v2 trong lab. Chưa xác nhận trên CRM thật.
+
+## 2026-12-17 · Kiểm ghép khi hỏi lại và khi sửa với embedding thật · loại: đánh giá
+
+- [Kết quả PostgreSQL tạm](../../reports/2026-12-17-pipeline-audit/embedding/README.md) lấy lại 10/10 bản trùng khóa và 10/30 khi phân tích lại câu gốc. Trong 20 lượt bỏ sót, 19 dưới ngưỡng và 1 bị lọc điều kiện.
+- FeedbackService._target chọn khóa số trục khi hỏi trục chính trên ba model. Không thử ghi đè. Cần chặn sai thuộc tính cả lúc đọc và lúc ghép bản sửa. 61 test backend liên quan đạt. Không thay D-020, D-021, quyền và kho DEV.
+
+## 2026-12-17 · Kiểm bản duyệt và quy mô trên PostgreSQL tạm · loại: đánh giá
+
+- [Khảo sát](../../reports/2026-12-17-pipeline-audit/README.md) đưa 10/10 bản trùng khóa và 6/10 bản khi đổi câu chuẩn hóa với vector giữ nguyên vào prompt. Thử đảo chiều tín hiệu lọt bộ lọc. HNSW có thể bỏ sót khi vector sai model tập trung gần truy vấn.
+- Kiểm phiên bản, nguồn đổi, tenant khác và kho tới 50.000 bản. 41 test liên quan đạt, có Docker. Chưa đổi D-020, D-021, ngưỡng, dữ liệu DEV hoặc quyền. Cần đối chiếu đồng thời đường đọc và đường ghép khi sửa.
+
+## 2026-12-17 · Đề xuất kiểm khóa theo nghĩa và trả lời trực tiếp · loại: tài liệu
+
+- [Kế hoạch DEV](../../reports/2026-12-17-chatbot-plan/README.md) nêu cách bảo toàn khóa cũ, nguồn, quyền và lịch sử duyệt khi không gọi model, cùng đợt hồ sơ kỹ thuật thử.
+- Chưa đổi D-020, D-021, dữ liệu hay cấu hình. Cần kiểm hai vai và thu hồi nguồn trước khi mở trả trực tiếp.
+
+## 2026-12-16 · Fast Path dùng đúng bản đang hiệu lực khi hỏi lại trùng khóa · loại: kiểm chứng
+
+- Đính chính STATE. CRM DEV đã bật ghi review trong `qs_crm_dev`. API Website DEV vẫn tắt đọc câu đã duyệt.
+- Kiểm chứng qua BFF, CRM API và Supabase trên bản sao DEV `1a4ffec-p11`, giao dịch rollback. [Kết quả và cách đo](../../reports/analysis_fast_path_2026-12-16.md#hỏi-lại-sau-duyệt-trên-widget-crm-dev).
+- 24/24 trace dùng Fast Path. 14/14 lượt hỏi lại trùng khóa trích đúng vai trò và phiên bản, gồm lúc chờ và sau khi từ chối đề xuất. Chỉ 2/6 biến thể đạt ngưỡng 0,95 và trích câu đã duyệt. Đổi chữ số thành chữ có thể gây cảnh báo mâu thuẫn.
+- 55 test pytest về Fast Path, khóa nội dung, luật so sánh và duyệt đạt. Dừng hai container thử, số bản ghi trước và sau bằng nhau. Không đổi API hay cấu hình.
+- Chưa kiểm thao tác trên trình duyệt, danh tính ERP thật hoặc lưu qua khởi động lại. Cần đánh giá thêm các cách hỏi cùng ý.
+
 ## 2026-12-16 · Nhúng CRM DEV theo user_id · loại: triển khai
 
 - CRM DEV dùng qs_crm_dev, quyền duyệt theo CRM_REVIEW_EXPERTS. Không yêu cầu token cho thao tác duyệt.

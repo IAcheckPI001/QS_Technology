@@ -61,6 +61,8 @@ RequestContextMiddleware (request_id) → dependency: RequestContext, ServiceAut
 | DB | `db/engine.py`, `session.py`, `health.py`, `db/models/` | Engine, session, model ORM |
 | Cấu hình | `core/config.py` | Một `Settings` cache dùng chung |
 
+Khi thử [khóa phụ của bản duyệt](../learning/README.md#thử-nghiệm-nhận-lại-bản-duyệt), snapshot lưu digest `review_lookup` nếu đủ điều kiện, hoặc `review_blocked` khi câu viết lại đổi phạm vi số trục. Trong [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md), có thể lưu thêm digest `review_io_alias` cho biến thể nhãn I/O. Các trường đều tùy chọn. Snapshot cũ vẫn đọc được. [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) Cờ CRM_REVIEW_PARAPHRASE_ENABLED mặc định tắt. Trường review_expand chỉ dùng trong RetrievalRequest nội bộ, không đưa vào snapshot. [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) Cờ CRM_REVIEW_PRESERVE_QUERY_ENABLED mặc định tắt, cần cả khóa phụ và mẫu diễn đạt lại. Trace dùng rule_id crm_standalone. [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) CRM_REVIEW_CONDITIONS_ENABLED cần các cờ của P1.4.8. Chỉ thị bổ sung yêu cầu bật kiểm chứng nguồn.
+
 ## Contract
 
 [api_guidelines.md](../../api_guidelines.md): "Request ID", "Xác thực theo kênh",

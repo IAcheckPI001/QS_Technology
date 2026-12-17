@@ -1,5 +1,6 @@
 
 import json
+import hashlib
 import asyncio
 import logging
 from typing import Any
@@ -8,6 +9,7 @@ from app.core.tracing import current_span
 from app.modules.chatbot.schemas.system import Analysis
 from app.modules.chatbot.extraction.validate_registry import plan_turn, resolve_with_raw
 from app.modules.chatbot.extraction.schema_builder import build_output_schema
+from app.modules.chatbot.analysis.prompt import compact
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.analysis.prompt.prompt_builder import analysis_prompt_info, build_analysis_prompt
 
@@ -51,18 +53,27 @@ class QueryAnalyzer:
             return resp
         return None
     
+    def request_parts(self, context_analysis: str) -> tuple[str, dict]:
+        version = self.prompt_info["prompt_version"]
+        prompt = compact.select_example(self._prompt, context_analysis) if version in compact.VERSIONS else self._prompt
+        schema = compact.compact_schema() if version == "v4_compact" else build_output_schema()
+        return prompt, schema
+
     async def analyze_raw(self, context_analysis: str) -> dict:
         """Call the provider and return the validated raw LLM output."""
         current_span().set(
             prompt_version=self.prompt_info["prompt_version"],
             intent_desc_version=self.prompt_info["intent_desc_version"],
         )
+        prompt, schema = self.request_parts(context_analysis)
+        if self.prompt_info["prompt_version"] in compact.VERSIONS:
+            current_span().set(analysis_prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest()[:12])
         RESPONSE_FORMAT = {
             "type": "json_schema",
-            "json_schema": {"name": "query_analysis", "strict": True, "schema": build_output_schema()},
+            "json_schema": {"name": "query_analysis", "strict": True, "schema": schema},
         }
         messages=[
-            {"role": "system", "content": self._prompt},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": context_analysis},
         ]
         try:
@@ -82,6 +93,11 @@ class QueryAnalyzer:
         if data is None:
             log.warning("query_analysis invalid output")
             raise AnalysisError("analysis_invalid_output", "Query analysis returned invalid output.")
+        if self.prompt_info["prompt_version"] == "v4_compact":
+            try:
+                return compact.expand(data, context_analysis)
+            except ValueError as exc:
+                raise AnalysisError("analysis_invalid_output", "Invalid compact output.") from exc
         return data
 
     async def analyze(self, context_analysis: str) -> Analysis:

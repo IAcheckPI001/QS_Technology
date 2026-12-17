@@ -1,0 +1,17 @@
+id,arm,first_intent,next_intent,first_lang,next_lang,first_ms,next_ms
+B03,B3,lookup.product_info,lookup.product_info,vi,vi,4515,5034
+B03,A,lookup.company_info,lookup.product_info,vi,vi,4790,4924
+N08_31,A,lookup.product_info,lookup.product_info,vi,vi,4463,5793
+N08_31,B3,guide.operation,guide.operation,vi,vi,3621,3510
+X32,A,lookup.product_info,guide.configuration,vi,vi,5657,4762
+X32,B3,guide.configuration,guide.configuration,vi,vi,5684,4344
+K08,B3,guide.configuration,guide.configuration,vi,vi,5451,4277
+K08,A,lookup.product_info,lookup.product_info,vi,vi,6059,4287
+S02,A,troubleshoot.error,troubleshoot.error,es,vi,4680,4803
+S02,B3,troubleshoot.error,troubleshoot.error,vi,vi,4215,4116
+X10,B3,troubleshoot.error,troubleshoot.error,vi,vi,13619,4639
+X10,A,troubleshoot.error,troubleshoot.error,vi,vi,4465,4499
+B08,B3,compare.product_models,lookup.product_catalog,vi,vi,4293,6628
+B08,A,lookup.product_info,handoff.human,vi,vi,4745,5187
+K03,B3,guide.operation,guide.operation,vi,vi,4458,7737
+K03,A,guide.operation,guide.operation,vi,vi,4616,7225

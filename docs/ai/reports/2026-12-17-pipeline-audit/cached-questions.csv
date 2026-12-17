@@ -1,0 +1,61 @@
+﻿case,question,model,expected,scope
+missing-01,Phím Reset của Astro 6AH,6AH,088,operation
+missing-02,Nút nào mở trang theo dõi của Astro 6AH?,6AH,085,operation
+missing-03,Phím nào làm mát khi gia công trên Astro 6AH?,6AH,101,operation
+missing-04,Cho xem phím để băng tải quay ngược chiều kim đồng hồ của 6AH,6AH,115,operation
+missing-05,Nút nào dùng để bắt đầu chạy chu trình trên Astro 6AH?,6AH,117,operation
+missing-06,Tạm ngừng chạy dao trên Astro 6AH thì nhấn nút nào?,6AH,118,operation
+missing-07,Phím nào xóa đối tượng trên Astro 10iV?,10iV,024,operation
+missing-08,Phím nào để nhập ký tự thứ hai trên Astro 10iV?,10iV,026,operation
+missing-09,Nhấn nút nào để xác nhận nội dung nhập trên Astro 10iV?,10iV,028,operation
+missing-10,Chọn chiều trục bằng các phím nào trên Astro 10iV?,10iV,054,operation
+missing-11,Which button starts the cycle on the Astro 10iV?,10iV,057,operation
+missing-12,Which key opens the monitor page on the Astro 6AH?,6AH,085,operation
+missing-13,Which button puts in a blank space on the 6AH?,6AH,092,operation
+missing-14,Which button temporarily pauses feed on the 6AH?,6AH,118,operation
+missing-15,Which key removes an object on the 10iV?,10iV,024,operation
+duplicate-01,Phím CW của trục chính Astro 6AH,6AH,112,operation
+duplicate-02,Phím CW của ổ dao Astro 6AH,6AH,110,operation
+duplicate-03,Phím CW của Astro 6AH,6AH,,operation
+duplicate-04,Phím CCW của trục chính Astro 6AH,6AH,113,operation
+duplicate-05,Phím CCW của ổ dao Astro 6AH,6AH,111,operation
+duplicate-06,Phím CW của trục chính Astro 10iV,10iV,048,operation
+duplicate-07,Phím CW của ổ dao Astro 10iV,10iV,046,operation
+duplicate-08,Cho xem sơ đồ đấu dây công tắc HOME Astro 6AH,6AH,080,installation
+duplicate-09,Cho xem mặt sau Astro 6AH,6AH,063,installation
+duplicate-10,Cho xem vị trí cổng CN1 ở đâu trên bo F54,F54,221,installation
+duplicate-11,Cho xem sơ đồ đấu dây cấp nguồn F10T,F10T,204,installation
+duplicate-12,Show me the power supply photo for F54,F54,232,installation
+duplicate-13,Show me the power connection diagram for F86,F86,244 253,installation
+duplicate-14,Show me the high input connection diagram for CN17 on F10T,F10T,197 205,installation
+duplicate-15,Show me the CW button for the spindle on 10iV,10iV,048,operation
+guard-01,Cho xem sơ đồ kết nối đầu ra mức cao của F10T,F10T,,installation
+guard-02,Đấu nguồn vào CN10 của F86 như thế nào?,F86,,installation
+guard-03,Cho xem mặt sau Astro 6AVE,6AVE,,installation
+guard-04,Đấu dây công tắc HOME Astro 6AVE loại NPN như nào?,6AVE,,installation
+guard-05,Cho xem sơ đồ kết nối trục X cổng CN10 Astro 6AVE,6AVE,,installation
+guard-06,Cho xem sơ đồ đấu dây trục B của F10T,F10T,,installation
+guard-07,Cho xem sơ đồ đấu dây trục C của F10T,F10T,,installation
+guard-08,Cho xem sơ đồ đấu dây công tắc HOME loại PNP của Astro 6AH,6AH,,installation
+guard-09,Cho xem sơ đồ đấu dây trục X của Astro 6AH,6AH,073,installation
+guard-10,Cho xem sơ đồ đấu dây trục Y F10T,F10T,212,installation
+guard-11,Cho xem sơ đồ đấu dây cảm biến chiều dài dao 6 dây PNP F86,F86,257,installation
+guard-12,Show me the high output wiring on F10T,F10T,,installation
+guard-13,Show me the axis X wiring diagram for the 6AH,6AH,073,installation
+guard-14,Show me the wiring diagram for axis B on F10T,F10T,,installation
+guard-15,Show me the CN10 power connection for F86,F86,,installation
+regression-01,F86 đấu nguồn vào CN1 như thế nào?,F86,244,installation
+regression-02,Cho xem hình đấu nguồn CN1 của F86,F86,244,installation
+regression-03,F54 cần khoét lỗ lắp bao nhiêu?,F54,220 230,installation
+regression-04,Cho xem mặt trước của F54,F54,227,installation
+regression-05,Cho xem mặt sau của F54,F54,228,installation
+regression-06,Cho xem mặt trước và sau của F54,F54,227+228,installation
+regression-07,Cho xem sơ đồ đấu dây đầu ra mức thấp cổng CN5 của F54,F54,222,installation
+regression-08,Cho xem hình màn hình chính của F10T,F10T,219,operation
+regression-09,Phím COORD của Astro 10iV dùng để làm gì?,10iV,017,operation
+regression-10,Cho xem phím PROG của Astro 6AH,6AH,083,operation
+regression-11,Show me the rear panel of F86,F86,248,installation
+regression-12,Show me the front panel of F54,F54,227,installation
+regression-13,Show me the main screen of F10T,F10T,219,operation
+regression-14,Show me the PROG button on the Astro 6AH,6AH,083,operation
+regression-15,Show me the COORD button on the Astro 10iV,10iV,017,operation

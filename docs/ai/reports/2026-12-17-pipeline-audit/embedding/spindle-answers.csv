@@ -1,0 +1,13 @@
+﻿model,sample,mode,first_ms,total_ms,axis_only,test_reply
+F10T,r0,before,4079,4856,0,F10T hỗ trợ điều khiển đồng thời tối đa 4 trục chính. [S2]
+F10T,r0,after,1917,2351,0,F10T hỗ trợ điều khiển tối đa 4 trục chính đồng thời. [S2]
+F54,r0,after,3182,3665,1,"Với F54, catalogue ghi bộ điều khiển hỗ trợ 4 trục. [S4]"
+F54,r0,before,2238,2659,0,F54 hỗ trợ điều khiển đồng thời tối đa 2 trục chính [S1].
+F86,r0,before,2104,2454,0,F86 hỗ trợ tối đa 2 trục chính. [S1]
+F86,r0,after,2249,2631,0,F86 hỗ trợ tối đa 2 trục chính. [S1]
+F54,r1,before,4075,4868,0,F54 điều khiển 4 trục; tài liệu cũng ghi tối đa 2 trục chính có thể được điều khiển đồng thời. [S1][S5]
+F54,r1,after,2170,2610,0,F54 có tối đa 2 trục chính điều khiển đồng thời. [S1]
+F54,r2,after,3167,3381,1,F54 điều khiển 4 trục. [S4]
+F54,r2,before,2357,2855,0,F54 hỗ trợ điều khiển tối đa 1 trục chính. [S2]
+F54,r3,before,2144,2525,0,F54 có tối đa 1 trục chính theo thông số kỹ thuật [S2].
+F54,r3,after,2375,2887,1,"Theo mục Axis control trong catalogue, F54 điều khiển 4 trục.[S4]"

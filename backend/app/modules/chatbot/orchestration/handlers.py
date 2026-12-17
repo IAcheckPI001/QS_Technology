@@ -80,6 +80,9 @@ def build_task_handlers(
     audiences: Sequence[str] = DEFAULT_AUDIENCES,
     *,
     verified_tenant: str | None = None,
+    review_lookup: str | None = None,
+    review_io_alias: str | None = None,
+    review_expand: bool = False,
 ) -> dict[str, TaskHandler]:
     sub_queries = {sub_query.id: sub_query for sub_query in analysis.sub_queries}
 
@@ -125,6 +128,9 @@ def build_task_handlers(
                     for target in targets + fallback_targets:
                         if target.product_scope_mode != "comparison":
                             target.verified_tenant = verified_tenant
+                            target.review_lookup = review_lookup
+                            target.review_expand = review_expand
+                            target.review_io_alias = review_io_alias
                 result = await retriever.search(targets, fallback_targets)
                 similarities = [hit.similarity for hit in result.hits if hit.similarity is not None]
                 retrieve_span.set(

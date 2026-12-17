@@ -1,0 +1,31 @@
+id,question,fast_B,intent_A,intent_B,review_A,review_B,grade_A,grade_B,first_A_ms,first_B_ms,full_A_ms,full_B_ms,saved_ms
+K01,"Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung.",0,guide.installation,guide.installation,0,0,pass,pass,6930,7170,9304,9644,-339
+K02,"F86, chỗ coi trạng thái từng ngõ vào trên màn ở mục nào nhỉ? Đang cần biết công tắc cửa có đổi trạng thái hay chưa, chưa cần sửa PLC.",0,guide.operation,guide.operation,1,1,pass,pass,6097,6819,8117,9126,-1009
+K03,F10T phần bù mòn dao theo X nó tính theo đường kính hay bán kính? Tra hộ cả chỗ nào quy định cái này với.,0,lookup.product_info,guide.operation,1,0,pass,pass,6842,6644,9183,10874,-1691
+K04,"Anh cần trang nói về thứ tự về gốc các trục trên Astro 10I, muốn xem Z có về trước X Y được không. Nhớ mang máng có mục sắp thứ tự.",0,lookup.product_info,guide.configuration,0,0,pass,pass,7583,6758,10524,10673,-149
+K06,"Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?",0,guide.configuration,guide.configuration,1,1,pass,pass,7959,6893,11418,9607,1811
+K07,"Ý anh là chân báo đã đạt tốc độ gửi ngược về bộ ấy, không phải đường ra điều tốc. Tìm lại giúp đúng phần đó.",0,guide.installation,guide.installation,1,1,pass,pass,7878,7822,10128,10254,-125
+K07_21,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.",1,guide.installation,guide.installation,0,0,pass,pass,8700,2607,11923,5269,6654
+K07_31,"Trên F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ.",1,guide.installation,guide.installation,0,0,pass,pass,7368,3286,9635,5362,4273
+K08,"Nhầm, cần xem giới hạn mềm chiều âm của Z. Chỉ tra tên mục và đơn vị thôi, chưa đổi gì.",0,guide.configuration,guide.configuration,0,0,pass,partial,6400,6431,10543,7583,2961
+M02,Con F86 muốn chép bài từ USB vô để mai rút USB ra vẫn còn thì bấm chỗ nào? Máy em đang hiện tiếng Anh.,0,guide.operation,guide.operation,1,1,pass,pass,7963,8531,10269,10664,-394
+M02_21,Làm sao chép chương trình từ F86 sang USB vậy?,1,guide.operation,guide.operation,0,0,pass,pass,6527,3741,8193,6290,1903
+M02_31,Cách copy chương trình từ bộ nhớ máy F86 ra USB?,1,guide.operation,guide.operation,0,0,pass,pass,7276,6488,9517,6519,2998
+M03,"Bên bán vừa lắp cho mình F10T. Mình chỉ muốn xem đường chạy của bài trên màn hình trước, chưa muốn máy chạy thật. Xem ở đâu ạ?",0,guide.operation,guide.operation,1,1,pass,pass,7125,7413,9503,9867,-365
+M03_21,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,1,guide.operation,guide.operation,0,0,partial,partial,7237,2284,11082,7066,4016
+M03_31,"F10T đang chạy gia công, có xem được mô phỏng đồng thời không?",1,lookup.product_info,lookup.product_info,0,0,pass,pass,7498,2635,8141,4517,3624
+M07,"Em cắm vô rồi, nó có hiện cái ổ nhưng mở ra trống trơn. Trên laptop vẫn thấy file .nc mà?",0,troubleshoot.error,troubleshoot.error,1,1,pass,pass,8517,7578,11548,10581,967
+N02_21,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,1,lookup.product_info,lookup.product_info,0,0,pass,pass,7009,3335,8288,4664,3624
+N02_31,F86 có hỗ trợ cảm ứng khi đeo găng tay không?,1,lookup.product_info,lookup.product_info,0,0,pass,pass,8056,2256,9032,3987,5046
+N03_21,F10T có chức năng bù dao theo trục Z không?,0,lookup.product_info,lookup.product_info,0,0,partial,pass,6565,9292,8447,9862,-1415
+N03_31,F10T có hỗ trợ bù chiều dài dao theo Z không?,0,lookup.product_info,lookup.product_info,0,0,pass,pass,7357,6922,9175,8483,692
+N04_21,F54 có hỗ trợ RTCP khi chạy 5 trục không?,0,lookup.product_info,lookup.product_info,0,0,pass,pass,7081,6851,8502,8511,-8
+N04_31,"F54 có hỗ trợ TCP không, mình không hỏi RTCP?",0,lookup.product_info,lookup.product_info,0,0,pass,pass,8543,8778,9575,10403,-828
+N05_21,Điện áp cấp nguồn cho ngõ ra F86 là bao nhiêu?,0,lookup.product_info,lookup.product_info,0,0,pass,pass,7034,6824,8020,8810,-790
+N05_31,F86 lấy nguồn cấp cho cảm biến 24 V ở chân nào?,0,guide.installation,guide.installation,0,0,pass,pass,10564,11458,13428,14185,-758
+N06_21,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,1,lookup.product_info,lookup.product_info,0,0,pass,pass,11871,3819,13464,5365,8099
+N06_31,F10T có hỗ trợ quản lý tuổi thọ dao theo số lần gia công không?,1,lookup.product_info,lookup.product_info,0,0,pass,pass,9682,2063,11130,3401,7729
+S02,"Con F86 bấm chạy nó cứ đứng im, đồng hồ thời gian vẫn đếm, màn hình ko báo đỏ gì hết. Hôm qua vẫn chạy.",0,troubleshoot.error,troubleshoot.error,0,0,pass,pass,10163,8856,13923,11638,2285
+S03,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?",0,troubleshoot.error,troubleshoot.error,0,0,partial,pass,7066,7204,10043,10594,-550
+S04,"Astro 10I đang chạy lâu lâu tự về màn hình khởi động, nhất là lúc bật hút bụi. Nó có lưu lại chạy đến đâu không?",0,troubleshoot.error,troubleshoot.error,1,1,pass,pass,10483,9817,13063,12193,870
+S08,"Đính chính, màn trên máy ko ghi lỗi, cái chữ AL.07 ở cục driver bên trong cơ. Có phải hỏng bộ bên mình ko?",0,troubleshoot.error,troubleshoot.error,1,1,pass,pass,6976,7830,9174,9688,-514

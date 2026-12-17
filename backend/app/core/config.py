@@ -140,6 +140,7 @@ class Settings(BaseSettings):
     # vào public.chat_traces khi bật (cần áp backend/sql/chat_traces.sql trước).
     chat_trace_persist: bool = Field(default=False, alias="CHAT_TRACE_PERSIST")
     chat_tokenizer_warmup: bool = Field(default=False, alias="CHAT_TOKENIZER_WARMUP")
+    chat_analysis_fast_path_enabled: bool = Field(default=False, alias="CHAT_ANALYSIS_FAST_PATH_ENABLED")
     chat_trace_max_spans: int = Field(default=500, ge=10, alias="CHAT_TRACE_MAX_SPANS")
     ollama_base_url: str = Field(default="", alias="OLLAMA_BASE_URL")
     ollama_model: str = Field(default="", alias="OLLAMA_MODEL")
@@ -149,6 +150,13 @@ class Settings(BaseSettings):
     # Endpoint học tri thức chưa có xác thực: chỉ bật khi kiểm thử nội bộ.
     learning_api_enabled: bool = Field(default=False, alias="LEARNING_API_ENABLED")
     crm_review_enabled: bool = Field(default=False, alias="CRM_REVIEW_ENABLED")
+    crm_review_semantic_key_enabled: bool = Field(default=False, alias="CRM_REVIEW_SEMANTIC_KEY_ENABLED")
+    crm_review_paraphrase_enabled: bool = Field(default=False, alias="CRM_REVIEW_PARAPHRASE_ENABLED")
+    crm_review_preserve_query_enabled: bool = Field(default=False, alias="CRM_REVIEW_PRESERVE_QUERY_ENABLED")
+    crm_review_conditions_enabled: bool = Field(default=False, alias="CRM_REVIEW_CONDITIONS_ENABLED")
+    crm_review_io_alias_enabled: bool = Field(default=False, alias="CRM_REVIEW_IO_ALIAS_ENABLED")
+    retrieval_section_rank_enabled: bool = Field(default=False, alias="RETRIEVAL_SECTION_RANK_ENABLED")
+    retrieval_evidence_enabled: bool = Field(default=False, alias="RETRIEVAL_EVIDENCE_ENABLED")
     crm_widget_user_id_only: bool = Field(default=False, alias="CRM_WIDGET_USER_ID_ONLY")
     crm_widget_agent_ids: frozenset[str] = Field(default_factory=frozenset, alias="CRM_WIDGET_AGENT_IDS")
 

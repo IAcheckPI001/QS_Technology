@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.util.embeddings import vector_literal
+from app.modules.chatbot.repositories.review_keys import REVIEW_KEYS_SQL
 
 
 _CURRENT_COLUMNS = """
@@ -42,6 +43,22 @@ class ReviewRepository:
         return (await self.db.execute(text(f"""
             select {_CURRENT_COLUMNS} from verified_answers where tenant_id=:tenant and knowledge_key=:key
         """), dict(tenant=tenant, key=key))).mappings().one_or_none()
+
+    async def matching_keys(self, tenant, *, domain, models, internal, keys, lookups):
+        return (await self.db.execute(text(REVIEW_KEYS_SQL), dict(
+            tenant=tenant, domain=domain, verified_models=models, internal=internal,
+            keys=keys, lookups=lookups))).scalars().all()
+
+    async def bind_lookup(self, tenant, lookup, key) -> bool:
+        # Lượt ghi đồng thời không được chuyển ánh xạ sang bản khác.
+        await self.db.execute(text("""
+            insert into crm_review_lookups(tenant_id,lookup_hash,knowledge_key)
+            values(:tenant,:lookup,:key) on conflict (tenant_id, lookup_hash) do nothing
+        """), dict(tenant=tenant, lookup=lookup, key=key))
+        return await self.db.scalar(text("""
+            select knowledge_key=:key from crm_review_lookups
+            where tenant_id=:tenant and lookup_hash=:lookup
+        """), dict(tenant=tenant, lookup=lookup, key=key))
 
     async def nearest(self, *, tenant, domain, models, internal, embedding, model, minimum):
         # Cùng điều kiện với nhánh tìm gần của retrieval (doc_chunk_v2_repository._WIDGET_MATCH), kể cả hàng đã mất

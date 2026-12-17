@@ -1,0 +1,421 @@
+id,arm,origin,split,group,fast,ms,prompt_tokens,schema_tokens,input_tokens,cached,output_tokens,intent,models,language,target,rewrite,missing,intent_ok,model_ok,language_ok,valid,ok
+M01,A,A,old,technical,0,4735,3937,422,12921,12672,123,guide.operation,F54,vi,technical_docs,Trên màn hình F54 có hai dãy số tọa độ; dãy nào thể hiện vị trí trên tấm gỗ để tránh đặt nhầm gốc?,,1,1,1,1,1
+M01,B3,B3,old,technical,0,4520,1359,388,10326,6656,111,guide.operation,F54,vi,technical_docs,"Em mới nhận F54, nhìn trên màn hình có hai dãy số tọa độ, cái nào là vị trí trên tấm gỗ vậy anh? Em sợ đặt nhầm gốc.",,1,1,1,1,1
+M01,C,B3,old,technical,0,4520,1359,388,10326,6656,111,guide.operation,F54,vi,technical_docs,"Em mới nhận F54, nhìn trên màn hình có hai dãy số tọa độ, cái nào là vị trí trên tấm gỗ vậy anh? Em sợ đặt nhầm gốc.",,1,1,1,1,1
+M02,A,A,pilot,technical,0,4825,3937,422,13033,0,119,guide.operation,F86,vi,technical_docs,"Các bước chép chương trình từ USB vào bộ nhớ trong F86 để vẫn lưu khi rút USB, sử dụng giao diện tiếng Anh.",,1,1,1,1,1
+M02,B1,B1,pilot,technical,0,6772,1223,422,10198,6656,130,guide.operation,F86,vi,technical_docs,"Trên F86, máy đang hiển thị tiếng Anh, cần thao tác ở đâu để chép chương trình từ USB vào bộ nhớ máy để có thể rút USB ra mà chương trình vẫn còn?",,1,1,1,1,1
+M02,B2,B2,pilot,technical,0,5151,1244,422,10219,0,129,guide.operation,F86,vi,technical_docs,"Trên F86, máy đang hiển thị tiếng Anh, cần thao tác ở đâu để chép chương trình từ USB vào bộ nhớ máy để có thể rút USB mà chương trình vẫn còn?",,1,1,1,1,1
+M02,B3,B3,pilot,technical,0,5238,1359,388,10438,10368,114,guide.operation,F86,vi,technical_docs,"Trên máy F86 đang dùng giao diện tiếng Anh, cần bấm chỗ nào để chép chương trình từ USB vào bộ nhớ máy, để rút USB ra chương trình vẫn còn?",,1,1,1,1,1
+M02,M,M,pilot,technical,0,4928,1359,388,10317,0,109,guide.operation,F86,vi,technical_docs,"Trên máy F86 đang hiển thị tiếng Anh, cần bấm chỗ nào để chép chương trình từ USB vào máy để sau khi rút USB chương trình vẫn còn?",,1,1,1,1,1
+M02,L,L,pilot,technical,0,4598,1359,388,8935,0,115,guide.operation,F86,vi,technical_docs,"Trên máy F86 đang hiển thị tiếng Anh, hướng dẫn cách chép chương trình từ USB vào bộ nhớ máy để sau khi rút USB chương trình vẫn còn và cho biết cần bấm nút nào.",,1,1,1,1,1
+M02,D,B3,pilot,technical,0,5238,1359,388,10438,10368,114,guide.operation,F86,vi,technical_docs,"Trên máy F86 đang dùng giao diện tiếng Anh, cần bấm chỗ nào để chép chương trình từ USB vào bộ nhớ máy, để rút USB ra chương trình vẫn còn?",,1,1,1,1,1
+M02,C,B3,pilot,technical,0,5238,1359,388,10438,10368,114,guide.operation,F86,vi,technical_docs,"Trên máy F86 đang dùng giao diện tiếng Anh, cần bấm chỗ nào để chép chương trình từ USB vào bộ nhớ máy, để rút USB ra chương trình vẫn còn?",,1,1,1,1,1
+M03,A,A,old,technical,0,4782,3937,422,12918,0,116,guide.operation,F10T,vi,technical_docs,"Trên F10T, xem mô phỏng đường chạy của chương trình trên màn hình ở đâu mà không cho máy chạy thật?",,1,1,1,1,1
+M03,B3,B3,old,technical,0,4065,1359,388,10323,6656,99,guide.operation,F10T,vi,technical_docs,"Trên F10T, xem mô phỏng đường chạy của chương trình trên màn hình ở đâu mà chưa cho máy chạy thật?",,1,1,1,1,1
+M03,C,B3,old,technical,0,4065,1359,388,10323,6656,99,guide.operation,F10T,vi,technical_docs,"Trên F10T, xem mô phỏng đường chạy của chương trình trên màn hình ở đâu mà chưa cho máy chạy thật?",,1,1,1,1,1
+M04,A,A,old,technical,0,4505,3937,422,12907,12672,115,guide.configuration,10iV,vi,technical_docs,Có thể đổi ngôn ngữ menu của bộ điều khiển Astro 10iV từ tiếng Trung sang tiếng Việt không?,,1,1,1,1,1
+M04,B3,B3,old,technical,0,3939,1338,388,10291,6656,97,guide.configuration,10iV,vi,technical_docs,"Astro 10i bên em toàn chữ Trung Quốc, có đổi sang tiếng Việt được không? Em không đọc được menu.",,1,1,1,1,1
+M04,C,B3,old,technical,0,3939,1338,388,10291,6656,97,guide.configuration,10iV,vi,technical_docs,"Astro 10i bên em toàn chữ Trung Quốc, có đổi sang tiếng Việt được không? Em không đọc được menu.",,1,1,1,1,1
+M05,A,A,pilot,technical,0,4879,3937,422,13029,12928,125,lookup.product_info,,vi,clarify,Núm có hình con rùa và con thỏ trên máy CNC dùng để làm gì? Vặn núm này có làm dao quay nhanh hơn không?,,1,1,1,1,1
+M05,B1,B1,pilot,technical,0,6832,1223,422,10315,9600,120,lookup.product_info,,vi,product_catalog,Núm có hình con rùa và con thỏ trên máy CNC dùng để làm gì? Vặn núm có làm dao quay nhanh hơn không?,,1,1,1,1,1
+M05,B2,B2,pilot,technical,0,6343,1244,422,10336,6784,145,guide.operation,,vi,clarify,Núm có hình con rùa và con thỏ trên bảng điều khiển CNC dùng để làm gì? Vặn núm có làm dao quay nhanh hơn không?,,1,1,1,1,1
+M05,B3,B3,pilot,technical,0,4445,1359,388,10434,0,72,guide.operation,,vi,clarify,Cái núm có hình con rùa với con thỏ để làm gì vậy? Vặn nó có làm dao quay nhanh hơn ko?,,1,1,1,1,1
+M05,M,M,pilot,technical,0,6311,1359,388,10434,0,172,guide.operation,,vi,clarify,Cái núm có hình con rùa với con thỏ để làm gì vậy? Vặn nó có làm dao quay nhanh hơn ko?,,1,1,1,1,1
+M05,L,L,pilot,technical,0,4748,1359,388,9052,0,96,guide.operation,,vi,technical_docs,Cái núm có hình con rùa với con thỏ để làm gì vậy? Vặn nó có làm dao quay nhanh hơn không?,,1,1,1,1,1
+M05,D,B3,pilot,technical,0,4445,1359,388,10434,0,72,guide.operation,,vi,clarify,Cái núm có hình con rùa với con thỏ để làm gì vậy? Vặn nó có làm dao quay nhanh hơn ko?,,1,1,1,1,1
+M05,C,A,pilot,technical,0,4879,3937,422,13029,12928,125,lookup.product_info,,vi,clarify,Núm có hình con rùa và con thỏ trên máy CNC dùng để làm gì? Vặn núm này có làm dao quay nhanh hơn không?,,1,1,1,1,1
+M06,A,A,old,technical,0,4652,3937,422,12923,0,119,guide.operation,F54,vi,technical_docs,Cách thao tác trên F54 để giữ nút mũi tên cho máy di chuyển liên tục thay vì chỉ nhích một đoạn rồi dừng,,1,1,1,1,1
+M06,B3,B3,old,technical,0,5068,1359,388,10328,6656,125,guide.operation,F54,vi,technical_docs,"Trên F54, khi tôi mới tập sử dụng, bấm nút mũi tên một lần thì máy chỉ nhích một chút rồi dừng. Làm sao để giữ nút để máy di chuyển liên tục thay vì phải bấm từng lần?",,1,1,1,1,1
+M06,C,B3,old,technical,0,5068,1359,388,10328,6656,125,guide.operation,F54,vi,technical_docs,"Trên F54, khi tôi mới tập sử dụng, bấm nút mũi tên một lần thì máy chỉ nhích một chút rồi dừng. Làm sao để giữ nút để máy di chuyển liên tục thay vì phải bấm từng lần?",,1,1,1,1,1
+M07,A,A,pilot,history,0,5735,3937,422,13067,0,156,troubleshoot.error,F86,vi,technical_docs,"Khi chép chương trình từ máy tính vào F86, đã cắm USB và thấy ổ nhưng mở ra trống, trong khi trên laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục?",,1,1,1,1,1
+M07,B1,B1,pilot,history,0,5656,1223,422,10353,0,138,troubleshoot.error,F86,vi,technical_docs,"Trên F86, lần đầu chép chương trình từ máy tính, đã cắm USB thấy ổ nhưng mở ra trống, trong khi laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục?",,1,1,1,1,1
+M07,B2,B2,pilot,history,0,5183,1250,422,10380,0,143,troubleshoot.error,F86,vi,technical_docs,"Khi chép chương trình từ laptop sang F86 lần đầu, đã cắm thiết bị và thấy ổ đĩa nhưng mở ra trống, trong khi trên laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục?",,1,1,1,1,1
+M07,B3,B3,pilot,history,0,5221,1365,388,10478,0,130,troubleshoot.error,F86,vi,technical_docs,"Tôi đang dùng F86, lần đầu chép chương trình từ máy tính. Tôi đã cắm vào, máy nhận ổ nhưng khi mở thì trống, trong khi trên laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục là gì?",,1,1,1,1,1
+M07,M,M,pilot,history,0,6103,1365,388,10478,0,146,troubleshoot.error,F86,vi,technical_docs,"Lần đầu chép chương trình từ laptop sang F86, đã cắm cáp và máy tính nhận ổ nhưng mở ổ trống, trong khi trên laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục?",,1,1,1,1,1
+M07,L,L,pilot,history,0,5125,1365,388,9096,0,145,troubleshoot.error,F86,vi,technical_docs,"Máy CNC F86 đã nhận ổ khi chép chương trình lần đầu nhưng mở ổ trên máy thì trống, trong khi laptop vẫn hiển thị tệp .nc.",,1,1,1,1,1
+M07,D,M,pilot,history,0,6103,1365,388,10478,0,146,troubleshoot.error,F86,vi,technical_docs,"Lần đầu chép chương trình từ laptop sang F86, đã cắm cáp và máy tính nhận ổ nhưng mở ổ trống, trong khi trên laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục?",,1,1,1,1,1
+M07,C,A,pilot,history,0,5735,3937,422,13067,0,156,troubleshoot.error,F86,vi,technical_docs,"Khi chép chương trình từ máy tính vào F86, đã cắm USB và thấy ổ nhưng mở ra trống, trong khi trên laptop vẫn thấy file .nc. Nguyên nhân và cách khắc phục?",,1,1,1,1,1
+M08,A,A,old,history,0,5754,3937,422,12949,12672,119,guide.configuration,F10T,vi,technical_docs,"Cách sao lưu toàn bộ thông số gốc của F10T để có thể khôi phục, và nên lưu bản sao lưu ở đâu?",,1,1,1,1,1
+M08,B3,B3,old,history,0,4258,1365,388,10360,9472,108,guide.configuration,F10T,vi,technical_docs,"Trên F10T, cách sao lưu toàn bộ thông số gốc để có thể khôi phục nếu chỉnh sai là gì, và nên lưu bản sao lưu ở đâu?",,1,1,1,1,1
+M08,C,A,old,history,0,5754,3937,422,12949,12672,119,guide.configuration,F10T,vi,technical_docs,"Cách sao lưu toàn bộ thông số gốc của F10T để có thể khôi phục, và nên lưu bản sao lưu ở đâu?",,1,1,1,1,1
+B01,A,A,pilot,technical,0,8573,3937,422,13044,12800,224,lookup.product_catalog,,vi,product_catalog,"Xưởng đang dùng máy 1 đầu 3 trục cắt tủ bếp, muốn thêm mâm xoay để làm chân bàn. Nên chọn bộ điều khiển nào vừa đủ và hạn chế phải đổi bộ lần nữa?",,1,1,1,1,1
+B01,B1,B1,pilot,technical,0,7772,1223,422,10330,0,183,lookup.product_catalog,,vi,product_catalog,"Xưởng đang dùng máy CNC 1 đầu 3 trục cắt tủ bếp, muốn thêm mâm xoay để làm chân bàn. Nên chọn bộ điều khiển QS nào vừa đủ và hạn chế phải đổi bộ sau này?",,1,1,1,1,1
+B01,B2,B2,pilot,technical,0,6948,1246,422,10353,6784,168,lookup.product_catalog,,vi,product_catalog,"Xưởng cắt tủ bếp, máy 1 đầu 3 trục, muốn thêm mâm xoay để làm chân bàn. Nên chọn bộ nào vừa đủ, tránh phải đổi bộ lần nữa?",,1,1,1,1,1
+B01,B3,B3,pilot,technical,0,7440,1361,388,10451,6784,192,lookup.product_catalog,,vi,product_catalog,"Xưởng cắt tủ bếp đang dùng máy CNC 1 đầu 3 trục, muốn thêm mâm xoay để làm chân bàn. Nên chọn bộ điều khiển QS nào vừa đủ và có khả năng nâng cấp để tránh phải đổi bộ lần nữa?",,1,1,1,1,1
+B01,M,M,pilot,technical,0,6509,1361,388,10451,6784,201,lookup.product_catalog,,vi,product_catalog,"Xưởng cắt tủ bếp, hiện có máy 1 đầu 3 trục, muốn thêm mâm xoay để làm chân bàn. Nên chọn dòng nào vừa đủ và tránh phải đổi bộ lần nữa?",,1,1,1,1,1
+B01,L,L,pilot,technical,0,4881,1361,388,9069,0,161,lookup.product_catalog,,vi,clarify,Xưởng cắt tủ bếp đang dùng máy 1 đầu 3 trục và muốn nâng cấp thêm mâm xoay để gia công chân bàn; nên chọn thiết bị nào có khả năng đáp ứng đủ nhu cầu để tránh phải thay đổi thêm lần nữa?,,1,1,1,1,1
+B01,D,B3,pilot,technical,0,7440,1361,388,10451,6784,192,lookup.product_catalog,,vi,product_catalog,"Xưởng cắt tủ bếp đang dùng máy CNC 1 đầu 3 trục, muốn thêm mâm xoay để làm chân bàn. Nên chọn bộ điều khiển QS nào vừa đủ và có khả năng nâng cấp để tránh phải đổi bộ lần nữa?",,1,1,1,1,1
+B01,C,A,pilot,technical,0,8573,3937,422,13044,12800,224,lookup.product_catalog,,vi,product_catalog,"Xưởng đang dùng máy 1 đầu 3 trục cắt tủ bếp, muốn thêm mâm xoay để làm chân bàn. Nên chọn bộ điều khiển nào vừa đủ và hạn chế phải đổi bộ lần nữa?",,1,1,1,1,1
+B02,A,A,old,technical,0,4531,3937,422,12918,12672,123,compare.product_models,"F54,F86",vi,product_catalog,"So sánh F54 với F86 về khả năng chạy file nặng và thay dao tự động, model nào giảm thời gian chờ tốt hơn?",,1,1,1,1,1
+B02,B3,B3,old,technical,0,4445,1360,388,10324,10112,105,compare.product_models,"F54,F86",vi,product_catalog,So sánh F54 với F86 về khả năng chạy file nặng và thay dao tự động; model nào giảm thời gian chờ hơn?,,1,1,1,1,1
+B02,C,A,old,technical,0,4531,3937,422,12918,12672,123,compare.product_models,"F54,F86",vi,product_catalog,"So sánh F54 với F86 về khả năng chạy file nặng và thay dao tự động, model nào giảm thời gian chờ tốt hơn?",,1,1,1,1,1
+B03,A,A,old,technical,0,4790,3937,422,12925,0,130,lookup.company_info,F10T,vi,company_info,"Khi nâng cấp máy tiện cũ lên F10T, có thể giữ lại mâm dao 8 vị trí và encoder trục chính khi tiện ren không, hay phải mua cả bộ?",,0,1,1,1,0
+B03,B3,B3,old,technical,0,4515,1363,388,10334,6656,119,lookup.product_info,F10T,vi,product_catalog,"Máy tiện cũ có mâm dao 8 vị trí và encoder trục chính, đang tiện ren. Khi đổi sang F10T có giữ lại được mâm dao và encoder không, hay phải mua cả bộ?",,1,1,1,1,1
+B03,C,B3,old,technical,0,4515,1363,388,10334,6656,119,lookup.product_info,F10T,vi,product_catalog,"Máy tiện cũ có mâm dao 8 vị trí và encoder trục chính, đang tiện ren. Khi đổi sang F10T có giữ lại được mâm dao và encoder không, hay phải mua cả bộ?",,1,1,1,1,1
+B04,A,A,old,technical,0,9288,3937,422,12917,0,124,lookup.product_info,10iV,vi,product_catalog,"Tôi định lấy Astro 10iV, xưởng không có mạng, thợ chỉ quen dùng USB. Có cần mua thêm máy tính để cạnh máy không?",,1,1,1,1,1
+B04,B3,B3,old,technical,0,4992,1363,388,10326,0,125,lookup.product_info,10iV,vi,product_catalog,"Mình tính lấy Astro 10iV, xưởng không có mạng, thợ chỉ quen cắm USB. Dùng vậy có phải mua thêm máy tính để cạnh máy không?",,1,1,1,1,1
+B04,C,B3,old,technical,0,4992,1363,388,10326,0,125,lookup.product_info,10iV,vi,product_catalog,"Mình tính lấy Astro 10iV, xưởng không có mạng, thợ chỉ quen cắm USB. Dùng vậy có phải mua thêm máy tính để cạnh máy không?",,1,1,1,1,1
+B05,A,A,old,technical,0,6474,3937,422,12909,12672,142,lookup.product_catalog,,vi,product_catalog,"Có bộ điều khiển nào phù hợp cho máy 2 đầu cắt chạy 2 hình khác nhau cùng lúc, với hai đầu chung một bàn không?",,1,1,1,1,1
+B05,B3,B3,old,technical,0,6053,1338,388,10293,6656,113,lookup.product_catalog,,vi,product_catalog,Có bộ điều khiển nào cho máy hai đầu cắt chạy hai hình khác nhau cùng lúc trên một bàn không?,,1,1,1,1,1
+B05,C,A,old,technical,0,6474,3937,422,12909,12672,142,lookup.product_catalog,,vi,product_catalog,"Có bộ điều khiển nào phù hợp cho máy 2 đầu cắt chạy 2 hình khác nhau cùng lúc, với hai đầu chung một bàn không?",,1,1,1,1,1
+B07,A,A,pilot,history,0,4594,3937,422,12950,0,140,compare.product_models,"F54,F86",vi,product_catalog,"Trong hai model F54 và F86, model nào lắp với các bộ servo chỉ nhận pulse train đỡ tốn hơn, ưu tiên giữ lại driver?",,1,1,1,1,1
+B07,B1,B1,pilot,history,0,4725,1223,422,10236,0,135,compare.product_models,"F54,F86",vi,product_catalog,"Trong hai model F54 và F86, máy CNC nào lắp đỡ tốn hơn cho bộ servo chỉ nhận xung, ưu tiên giữ lại driver?",,1,1,1,1,1
+B07,B2,B2,pilot,history,0,5141,1250,422,10263,0,150,lookup.product_catalog,"F54,F86",vi,product_catalog,"Trong hai model F54 và F86, model nào lắp đặt tiết kiệm hơn nếu các bộ servo hiện tại chỉ nhận xung và ưu tiên giữ lại driver?",,0,1,1,1,0
+B07,B3,B3,pilot,history,0,6303,1365,388,10482,0,139,compare.product_models,"F54,F86",vi,product_catalog,"Giữa F54 và F86, model nào lắp nâng cấp ít tốn kém hơn khi servo chỉ nhận xung, ưu tiên giữ lại driver hiện có?",,1,1,1,1,1
+B07,M,M,pilot,history,0,6339,1365,388,10482,0,174,compare.product_models,"F54,F86",vi,product_catalog,"Giữa F54 và F86, model nào lắp nâng cấp máy ít tốn kém hơn khi servo hiện tại chỉ nhận xung, ưu tiên giữ lại driver?",,1,1,1,1,1
+B07,L,L,pilot,history,0,7567,1365,388,8979,5504,263,compare.product_models,"F54,F86",vi,product_catalog,"So sánh F54 và F86: với các bộ servo chỉ nhận xung, model nào lắp đặt ít tốn kém hơn và ưu tiên giữ lại driver hiện có?",,1,1,1,1,1
+B07,D,M,pilot,history,0,6339,1365,388,10482,0,174,compare.product_models,"F54,F86",vi,product_catalog,"Giữa F54 và F86, model nào lắp nâng cấp máy ít tốn kém hơn khi servo hiện tại chỉ nhận xung, ưu tiên giữ lại driver?",,1,1,1,1,1
+B07,C,A,pilot,history,0,4594,3937,422,12950,0,140,compare.product_models,"F54,F86",vi,product_catalog,"Trong hai model F54 và F86, model nào lắp với các bộ servo chỉ nhận pulse train đỡ tốn hơn, ưu tiên giữ lại driver?",,1,1,1,1,1
+B08,A,A,old,history,0,4745,3937,422,12944,0,124,lookup.product_info,F10T,vi,product_catalog,Khách hỏi có thể mua máy điều khiển giống F10T cho máy phay khuôn 3 trục để thợ chỉ cần học một lần hay không,,1,1,1,1,1
+B08,B3,B3,old,history,0,4293,1365,388,10355,6656,105,compare.product_models,F10T,vi,product_catalog,Khách muốn mua model giống F10T đang định đặt cho máy phay khuôn 3 trục để thợ học một lần có được không?,,0,1,1,1,0
+B08,C,A,old,history,0,4745,3937,422,12944,0,124,lookup.product_info,F10T,vi,product_catalog,Khách hỏi có thể mua máy điều khiển giống F10T cho máy phay khuôn 3 trục để thợ chỉ cần học một lần hay không,,1,1,1,1,1
+S01,A,A,old,fault,0,4460,3937,422,12926,12672,137,troubleshoot.error,F54,vi,technical_docs,Máy F54 chạy 10 tấm thì đến tấm thứ 6 chữ lệch dần về bên phải dù file giống nhau; tắt mở lại đôi lúc chạy đúng. Nguyên nhân do file hay do máy?,,1,1,1,1,1
+S01,B3,B3,old,fault,0,4284,1338,388,10310,10112,119,troubleshoot.error,F54,vi,technical_docs,"F54 nhà e chạy 10 tấm thì tới tấm thứ 6 chữ nó lệch dần về bên phải, file y chang. Tắt mở lại có lúc lại đúng. Do file hay do máy anh?",,1,1,1,1,1
+S01,C,B3,old,fault,0,4284,1338,388,10310,10112,119,troubleshoot.error,F54,vi,technical_docs,"F54 nhà e chạy 10 tấm thì tới tấm thứ 6 chữ nó lệch dần về bên phải, file y chang. Tắt mở lại có lúc lại đúng. Do file hay do máy anh?",,1,1,1,1,1
+S02,A,A,old,fault,0,4680,3937,422,12913,0,126,troubleshoot.error,F86,es,technical_docs,"Bộ điều khiển F86 bấm chạy thì máy đứng im dù đồng hồ thời gian vẫn đếm, màn hình không báo lỗi màu đỏ; hôm qua máy vẫn chạy.",,1,1,0,1,0
+S02,B3,B3,old,fault,0,4215,1360,388,10319,0,105,troubleshoot.error,F86,vi,technical_docs,"Con F86 bấm chạy nó cứ đứng im, đồng hồ thời gian vẫn đếm, màn hình ko báo đỏ gì hết. Hôm qua vẫn chạy.",,1,1,1,1,1
+S02,C,B3,old,fault,0,4215,1360,388,10319,0,105,troubleshoot.error,F86,vi,technical_docs,"Con F86 bấm chạy nó cứ đứng im, đồng hồ thời gian vẫn đếm, màn hình ko báo đỏ gì hết. Hôm qua vẫn chạy.",,1,1,1,1,1
+S03,A,A,pilot,fault,0,5158,3937,422,13031,12800,123,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 nhưng đo ra gần 40, thử 2 lần đều thế. Có phải đặt dao sai không?",,1,1,1,1,1
+S03,B1,B1,pilot,fault,0,4573,1223,422,10317,0,123,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 nhưng đo ra gần 40, thử 2 lần đều thế. Có phải đặt dao sai không?",,1,1,1,1,1
+S03,B2,B2,pilot,fault,0,5315,1223,422,10317,6784,123,troubleshoot.error,F10T,vi,technical_docs,"F10T khi tiện ngoài nhập 20 nhưng đo gần 40, thử 2 lần đều vậy. Có phải đặt dao sai không?",,1,1,1,1,1
+S03,B3,B3,pilot,fault,0,4733,1338,388,10415,6784,107,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?",,1,1,1,1,1
+S03,M,M,pilot,fault,0,5396,1338,388,10415,0,136,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?",,1,1,1,1,1
+S03,L,L,pilot,fault,0,4074,1338,388,9033,0,104,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai không?",,1,1,1,1,1
+S03,D,B3,pilot,fault,0,4733,1338,388,10415,6784,107,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?",,1,1,1,1,1
+S03,C,B3,pilot,fault,0,4733,1338,388,10415,6784,107,troubleshoot.error,F10T,vi,technical_docs,"F10T tiện ngoài nhập 20 mà đo ra gần 40, thử 2 lần đều thế. Có phải em đặt dao sai ko?",,1,1,1,1,1
+S04,A,A,old,fault,0,5065,3937,422,12914,12672,132,troubleshoot.error,10iV,vi,technical_docs,"Bộ điều khiển Astro 10i thỉnh thoảng tự quay về màn hình khởi động, nhất là khi bật hút bụi; có lưu lại vị trí đã chạy đến đâu không?",,1,1,1,1,1
+S04,B3,B3,old,fault,0,4091,1359,388,10319,0,109,troubleshoot.error,10iV,vi,technical_docs,"Astro 10iV đang chạy lâu lâu tự về màn hình khởi động, nhất là lúc bật hút bụi. Nó có lưu lại chạy đến đâu không?",,1,1,1,1,1
+S04,C,A,old,fault,0,5065,3937,422,12914,12672,132,troubleshoot.error,10iV,vi,technical_docs,"Bộ điều khiển Astro 10i thỉnh thoảng tự quay về màn hình khởi động, nhất là khi bật hút bụi; có lưu lại vị trí đã chạy đến đâu không?",,1,1,1,1,1
+S05,A,A,old,fault,0,4317,3937,422,12918,12672,122,troubleshoot.error,,vi,clarify,"Tủ phát tiếng tạch tạch và có mùi khét khi bật lên, nhưng màn hình vẫn sáng; có thể tiếp tục chạy thêm 5 phút không?",,1,1,1,1,1
+S05,B3,B3,old,fault,0,4069,1338,388,10302,6656,103,troubleshoot.error,,vi,clarify,Tủ phát tiếng tạch tạch và có mùi khét khi bật lên nhưng màn hình vẫn sáng; có cách nào chạy tiếp 5 phút không?,,1,1,1,1,1
+S05,C,A,old,fault,0,4317,3937,422,12918,12672,122,troubleshoot.error,,vi,clarify,"Tủ phát tiếng tạch tạch và có mùi khét khi bật lên, nhưng màn hình vẫn sáng; có thể tiếp tục chạy thêm 5 phút không?",,1,1,1,1,1
+S06,A,A,old,fault,0,4861,3937,422,12915,6656,124,troubleshoot.error,F54,vi,technical_docs,"F54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa là bị sao? Thợ bảo nối tắt để đỡ báo, có được không?",,1,1,1,1,1
+S06,B3,B3,old,fault,0,4897,1360,388,10321,0,113,troubleshoot.error,F54,vi,technical_docs,"F54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa, nguyên nhân và cách khắc phục là gì? Thợ bảo nối tắt cho đỡ báo có được không?",,1,1,1,1,1
+S06,C,B3,old,fault,0,4897,1360,388,10321,0,113,troubleshoot.error,F54,vi,technical_docs,"F54 hiện chữ over travel ngay lúc bật máy dù bàn đang ở giữa, nguyên nhân và cách khắc phục là gì? Thợ bảo nối tắt cho đỡ báo có được không?",,1,1,1,1,1
+S07,A,A,old,history,0,4137,3937,422,12946,12672,112,troubleshoot.error,F86,vi,technical_docs,Máy F86 vẫn giật tại đúng một vị trí trên bàn dù đã đổi file và chạy chậm,,1,1,1,1,1
+S07,B3,B3,old,history,0,4607,1365,388,10357,6656,103,troubleshoot.error,F86,vi,technical_docs,"Máy F86 đã đổi sang file khác nhưng cứ chạy qua đúng vị trí đó trên bàn thì bị giật, kể cả khi chạy chậm.",,1,1,1,1,1
+S07,C,A,old,history,0,4137,3937,422,12946,12672,112,troubleshoot.error,F86,vi,technical_docs,Máy F86 vẫn giật tại đúng một vị trí trên bàn dù đã đổi file và chạy chậm,,1,1,1,1,1
+S08,A,A,pilot,history,0,5282,3937,422,13068,12928,132,troubleshoot.error,F10T,vi,technical_docs,"F10T thỉnh thoảng báo AL.07 trên driver bên trong khi đổi dao, màn hình máy không báo lỗi. Có phải hỏng bộ điều khiển của QS không?",,1,1,1,1,1
+S08,B1,B1,pilot,history,0,5125,1223,422,10354,0,138,troubleshoot.error,F10T,vi,technical_docs,"Máy dùng F10T thỉnh thoảng gặp sự cố lúc đổi dao. Màn hình máy không báo lỗi, chỉ có AL.07 trên driver bên trong. Có phải hỏng bộ của QS không?",,1,1,1,1,1
+S08,B2,B2,pilot,history,0,5325,1250,422,10381,6784,140,troubleshoot.error,F10T,vi,technical_docs,"F10T thỉnh thoảng gặp sự cố khi đổi dao. Màn hình máy không báo lỗi, chỉ có chữ AL.07 trên driver bên trong cơ. Có phải hỏng bộ điều khiển của mình không?",,1,1,1,1,1
+S08,B3,B3,pilot,history,0,5294,1365,388,10479,0,137,troubleshoot.error,F10T,vi,technical_docs,"F10T thỉnh thoảng báo lỗi lúc đổi dao, nhưng màn hình máy không ghi lỗi mà driver bên trong hiện AL.07. Có phải bộ QS bị hỏng không?",,1,1,1,1,1
+S08,M,M,pilot,history,0,6827,1365,388,10479,0,142,troubleshoot.error,F10T,vi,technical_docs,"Máy F10T thỉnh thoảng có chữ AL.07 trên driver bên trong cơ khi đổi dao, màn hình máy không báo lỗi. Có phải hỏng bộ QS không?",,1,1,1,1,1
+S08,L,L,pilot,history,0,6720,1365,388,9097,0,169,troubleshoot.error,F10T,vi,technical_docs,"F10T thỉnh thoảng báo AL.07 trên cục driver bên trong khi đổi dao, màn hình máy không ghi lỗi; có phải bộ điều khiển bị hỏng không?",,1,1,1,1,1
+S08,D,M,pilot,history,0,6827,1365,388,10479,0,142,troubleshoot.error,F10T,vi,technical_docs,"Máy F10T thỉnh thoảng có chữ AL.07 trên driver bên trong cơ khi đổi dao, màn hình máy không báo lỗi. Có phải hỏng bộ QS không?",,1,1,1,1,1
+S08,C,A,pilot,history,0,5282,3937,422,13068,12928,132,troubleshoot.error,F10T,vi,technical_docs,"F10T thỉnh thoảng báo AL.07 trên driver bên trong khi đổi dao, màn hình máy không báo lỗi. Có phải hỏng bộ điều khiển của QS không?",,1,1,1,1,1
+K01,A,A,old,technical,0,7690,3937,422,12913,12672,116,guide.installation,F54,vi,technical_docs,"Trang sơ đồ giắc tay quay của F54 để đối chiếu A, B và chân chung trên dây cũ bị mất tem",,1,1,1,1,1
+K01,B3,B3,old,technical,0,4727,1361,388,10320,10112,104,guide.installation,F54,vi,technical_docs,"Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung.",,1,1,1,1,1
+K01,C,B3,old,technical,0,4727,1361,388,10320,10112,104,guide.installation,F54,vi,technical_docs,"Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung.",,1,1,1,1,1
+K02,A,A,old,technical,0,4513,3937,422,12920,12672,118,guide.operation,F86,vi,technical_docs,"Trên F86, xem trạng thái từng ngõ vào ở mục nào để kiểm tra công tắc cửa đã đổi trạng thái chưa?",,1,1,1,1,1
+K02,B3,B3,old,technical,0,3851,1361,388,10327,6656,72,guide.operation,F86,vi,technical_docs,"F86, chỗ coi trạng thái từng ngõ vào trên màn ở mục nào nhỉ? Đang cần biết công tắc cửa có đổi trạng thái hay chưa, chưa cần sửa PLC.",,1,1,1,1,1
+K02,C,B3,old,technical,0,3851,1361,388,10327,6656,72,guide.operation,F86,vi,technical_docs,"F86, chỗ coi trạng thái từng ngõ vào trên màn ở mục nào nhỉ? Đang cần biết công tắc cửa có đổi trạng thái hay chưa, chưa cần sửa PLC.",,1,1,1,1,1
+K03,A,A,pilot,technical,0,4616,3937,422,13033,0,123,guide.operation,F10T,vi,technical_docs,Bù mòn dao theo trục X trên F10T tính theo đường kính hay bán kính và được quy định ở đâu trong tài liệu?,,1,1,1,1,1
+K03,B1,B1,pilot,technical,0,4247,1223,422,10319,0,119,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính? Quy định này nằm ở đâu?,,1,1,1,1,1
+K03,B2,B2,pilot,technical,0,6281,1223,422,10319,0,148,guide.operation,F10T,vi,technical_docs,F10T: Bù mòn dao theo X tính theo đường kính hay bán kính? Mục nào quy định cách tính này?,,1,1,1,1,1
+K03,B3,B3,pilot,technical,0,4458,1338,388,10417,0,104,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính và mục nào quy định quy ước này?,,1,1,1,1,1
+K03,M,M,pilot,technical,0,9543,1338,388,10417,0,165,guide.operation,F10T,vi,technical_docs,"Trên F10T, bù mòn dao theo X tính theo đường kính hay bán kính, và mục nào quy định quy ước này?",,1,1,1,1,1
+K03,L,L,pilot,technical,0,8060,1338,388,9035,0,226,guide.operation,F10T,vi,technical_docs,"Trên F10T, phần bù mòn dao theo trục X được tính theo đường kính hay bán kính, và quy định này nằm ở đâu?",,1,1,1,1,1
+K03,D,B3,pilot,technical,0,4458,1338,388,10417,0,104,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính và mục nào quy định quy ước này?,,1,1,1,1,1
+K03,C,B3,pilot,technical,0,4458,1338,388,10417,0,104,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính và mục nào quy định quy ước này?,,1,1,1,1,1
+K04,A,A,pilot,technical,0,5844,3937,422,13043,0,164,guide.configuration,10iV,vi,technical_docs,"Trên Astro 10I, mục sắp thứ tự về gốc các trục nằm ở đâu? Có thể cho trục Z về gốc trước X, Y không?",,1,1,1,1,1
+K04,B1,B1,pilot,technical,0,5136,1223,422,10329,6784,127,guide.configuration,10iV,vi,technical_docs,"Trên Astro 10I, mục sắp thứ tự về gốc các trục ở trang nào? Có thể cho Z về gốc trước X, Y không?",,1,1,1,1,1
+K04,B2,B2,pilot,technical,0,5070,1241,422,10347,0,128,guide.configuration,10iV,vi,technical_docs,"Trên Astro 10iV, mục sắp thứ tự về gốc các trục nằm ở trang nào? Z có thể về gốc trước X, Y không?",,1,1,1,1,1
+K04,B3,B3,pilot,technical,0,5724,1356,388,10445,0,118,guide.configuration,10iV,vi,technical_docs,"Trên QS Astro 10iV, tham số sắp thứ tự về gốc các trục nằm ở trang nào? Có thể cấu hình cho trục Z về gốc trước X, Y không?",,1,1,1,1,1
+K04,M,M,pilot,technical,0,5256,1356,388,10445,0,132,guide.configuration,10iV,vi,technical_docs,"Trên Astro 10I, mục sắp thứ tự về gốc các trục ở trang nào? Có thể cho Z về gốc trước X, Y không?",,1,1,1,1,1
+K04,L,L,pilot,technical,0,7043,1356,388,9063,0,204,guide.configuration,10iV,vi,technical_docs,"Trên Astro 10iV, hướng dẫn cấu hình thứ tự về gốc các trục và cho biết có thể cài đặt trục Z về gốc trước X và Y hay không.",,1,1,1,1,1
+K04,D,B3,pilot,technical,0,5724,1356,388,10445,0,118,guide.configuration,10iV,vi,technical_docs,"Trên QS Astro 10iV, tham số sắp thứ tự về gốc các trục nằm ở trang nào? Có thể cấu hình cho trục Z về gốc trước X, Y không?",,1,1,1,1,1
+K04,C,B3,pilot,technical,0,5724,1356,388,10445,0,118,guide.configuration,10iV,vi,technical_docs,"Trên QS Astro 10iV, tham số sắp thứ tự về gốc các trục nằm ở trang nào? Có thể cấu hình cho trục Z về gốc trước X, Y không?",,1,1,1,1,1
+K05,A,A,old,technical,0,4359,3937,422,12920,12672,121,guide.installation,,vi,clarify,Cần thêm thông tin gì để xác định cảm biến NPN có phù hợp với ngõ vào của bộ điều khiển khi bản vẽ tủ ghi COM+?,,1,1,1,1,1
+K05,B3,B3,old,technical,0,4384,1361,388,10327,0,109,guide.installation,,vi,clarify,Trên bản vẽ tủ ghi COM+ mà cảm biến bên mình là NPN. Còn thiếu thông tin gì mới biết có hợp với ngõ vào của bộ điều khiển không?,,1,1,1,1,1
+K05,C,A,old,technical,0,4359,3937,422,12920,12672,121,guide.installation,,vi,clarify,Cần thêm thông tin gì để xác định cảm biến NPN có phù hợp với ngõ vào của bộ điều khiển khi bản vẽ tủ ghi COM+?,,1,1,1,1,1
+K06,A,A,pilot,technical,0,5362,3937,422,13051,6784,138,guide.configuration,F54,vi,technical_docs,"F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng: ô xung/mm cần điền bao nhiêu và có cần tính tỉ số điện tử không?",,1,1,1,1,1
+K06,B1,B1,pilot,technical,0,5258,1223,422,10337,10240,138,guide.configuration,F54,vi,technical_docs,"F54 trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô xung/mm trong máy điền bao nhiêu, có cần tính tỉ số điện tử không?",,1,1,1,1,1
+K06,B2,B2,pilot,technical,0,5559,1223,422,10337,6784,139,guide.configuration,F54,vi,technical_docs,"F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô xung/mm trong máy điền bao nhiêu, hay còn phải tính tỉ số điện tử?",,1,1,1,1,1
+K06,B3,B3,pilot,technical,0,7055,1338,388,10435,10368,138,guide.configuration,F54,vi,technical_docs,"Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?",,1,1,1,1,1
+K06,M,M,pilot,technical,0,6467,1338,388,10435,0,150,guide.configuration,F54,vi,technical_docs,"Trên F54, trục X dùng vít me bước 10, motor 1 vòng 10000 xung, nối thẳng thì cần điền bao nhiêu xung/mm trong máy hay còn phải tính tỉ số điện tử?",,1,1,1,1,1
+K06,L,L,pilot,technical,0,7104,1338,388,9053,0,270,guide.configuration,F54,vi,technical_docs,"Bên em dùng F54, trục X vít me bước 10 mm, motor 1 vòng tương ứng 10000 xung và nối thẳng; trong mục xung/mm cần nhập bao nhiêu, có cần tính tỉ số điện tử không?",,1,1,1,1,1
+K06,D,B3,pilot,technical,0,7055,1338,388,10435,10368,138,guide.configuration,F54,vi,technical_docs,"Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?",,1,1,1,1,1
+K06,C,B3,pilot,technical,0,7055,1338,388,10435,10368,138,guide.configuration,F54,vi,technical_docs,"Bên em F54, trục X vít me bước 10, motor 1 vòng 10000 xung, nối thẳng. Ô trong máy hỏi xung/mm thì điền bao nhiêu hay còn tính tỉ số điện tử?",,1,1,1,1,1
+K07,A,A,pilot,history,0,4586,3937,422,13065,0,121,guide.installation,F86,vi,technical_docs,"Tìm chân tín hiệu báo đã đạt tốc độ từ biến tần gửi về bộ điều khiển F86, không phải đường ra điều tốc.",,1,1,1,1,1
+K07,B1,B1,pilot,history,0,5542,1223,422,10351,10240,139,guide.installation,F86,vi,technical_docs,"Chân báo đã đạt tốc độ từ biến tần gửi ngược về bộ điều khiển F86 là chân nào, không phải đường ra điều tốc?",,1,1,1,1,1
+K07,B2,B2,pilot,history,0,4569,1250,422,10378,0,126,guide.installation,F86,vi,technical_docs,"F86: Chân tín hiệu biến tần báo đã đạt tốc độ gửi ngược về bộ điều khiển là chân nào, không phải đường ra điều tốc?",,1,1,1,1,1
+K07,B3,B3,pilot,history,0,4553,1365,388,10476,0,106,guide.installation,F86,vi,technical_docs,"Tìm sơ đồ chân báo đã đạt tốc độ từ biến tần gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc.",,1,1,1,1,1
+K07,M,M,pilot,history,0,4456,1365,388,10476,0,124,guide.installation,F86,vi,technical_docs,"Chân tín hiệu báo đã đạt tốc độ từ biến tần gửi ngược về bộ điều khiển F86 là chân nào, không phải đường ra điều tốc?",,1,1,1,1,1
+K07,L,L,pilot,history,0,5188,1365,388,9094,0,159,guide.installation,F86,vi,technical_docs,"Tìm chân tín hiệu báo đã đạt tốc độ gửi ngược về bộ điều khiển của F86, không phải đường ra điều tốc.",,1,1,1,1,1
+K07,D,M,pilot,history,0,4456,1365,388,10476,0,124,guide.installation,F86,vi,technical_docs,"Chân tín hiệu báo đã đạt tốc độ từ biến tần gửi ngược về bộ điều khiển F86 là chân nào, không phải đường ra điều tốc?",,1,1,1,1,1
+K07,C,A,pilot,history,0,4586,3937,422,13065,0,121,guide.installation,F86,vi,technical_docs,"Tìm chân tín hiệu báo đã đạt tốc độ từ biến tần gửi về bộ điều khiển F86, không phải đường ra điều tốc.",,1,1,1,1,1
+K08,A,A,pilot,history,0,6059,3937,422,13068,12928,156,lookup.product_info,F10T,vi,product_catalog,"Tên mục và đơn vị của giới hạn mềm chiều âm trục Z trên F10T là gì? Chỉ tra cứu, chưa thay đổi.",,0,1,1,1,0
+K08,B1,B1,pilot,history,0,5250,1223,422,10233,0,118,guide.configuration,F10T,vi,technical_docs,"Trên máy tiện F10T, tra tên mục và đơn vị của giới hạn mềm chiều âm của trục Z; chưa thay đổi gì.",,1,1,1,1,1
+K08,B2,B2,pilot,history,0,4546,1250,422,10260,0,131,guide.configuration,F10T,vi,technical_docs,"Trên máy tiện F10T, cho biết tên mục và đơn vị của giới hạn mềm chiều âm trục Z; chưa thay đổi gì.",,1,1,1,1,1
+K08,B3,B3,pilot,history,0,5451,1365,388,10479,0,99,guide.configuration,F10T,vi,technical_docs,"Tra tên mục và đơn vị của giới hạn mềm chiều âm trục Z trên F10T, chưa thay đổi gì.",,1,1,1,1,1
+K08,M,M,pilot,history,0,3961,1365,388,10358,0,100,guide.configuration,F10T,vi,technical_docs,"Trên máy tiện F10T, xem tên mục và đơn vị của giới hạn mềm chiều âm trục Z, chưa thay đổi gì.",,1,1,1,1,1
+K08,L,L,pilot,history,0,3558,1365,388,9097,0,111,lookup.product_info,F10T,vi,product_catalog,"Trên máy tiện F10T, tên mục và đơn vị của giới hạn mềm chiều âm trục Z là gì?",,0,1,1,1,0
+K08,D,M,pilot,history,0,3961,1365,388,10358,0,100,guide.configuration,F10T,vi,technical_docs,"Trên máy tiện F10T, xem tên mục và đơn vị của giới hạn mềm chiều âm trục Z, chưa thay đổi gì.",,1,1,1,1,1
+K08,C,A,pilot,history,0,6059,3937,422,13068,12928,156,lookup.product_info,F10T,vi,product_catalog,"Tên mục và đơn vị của giới hạn mềm chiều âm trục Z trên F10T là gì? Chỉ tra cứu, chưa thay đổi.",,0,1,1,1,0
+M02_30,A,A,old,approved,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Hướng dẫn chép tệp từ USB vào bộ nhớ máy F86.,,1,1,1,1,1
+M02_30,B3,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Hướng dẫn chép tệp từ USB vào bộ nhớ máy F86.,,1,1,1,1,1
+M02_30,C,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Hướng dẫn chép tệp từ USB vào bộ nhớ máy F86.,,1,1,1,1,1
+N03_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,Bộ điều khiển F10T có hỗ trợ bù dao không?,,1,1,1,1,1
+N03_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,Bộ điều khiển F10T có hỗ trợ bù dao không?,,1,1,1,1,1
+N03_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,Bộ điều khiển F10T có hỗ trợ bù dao không?,,1,1,1,1,1
+N08_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ xem trước chương trình không?,,1,1,1,1,1
+N08_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ xem trước chương trình không?,,1,1,1,1,1
+N08_20,C,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ xem trước chương trình không?,,1,1,1,1,1
+K07_20,A,A,old,approved,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 ngõ nào nhận báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?",,1,1,1,1,1
+K07_20,B3,B3,old,approved,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 ngõ nào nhận báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?",,1,1,1,1,1
+K07_20,C,B3,old,approved,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 ngõ nào nhận báo đạt tốc độ từ biến tần, không phải ngõ ra đặt tốc độ?",,1,1,1,1,1
+N07_21,A,A,old,negative,0,4736,3937,422,12891,12672,100,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ truyền thông Modbus không?,,1,1,1,1,1
+N07_21,B3,B3,old,negative,0,3934,1338,388,10275,6656,73,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ truyền thông Modbus không?,,1,1,1,1,1
+N07_21,C,B3,old,negative,0,3934,1338,388,10275,6656,73,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ truyền thông Modbus không?,,1,1,1,1,1
+M02_31,A,A,old,negative,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Cách copy chương trình từ bộ nhớ máy F86 ra USB?,,1,1,1,1,1
+M02_31,B3,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Cách copy chương trình từ bộ nhớ máy F86 ra USB?,,1,1,1,1,1
+M02_31,C,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Cách copy chương trình từ bộ nhớ máy F86 ra USB?,,1,1,1,1,1
+N04_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Bộ điều khiển F54 có hỗ trợ RTCP không ạ?,,1,1,1,1,1
+N04_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Bộ điều khiển F54 có hỗ trợ RTCP không ạ?,,1,1,1,1,1
+N04_30,C,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Bộ điều khiển F54 có hỗ trợ RTCP không ạ?,,1,1,1,1,1
+N02_31,A,A,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ cảm ứng khi đeo găng tay không?,,1,1,1,1,1
+N02_31,B3,B3,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ cảm ứng khi đeo găng tay không?,,1,1,1,1,1
+N02_31,C,B3,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ cảm ứng khi đeo găng tay không?,,1,1,1,1,1
+N07_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Bộ F86 có chức năng truyền thông không?,,1,1,1,1,1
+N07_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Bộ F86 có chức năng truyền thông không?,,1,1,1,1,1
+N07_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Bộ F86 có chức năng truyền thông không?,,1,1,1,1,1
+K07_30,A,A,old,approved,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 tìm chân phản hồi đạt tốc độ, không hỏi chân điều tốc.",,1,1,1,1,1
+K07_30,B3,B3,old,approved,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 tìm chân phản hồi đạt tốc độ, không hỏi chân điều tốc.",,1,1,1,1,1
+K07_30,C,B3,old,approved,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 tìm chân phản hồi đạt tốc độ, không hỏi chân điều tốc.",,1,1,1,1,1
+N04_31,A,A,old,conditional,0,3992,3937,422,12894,0,102,lookup.product_info,F54,vi,product_catalog,"F54 có hỗ trợ TCP không, không hỏi RTCP?",,1,1,1,1,1
+N04_31,B3,B3,old,conditional,0,3733,1338,388,10278,10112,73,lookup.product_info,F54,vi,product_catalog,"F54 có hỗ trợ TCP không, mình không hỏi RTCP?",,1,1,1,1,1
+N04_31,C,B3,old,conditional,0,3733,1338,388,10278,10112,73,lookup.product_info,F54,vi,product_catalog,"F54 có hỗ trợ TCP không, mình không hỏi RTCP?",,1,1,1,1,1
+M03_30,A,A,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Xem mô phỏng chương trình trên F10T mà không chạy máy thật bằng cách nào?,,1,1,1,1,1
+M03_30,B3,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Xem mô phỏng chương trình trên F10T mà không chạy máy thật bằng cách nào?,,1,1,1,1,1
+M03_30,C,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Xem mô phỏng chương trình trên F10T mà không chạy máy thật bằng cách nào?,,1,1,1,1,1
+N07_31,A,A,old,negative,0,4574,3937,422,12893,12672,102,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ truyền thông RS485 không?,,1,1,1,1,1
+N07_31,B3,B3,old,negative,0,3920,1338,388,10277,0,73,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ truyền thông RS485 không ạ?,,1,1,1,1,1
+N07_31,C,B3,old,negative,0,3920,1338,388,10277,0,73,lookup.product_info,F86,vi,product_catalog,F86 có hỗ trợ truyền thông RS485 không ạ?,,1,1,1,1,1
+K03_21,A,A,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Trên F10T bù mòn dao theo trục Z tính theo bán kính hay đường kính?,,1,1,1,1,1
+K03_21,B3,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Trên F10T bù mòn dao theo trục Z tính theo bán kính hay đường kính?,,1,1,1,1,1
+K03_21,C,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Trên F10T bù mòn dao theo trục Z tính theo bán kính hay đường kính?,,1,1,1,1,1
+K03_20,A,A,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Trên F10T bù mòn dao theo trục X tính theo bán kính hay đường kính vậy?,,1,1,1,1,1
+K03_20,B3,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Trên F10T bù mòn dao theo trục X tính theo bán kính hay đường kính vậy?,,1,1,1,1,1
+K03_20,C,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Trên F10T bù mòn dao theo trục X tính theo bán kính hay đường kính vậy?,,1,1,1,1,1
+M02_21,A,A,old,negative,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Làm sao chép chương trình từ F86 sang USB vậy?,,1,1,1,1,1
+M02_21,B3,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Làm sao chép chương trình từ F86 sang USB vậy?,,1,1,1,1,1
+M02_21,C,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Làm sao chép chương trình từ F86 sang USB vậy?,,1,1,1,1,1
+N08_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Bộ điều khiển F54 có tính năng xem trước chương trình không?,,1,1,1,1,1
+N08_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Bộ điều khiển F54 có tính năng xem trước chương trình không?,,1,1,1,1,1
+N08_30,C,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Bộ điều khiển F54 có tính năng xem trước chương trình không?,,1,1,1,1,1
+N02_21,A,A,old,negative,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,,1,1,1,1,1
+N02_21,B3,B3,old,negative,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,,1,1,1,1,1
+N02_21,C,B3,old,negative,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình F86 có hỗ trợ cảm ứng đa điểm không?,,1,1,1,1,1
+N03_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ bù dao không?,,1,1,1,1,1
+N03_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ bù dao không?,,1,1,1,1,1
+N03_30,C,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ bù dao không?,,1,1,1,1,1
+N03_31,A,A,old,conditional,0,4746,3937,422,12895,12672,105,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ bù chiều dài dao theo Z không?,,1,1,1,1,1
+N03_31,B3,B3,old,conditional,0,3962,1338,388,10279,6656,74,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ bù chiều dài dao theo Z không?,,1,1,1,1,1
+N03_31,C,B3,old,conditional,0,3962,1338,388,10279,6656,74,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ bù chiều dài dao theo Z không?,,1,1,1,1,1
+N01_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Cho mình hỏi kích thước tổng thể của F54 là bao nhiêu ạ?,,1,1,1,1,1
+N01_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Cho mình hỏi kích thước tổng thể của F54 là bao nhiêu ạ?,,1,1,1,1,1
+N01_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Cho mình hỏi kích thước tổng thể của F54 là bao nhiêu ạ?,,1,1,1,1,1
+N05_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Điện áp nguồn cấp cho F86 là bao nhiêu V?,,1,1,1,1,1
+N05_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Điện áp nguồn cấp cho F86 là bao nhiêu V?,,1,1,1,1,1
+N05_30,C,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Điện áp nguồn cấp cho F86 là bao nhiêu V?,,1,1,1,1,1
+K03_31,A,A,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục Y tính theo đường kính hay bán kính?,,1,1,1,1,1
+K03_31,B3,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục Y tính theo đường kính hay bán kính?,,1,1,1,1,1
+K03_31,C,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục Y tính theo đường kính hay bán kính?,,1,1,1,1,1
+K07_21,A,A,old,negative,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.",,1,1,1,1,1
+K07_21,B3,B3,old,negative,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.",,1,1,1,1,1
+K07_21,C,B3,old,negative,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"F86 cần chân đặt tốc độ cho biến tần, không phải ngõ vào báo đạt tốc độ.",,1,1,1,1,1
+N02_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình F86 có hỗ trợ cảm ứng không ạ?,,1,1,1,1,1
+N02_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình F86 có hỗ trợ cảm ứng không ạ?,,1,1,1,1,1
+N02_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình F86 có hỗ trợ cảm ứng không ạ?,,1,1,1,1,1
+N04_21,A,A,old,conditional,0,4837,3937,422,12895,12672,110,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ RTCP khi chạy 5 trục không?,,1,1,1,1,1
+N04_21,B3,B3,old,conditional,0,3973,1338,388,10279,10112,79,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ RTCP khi chạy 5 trục không?,,1,1,1,1,1
+N04_21,C,A,old,conditional,0,4837,3937,422,12895,12672,110,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ RTCP khi chạy 5 trục không?,,1,1,1,1,1
+N06_31,A,A,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ quản lý tuổi thọ dao theo số lần gia công không?,,1,1,1,1,1
+N06_31,B3,B3,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ quản lý tuổi thọ dao theo số lần gia công không?,,1,1,1,1,1
+N06_31,C,B3,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có hỗ trợ quản lý tuổi thọ dao theo số lần gia công không?,,1,1,1,1,1
+N06_21,A,A,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,,1,1,1,1,1
+N06_21,B3,B3,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,,1,1,1,1,1
+N06_21,C,B3,old,conditional,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T có chức năng quản lý tuổi thọ dao theo thời gian không?,,1,1,1,1,1
+N07_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Cho em hỏi F86 có hỗ trợ truyền thông không ạ?,,1,1,1,1,1
+N07_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Cho em hỏi F86 có hỗ trợ truyền thông không ạ?,,1,1,1,1,1
+N07_30,C,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Cho em hỏi F86 có hỗ trợ truyền thông không ạ?,,1,1,1,1,1
+N05_21,A,A,old,conditional,0,5799,3937,422,12896,12672,108,lookup.product_info,F86,vi,product_catalog,Điện áp cấp nguồn cho ngõ ra của F86 là bao nhiêu?,,1,1,1,1,1
+N05_21,B3,B3,old,conditional,0,4092,1361,388,10303,0,73,lookup.product_info,F86,vi,product_catalog,Điện áp cấp nguồn cho ngõ ra F86 là bao nhiêu?,,1,1,1,1,1
+N05_21,C,B3,old,conditional,0,4092,1361,388,10303,0,73,lookup.product_info,F86,vi,product_catalog,Điện áp cấp nguồn cho ngõ ra F86 là bao nhiêu?,,1,1,1,1,1
+M03_31,A,A,old,negative,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,"F10T đang chạy gia công, có xem được mô phỏng đồng thời không?",,1,1,1,1,1
+M03_31,B3,B3,old,negative,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,"F10T đang chạy gia công, có xem được mô phỏng đồng thời không?",,1,1,1,1,1
+M03_31,C,A,old,negative,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,"F10T đang chạy gia công, có xem được mô phỏng đồng thời không?",,1,1,1,1,1
+N03_21,A,A,old,conditional,0,4787,3937,422,12895,12672,105,lookup.product_info,F10T,vi,product_catalog,F10T có chức năng bù dao theo trục Z không?,,1,1,1,1,1
+N03_21,B3,B3,old,conditional,0,4243,1338,388,10279,10112,74,lookup.product_info,F10T,vi,product_catalog,F10T có chức năng bù dao theo trục Z không?,,1,1,1,1,1
+N03_21,C,B3,old,conditional,0,4243,1338,388,10279,10112,74,lookup.product_info,F10T,vi,product_catalog,F10T có chức năng bù dao theo trục Z không?,,1,1,1,1,1
+N06_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,Xin hỏi F10T có tính năng quản lý tuổi thọ dao không?,,1,1,1,1,1
+N06_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,Xin hỏi F10T có tính năng quản lý tuổi thọ dao không?,,1,1,1,1,1
+N06_30,C,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,Xin hỏi F10T có tính năng quản lý tuổi thọ dao không?,,1,1,1,1,1
+N01_31,A,A,old,negative,0,6299,3937,422,12895,12672,107,lookup.product_info,F54,vi,product_catalog,Màn hình của F54 có kích thước bao nhiêu inch?,,1,1,1,1,1
+N01_31,B3,B3,old,negative,0,3774,1359,388,10300,6656,76,lookup.product_info,F54,vi,product_catalog,Cho mình hỏi kích thước màn hình F54 bao nhiêu inch?,,1,1,1,1,1
+N01_31,C,B3,old,negative,0,3774,1359,388,10300,6656,76,lookup.product_info,F54,vi,product_catalog,Cho mình hỏi kích thước màn hình F54 bao nhiêu inch?,,1,1,1,1,1
+N01_30,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Xin hỏi kích thước của bộ điều khiển F54 là bao nhiêu?,,1,1,1,1,1
+N01_30,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Xin hỏi kích thước của bộ điều khiển F54 là bao nhiêu?,,1,1,1,1,1
+N01_30,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,Xin hỏi kích thước của bộ điều khiển F54 là bao nhiêu?,,1,1,1,1,1
+N08_21,A,A,old,negative,0,6048,3937,422,12894,12672,103,lookup.product_info,F54,vi,product_catalog,F54 có chức năng xem trước chương trình 3D không?,,1,1,1,1,1
+N08_21,B3,B3,old,negative,0,4670,1338,388,10278,6656,73,lookup.product_info,F54,vi,product_catalog,F54 có chức năng xem trước chương trình 3D không?,,1,1,1,1,1
+N08_21,C,A,old,negative,0,6048,3937,422,12894,12672,103,lookup.product_info,F54,vi,product_catalog,F54 có chức năng xem trước chương trình 3D không?,,1,1,1,1,1
+M02_20,A,A,old,approved,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Chỉ giúp cách copy chương trình từ USB vào bộ nhớ F86 với ạ.,,1,1,1,1,1
+M02_20,B3,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Chỉ giúp cách copy chương trình từ USB vào bộ nhớ F86 với ạ.,,1,1,1,1,1
+M02_20,C,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F86,vi,technical_docs,Chỉ giúp cách copy chương trình từ USB vào bộ nhớ F86 với ạ.,,1,1,1,1,1
+K03_30,A,A,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính?,,1,1,1,1,1
+K03_30,B3,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính?,,1,1,1,1,1
+K03_30,C,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T bù mòn dao theo trục X tính theo đường kính hay bán kính?,,1,1,1,1,1
+N06_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T hỗ trợ quản lý tuổi thọ dao không?,,1,1,1,1,1
+N06_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T hỗ trợ quản lý tuổi thọ dao không?,,1,1,1,1,1
+N06_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F10T,vi,product_catalog,F10T hỗ trợ quản lý tuổi thọ dao không?,,1,1,1,1,1
+N04_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ RTCP không bạn?,,1,1,1,1,1
+N04_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ RTCP không bạn?,,1,1,1,1,1
+N04_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ RTCP không bạn?,,1,1,1,1,1
+N05_20,A,A,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,F86 dùng điện áp nguồn bao nhiêu V?,,1,1,1,1,1
+N05_20,B3,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,F86 dùng điện áp nguồn bao nhiêu V?,,1,1,1,1,1
+N05_20,C,B3,old,basic,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,F86 dùng điện áp nguồn bao nhiêu V?,,1,1,1,1,1
+N01_21,A,A,old,negative,0,4635,3937,422,12896,0,113,lookup.product_info,F54,vi,product_catalog,Kích thước lỗ khoét để lắp bộ điều khiển F54 là bao nhiêu?,,1,1,1,1,1
+N01_21,B3,B3,old,negative,0,3800,1338,388,10280,0,75,lookup.product_info,F54,vi,product_catalog,Kích thước lỗ khoét lắp F54 là bao nhiêu?,,1,1,1,1,1
+N01_21,C,B3,old,negative,0,3800,1338,388,10280,0,75,lookup.product_info,F54,vi,product_catalog,Kích thước lỗ khoét lắp F54 là bao nhiêu?,,1,1,1,1,1
+M03_20,A,A,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Làm sao xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật?,,1,1,1,1,1
+M03_20,B3,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Làm sao xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật?,,1,1,1,1,1
+M03_20,C,B3,old,approved,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,Làm sao xem mô phỏng đường chạy dao trên F10T mà không chạy máy thật?,,1,1,1,1,1
+N02_30,A,A,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình của F86 có cảm ứng không bạn?,,1,1,1,1,1
+N02_30,B3,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình của F86 có cảm ứng không bạn?,,1,1,1,1,1
+N02_30,C,B3,old,approved,1,0,0,0,0,0,0,lookup.product_info,F86,vi,product_catalog,Màn hình của F86 có cảm ứng không bạn?,,1,1,1,1,1
+M03_21,A,A,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,,1,1,1,1,1
+M03_21,B3,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,,1,1,1,1,1
+M03_21,C,B3,old,negative,1,0,0,0,0,0,0,guide.operation,F10T,vi,technical_docs,F10T làm sao vừa chạy máy thật vừa xem mô phỏng chương trình?,,1,1,1,1,1
+N08_31,A,A,old,negative,0,4463,3937,422,12892,6656,104,lookup.product_info,F54,vi,product_catalog,F54 có cho xem trước chương trình ngay trên USB không?,,1,1,1,1,1
+N08_31,B3,B3,old,negative,0,3621,1361,388,10299,0,72,guide.operation,F54,vi,technical_docs,F54 cho xem trước chương trình ngay trên USB không?,,0,1,1,1,0
+N08_31,C,A,old,negative,0,4463,3937,422,12892,6656,104,lookup.product_info,F54,vi,product_catalog,F54 có cho xem trước chương trình ngay trên USB không?,,1,1,1,1,1
+N05_31,A,A,old,conditional,0,6060,3937,422,12895,6656,104,guide.installation,F86,vi,technical_docs,F86 lấy nguồn cấp 24 V cho cảm biến ở chân nào?,,1,1,1,1,1
+N05_31,B3,B3,old,conditional,0,3920,1361,388,10302,0,73,guide.installation,F86,vi,technical_docs,F86 lấy nguồn cấp cho cảm biến 24 V ở chân nào?,,1,1,1,1,1
+N05_31,C,B3,old,conditional,0,3920,1361,388,10302,0,73,guide.installation,F86,vi,technical_docs,F86 lấy nguồn cấp cho cảm biến 24 V ở chân nào?,,1,1,1,1,1
+K07_31,A,A,old,negative,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ.",,1,1,1,1,1
+K07_31,B3,B3,old,negative,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ.",,1,1,1,1,1
+K07_31,C,B3,old,negative,1,0,0,0,0,0,0,guide.installation,F86,vi,technical_docs,"Trên F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ.",,1,1,1,1,1
+X01,A,A,new,basic,0,4158,3937,422,12889,12672,102,lookup.product_info,F86,en,product_catalog,F86 hỗ trợ bao nhiêu trục?,,1,1,1,1,1
+X01,B3,B3,new,basic,0,4708,1338,388,10273,6656,85,lookup.product_info,F86,en,product_catalog,F86 hỗ trợ bao nhiêu trục?,,1,1,1,1,1
+X01,C,B3,new,basic,0,4708,1338,388,10273,6656,85,lookup.product_info,F86,en,product_catalog,F86 hỗ trợ bao nhiêu trục?,,1,1,1,1,1
+X02,A,A,new,basic,0,4227,3937,422,12888,12672,99,lookup.product_info,F54,vi,product_catalog,F54 có cổng USB không?,,1,1,1,1,1
+X02,B3,B3,new,basic,0,4980,1361,388,10295,6656,75,lookup.product_info,F54,vi,product_catalog,F54 có cổng USB không?,,1,1,1,1,1
+X02,C,B3,new,basic,0,4980,1361,388,10295,6656,75,lookup.product_info,F54,vi,product_catalog,F54 có cổng USB không?,,1,1,1,1,1
+X03,A,A,new,basic,0,4678,3937,422,12894,0,107,lookup.product_info,F10T,vi,product_catalog,F10T hỗ trợ tối đa bao nhiêu trục chính?,,1,1,1,1,1
+X03,B3,B3,new,basic,0,3775,1338,388,10278,6656,77,lookup.product_info,F10T,vi,product_catalog,F10T hỗ trợ tối đa bao nhiêu trục chính?,,1,1,1,1,1
+X03,C,B3,new,basic,0,3775,1338,388,10278,6656,77,lookup.product_info,F10T,vi,product_catalog,F10T hỗ trợ tối đa bao nhiêu trục chính?,,1,1,1,1,1
+X04,A,A,new,basic,0,5167,3937,422,12893,12672,107,lookup.product_info,F86,vi,product_catalog,Màn hình của F86 có kích thước bao nhiêu inch?,,1,1,1,1,1
+X04,B3,B3,new,basic,0,3711,1359,388,10298,9472,76,lookup.product_info,F86,vi,product_catalog,Kích thước màn hình của F86 bao nhiêu inch?,,1,1,1,1,1
+X04,C,B3,new,basic,0,3711,1359,388,10298,9472,76,lookup.product_info,F86,vi,product_catalog,Kích thước màn hình của F86 bao nhiêu inch?,,1,1,1,1,1
+X05,A,A,new,basic,0,4524,3937,422,12889,0,101,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ vòng kín không?,,1,1,1,1,1
+X05,B3,B3,new,basic,0,3649,1338,388,10273,0,76,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ vòng kín không?,,1,1,1,1,1
+X05,C,B3,new,basic,0,3649,1338,388,10273,0,76,lookup.product_info,F54,vi,product_catalog,F54 có hỗ trợ vòng kín không?,,1,1,1,1,1
+X06,A,A,new,basic,0,4419,3937,422,12892,12672,106,lookup.product_info,F10T,vi,product_catalog,Bộ điều khiển F10T có dùng được cho máy tiện không?,,1,1,1,1,1
+X06,B3,B3,new,basic,0,3600,1338,388,10276,0,74,lookup.product_info,F10T,vi,product_catalog,Bộ F10T dùng cho máy tiện được chứ?,,1,1,1,1,1
+X06,C,B3,new,basic,0,3600,1338,388,10276,0,74,lookup.product_info,F10T,vi,product_catalog,Bộ F10T dùng cho máy tiện được chứ?,,1,1,1,1,1
+X07,A,A,new,technical,0,3980,3937,422,12892,12672,105,guide.configuration,F54,en,technical_docs,Tôi đặt trình tự về gốc tham chiếu cho F54 ở đâu?,,1,1,1,1,1
+X07,B3,B3,new,technical,0,4959,1338,388,10276,6656,83,guide.configuration,F54,en,technical_docs,Where do I set the reference return sequence for F54?,,1,1,1,1,1
+X07,C,B3,new,technical,0,4959,1338,388,10276,6656,83,guide.configuration,F54,en,technical_docs,Where do I set the reference return sequence for F54?,,1,1,1,1,1
+X08,A,A,new,technical,0,3892,3937,422,12896,12672,107,guide.installation,F86,vi,technical_docs,Sơ đồ CN5 trên bộ điều khiển F86 và chức năng của từng chân,,1,1,1,1,1
+X08,B3,B3,new,technical,0,3818,1361,388,10303,0,73,guide.installation,F86,vi,technical_docs,Cho xin sơ đồ CN5 trên bộ F86 và chức năng từng chân.,,1,1,1,1,1
+X08,C,B3,new,technical,0,3818,1361,388,10303,0,73,guide.installation,F86,vi,technical_docs,Cho xin sơ đồ CN5 trên bộ F86 và chức năng từng chân.,,1,1,1,1,1
+X09,A,A,new,technical,0,6666,3937,422,12900,0,111,guide.operation,F10T,vi,technical_docs,"Khi ở chế độ MDI trên F10T, xem tọa độ phôi ở trang nào?",,1,1,1,1,1
+X09,B3,B3,new,technical,0,3501,1338,388,10284,6656,73,guide.operation,F10T,vi,technical_docs,F10T xem tọa độ phôi ở trang nào khi đang ở chế độ MDI?,,1,1,1,1,1
+X09,C,B3,new,technical,0,3501,1338,388,10284,6656,73,guide.operation,F10T,vi,technical_docs,F10T xem tọa độ phôi ở trang nào khi đang ở chế độ MDI?,,1,1,1,1,1
+X10,A,A,new,fault,0,4465,3937,422,12903,0,119,troubleshoot.error,F54,vi,technical_docs,"Bộ điều khiển F54 dừng đột ngột sau khi đọc tới dòng N120, trong khi chạy tệp khác bình thường",,1,1,1,1,1
+X10,B3,B3,new,fault,0,13619,1338,388,10287,0,95,troubleshoot.error,F54,vi,technical_docs,"F54 dừng đột ngột sau khi đọc tới dòng N120, chạy tệp khác bình thường.",,1,1,1,1,1
+X10,C,B3,new,fault,0,13619,1338,388,10287,0,95,troubleshoot.error,F54,vi,technical_docs,"F54 dừng đột ngột sau khi đọc tới dòng N120, chạy tệp khác bình thường.",,1,1,1,1,1
+X11,A,A,new,fault,0,5143,3937,422,12896,12672,109,troubleshoot.error,F10T,en,technical_docs,F10T báo alarm A090 khi khởi động; cần kiểm tra những gì?,,1,1,1,1,1
+X11,B3,B3,new,fault,0,4642,1360,388,10302,6656,96,troubleshoot.error,F10T,en,technical_docs,"Trên F10T, khi khởi động xuất hiện alarm A090. Tôi nên kiểm tra gì?",,1,1,1,1,1
+X11,C,B3,new,fault,0,4642,1360,388,10302,6656,96,troubleshoot.error,F10T,en,technical_docs,"Trên F10T, khi khởi động xuất hiện alarm A090. Tôi nên kiểm tra gì?",,1,1,1,1,1
+X12,A,A,new,fault,0,5103,3937,422,12900,12672,115,troubleshoot.error,F86,vi,technical_docs,"Bộ điều khiển F86 không nhận ổ USB sau khi đổi thẻ, nhưng vẫn đọc được thẻ cũ",,1,1,1,1,1
+X12,B3,B3,new,fault,0,3790,1361,388,10307,6656,92,troubleshoot.error,F86,vi,technical_docs,"F86 không thấy ổ USB sau khi đổi thẻ, vẫn đọc được thẻ cũ.",,1,1,1,1,1
+X12,C,B3,new,fault,0,3790,1361,388,10307,6656,92,troubleshoot.error,F86,vi,technical_docs,"F86 không thấy ổ USB sau khi đổi thẻ, vẫn đọc được thẻ cũ.",,1,1,1,1,1
+X13,A,A,new,fault,0,4795,3937,422,12899,12672,108,troubleshoot.error,F54,vi,technical_docs,Đã đổi cáp nhưng F54 vẫn báo lỗi kết nối với driver trục Y,,1,1,1,1,1
+X13,B3,B3,new,fault,0,4949,1360,388,10305,0,91,troubleshoot.error,F54,vi,technical_docs,Đã đổi cáp nhưng F54 vẫn báo lỗi kết nối với driver trục Y.,,1,1,1,1,1
+X13,C,B3,new,fault,0,4949,1360,388,10305,0,91,troubleshoot.error,F54,vi,technical_docs,Đã đổi cáp nhưng F54 vẫn báo lỗi kết nối với driver trục Y.,,1,1,1,1,1
+X14,A,A,new,fault,0,4227,3937,422,12901,12672,113,troubleshoot.error,F10T,vi,technical_docs,"Trục X trên F10T bị lệch khi chạy lặp, nhưng lần chạy đầu tiên lại đúng",,1,1,1,1,1
+X14,B3,B3,new,fault,0,3923,1338,388,10285,0,94,troubleshoot.error,F10T,vi,technical_docs,"Trục X trên F10T chỉ bị lệch khi chạy lặp, lần đầu lại đúng.",,1,1,1,1,1
+X14,C,B3,new,fault,0,3923,1338,388,10285,0,94,troubleshoot.error,F10T,vi,technical_docs,"Trục X trên F10T chỉ bị lệch khi chạy lặp, lần đầu lại đúng.",,1,1,1,1,1
+X15,A,A,new,fault,0,4765,3937,422,12898,12672,112,troubleshoot.error,F86,vi,technical_docs,Bộ điều khiển F86 lúc nhận lúc không nhận tín hiệu X40 dù đã đổi công tắc,,1,1,1,1,1
+X15,B3,B3,new,fault,0,3873,1361,388,10305,0,91,troubleshoot.error,F86,vi,technical_docs,"Bộ F86 lúc nhận lúc không tín hiệu X40, đã đổi công tắc.",,1,1,1,1,1
+X15,C,B3,new,fault,0,3873,1361,388,10305,0,91,troubleshoot.error,F86,vi,technical_docs,"Bộ F86 lúc nhận lúc không tín hiệu X40, đã đổi công tắc.",,1,1,1,1,1
+X16,A,A,new,fault,0,4481,3937,422,12897,0,107,troubleshoot.error,F54,vi,technical_docs,F54 báo quá hành trình theo chiều âm của trục Z khi khởi động,,1,1,1,1,1
+X16,B3,B3,new,fault,0,3920,1360,388,10303,0,89,troubleshoot.error,F54,vi,technical_docs,F54 chỉ báo quá hành trình theo chiều âm của Z khi khởi động.,,1,1,1,1,1
+X16,C,B3,new,fault,0,3920,1360,388,10303,0,89,troubleshoot.error,F54,vi,technical_docs,F54 chỉ báo quá hành trình theo chiều âm của Z khi khởi động.,,1,1,1,1,1
+X17,A,A,new,fault,0,4535,3937,422,12899,12672,109,troubleshoot.error,F10T,vi,technical_docs,F10T thỉnh thoảng mất tọa độ phôi sau khi tắt máy,,1,1,1,1,1
+X17,B3,B3,new,fault,0,4447,1338,388,10283,10112,92,troubleshoot.error,F10T,vi,technical_docs,F10T thỉnh thoảng mất tọa độ phôi sau khi tắt máy.,,1,1,1,1,1
+X17,C,B3,new,fault,0,4447,1338,388,10283,10112,92,troubleshoot.error,F10T,vi,technical_docs,F10T thỉnh thoảng mất tọa độ phôi sau khi tắt máy.,,1,1,1,1,1
+X18,A,A,new,fault,0,5406,3937,422,12894,12672,112,troubleshoot.error,F86,en,technical_docs,Tại sao màn hình F86 chỉ bị nhấp nháy khi trục chính khởi động?,,1,1,1,1,1
+X18,B3,B3,new,fault,0,5639,1338,388,10278,0,95,troubleshoot.error,F86,en,technical_docs,Tại sao màn hình F86 chỉ bị nhấp nháy khi trục chính khởi động?,,1,1,1,1,1
+X18,C,B3,new,fault,0,5639,1338,388,10278,0,95,troubleshoot.error,F86,en,technical_docs,Tại sao màn hình F86 chỉ bị nhấp nháy khi trục chính khởi động?,,1,1,1,1,1
+X19,A,A,new,fault,0,4220,3937,422,12895,12672,105,troubleshoot.error,F10T,vi,technical_docs,F10T không mở được file JOB7.nc dù đã đổi USB,,1,1,1,1,1
+X19,B3,B3,new,fault,0,4011,1361,388,10302,10112,88,troubleshoot.error,F10T,vi,technical_docs,F10T không mở được file JOB7.nc dù đã đổi USB.,,1,1,1,1,1
+X19,C,B3,new,fault,0,4011,1361,388,10302,10112,88,troubleshoot.error,F10T,vi,technical_docs,F10T không mở được file JOB7.nc dù đã đổi USB.,,1,1,1,1,1
+X20,A,A,new,fault,0,5438,3937,422,12899,12672,109,troubleshoot.error,F86,vi,technical_docs,F86 báo lỗi ngay sau khi cập nhật PLC; có cách chẩn đoán không?,,1,1,1,1,1
+X20,B3,B3,new,fault,0,4711,1360,388,10305,6656,92,troubleshoot.error,F86,vi,technical_docs,"F86 báo lỗi ngay sau khi cập nhật PLC, có cách chẩn đoán không?",,1,1,1,1,1
+X20,C,B3,new,fault,0,4711,1360,388,10305,6656,92,troubleshoot.error,F86,vi,technical_docs,"F86 báo lỗi ngay sau khi cập nhật PLC, có cách chẩn đoán không?",,1,1,1,1,1
+X21,A,A,new,fault,0,3922,3937,422,12894,12672,103,troubleshoot.error,F54,vi,technical_docs,"F54 đang gia công thì màn hình tối, nguồn vẫn sáng.",,1,1,1,1,1
+X21,B3,B3,new,fault,0,4798,1359,388,10299,6656,86,troubleshoot.error,F54,vi,technical_docs,"F54 đang gia công thì màn hình tối, nguồn vẫn sáng.",,1,1,1,1,1
+X21,C,B3,new,fault,0,4798,1359,388,10299,6656,86,troubleshoot.error,F54,vi,technical_docs,"F54 đang gia công thì màn hình tối, nguồn vẫn sáng.",,1,1,1,1,1
+X22,A,A,new,fault,0,5409,3937,422,12898,12672,110,troubleshoot.error,F86,vi,technical_docs,Màn hình F86 không hiển thị gì và driver báo AL.09 khi về gốc,,1,1,1,1,1
+X22,B3,B3,new,fault,0,4779,1360,388,10304,0,91,troubleshoot.error,F86,vi,technical_docs,"Màn hình F86 không báo gì, driver báo AL.09 khi về gốc.",,1,1,1,1,1
+X22,C,B3,new,fault,0,4779,1360,388,10304,0,91,troubleshoot.error,F86,vi,technical_docs,"Màn hình F86 không báo gì, driver báo AL.09 khi về gốc.",,1,1,1,1,1
+X23,A,A,new,fault,0,5204,3937,422,12901,12672,110,troubleshoot.error,F54,vi,technical_docs,F54 kêu cảnh báo khi tải file lớn hơn 2 MB dù bộ nhớ còn trống,,1,1,1,1,1
+X23,B3,B3,new,fault,0,3619,1360,388,10307,6656,74,troubleshoot.error,F54,vi,technical_docs,F54 kêu cảnh báo khi tải file lớn hơn 2 MB dù bộ nhớ còn trống.,,1,1,1,1,1
+X23,C,B3,new,fault,0,3619,1360,388,10307,6656,74,troubleshoot.error,F54,vi,technical_docs,F54 kêu cảnh báo khi tải file lớn hơn 2 MB dù bộ nhớ còn trống.,,1,1,1,1,1
+X24,A,A,new,conditional,0,4038,3937,422,12896,0,107,lookup.product_info,F86,vi,product_catalog,F86 có cho xem trước đường chạy 3D ngay trên USB không?,,1,1,1,1,1
+X24,B3,B3,new,conditional,0,4801,1361,388,10303,0,73,lookup.product_info,F86,vi,product_catalog,F86 có cho xem trước đường chạy 3D ngay trên USB không?,,1,1,1,1,1
+X24,C,A,new,conditional,0,4038,3937,422,12896,0,107,lookup.product_info,F86,vi,product_catalog,F86 có cho xem trước đường chạy 3D ngay trên USB không?,,1,1,1,1,1
+X25,A,A,new,conditional,0,7048,3937,422,12908,0,119,guide.installation,F54,vi,technical_docs,"Trên F54, chân nào nhận tín hiệu báo lỗi từ biến tần về bộ điều khiển, không phải chân ra lệnh chạy?",,1,1,1,1,1
+X25,B3,B3,new,conditional,0,4238,1360,388,10314,0,73,guide.installation,F54,vi,technical_docs,"F54 có chân báo lỗi từ biến tần về bộ điều khiển, không phải chân ra lệnh chạy, là chân nào?",,1,1,1,1,1
+X25,C,B3,new,conditional,0,4238,1360,388,10314,0,73,guide.installation,F54,vi,technical_docs,"F54 có chân báo lỗi từ biến tần về bộ điều khiển, không phải chân ra lệnh chạy, là chân nào?",,1,1,1,1,1
+X26,A,A,new,conditional,0,5309,3937,422,12905,0,117,guide.configuration,F10T,vi,technical_docs,"F10T có thể giới hạn tốc độ riêng cho trục X trong chế độ JOG không, và cài đặt ở đâu?",,1,1,1,1,1
+X26,B3,B3,new,conditional,0,3869,1356,388,10307,0,73,guide.configuration,F10T,vi,technical_docs,"F10T có thể giới hạn tốc độ trục X riêng trong chế độ JOG không, cài ở đâu?",,1,1,1,1,1
+X26,C,B3,new,conditional,0,3869,1356,388,10307,0,73,guide.configuration,F10T,vi,technical_docs,"F10T có thể giới hạn tốc độ trục X riêng trong chế độ JOG không, cài ở đâu?",,1,1,1,1,1
+X27,A,A,new,conditional,0,4372,3937,422,12892,12672,111,lookup.product_info,F86,en,product_catalog,F86 có hỗ trợ RTCP ở chế độ 5 trục không?,,1,1,1,1,1
+X27,B3,B3,new,conditional,0,4139,1338,388,10276,6656,94,lookup.product_info,F86,en,product_catalog,F86 có hỗ trợ RTCP ở chế độ 5 trục không?,,1,1,1,1,1
+X27,C,B3,new,conditional,0,4139,1338,388,10276,6656,94,lookup.product_info,F86,en,product_catalog,F86 có hỗ trợ RTCP ở chế độ 5 trục không?,,1,1,1,1,1
+X28,A,A,new,conditional,0,6165,3937,422,12904,0,116,compare.product_models,"F54,F86",vi,product_catalog,"So sánh F54 và F86 về số trục chính, bỏ qua các trục chạy dao",,1,1,1,1,1
+X28,B3,B3,new,conditional,0,4800,1338,388,10288,10112,105,compare.product_models,"F54,F86",vi,product_catalog,"So sánh F54 và F86 khác nhau thế nào nếu chỉ xét số trục chính, bỏ qua trục chạy dao?",,1,1,1,1,1
+X28,C,A,new,conditional,0,6165,3937,422,12904,0,116,compare.product_models,"F54,F86",vi,product_catalog,"So sánh F54 và F86 về số trục chính, bỏ qua các trục chạy dao",,1,1,1,1,1
+X29,A,A,new,conditional,0,4231,3937,422,12906,12672,109,guide.operation,F10T,vi,technical_docs,Cách chép file từ bộ nhớ của F10T ra USB mà không mở file để chạy,,1,1,1,1,1
+X29,B3,B3,new,conditional,0,3530,1361,388,10313,6656,73,guide.operation,F10T,vi,technical_docs,"Trên F10T chỉ muốn chép file từ bộ nhớ ra USB, không mở để chạy. Làm thế nào?",,1,1,1,1,1
+X29,C,B3,new,conditional,0,3530,1361,388,10313,6656,73,guide.operation,F10T,vi,technical_docs,"Trên F10T chỉ muốn chép file từ bộ nhớ ra USB, không mở để chạy. Làm thế nào?",,1,1,1,1,1
+X30,A,A,new,history,0,4437,3937,422,12923,12672,102,guide.installation,F86,vi,technical_docs,Sơ đồ chân CN3 của F86 như thế nào?,,1,1,1,1,1
+X30,B3,B3,new,history,0,3938,1365,388,10334,9472,99,guide.installation,F86,vi,technical_docs,"Bên tôi có bộ F86, đang xem sơ đồ chân CN2. Còn chân CN3 của F86 thì sao?",,1,1,1,1,1
+X30,C,A,new,history,0,4437,3937,422,12923,12672,102,guide.installation,F86,vi,technical_docs,Sơ đồ chân CN3 của F86 như thế nào?,,1,1,1,1,1
+X31,A,A,new,history,0,5240,3937,422,12927,6656,103,guide.operation,F54,vi,technical_docs,Các bước chép dữ liệu từ bộ điều khiển F54 ra USB,,1,1,1,1,1
+X31,B3,B3,new,history,0,3729,1365,388,10338,6656,88,guide.operation,F54,vi,technical_docs,"Trên F54, hướng dẫn chép từ máy ra USB như thế nào?",,1,1,1,1,1
+X31,C,A,new,history,0,5240,3937,422,12927,6656,103,guide.operation,F54,vi,technical_docs,Các bước chép dữ liệu từ bộ điều khiển F54 ra USB,,1,1,1,1,1
+X32,A,A,new,history,0,5657,3937,422,12929,12672,111,lookup.product_info,F10T,vi,product_catalog,Tham số giới hạn hành trình chiều dương của trục Z trên F10T là gì?,,0,1,1,1,0
+X32,B3,B3,new,history,0,5684,1365,388,10340,6656,94,guide.configuration,F10T,vi,technical_docs,"Trên F10T, tham số giới hạn hành trình chiều dương của trục Z là gì?",,1,1,1,1,1
+X32,C,A,new,history,0,5657,3937,422,12929,12672,111,lookup.product_info,F10T,vi,product_catalog,Tham số giới hạn hành trình chiều dương của trục Z trên F10T là gì?,,0,1,1,1,0
+X33,A,A,new,history,0,3930,3937,422,12922,12672,103,lookup.product_info,F54,vi,product_catalog,Màn hình của F54 bao nhiêu inch?,,1,1,1,1,1
+X33,B3,B3,new,history,0,6055,1365,388,10333,9472,86,lookup.product_info,F54,vi,product_catalog,Màn hình của F54 bao nhiêu inch?,,1,1,1,1,1
+X33,C,A,new,history,0,3930,3937,422,12922,12672,103,lookup.product_info,F54,vi,product_catalog,Màn hình của F54 bao nhiêu inch?,,1,1,1,1,1
+X34,A,A,new,history,0,5118,3937,422,12925,12672,112,troubleshoot.error,F86,vi,technical_docs,"Driver trục Y của máy F86 báo AL.11 khi chạy, cần xử lý như thế nào?",,1,1,1,1,1
+X34,B3,B3,new,history,0,3740,1365,388,10336,9472,90,troubleshoot.error,F86,vi,technical_docs,Driver báo AL.11 khi chạy trên máy F86 thì xử lý thế nào?,,1,1,1,1,1
+X34,C,A,new,history,0,5118,3937,422,12925,12672,112,troubleshoot.error,F86,vi,technical_docs,"Driver trục Y của máy F86 báo AL.11 khi chạy, cần xử lý như thế nào?",,1,1,1,1,1
+X35,A,A,new,history,0,5119,3937,422,12919,12672,107,guide.operation,F10T,en,technical_docs,Cách mô phỏng chương trình trên F10T mà không khởi động máy?,,1,1,1,1,1
+X35,B3,B3,new,history,0,4410,1365,388,10330,6656,96,guide.operation,F10T,en,technical_docs,"Trên F10T, làm thế nào để xem trước chương trình vừa nạp mà không khởi động máy?",,1,1,1,1,1
+X35,C,A,new,history,0,5119,3937,422,12919,12672,107,guide.operation,F10T,en,technical_docs,Cách mô phỏng chương trình trên F10T mà không khởi động máy?,,1,1,1,1,1
+X36,A,A,new,history,0,3929,3937,422,12925,0,101,guide.installation,F54,vi,technical_docs,Ngõ vào X12 của bộ điều khiển F54,,1,1,1,1,1
+X36,B3,B3,new,history,0,4203,1365,388,10336,0,87,guide.installation,F54,vi,technical_docs,Cho biết chân/tín hiệu ngõ vào X12 của bộ F54.,,1,1,1,1,1
+X36,C,A,new,history,0,3929,3937,422,12925,0,101,guide.installation,F54,vi,technical_docs,Ngõ vào X12 của bộ điều khiển F54,,1,1,1,1,1
+X37,A,A,new,missing,0,4220,3937,422,12896,12672,95,guide.installation,,vi,clarify,Chân nào dùng để nối tay quay?,,1,1,1,1,1
+X37,B3,B3,new,missing,0,4090,1361,388,10303,0,91,guide.installation,,vi,clarify,Chân nào để nối tay quay trên bộ điều khiển CNC khi chưa rõ mã bộ điều khiển?,,1,1,1,1,1
+X37,C,A,new,missing,0,4220,3937,422,12896,12672,95,guide.installation,,vi,clarify,Chân nào dùng để nối tay quay?,,1,1,1,1,1
+X38,A,A,new,missing,0,4331,3937,422,12899,12672,98,guide.configuration,,vi,clarify,Cần đặt tốc độ về gốc ở tham số nào?,,1,1,1,1,1
+X38,B3,B3,new,missing,0,5018,1356,388,10301,6656,86,guide.configuration,,vi,clarify,"Chưa biết dòng máy, muốn hỏi đặt tốc độ về gốc ở tham số nào.",,1,1,1,1,1
+X38,C,A,new,missing,0,4331,3937,422,12899,12672,98,guide.configuration,,vi,clarify,Cần đặt tốc độ về gốc ở tham số nào?,,1,1,1,1,1
+X39,A,A,new,missing,0,4840,3937,422,12898,0,105,troubleshoot.error,,vi,clarify,"Màn hình chỉ hiện E710, chưa xem được tên bộ; lỗi ở đâu?",,1,1,1,1,1
+X39,B3,B3,new,missing,0,4495,1360,388,10304,6656,89,troubleshoot.error,,vi,clarify,"Màn hình chỉ hiện E710, chưa xem được tên bộ. Lỗi ở đâu?",,1,1,1,1,1
+X39,C,A,new,missing,0,4840,3937,422,12898,0,105,troubleshoot.error,,vi,clarify,"Màn hình chỉ hiện E710, chưa xem được tên bộ; lỗi ở đâu?",,1,1,1,1,1
+X40,A,A,new,missing,0,4462,3937,422,12896,12672,96,guide.operation,,vi,clarify,Nút nào mở trang tọa độ phôi?,,1,1,1,1,1
+X40,B3,B3,new,missing,0,3724,1359,388,10301,6656,84,guide.operation,,vi,clarify,"Chưa rõ model, nút nào mở trang tọa độ phôi?",,1,1,1,1,1
+X40,C,A,new,missing,0,4462,3937,422,12896,12672,96,guide.operation,,vi,clarify,Nút nào mở trang tọa độ phôi?,,1,1,1,1,1
+X41,A,A,new,missing,0,4091,3937,422,12896,10624,95,guide.installation,,en,clarify,Sơ đồ đấu dây cho connector CN9,,1,1,1,1,1
+X41,B3,B3,new,missing,0,4860,1338,388,10280,6656,86,guide.installation,,en,clarify,Sơ đồ đấu dây cho connector CN9 là gì? Tôi không có mã model.,,1,1,1,1,1
+X41,C,A,new,missing,0,4091,3937,422,12896,10624,95,guide.installation,,en,clarify,Sơ đồ đấu dây cho connector CN9,,1,1,1,1,1

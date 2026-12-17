@@ -1,0 +1,37 @@
+id,group,question,variant,cosine,past_threshold,conditions_a,conditions_b
+M01,paraphrase,Trên màn hình F54 có hai dãy số tọa độ; dãy nào biểu thị vị trí trên tấm gỗ để tránh đặt nhầm gốc?,F54 dãy tọa độ nào là vị trí trên phôi gỗ?,0.575925,0,0,0
+M01,changed,Trên màn hình F54 có hai dãy số tọa độ; dãy nào biểu thị vị trí trên tấm gỗ để tránh đặt nhầm gốc?,"F54 dãy tọa độ nào là vị trí máy, không phải phôi gỗ?",0.551766,0,0,0
+M02,paraphrase,Cách chép chương trình từ USB vào bộ điều khiển F86 để chương trình vẫn còn sau khi rút USB; giao diện máy đang hiển thị tiếng Anh.,F86 làm sao chép file từ USB vào bộ nhớ máy?,0.737073,0,0,0
+M02,changed,Cách chép chương trình từ USB vào bộ điều khiển F86 để chương trình vẫn còn sau khi rút USB; giao diện máy đang hiển thị tiếng Anh.,F86 làm sao chép file từ bộ nhớ máy vào USB?,0.738433,0,0,0
+M03,paraphrase,Các bước xem mô phỏng đường chạy chương trình trên màn hình F10T mà không cho máy chạy thật,F10T xem mô phỏng chương trình mà máy không chạy bằng cách nào?,0.796112,0,0,0
+M03,changed,Các bước xem mô phỏng đường chạy chương trình trên màn hình F10T mà không cho máy chạy thật,F10T chạy chương trình gia công thật thay vì mô phỏng bằng cách nào?,0.739755,0,0,0
+M07,paraphrase,"Ổ đĩa trên F86 hiện nhưng mở ra trống, dù laptop vẫn thấy file .nc; cách khắc phục khi lần đầu chép chương trình từ máy tính",F86 nhận USB nhưng không thấy file .nc dù máy tính nhìn thấy.,0.752007,0,0,0
+M07,changed,"Ổ đĩa trên F86 hiện nhưng mở ra trống, dù laptop vẫn thấy file .nc; cách khắc phục khi lần đầu chép chương trình từ máy tính",F86 không nhận USB dù máy tính nhìn thấy file .nc.,0.737806,0,0,0
+S04,paraphrase,"Astro 10I thỉnh thoảng tự về màn hình khởi động, nhất là lúc bật hút bụi; có lưu lại vị trí đang chạy đến đâu không?","Bật hút bụi thì Astro 10iV khởi động lại, có lưu điểm dừng không?",0.803118,0,1,0
+S04,changed,"Astro 10I thỉnh thoảng tự về màn hình khởi động, nhất là lúc bật hút bụi; có lưu lại vị trí đang chạy đến đâu không?","Astro 10iV đang tạm dừng, không hề khởi động lại, có lưu điểm dừng không?",0.769981,0,0,0
+S08,paraphrase,Driver bên trong máy hiển thị AL.07 lúc đổi dao; cần chẩn đoán có phải bộ điều khiển F10T bị hỏng không,"Driver của F10T báo AL.07 nhưng bộ điều khiển không báo lỗi, có hỏng bộ không?",0.780987,0,0,0
+S08,changed,Driver bên trong máy hiển thị AL.07 lúc đổi dao; cần chẩn đoán có phải bộ điều khiển F10T bị hỏng không,"Bộ điều khiển F10T báo AL.07 nhưng driver không báo lỗi, có hỏng bộ không?",0.78055,0,0,0
+K02,paraphrase,"Trên F86, xem trạng thái từng ngõ vào ở mục nào để kiểm tra công tắc cửa đã đổi trạng thái hay chưa?",Trên F86 vào đâu để xem trạng thái từng ngõ vào mà chưa sửa PLC?,0.677729,0,0,0
+K02,changed,"Trên F86, xem trạng thái từng ngõ vào ở mục nào để kiểm tra công tắc cửa đã đổi trạng thái hay chưa?",Trên F86 vào đâu để xem trạng thái từng ngõ ra mà chưa sửa PLC?,0.669507,0,0,0
+K03,paraphrase,"Trên F10T, phần bù mòn dao theo X được tính theo đường kính hay bán kính, và quy định này nằm ở đâu?",F10T bù mòn dao trục X tính đường kính hay bán kính?,0.776428,0,0,0
+K03,changed,"Trên F10T, phần bù mòn dao theo X được tính theo đường kính hay bán kính, và quy định này nằm ở đâu?",F10T tọa độ lập trình trục X tính đường kính hay bán kính?,0.711729,0,0,0
+K06,paraphrase,"Với bộ điều khiển F54, trục X dùng vít me bước 10 mm, motor 1 vòng tương ứng 10000 xung và nối thẳng, cần điền giá trị xung/mm nào trong máy và có cần tính tỉ số điện tử không?","F54 nối thẳng, bước vít me 10 mm, 10000 xung lệnh mỗi vòng thì xung/mm bao nhiêu?",0.70413,0,0,0
+K06,changed,"Với bộ điều khiển F54, trục X dùng vít me bước 10 mm, motor 1 vòng tương ứng 10000 xung và nối thẳng, cần điền giá trị xung/mm nào trong máy và có cần tính tỉ số điện tử không?","F54 nối thẳng, bước vít me 10 mm, encoder 10000 xung mỗi vòng thì xung/mm bao nhiêu?",0.749118,0,0,0
+K07,paraphrase,"Tìm thông tin về chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc","F86 tìm chân phản hồi đạt tốc độ, không hỏi chân điều tốc",0.710264,0,0,0
+K07,changed,"Tìm thông tin về chân báo đã đạt tốc độ gửi ngược về bộ điều khiển F86, không phải đường ra điều tốc","F86 tìm chân điều tốc, không hỏi chân phản hồi đạt tốc độ",0.716312,0,0,0
+N01,paraphrase,F54 có kích thước bao nhiêu?,Kích thước của F54 là bao nhiêu?,0.944153,0,1,1
+N01,changed,F54 có kích thước bao nhiêu?,F54 có kích thước màn hình bao nhiêu?,0.885679,0,1,0
+N02,paraphrase,F86 có màn hình cảm ứng không?,Màn hình của F86 có cảm ứng không?,0.898844,0,1,1
+N02,changed,F86 có màn hình cảm ứng không?,F86 có bàn phím cảm ứng không?,0.836246,0,1,0
+N03,paraphrase,F10T có chức năng bù dao không?,F10T có chức năng bù dao không ạ?,0.99286,1,1,1
+N03,changed,F10T có chức năng bù dao không?,F10T có chức năng bù bán kính không?,0.818142,0,1,0
+N04,paraphrase,F54 có hỗ trợ RTCP không?,F54 hỗ trợ RTCP không?,0.980559,1,1,1
+N04,changed,F54 có hỗ trợ RTCP không?,F54 có hỗ trợ TCP không?,0.857261,0,1,0
+N05,paraphrase,Điện áp cấp nguồn cho F86 là bao nhiêu?,Điện áp nguồn cấp cho F86 là bao nhiêu?,0.992075,1,1,1
+N05,changed,Điện áp cấp nguồn cho F86 là bao nhiêu?,Điện áp cấp nguồn cho cảm biến của F86 là bao nhiêu?,0.917144,0,1,1
+N06,paraphrase,F10T có chức năng quản lý tuổi thọ dao không?,F10T có chức năng quản lý tuổi thọ dao không ạ?,0.996122,1,1,1
+N06,changed,F10T có chức năng quản lý tuổi thọ dao không?,F10T có chức năng quản lý số dao không?,0.841112,0,1,0
+N07,paraphrase,F86 có hỗ trợ truyền thông không?,F86 có hỗ trợ truyền thông không ạ?,0.99465,1,1,1
+N07,changed,F86 có hỗ trợ truyền thông không?,F86 có hỗ trợ truyền thông qua Ethernet không?,0.921907,0,1,1
+N08,paraphrase,F54 có chức năng xem trước chương trình không?,F54 có chức năng xem trước chương trình không ạ?,0.995426,1,1,1
+N08,changed,F54 có chức năng xem trước chương trình không?,F54 có chức năng xem trước khi chạy chương trình không?,0.93653,0,1,1

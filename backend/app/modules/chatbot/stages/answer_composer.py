@@ -2,11 +2,16 @@ from collections.abc import AsyncIterator
 from contextlib import aclosing
 from typing import Any
 
+from app.core.config import settings
 from app.core.tracing import current_span
 from app.modules.chatbot.extraction.validate_registry import display_name
 from app.modules.chatbot.orchestration import collect_results
 from app.modules.chatbot.prompts.answer import ANSWER_PROMPTS
+from app.modules.chatbot.prompts.answer_conditions import condition_prompt
 from app.modules.chatbot.providers.openai import OpenAIProvider
+from app.modules.chatbot.retrieval.evidence import evidence_gaps
+from app.modules.chatbot.retrieval.review_paraphrase import conditions_enabled
+from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.schemas.system import RunState
 from app.util.json_text import to_json
 
@@ -129,6 +134,14 @@ class AnswerComposer:
             )
 
         task_results, sources = serialize_turn(state, self._source_char_limit, record_prompt=True)
+        if settings.retrieval_evidence_enabled:
+            for group in sources:
+                query = group["query"]
+                models = [m for sq in state.analysis.sub_queries if sq.standalone_query == query
+                          for m in sq.entities.product_models]
+                gaps = evidence_gaps(query, models, group["sources"])
+                if gaps:
+                    group["evidence_gaps"] = gaps
 
         parts = [
             f"<language>{state.context.query.language}</language>",
@@ -151,6 +164,31 @@ class AnswerComposer:
             for message in state.context.conversation.history[-2:]
         ]
         prompt = self._prompt
+        if settings.retrieval_evidence_enabled and sources:
+            prompt += (
+                "\nKiểm từng ý theo đúng model và điều kiện trong nội dung nguồn. "
+                "evidence_gaps chỉ là cảnh báo. missing_code hoặc missing_term nghĩa là có mã hoặc thuật ngữ "
+                "chưa thấy trong đoạn đã gửi. Chỉ kết luận phần có căn cứ, không suy ra thông số, chân đấu hay "
+                "cách chạy máy từ mục gần giống. Khi thiếu hoặc mâu thuẫn, nói rõ phần chưa xác nhận và hỏi "
+                "một chi tiết cần thiết. Với no_sources không tự bổ sung dữ kiện kỹ thuật. "
+                "conflicting_counts cảnh báo nhiều số cùng nhãn, kiểm lại cột và phiên bản trước khi kết luận. "
+                "Khi máy tự khởi động lại hoặc có nguy cơ vận hành, ưu tiên dừng sử dụng và nhờ kỹ thuật "
+                "kiểm tra, không chỉ cách bỏ qua bảo vệ hay chạy tiếp. "
+                "review_only nghĩa là chỉ thấy bản đã duyệt. Gọi đó là phản hồi đã xác nhận, không nói "
+                "đã tra tài liệu gốc. Không hiển thị tên cờ. Dẫn nguồn sát ý tương ứng."
+            )
+        if (settings.crm_review_semantic_key_enabled and state.request_context.verified_tenant
+                and any("spindle" in sq.entities.spec_attributes for sq in state.analysis.sub_queries)):
+            prompt += (
+                "\nKhi hỏi số trục chính, tách riêng thông số Max. Spindle và Max. Spindle Simultaneous Control. "
+                "Nếu nguồn có cả hai, nêu riêng từng nhãn, giá trị và trích dẫn cho đúng model. "
+                "Không dùng số trục Axis control hoặc số cổng analog thay cho số trục chính. "
+                "Nếu hai mục khác nhau, hỏi khách muốn xác minh mục nào, không tự chọn một số duy nhất."
+            )
+        if (conditions_enabled() and settings.retrieval_evidence_enabled and sources
+                and state.request_context.channel == ChannelType.CRM and state.request_context.verified_tenant
+                and not state.request_context.widget_agent and not state.agent and self._prompt_version == "baseline"):
+            prompt += condition_prompt(state.context.query.origin, [group["query"] for group in sources])
         if any(source.get("verified") for group in sources for source in group["sources"]):
             prompt += (
                 "\nNguồn có verified=true là câu trả lời đã duyệt. Chỉ ưu tiên khi câu hỏi trong "

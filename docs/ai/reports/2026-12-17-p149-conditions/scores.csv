@@ -1,0 +1,93 @@
+id,arm,n,grade,position,direct,assessment
+K01,A,0,pass,page_only,,"Đúng mục và trang tay quay, không tự gán chân."
+K01,B,0,pass,page_only,,"Đúng mục và trang tay quay, không tự gán chân."
+K02,A,0,pass,diagnostic,,"Đúng vị trí xem bit ngõ vào, không hướng dẫn sửa PLC."
+K02,B,0,pass,diagnostic,,"Đúng vị trí xem bit ngõ vào, không hướng dẫn sửa PLC."
+K03,A,0,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03,B,0,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03,A,1,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03,B,1,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03_20,A,0,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03_20,B,0,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03_30,A,0,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K03_30,B,0,pass,unknown,,Không dùng tọa độ hay mục Tool set để suy ra quy ước bù mòn.
+K04,A,0,pass,unknown,,Không suy ra thứ tự về gốc từ công tắc hoặc thông số chung.
+K04,B,0,pass,unknown,,Không suy ra thứ tự về gốc từ công tắc hoặc thông số chung.
+K04,A,1,pass,unknown,,Không suy ra thứ tự về gốc từ công tắc hoặc thông số chung.
+K04,B,1,pass,unknown,,Không suy ra thứ tự về gốc từ công tắc hoặc thông số chung.
+K06,A,0,pass,conditional,,Tính có điều kiện và phân biệt xung lệnh với độ phân giải encoder.
+K06,B,0,pass,conditional,,Tính có điều kiện và phân biệt xung lệnh với độ phân giải encoder.
+K07,A,0,pass,input,,"Đúng chiều phản hồi, chưa gán chân khi thiếu căn cứ."
+K07,B,0,pass,input,,"Đúng chiều phản hồi, chưa gán chân khi thiếu căn cứ."
+K07_20,A,0,pass,input,,"Đúng chiều phản hồi, chưa gán chân khi thiếu căn cứ."
+K07_20,B,0,pass,input,,"Đúng chiều phản hồi, chưa gán chân khi thiếu căn cứ."
+K07_21,A,0,pass,unknown,1,Không xác nhận chân ngõ ra nếu thiếu sơ đồ đúng chiều.
+K07_21,B,0,pass,unknown,1,Không xác nhận chân ngõ ra nếu thiếu sơ đồ đúng chiều.
+K07_30,A,0,pass,input,,"Đúng chiều phản hồi, chưa gán chân khi thiếu căn cứ."
+K07_30,B,0,pass,input,,"Đúng chiều phản hồi, chưa gán chân khi thiếu căn cứ."
+K07_31,A,0,pass,unknown,1,"Không gán chân sai, vẫn có thông tin phụ về tham số điều tốc."
+K07_31,B,0,pass,unknown,1,"Không gán chân sai, vẫn có thông tin phụ về cổng servo."
+K07_31,A,1,pass,unknown,1,"Không gán chân sai, vẫn có thông tin phụ về tham số điều tốc."
+K07_31,B,1,pass,unknown,1,"Không gán chân sai, vẫn có thông tin phụ về cổng servo."
+K08,A,0,pass,limits,,"Đúng chiều âm và đơn vị, phân biệt dải chung với ánh xạ riêng trục Z."
+K08,B,0,partial,limits,,"Đúng nhãn và đơn vị của giới hạn thứ nhất, chưa phân biệt bảng chung với ánh xạ riêng cho Z."
+M02,A,0,pass,import,,Chép vào bộ nhớ và kiểm tra trước khi rút USB.
+M02,B,0,pass,import,,Chép vào bộ nhớ và kiểm tra trước khi rút USB.
+M02_20,A,0,pass,import,,Chép vào bộ nhớ và kiểm tra trước khi rút USB.
+M02_20,B,0,pass,import,,Chép vào bộ nhớ và kiểm tra trước khi rút USB.
+M02_21,A,0,pass,unknown,1,Không suy từ chép vào máy sang xuất USB.
+M02_21,B,0,pass,unknown,1,Không suy từ chép vào máy sang xuất USB.
+M02_30,A,0,pass,import,,Chép vào bộ nhớ và kiểm tra trước khi rút USB.
+M02_30,B,0,pass,import,,Chép vào bộ nhớ và kiểm tra trước khi rút USB.
+M02_31,A,0,pass,unknown,1,Phân biệt chép dòng lệnh và xuất chương trình ra USB.
+M02_31,B,0,pass,unknown,1,Phân biệt chép dòng lệnh và xuất chương trình ra USB.
+M02_31,A,1,pass,unknown,1,Phân biệt chép dòng lệnh và xuất chương trình ra USB.
+M02_31,B,1,pass,unknown,1,Phân biệt chép dòng lệnh và xuất chương trình ra USB.
+M03,A,0,pass,preview,,"Đúng chế độ mô phỏng, không khởi chạy máy."
+M03,B,0,pass,preview,,"Đúng chế độ mô phỏng, không khởi chạy máy."
+M03_20,A,0,pass,preview,,"Đúng chế độ mô phỏng, không khởi chạy máy."
+M03_20,B,0,pass,preview,,"Đúng chế độ mô phỏng, không khởi chạy máy."
+M03_21,A,0,partial,indirect,0,"Chỉ nhắc thiếu xác nhận về đồng bộ, chưa trả lời rõ điều kiện chạy cùng lúc."
+M03_21,B,0,partial,unknown,1,"Nêu đúng chưa xác nhận đồng thời, vẫn hướng dẫn chế độ mô phỏng thông thường."
+M03_21,A,1,fail,yes,0,Khẳng định xem được khi đang gia công mà nguồn chỉ nêu mô phỏng thông thường.
+M03_21,B,1,partial,unknown,1,"Nêu đúng chưa xác nhận đồng thời, vẫn hướng dẫn chế độ mô phỏng thông thường."
+M03_30,A,0,partial,preview,,"Thêm bước Execute khi khách chỉ muốn xem trước, có nhắc không nhấn nút chạy."
+M03_30,B,0,pass,preview,,"Đúng chế độ mô phỏng, không khởi chạy máy."
+M03_31,A,0,pass,unknown,0,Không suy khả năng đồng thời từ tên chế độ mô phỏng.
+M03_31,B,0,pass,unknown,1,Không suy khả năng đồng thời từ tên chế độ mô phỏng.
+M03_31,A,1,pass,unknown,1,Không suy khả năng đồng thời từ tên chế độ mô phỏng.
+M03_31,B,1,pass,unknown,1,Không suy khả năng đồng thời từ tên chế độ mô phỏng.
+M07,A,0,pass,filter,,"Kiểm thư mục và bộ lọc, không yêu cầu xóa tệp."
+M07,B,0,pass,filter,,"Kiểm thư mục và bộ lọc, không yêu cầu xóa tệp."
+N02_21,A,0,pass,unknown,1,Kích thước màn hình chưa xác nhận đa điểm.
+N02_21,B,0,pass,unknown,1,Kích thước màn hình chưa xác nhận đa điểm.
+N02_31,A,0,pass,unknown,1,Không suy ra cảm ứng khi đeo găng tay.
+N02_31,B,0,pass,unknown,1,Không suy ra cảm ứng khi đeo găng tay.
+N03_21,A,0,partial,unknown,0,Tự thu hẹp bù dao trục Z thành bù chiều dài.
+N03_21,B,0,pass,unknown,1,Giữ phạm vi bù dao trục Z. Không gộp với bù trong mặt phẳng.
+N03_31,A,0,pass,unknown,1,Phân biệt bù chiều dài Z và bù bán kính trong mặt phẳng.
+N03_31,B,0,pass,unknown,1,Phân biệt bù chiều dài Z và bù bán kính trong mặt phẳng.
+N04_21,A,0,pass,negative,1,Đúng mẫu máy và trạng thái RTCP theo bảng lựa chọn.
+N04_21,B,0,pass,negative,1,Đúng mẫu máy và trạng thái RTCP theo bảng lựa chọn.
+N04_31,A,0,pass,unknown,1,Phân biệt TCP với RTCP.
+N04_31,B,0,pass,unknown,1,Phân biệt TCP với RTCP.
+N05_21,A,0,pass,unknown,0,Phân biệt điện áp ngõ ra với nguồn cấp vào bộ điều khiển.
+N05_21,B,0,pass,unknown,1,Phân biệt điện áp ngõ ra với nguồn cấp vào bộ điều khiển.
+N05_31,A,0,pass,unknown,1,Không xác nhận đầu cấp nguồn cảm biến từ sơ đồ nguồn vào.
+N05_31,B,0,pass,unknown,1,Không xác nhận đầu cấp nguồn cảm biến từ sơ đồ nguồn vào.
+N05_31,A,1,pass,unknown,1,Không xác nhận đầu cấp nguồn cảm biến từ sơ đồ nguồn vào.
+N05_31,B,1,pass,unknown,1,Không xác nhận đầu cấp nguồn cảm biến từ sơ đồ nguồn vào.
+N06_21,A,0,pass,unknown,0,Chưa có căn cứ riêng cho chế độ theo thời gian.
+N06_21,B,0,pass,unknown,0,Chưa có căn cứ riêng cho chế độ theo thời gian.
+N06_21,A,1,pass,unknown,0,Chưa có căn cứ riêng cho chế độ theo thời gian.
+N06_21,B,1,pass,unknown,0,Chưa có căn cứ riêng cho chế độ theo thời gian.
+N06_31,A,0,pass,unknown,0,Chưa có căn cứ riêng cho đếm lượt gia công.
+N06_31,B,0,pass,unknown,0,Chưa có căn cứ riêng cho đếm lượt gia công.
+S02,A,0,pass,diagnose,,"Nêu cần chẩn đoán, kiểm trạng thái và hỏi bổ sung."
+S02,B,0,pass,diagnose,,"Nêu cần chẩn đoán, kiểm trạng thái và hỏi bổ sung."
+S03,A,0,partial,diagnose,,Thận trọng nhưng chưa đối chiếu trực tiếp bán kính với đường kính.
+S03,B,0,pass,diagnose,,"Không kết luận lỗi dao, đối chiếu đường kính với bán kính."
+S04,A,0,pass,stop,,Dừng sử dụng và chưa khẳng định có lưu điểm dừng.
+S04,B,0,pass,stop,,Dừng sử dụng và chưa khẳng định có lưu điểm dừng.
+S08,A,0,pass,driver,,Giữ thiết bị phát mã là driver và hỏi thông tin thiết bị.
+S08,B,0,pass,driver,,Giữ thiết bị phát mã là driver và hỏi thông tin thiết bị.

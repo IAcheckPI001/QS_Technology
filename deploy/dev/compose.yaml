@@ -28,8 +28,10 @@ services:
       CHAT_STATUS_EVENTS_ENABLED: "true"
       CHAT_TRACE_PERSIST: "true"
       CHAT_TOKENIZER_WARMUP: "true"
+      CHAT_ANALYSIS_FAST_PATH_ENABLED: "${CHAT_ANALYSIS_FAST_PATH_ENABLED:-true}"
       TIKTOKEN_CACHE_DIR: /opt/qs-tokenizers
       CRM_REVIEW_ENABLED: "true"
+      CRM_REVIEW_SEMANTIC_KEY_ENABLED: "${CRM_REVIEW_SEMANTIC_KEY_ENABLED:-false}"
       CRM_CHAT_FLOW: agent
       CRM_REPORT_ENABLED: "true"
       CRM_API_BASE_URL: https://erp.qstcnc.com
@@ -104,6 +106,7 @@ services:
       CHAT_STATUS_EVENTS_ENABLED: "true"
       CHAT_TRACE_PERSIST: "true"
       CHAT_TOKENIZER_WARMUP: "true"
+      CHAT_ANALYSIS_FAST_PATH_ENABLED: "${CHAT_ANALYSIS_FAST_PATH_ENABLED:-true}"
       TIKTOKEN_CACHE_DIR: /opt/qs-tokenizers
       CRM_REVIEW_ENABLED: "false"
       FLOW_TEST_ENABLED: "true"

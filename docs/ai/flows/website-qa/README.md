@@ -1,13 +1,12 @@
 # Luồng website-qa: tra cứu, hỏi đáp trên website
 [CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID. D-019 dùng lại pipeline này cho nhân viên widget CRM. Website chỉ tra tài liệu public và không có nút duyệt. Widget CRM có thêm [nguồn đã xác nhận](../learning/README.md).
-Theo D-020, website cũng tra câu đã duyệt (`verified_answers`, chỉ `internal_only=false`, đúng tenant của
-service key website) khi bật cả `CRM_REVIEW_ENABLED` và `CRM_REVIEW_WEBSITE_ENABLED` (mặc định tắt), qua
-`services/crm_widget.verified_context`. Gồm cả câu nhân viên tự xác nhận, không qua chuyên gia. Câu hỏi trùng
-khóa thì chỉ dùng câu đã duyệt, không kèm tài liệu. Nguồn hiện "Đã xác nhận · <câu hỏi>", không có trang hay ảnh.
-Retriever ưu tiên nguồn cha khác nhau trong hạn mức, chỉ dùng chunk còn hợp lệ khi đọc lại.
+Theo D-020, `services/crm_widget.verified_context` cho website tra `verified_answers` khi bật cả `CRM_REVIEW_ENABLED` và `CRM_REVIEW_WEBSITE_ENABLED` (mặc định tắt). Chỉ lấy `internal_only=false` đúng tenant của service key, gồm cả câu nhân viên tự xác nhận.
+Khi trùng khóa chỉ dùng câu đã duyệt. Nguồn hiện "Đã xác nhận · <câu hỏi>", không có trang hay ảnh. Retriever ưu tiên nguồn cha khác nhau trong hạn mức, chỉ dùng chunk còn hợp lệ khi đọc lại.
 Snapshot lưu khóa phiên bản, chunk con và độ dài/hash văn bản sau khi cắt, không lưu thêm bản prompt.
 
-#Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật. [Vận hành](../../rules/deploy-rules.md).
+Trên DEV, /demo dùng SDK và hai vai mô phỏng sau xác thực. Chưa cấp quyền cho CRM thật. [Vận hành](../../rules/deploy-rules.md).
+
+Khi có tenant tra cứu duyệt và bật `CRM_REVIEW_SEMANTIC_KEY_ENABLED`, ExecutionStage kiểm tra câu gốc và câu viết lại trước khi tìm. Nếu câu số trục chung bị đổi thành câu có điều kiện hoặc ngược lại, chỉ tìm tài liệu và chặn duyệt lượt đó. [Quy tắc chọn khóa](../learning/README.md#thử-nghiệm-nhận-lại-bản-duyệt) áp dụng cho cả đọc và sửa. Với các từ chỉ trục, thiết bị và chiều tín hiệu được bảo vệ, không lấy nguồn duyệt chỉ dựa vào độ gần vector. Prompt cho spindle yêu cầu tách hai nhãn catalogue và hỏi rõ ý khách. Cờ mặc định tắt. Không mở rộng Fast Path, không trả thẳng.
 
 ## CRM đã xác thực (D-021)
 
@@ -66,10 +65,10 @@ widget → widget-backend → POST /chat/website
  → Prune (CONTEXT_TOKEN_BUDGET)
  → RetrievalPipeline
      ClarificationResumeStage (khớp chắc chắn → vá sub-query, không LLM)
-     AnalysisStage → QueryAnalyzer (LLM JSON strict; bỏ qua nếu đã resume)
+     AnalysisStage → nếu chưa resume, thử axis_lookup khi bật cờ, còn lại dùng QueryAnalyzer (LLM JSON strict). [P1.4](../../reports/2026-12-17-p14-analysis/README.md) chỉ thử prompt_version="v3" và hai luật sửa ngôn ngữ, ý định trước build_analysis. Mặc định v2.
      ExecutionStage → planner → ExecutionScheduler → handlers (không LLM)
         retrieve: Retriever → embedding → match_doc_chunks_v2 (vector + FTS, RRF; chỉ approved nếu
-                  RETRIEVAL_APPROVED_ONLY) → mở rộng chunk cha
+                  RETRIEVAL_APPROVED_ONLY) → xếp hạng lại nếu bật thử nghiệm → mở rộng chunk cha
  → chỉ chitchat/out_of_scope/handoff: câu cố định (vi, en) | AnswerComposer → stream_chat
  → HandoffProvider (disabled) + update_conversation_state → TurnHistory xác nhận commit completed → SSE done
 ```
@@ -86,6 +85,7 @@ widget → widget-backend → POST /chat/website
 | Trả lời | `stages/answer_composer.py`, `prompts/answer.py`, `prompts/direct_responses.py` | Một lần gọi LLM cho câu trả lời cuối; câu cố định cho chitchat/out_of_scope/handoff |
 | Handoff | `providers/handoff.py` | Scaffold: `DisabledHandoffProvider` |
 
+Thử nghiệm [P1](../../reports/2026-12-17-p1-rerank/README.md) sau cờ `RETRIEVAL_EVIDENCE_ENABLED` mặc định tắt. Chỉ xếp lại tài liệu ở nhánh thường trước khi chọn nhóm. Giữ điểm gốc trong trace. Khi truy vấn kho duyệt cần thêm cờ khóa phụ P0 để áp dụng ưu tiên. AnswerComposer cảnh báo thiếu bằng chứng trên nội dung sau cắt, không thay source_id. [P1.4.5–6](../../reports/2026-12-17-p145-p146/README.md) thêm RETRIEVAL_SECTION_RANK_ENABLED để ưu tiên mục kỹ thuật theo tiêu đề và nội dung khi đã bật P1, không áp dụng nhánh so sánh. [P1.4.7](../../reports/2026-12-17-p147-paraphrase/README.md) Chỉ cho phép mở rộng khi câu gốc và câu viết lại khớp cùng mẫu, một model và có khóa phụ. Giữ giới hạn 8 ứng viên gần nhất. [P1.4.8](../../reports/2026-12-17-p148-analysis/README.md) Sau quy tắc số trục, nhánh crm_standalone chỉ xử lý câu CRM đầu phiên có một model và tác vụ khớp trọn mẫu. Luôn kiểm kế hoạch qua registry và bộ định tuyến chuẩn. Nếu thiếu điều kiện, dùng v2. [P1.4.9](../../reports/2026-12-17-p149-conditions/README.md) Sau P1.4.8, kiểm riêng mẫu có điều kiện, đối chiếu ý định kỹ thuật với câu gốc và thêm chỉ thị sinh khi có nguồn. Giữ nguyên khung phân tích v2. [P1.5.1–2](../../reports/2026-12-17-p15-model-prompt/README.md) chỉ trong lab. Bộ đánh giá chọn v4, v4_examples hoặc v4_compact, khôi phục tên trường trước khi kiểm schema và ghi dấu prompt sau khi chọn ví dụ. Mặc định vẫn là v2.
 ## Contract
 
 - Request, header, SSE (`delta`, `done`, `error`) và mã lỗi: [api_guidelines.md](../../api_guidelines.md)
@@ -124,12 +124,12 @@ widget → widget-backend → POST /chat/website
 - Service key chỉ nằm ở widget-backend. BFF gỡ `session_id` khỏi SSE `done` nhưng còn chuyển tiếp trường này trong từng tin của lịch sử. Cần lọc phản hồi trước khi mở [widget nhúng hai kênh (D-018)](../../reports/widget_crm_website_plan_2026-12-14.md).
 
 ## Cấu hình
-
 | Biến | Mặc định | Tác dụng |
 |---|---|---|
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `EMBEDDING_MODEL` | rỗng, `gpt-4o-mini`, `text-embedding-3-small` | Thiếu key: không có provider, chat trả `provider_not_configured` |
 | `OPENAI_REASONING_EFFORT`, `OPENAI_API` | rỗng, `chat_completions` | Effort (`none`…`high`) và API của provider `OPENAI_MODEL`: luồng website, stage phân tích của `product_docs_ask`, agent khi `AGENT_MODEL` trống. Effort chỉ áp cho model suy luận. `gpt-6-luna` với effort khác `none` bắt buộc `OPENAI_API=responses` (sai thì dừng khởi động). Quản lý luồng → Website ở `baseline` dùng cùng cấu hình này |
 | `CONTEXT_TOKEN_BUDGET` | 2048 | Ngân sách Prune |
+| `CHAT_ANALYSIS_FAST_PATH_ENABLED` | `false` | Phân tích số trục cho Website và widget nhân viên CRM trên DEV theo [P1.1](../../reports/analysis_fast_path_2026-12-16.md). |
 | `RETRIEVAL_VECTOR_CANDIDATE_K`, `RETRIEVAL_FTS_CANDIDATE_K`, `RETRIEVAL_RRF_K` | 20, 20, 60 | Giá trị khởi đầu, chưa tối ưu |
 | `RETRIEVAL_FINAL_CHUNK_TOP_K`, `RETRIEVAL_MAX_CONTEXT_PARENTS`, `RETRIEVAL_MIN_SIMILARITY`, `RETRIEVAL_SPEC_BOOST` | 6, 5, 0,25, 0,005 | |
 | `RETRIEVAL_APPROVED_ONLY` | `true` | Chỉ tìm chunk `review_status = approved` (D-009). Dev/staging đặt `false` để thử với chunk `draft`; chưa có chunk approved thì chat không có tài liệu |

@@ -1,0 +1,10 @@
+﻿case,similarity,same_conditions,sql,context,review_near
+same,0.96,1,1,1,1
+low,0.94,1,0,0,0
+opposite,0.96,1,1,1,1
+number,0.96,0,1,0,0
+negation,0.96,0,1,0,0
+other_tenant,0.96,1,0,0,0
+other_model,0.96,0,0,0,0
+exact_zero_similarity,0,1,1,1,0
+ambiguous,0.96,1,2,0,2

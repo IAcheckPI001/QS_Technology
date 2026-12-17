@@ -499,6 +499,12 @@ class ChatbotService:
             snapshot["answered_without_tools"] = agent.answered_without_tools
             snapshot["invalid_citations"] = list(agent.invalid_citations)
             snapshot["final_reason"] = agent.final_reason
+        if getattr(state, "review_lookup", None):
+            snapshot["review_lookup"] = state.review_lookup
+            if getattr(state, "review_io_alias", None):
+                snapshot["review_io_alias"] = state.review_io_alias
+        if getattr(state, "review_blocked", False):
+            snapshot["review_blocked"] = True
         return snapshot
 
     async def _record_cancelled(

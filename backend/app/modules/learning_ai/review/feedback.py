@@ -13,7 +13,10 @@ from app.core.config import settings
 from app.db.models.support_chat import SupportChatHistory
 from app.modules.chatbot.repositories.chat_session_repository import ChatSessionRepository
 from app.modules.chatbot.repositories.history_repository import HistoryRepository
-from app.modules.chatbot.retrieval.conditions import question_conditions
+from app.modules.chatbot.retrieval import review_paraphrase
+from app.modules.chatbot.retrieval.review_lookup import (
+    axis_scope_changed, candidate_keys, matches_review, scoped_lookup,
+)
 from app.modules.chatbot.retrieval.retriever import QueryEmbedder
 from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.schemas.security.principal import PrincipalContext
@@ -72,7 +75,7 @@ def _scope(turn):
     if (turn.status != "completed" or turn.channel != "crm" or turn.origin != "live"
             or not turn.model or not turn.answer or not question
             or summarize_turn(snapshot).answer_source != "documents"
-            or len(domains) > 1 or "\n" in question or snapshot.get("choice")):
+            or len(domains) > 1 or "\n" in question or snapshot.get("choice") or snapshot.get("review_blocked")):
         raise ReviewError(422, "turn_not_reviewable")
     # Nếu không có hit, bản bổ sung vẫn cần đúng domain chính mà retriever đã tra.
     domain = next(iter(domains), (snapshot.get("retrieval_domains") or ["technical_docs"])[0])
@@ -86,9 +89,22 @@ def _scope(turn):
         raise ReviewError(409, "ambiguous_knowledge")
     key = knowledge_key(question, domain, models, internal)
     # Chỉ gắn trực tiếp khi có đúng một nguồn đã duyệt, hoặc đúng câu hỏi đã chuẩn hoá.
-    if links and not refs:
+    if links and not refs and not settings.crm_review_semantic_key_enabled:
         key = next(iter(links))[0]
-    return key, dict(question=question, domain=domain, models=models, internal=internal, sources=refs)
+    scope = dict(question=question, domain=domain, models=models, internal=internal, sources=refs)
+    if settings.crm_review_semantic_key_enabled:
+        if (axis_scope_changed(turn.query_origin, question, domain, models)
+                or review_paraphrase.changed_scope(turn.query_origin, question, models)):
+            raise ReviewError(422, "turn_not_reviewable")
+        scope["lookup"] = scoped_lookup(snapshot.get("review_lookup"), domain, models, internal)
+        if scope["lookup"] and review_paraphrase.allow_expansion(turn.query_origin, question, models):
+            scope["expand"] = True
+        if (scope["lookup"] and settings.crm_review_io_alias_enabled and domain == "technical_docs"
+                and snapshot.get("review_io_alias")):
+            scope["io_alias"] = scoped_lookup(snapshot["review_io_alias"], domain, models, internal)
+        if links and not refs:
+            scope["linked_key"] = next(iter(links))[0]
+    return key, scope
 
 
 def decide_route(action: str, answer: str, current, *, ambiguous: bool = False) -> tuple[Outcome, str | None]:
@@ -171,17 +187,32 @@ class FeedbackService:
             raise ReviewError(503, "similarity_check_unavailable") from None
         return vectors[0]
 
+    async def _matching_key(self, tenant: str, scope: dict) -> str | None:
+        keys = candidate_keys(scope["question"], scope["domain"], scope["models"],
+                              scope["internal"], scope.get("lookup"))
+        found = await self.reviews.matching_keys(
+            tenant, domain=scope["domain"], models=scope["models"], internal=scope["internal"],
+            keys=keys, lookups=[scope[k] for k in ("lookup", "io_alias") if scope.get(k)])
+        if len(found) > 1:
+            raise ReviewError(409, "ambiguous_knowledge")
+        return found[0] if found else None
+
     async def _target(self, tenant: str, key: str, scope: dict):
         """Bản đã duyệt cùng ý: trùng khóa, hoặc đúng một hàng gần nghĩa cùng điều kiện như lúc truy xuất."""
+        strict = settings.crm_review_semantic_key_enabled
+        if strict:
+            key = await self._matching_key(tenant, scope) or key
         current = await self.reviews.current(tenant, key)
         if current is not None:
             return key, current, None, False
         vector = await self._embed(scope["question"])
-        signature = question_conditions(scope["question"])
+        expand = bool(scope.get("expand") and review_paraphrase.enabled())
+        minimum = review_paraphrase.CANDIDATE_FLOOR if expand else settings.crm_review_similarity
         near = [row for row in await self.reviews.nearest(
                     tenant=tenant, domain=scope["domain"], models=scope["models"], internal=scope["internal"],
-                    embedding=vector, model=settings.embedding_model, minimum=settings.crm_review_similarity)
-                if question_conditions(row["question"]) == signature]
+                    embedding=vector, model=settings.embedding_model, minimum=minimum)
+                if matches_review(scope["question"], row["question"], models=scope["models"],
+                                  similarity=row["similarity"], expand=expand)]
         if len(near) == 1:
             return near[0]["knowledge_key"], near[0], vector, False
         return key, None, vector, len(near) > 1
@@ -224,6 +255,8 @@ class FeedbackService:
             raise ReviewError(422, "unsafe_knowledge")
         await self._check_privacy(turn.session_id, texts)
         key, current, vector, ambiguous = await self._target(principal.tenant_id, key, scope)
+        if scope.get("linked_key") and (not current or key != scope["linked_key"]):
+            raise ReviewError(409, "review_outdated")
         await self._check_session(principal, turn.session_id)
         if expert:
             if ambiguous:
@@ -325,6 +358,23 @@ class FeedbackService:
 
     async def _publish(self, row, scope, current, answer, sources, *, approved_by, actor, correction,
                        embedding=None):
+        lookup = None
+        if settings.crm_review_semantic_key_enabled:
+            # Kiểm cả phiếu chờ có từ trước khi bật cờ, tránh duyệt vào sai thuộc tính.
+            match = await self._matching_key(row["tenant_id"], scope)
+            if scope.get("linked_key") and (not current or row["knowledge_key"] != scope["linked_key"]):
+                raise ReviewError(409, "review_outdated")
+            if match and match != row["knowledge_key"]:
+                raise ReviewError(409, "ambiguous_knowledge")
+            if current and not match:
+                if (current["domain"] != scope["domain"] or list(current["product_models"]) != scope["models"]
+                        or current["internal_only"] != scope["internal"]
+                        or not matches_review(scope["question"], current["question"], models=scope["models"],
+                                              similarity=None, expand=bool(scope.get("expand")))):
+                    raise ReviewError(409, "review_outdated")
+            else:
+                # Không biến một lần trùng vector thành khóa ổn định cho hai câu khác nhau.
+                lookup = scope.get("lookup")
         # Gộp vào hàng đã có thì giữ phạm vi của hàng đó (khóa hoặc tìm gần đã bảo đảm cùng phạm vi).
         where = (dict(domain=current["domain"], models=list(current["product_models"]),
                       internal=current["internal_only"]) if current else
@@ -333,6 +383,9 @@ class FeedbackService:
                                              approved_by=approved_by, embedding=embedding,
                                              model=settings.embedding_model, **where)
         if version is not None:
+            if lookup and not await self.reviews.bind_lookup(row["tenant_id"], lookup, row["knowledge_key"]):
+                # Lỗi thoát khỏi transaction, rollback cả bản trả lời vừa ghi.
+                raise ReviewError(409, "ambiguous_knowledge")
             return await self.reviews.resolve(row, status="published", actor=actor, correction=correction,
                                               version=version)
         if not await self.reviews.sources_valid(sources, where["internal"]):

@@ -20,6 +20,9 @@ from app.core.config import settings
 from app.util.embeddings import vector_literal
 from app.util.knowledge_key import knowledge_key
 from app.modules.chatbot.repositories.session_factory import SessionFactoryMixin
+from app.modules.chatbot.repositories.review_keys import REVIEW_KEYS_SQL
+from app.modules.chatbot.retrieval import review_paraphrase
+from app.modules.chatbot.retrieval.review_lookup import candidate_keys, scoped_lookup
 
 from app.modules.chatbot.retrieval.fts_query import clean_fts_query
 from app.modules.chatbot.schemas.system import ChunkMatch, ChunkRecord
@@ -76,13 +79,20 @@ _VERIFIED_COLUMNS = """
     'Đã xác nhận · ' || v.question as section_title, v.answer as content
 """
 _VECTOR = "cast(cast(:embedding as text) as vector)"
-_WIDGET_MATCH = text(f"""
-    with exact as (
-        select {_VERIFIED_COLUMNS}, 1.0 as vector_score, 1.0 as fused_score
-        from verified_answers v where v.knowledge_key=:knowledge_key and {_VERIFIED_FILTER}
+
+
+def _widget_match(semantic: bool):
+    # Khi tắt không tham chiếu bảng ánh xạ. Khi có xung đột chỉ trả tài liệu.
+    candidates = f"matched as materialized ({REVIEW_KEYS_SQL})," if semantic else ""
+    exact = ("v.knowledge_key=(select min(knowledge_key) from matched having count(*)=1)"
+             if semantic else "v.knowledge_key=:knowledge_key")
+    return text(f"""
+    with {candidates} exact as (
+        select {_VERIFIED_COLUMNS}, true as verified_exact, 1.0 as vector_score, 1.0 as fused_score
+        from verified_answers v where {exact} and {_VERIFIED_FILTER}
     ), nearest as materialized (
         select {_VERIFIED_COLUMNS}, v.sources, 1-(v.embedding <=> {_VECTOR}) as vector_score, 0.035 as fused_score
-        from verified_answers v where not exists(select from exact)
+        from verified_answers v where not exists(select from {"matched" if semantic else "exact"})
           and v.embedding is not null and v.embedding_model=:embedding_model
           and v.domain=:domain and v.product_models=cast(:verified_models as text[])
           and v.internal_only=:internal and v.tenant_id=:tenant
@@ -92,7 +102,11 @@ _WIDGET_MATCH = text(f"""
     union all select to_jsonb(d) from ({_MATCH_SQL.text}) d where not exists(select from exact)
     union all select to_jsonb(s)-'sources' from nearest s where s.vector_score>=:minimum
         and review_sources_valid(s.sources,cast(:audiences as text[]))
-""")
+    """)
+
+
+_WIDGET_MATCH = _widget_match(False)
+_WIDGET_LOOKUP = _widget_match(True)
 _WIDGET_FETCH = text(f"""
     select to_jsonb(d) as payload from ({_FETCH_SQL.text}) d
     union all select to_jsonb(s) from (
@@ -181,6 +195,9 @@ class DocChunkV2Repository(SessionFactoryMixin):
         spec_boost: float,
         audiences: Sequence[str] = DEFAULT_AUDIENCES,
         verified_tenant: str | None = None,
+        review_lookup: str | None = None,
+        review_io_alias: str | None = None,
+        review_expand: bool = False,
     ) -> list[ChunkMatch]:
         o = self.options
         if o.scope_mode not in ("filter", "boost"):
@@ -216,13 +233,25 @@ class DocChunkV2Repository(SessionFactoryMixin):
             "scope_boost": o.scope_boost,
             "audiences": list(audiences),
         }
+        stmt = _MATCH_SQL
         if verified_tenant:
+            stmt = _WIDGET_MATCH
             internal = "internal" in audiences
             params.update(tenant=verified_tenant, internal=internal, verified_models=verified_models,
                           knowledge_key=knowledge_key(query_text, domain, verified_models, internal),
                           embedding_model=settings.embedding_model, minimum=settings.crm_review_similarity)
+            if settings.crm_review_semantic_key_enabled:
+                stmt = _WIDGET_LOOKUP
+                lookup = scoped_lookup(review_lookup, domain, verified_models, internal)
+                if lookup and review_expand and review_paraphrase.enabled():
+                    params["minimum"] = review_paraphrase.CANDIDATE_FLOOR
+                lookups = [lookup] if lookup else []
+                if lookup and review_io_alias and settings.crm_review_io_alias_enabled and domain == "technical_docs":
+                    lookups.append(scoped_lookup(review_io_alias, domain, verified_models, internal))
+                params.update(keys=candidate_keys(query_text, domain, verified_models, internal, lookup),
+                              lookups=lookups)
         async with self._session() as session:
-            result = await session.execute(_WIDGET_MATCH if verified_tenant else _MATCH_SQL, params)
+            result = await session.execute(stmt, params)
             # Hàm v2 trả thêm cột (doc_title, trang in) mà ChunkMatch chưa dùng.
             fields = ChunkMatch.model_fields
             return [ChunkMatch.model_validate({k: v for k, v in _row(row).items() if k in fields})
