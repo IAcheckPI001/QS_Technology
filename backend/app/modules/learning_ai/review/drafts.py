@@ -1,5 +1,6 @@
 """Vòng góp ý chỉ tạo nháp. Hai đường ghi chính thức vẫn qua FeedbackService."""
 from hashlib import sha256
+import re
 from uuid import UUID
 
 from app.modules.chatbot.sources import without_source_ids
@@ -10,6 +11,16 @@ from ..schemas.feedback import Feedback, WidgetDecision
 from ..json_provider import JsonCompletionProvider
 from .editor import check_revision, check_scope, compose, validate_facts
 from .feedback import FeedbackService, ReviewError, _result, _scope, _unsafe
+
+
+# Chỉ chuẩn hóa nhãn thông số CNC nguyên dòng trong nguồn đã kiểm quyền.
+_FEEDRATE = re.compile(
+    r"^([ \t]*(?:[-*•][ \t]+)?feedrate[ \t]+override)[ \t]*:(?=[ \t]*[0-9]{1,3}"
+    r"[ \t]*[-–][ \t]*[0-9]{1,3}[ \t]*%[ \t]*\r?$)", re.I | re.M)
+
+
+def _technical_excerpt(text):
+    return _FEEDRATE.sub(r"\1 =", text)
 
 
 class DraftService:
@@ -90,10 +101,11 @@ class DraftService:
         original = without_source_ids(turn.answer)
         proposal = ticket["proposed"] if ticket and payload.queue_version is not None else None
         content = payload.content.strip() if editing else ""
-        check_scope(question, scope["models"], content)
         await self._privacy(turn, [turn.query_origin, question, original, content, proposal or ""])
         ctx, key, vector, ambiguous, excerpts = await self._context(
             principal, turn, ticket, expert, scope, key, payload.queue_version, previous)
+        excerpts = [_technical_excerpt(text) for text in excerpts]
+        check_scope(question, scope["models"], content, original=original, excerpts=excerpts)
         prior = previous["answer"] if previous else None
         await self._privacy(turn, [ctx.current_answer or "", prior or "", *excerpts])
         if not editing:
@@ -110,7 +122,7 @@ class DraftService:
         await self._privacy(turn, [output.answer, output.changes, output.clarification])
         if output.clarification:
             return Clarify(clarification=output.clarification)
-        check_scope(question, scope["models"], output.answer)
+        check_scope(question, scope["models"], output.answer, original=original, excerpts=excerpts)
         check_revision(prior or proposal or original, output.answer, content if payload.mode == "notes" else "")
         evidence = "\n".join([question, *scope["models"], original, proposal or "", ctx.current_answer or "",
                               prior or "", content, *excerpts])
