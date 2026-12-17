@@ -18,6 +18,8 @@ import {
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_CRM_TOKEN_CHARS = 4096;
 const MAX_CHOICE_KEY_CHARS = 128;
+// 403 do quyền duyệt (D-019–022), trả nguyên cho widget. Các 401/403 khác là lỗi key hoặc tích hợp, vẫn ẩn.
+const RELAYED_FORBIDDEN = new Set(['reviewer_forbidden']);
 // Cùng dạng doc_id với backend (documents/links.py): chữ, số, `_`, `.`, `-`.
 const DOC_PATH = /^\/api\/docs\/([A-Za-z0-9][A-Za-z0-9_.-]{0,127})$/;
 
@@ -147,10 +149,12 @@ export function createRouter({ config, ai, logger = console }) {
     }
 
     // Lỗi từ dịch vụ AI: lỗi key/cấu hình (401/403) và lỗi server khác 503 không lộ cho trình duyệt.
+    // Riêng 403 nghiệp vụ duyệt (vai trò không được làm thao tác này) trả nguyên, không phải lỗi cấu hình.
     async function relayError(res, ctx, upstream, detail) {
         const status = upstream.status;
         const upstreamDetail = detail ?? await readDetail(upstream);
-        if (status === 401 || status === 403 || (status >= 500 && status !== 503)) {
+        const business = status === 403 && RELAYED_FORBIDDEN.has(upstreamDetail.code);
+        if (!business && (status === 401 || status === 403 || (status >= 500 && status !== 503))) {
             logger.error(
                 `AI service request failed status=${status} code=${upstreamDetail.code ?? '-'} `
                 + `request_id=${ctx.requestId} ai_request_id=${upstream.headers.get('x-request-id') ?? '-'}`,

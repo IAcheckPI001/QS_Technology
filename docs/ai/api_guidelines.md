@@ -111,7 +111,9 @@ này, backend từ chối key khác `qs_crm_widget`, kể cả khi BFF cấu hì
 Theo D-021, BFF nhận `action=access|pending|resolve` tại `POST /api/chat/staff/reviews`. Cả ba
 không cần cookie phiên chat, đều cần token và `user_id` hợp lệ. Với `resolve` gửi thêm `history_id`
 và các trường quyết định. Không chuyển `role`, `tenant_id`, `reviewer_id` từ client. Route quyết định
-và hàng chờ tự kiểm quyền, sai quyền trả 403 `reviewer_forbidden` tại FastAPI. Chuyên gia sửa lượt
+và hàng chờ tự kiểm quyền, sai quyền trả 403 `reviewer_forbidden` tại FastAPI. Từ 2026-12-18 BFF trả nguyên
+403 `reviewer_forbidden` cho trình duyệt; mọi 401/403 khác (key, `integration_forbidden`) vẫn thành 502
+`chat_unavailable` và chỉ ghi mã vào log. Chuyên gia sửa lượt
 của chính mình bằng `edit` tại route phản hồi, chỉ một lần mỗi lượt, không dùng `ask` hoặc `confirm`.
 
 Trạng thái gồm `pending`, `published`, `rejected` và `conflict`. Với nhân viên theo D-020, `confirm` và `edit` xuất bản

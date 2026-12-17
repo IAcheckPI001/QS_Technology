@@ -415,6 +415,19 @@ describe('POST /api/chat', () => {
         assert.ok(!logs.join('\n').includes('Địa chỉ'));
     });
 
+    test('only the review role 403 is relayed; other 403 stay hidden', async () => {
+        ai.reply = json(403, { detail: { code: 'reviewer_forbidden', message: 'role' } });
+        const role = await chat();
+        assert.equal(role.status, 403);
+        assert.equal(JSON.parse(role.text).detail.code, 'reviewer_forbidden');
+
+        ai.reply = json(403, { detail: { code: 'integration_forbidden', message: 'key' } });
+        const integration = await chat();
+        assert.equal(integration.status, 502);
+        assert.equal(JSON.parse(integration.text).detail.code, 'chat_unavailable');
+        assert.ok(logs.some((line) => line.includes('code=integration_forbidden')));
+    });
+
     test('AI validation and availability errors are relayed', async () => {
         ai.reply = json(503, { detail: { code: 'provider_not_configured', message: 'not configured' } });
 

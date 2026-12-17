@@ -8,6 +8,12 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-18 · BFF trả đúng 403 reviewer_forbidden · loại: thay đổi
+
+- `widget-backend/src/routes.js`: `relayError` cho qua 403 có mã `reviewer_forbidden` (danh sách `RELAYED_FORBIDDEN`);
+  401/403 khác vẫn ẩn thành 502 `chat_unavailable`. Test mới trong `chat_proxy.test.js`; widget-backend 34/34.
+- Sửa ca chưa đạt của lần kiểm trước (chuyên gia gọi Xác nhận nhận 502). Contract: [API](../../api_guidelines.md).
+
 ## 2026-12-18 · Deploy 3f4967f và kiểm nhân viên, chuyên gia trên CRM DEV · loại: triển khai, kiểm chứng
 
 - Gộp với `01d0f5d` (sửa nháp F54 của phiên khác), đẩy `feature/deploy_ai_service`, chạy deploy.sh: 6/6 healthy;
