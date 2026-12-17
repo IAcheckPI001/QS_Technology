@@ -32,6 +32,9 @@ services:
       TIKTOKEN_CACHE_DIR: /opt/qs-tokenizers
       CRM_REVIEW_ENABLED: "true"
       CRM_REVIEW_DRAFTS_ENABLED: "${QS_CRM_DRAFTS:-false}"
+      # Toma 2026-12-18: nháp chỉ cảnh báo, lệch phiên bản đi tiếp; câu đếm danh mục theo product_lines.
+      CRM_REVIEW_DRAFT_RELAXED: "${QS_CRM_DRAFT_RELAXED:-true}"
+      RETRIEVAL_CATALOG_LISTING_ENABLED: "${QS_CRM_CATALOG_LISTING:-true}"
       CRM_REVIEW_SEMANTIC_KEY_ENABLED: "${CRM_REVIEW_SEMANTIC_KEY_ENABLED:-false}"
       CRM_REVIEW_IO_ALIAS_ENABLED: "${QS_CRM_P149:-false}"
       CRM_REVIEW_PARAPHRASE_ENABLED: "${QS_CRM_P149:-false}"

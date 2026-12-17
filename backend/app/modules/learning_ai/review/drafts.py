@@ -1,5 +1,6 @@
 """Vòng góp ý chỉ tạo nháp. Hai đường ghi chính thức vẫn qua FeedbackService."""
 from hashlib import sha256
+import re
 from uuid import UUID
 
 from app.core.config import settings
@@ -17,14 +18,24 @@ from .feedback import FeedbackService, ReviewError, _result, _scope, _unsafe
 _SOFT = {"draft_scope_changed": "scope_changed", "draft_unverified": "unverified"}
 
 
-def _guard(warnings: list[str], check, *args):
+def _guard(warnings: list[str], check, *args, **kwargs):
     try:
-        check(*args)
+        check(*args, **kwargs)
     except ReviewError as exc:
         if not settings.crm_review_draft_relaxed or exc.code not in _SOFT:
             raise
         if _SOFT[exc.code] not in warnings:
             warnings.append(_SOFT[exc.code])
+
+
+# Chỉ chuẩn hóa nhãn thông số CNC nguyên dòng trong nguồn đã kiểm quyền.
+_FEEDRATE = re.compile(
+    r"^([ \t]*(?:[-*•][ \t]+)?feedrate[ \t]+override)[ \t]*:(?=[ \t]*[0-9]{1,3}"
+    r"[ \t]*[-–][ \t]*[0-9]{1,3}[ \t]*%[ \t]*\r?$)", re.I | re.M)
+
+
+def _technical_excerpt(text):
+    return _FEEDRATE.sub(r"\1 =", text)
 
 
 class DraftService:
@@ -108,10 +119,11 @@ class DraftService:
         proposal = ticket["proposed"] if ticket and payload.queue_version is not None else None
         content = payload.content.strip() if editing else ""
         warnings: list[str] = []
-        _guard(warnings, check_scope, question, scope["models"], content)
         await self._privacy(turn, [turn.query_origin, question, original, content, proposal or ""])
         ctx, key, vector, ambiguous, excerpts = await self._context(
             principal, turn, ticket, expert, scope, key, payload.queue_version, previous)
+        excerpts = [_technical_excerpt(text) for text in excerpts]
+        _guard(warnings, check_scope, question, scope["models"], content, original=original, excerpts=excerpts)
         prior = previous["answer"] if previous else None
         await self._privacy(turn, [ctx.current_answer or "", prior or "", *excerpts])
         if not editing:
@@ -128,7 +140,7 @@ class DraftService:
         await self._privacy(turn, [output.answer, output.changes, output.clarification])
         if output.clarification:
             return Clarify(clarification=output.clarification)
-        _guard(warnings, check_scope, question, scope["models"], output.answer)
+        _guard(warnings, check_scope, question, scope["models"], output.answer, original=original, excerpts=excerpts)
         _guard(warnings, check_revision, prior or proposal or original, output.answer,
                content if payload.mode == "notes" else "")
         evidence = "\n".join([question, *scope["models"], original, proposal or "", ctx.current_answer or "",

@@ -90,10 +90,11 @@ class DraftRepository:
 
     async def excerpts(self, refs, internal):
         return (await self.db.execute(text("""
-            select left(d.content,900) from jsonb_array_elements(cast(:refs as jsonb)) ref
+            select left(d.content,900) from jsonb_array_elements(cast(:refs as jsonb))
+                with ordinality as src(ref,ord)
             join public.doc_chunks_v2 d on d.doc_id=ref->>'doc_id' and d.chunk_key=ref->>'key'
                 and d.doc_version=ref->>'version' and d.content_hash=ref->>'hash'
             where d.review_status='approved' and d.is_active
               and (d.audience='public' or (:internal and d.audience='internal'))
-            limit 4
+            order by src.ord limit 5
         """), dict(refs=json.dumps(refs), internal=internal))).scalars().all()

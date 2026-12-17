@@ -19,7 +19,7 @@ Sau `CRM_REVIEW_DRAFTS_ENABLED` mặc định tắt. [Hợp đồng](../../api_g
 [cách chạy](../../reports/2026-12-17-review-draft/lab.md). Trong phiên riêng và hàng chờ chuyên gia,
 `review/drafts.py` đọc lại lượt, kiểm quyền, nguồn và đích D-020. `review/editor.py` nhận câu hỏi,
 bản gốc, trích đoạn có quyền, bản hiện hành, đề xuất, vòng gần nhất và góp ý. Model trả JSON.
-Kiểm schema, riêng tư, điều kiện kỹ thuật và ý sửa. Cần làm rõ thì chưa có bản để lưu. [A/B](../../reports/2026-12-17-review-draft/ab.md).
+Kiểm schema, riêng tư, điều kiện kỹ thuật và ý sửa. Cần làm rõ thì chưa có bản để lưu. [A/B](../../reports/2026-12-17-review-draft/ab.md). Khi câu hỏi không chỉ rõ model, chỉ giữ model có trong cả đáp án gốc và nguồn đã duyệt. Lấy tối đa 5 đoạn theo thứ tự của lượt, mỗi đoạn 900 ký tự. Chỉ chuẩn hóa nhãn Feedrate override có khoảng phần trăm nguyên dòng trong nguồn trước khi kiểm an toàn.
 
 `crm_review_drafts` tách khỏi hàng chờ và truy xuất. Mỗi tenant, người, lượt và chế độ có một nháp,
 hiệu lực 30 phút từ khi tạo hoặc cập nhật, dọn khi có thao tác nháp. Mỗi yêu cầu soạn có mã giữ chỗ

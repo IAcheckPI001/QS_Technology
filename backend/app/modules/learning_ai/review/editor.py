@@ -41,13 +41,18 @@ _AXIS = re.compile(r"\btrục ([xyz])\b")
 _TOOL = re.compile(r"\btheo (thời gian|số lần)\b")
 
 
-def check_scope(question, models, text):
+def check_scope(question, models, text, *, original="", excerpts=()):
     q = make_casefold_view(question)
     t = make_casefold_view(text)
     devices = set(models or models_in_text(q))
     source_task = review_paraphrase.task(question, list(devices))
     new_task = review_paraphrase.task(text, list(devices))
-    if (set(models_in_text(t)) - devices
+    allowed = devices
+    if not devices and original:
+        # Câu hỏi danh mục có thể không nêu model. Không lấy model từ góp ý làm bằng chứng.
+        supported = {m for excerpt in excerpts for m in models_in_text(make_casefold_view(excerpt))}
+        allowed = supported.intersection(models_in_text(make_casefold_view(original)))
+    if (set(models_in_text(t)) - allowed
             or (_IMPORT.search(q) and _EXPORT.search(t))
             or (_EXPORT.search(q) and _IMPORT.search(t))
             or (re.search(r"(bao nhiêu trục|mấy trục|số trục)", q) and "trục chính" not in q and "trục chính" in t)
@@ -132,6 +137,9 @@ async def compose(provider: JsonCompletionProvider, data: dict) -> EditorialOutp
         action += (" Giữ đủ các bước và thông số của bản mới nhất, kể cả cảnh báo và giới hạn. "
                    "Bảo toàn lần xuất hiện đầu tiên của các nhãn theo thứ tự " +
                    json.dumps(labels, ensure_ascii=False))
+    if _FORMAT.search(data.get("notes", "")) and not _MODIFY.search(data["notes"]):
+        action += (" Chỉ đổi cách trình bày. Giữ nguyên cách viết chữ số, đơn vị và mã model, "
+                   "không lặp lại thông số và không thêm giới hạn mới. Không thêm model từ tài liệu.")
     context = {k: v for k, v in data.items() if k not in ("notes", "rewrite", "previous") and v}
     task = {"Văn bản cần sửa": source, "rewrite" if "rewrite" in data else "notes":
             data.get("rewrite") or data.get("notes")}

@@ -33,6 +33,13 @@ Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archiv
 - Rủi ro theo D-020: nhân viên Xác nhận câu sai ("4 bộ", "chưa xác nhận được") thì mọi người nhận "Phản hồi đã xác nhận".
 - Kiểm CRM DEV thật (chỉ đọc) 3 ngày: 0 lượt lỗi, 2 phiếu duyệt. Truy xuất danh mục: [website-qa LOG](../website-qa/LOG.md).
 
+## 2026-12-18 · Sửa nháp F54 và danh mục bộ điều khiển (D-022) · loại: thay đổi, triển khai, kiểm chứng
+
+- CRM DEV trả 422 do nhầm thông số Feedrate override với chỉ thị và coi model có sẵn trong đáp án là đổi phạm vi. Lần thử đầu sau 90e175f còn gặp draft_unverified và thiếu nguồn thứ năm.
+- Trong learning_ai, review/drafts.py chỉ chuẩn hóa nhãn khoảng phần trăm nguyên dòng ở trích đoạn. review/editor.py đối chiếu model gốc với nguồn khi câu hỏi không chỉ rõ model và yêu cầu giữ cách ghi số. repositories/drafts.py lấy 5 trích đoạn theo thứ tự. Thêm test trong test_review_drafts.py.
+- Triển khai ce8ef79 lên DEV, 6 dịch vụ healthy. Nhúng widget từ localhost:3000 với ID thử. Hai lượt tạo nháp và xác nhận trả 200, xuất bản v1 có embedding. Hỏi lại cùng phiên và phiên mới ngày 18/12 lúc 11:35 UTC+7, cả 4 lượt có đúng khóa v1 trong prompt và trích S1. AI gộp 5 model thành một dòng dù bản lưu xuống dòng.
+- Không đổi API, SSE, schema hay quyền duyệt. Chưa kiểm trên trang ERP có đăng nhập.
+
 ## 2026-12-17 · Mở nháp cho toàn bộ CRM DEV (D-022) · loại: thay đổi
 
 - Theo yêu cầu người dùng, bỏ giới hạn hai ID tại FeedbackService.access. Giữ kiểm tra tenant và vai trò, không cấp thêm quyền duyệt hàng chờ. Tắt bằng crm-drafts nếu cần.
