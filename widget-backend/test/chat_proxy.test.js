@@ -254,11 +254,27 @@ test('staff verification, session isolation and server-side review identity', as
         assert.deepEqual(requests.at(-1).body, {
             user_id: 'hieu', decision: 'approve', correction: 'Bản mới', version: 2,
         });
+        const draft = { ...edit, action: 'draft', content: 'Thêm ví dụ', role: 'expert', tenant_id: 'other' };
+        assert.equal((await post('/reviews', draft)).status, 404);
+        assert.equal((await post('/reviews', draft, cookie)).status, 200);
+        assert.ok(requests.at(-1).url.endsWith('/chat/crm/reviews/drafts'));
+        assert.deepEqual(requests.at(-1).body, {
+            user_id: 'hieu', session_id: SESSION_A, history_id: SESSION_B, content: draft.content,
+        });
+        const confirm = { ...draft, action: 'draft_confirm', draft_id: SESSION_A,
+            digest: 'a'.repeat(64), revision: 1, queue_version: 0 };
+        assert.equal((await post('/reviews', { ...confirm, draft_id: '../resolve' })).status, 400);
+        assert.equal((await post('/reviews', confirm)).status, 200);
+        assert.ok(requests.at(-1).url.endsWith('/drafts/' + SESSION_A + '/confirm'));
+        assert.deepEqual(requests.at(-1).body, { user_id: 'hieu', history_id: SESSION_B,
+            digest: confirm.digest, revision: 1, queue_version: 0 });
+        assert.equal(requests.length, 7);
         current = 'other';
+        assert.equal((await post('/reviews', confirm)).status, 401);
         assert.equal((await post('/reviews', resolve)).status, 401);
         assert.equal((await post('/reviews', { ...resolve, action: 'pending' })).status, 401);
         assert.equal((await post('/reviews', edit, cookie)).status, 401);
-        assert.equal(requests.length, 5);
+        assert.equal(requests.length, 7);
         assert.equal(logs.join('').includes('staff-test-token'), false);
     } finally {
         server.close();

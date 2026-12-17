@@ -13,6 +13,33 @@ from scripts.widget_supabase import TENANT, lab_engine
 from tests.learning_ai.test_crm_review_postgres import widget_expert_scenario
 
 
+@pytest.mark.skipif(os.environ.get("QS_REVIEW_DOCKER") != "1", reason="opt-in disposable pgvector")
+def test_crm_drafts_require_isolated_schema():
+    async def scenario():
+        async with postgres() as factory:
+            engine = factory.kw["bind"]
+            async with engine.begin() as conn:
+                raw = (await conn.get_raw_connection()).driver_connection
+                await raw.execute("create role anon; create role authenticated")
+                await raw.execute((SQL / "crm_widget_dev.sql").read_text(encoding="utf-8"))
+            isolated = lab_engine(engine, schema="qs_crm_dev", require_drafts=True)
+            from sqlalchemy.exc import DBAPIError
+            with pytest.raises((DBAPIError, RuntimeError)):
+                async with isolated.begin():
+                    pytest.fail("Must not fall through to public")
+            async with engine.begin() as conn:
+                raw = (await conn.get_raw_connection()).driver_connection
+                for _ in range(2):
+                    await raw.execute((SQL / "crm_review_drafts.sql").read_text(encoding="utf-8"))
+            async with isolated.begin() as conn:
+                assert await conn.scalar(text("select count(*) from crm_review_drafts")) == 0
+                for role in ("anon", "authenticated"):
+                    assert not await conn.scalar(text(
+                        "select has_table_privilege(:role, 'qs_crm_dev.crm_review_drafts', 'SELECT')"), {"role": role})
+
+    asyncio.run(scenario())
+
+
 def test_widget_lab_checks_structured_data_without_ollama():
     from uuid import uuid4
     from app.modules.learning_ai.review.feedback import FeedbackService, ReviewError

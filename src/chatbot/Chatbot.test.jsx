@@ -295,6 +295,64 @@ describe('Duyệt câu trả lời CRM', () => {
         expect(screen.queryByRole('group', { name: 'Chức năng chuyên gia' })).toBeNull();
     });
 
+    it('góp ý trống, khóa nhấn đôi, giữ ý khi lỗi và xác nhận bằng mã nháp', async () => {
+        const { default: DraftEditor } = await import('./DraftEditor.jsx');
+        const proof = { draft_id: 'd1', revision: 1, digest: 'a'.repeat(64) };
+        const row = { history_id: 'turn', ...proof, answer: 'Nội dung mới' };
+        let respond;
+        const submit = vi.fn().mockRejectedValueOnce({ code: 'draft_provider_unavailable' })
+            .mockImplementationOnce(() => new Promise(resolve => { respond = resolve; }))
+            .mockRejectedValueOnce(new TypeError('Disconnected'))
+            .mockResolvedValueOnce([{ history_id: 'turn', status: 'published', version: 1 }]);
+        const onResult = vi.fn();
+        render(<DraftEditor auth={auth} historyId="turn" original="Câu gốc"
+            submit={submit} onResult={onResult} onCancel={vi.fn()} />);
+        const field = screen.getByPlaceholderText('Nhập nội dung cần sửa');
+        expect(field.value).toBe('');
+        const save = screen.getByText('Lưu và xác nhận');
+        fireEvent.change(field, { target: { value: '  ' } });
+        expect(save.disabled).toBe(true);
+        fireEvent.change(field, { target: { value: 'Thêm ý' } });
+        await act(async () => { fireEvent.click(save); });
+        expect(field.value).toBe('Thêm ý');
+        expect(screen.getByRole('alert').textContent).toContain('AI chưa soạn');
+        fireEvent.click(save);
+        fireEvent.click(save);
+        expect(submit).toHaveBeenCalledTimes(2);
+        await act(async () => respond(row));
+        expect(field.value).toBe(row.answer);
+        expect(onResult).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByText('Góp ý thêm'));
+        expect(field.value).toBe('');
+        fireEvent.click(screen.getByText('Quay lại'));
+        await act(async () => { fireEvent.click(save); });
+        expect(submit.mock.calls[2][1]).toEqual({ ...proof, history_id: 'turn', action: 'draft_confirm' });
+        expect(submit.mock.calls[3][1].action).toBe('status');
+        expect(onResult).toHaveBeenCalledWith({ history_id: 'turn', status: 'published', version: 1 });
+    });
+
+    it('giữ nháp cũ để đối chiếu khi bản đang dùng thay đổi', async () => {
+        const { default: DraftEditor } = await import('./DraftEditor.jsx');
+        const submit = vi.fn()
+            .mockResolvedValueOnce({ history_id: 'turn', draft_id: 'id', revision: 1, digest: 'hash', answer: 'Nháp' })
+            .mockRejectedValueOnce({ code: 'review_outdated' })
+            .mockResolvedValueOnce({ base_version: 3, current_answer: 'Bản mới nhất' });
+        const onResult = vi.fn();
+        render(<DraftEditor auth={auth} historyId="turn" original="Câu gốc" expert
+            submit={submit} onResult={onResult} onCancel={vi.fn()} />);
+        const field = screen.getByPlaceholderText('Nhập nội dung cần sửa');
+        expect(field.rows).toBe(4);
+        fireEvent.change(field, { target: { value: 'Bổ sung' } });
+        const save = screen.getByText('Lưu và xác nhận');
+        await act(async () => { fireEvent.click(save); });
+        await act(async () => { fireEvent.click(save); });
+        expect(screen.queryByText('Lưu và xác nhận')).toBeNull();
+        await act(async () => { fireEvent.click(screen.getByText('Xem bản mới')); });
+        expect(field.value).toBe('Nháp');
+        expect(screen.getByText(/Bản mới nhất/)).toBeTruthy();
+        expect(onResult).not.toHaveBeenCalled();
+    });
+
     it('chỉ bật sau done, vẫn gửi được câu tiếp theo và sửa đúng lượt', async () => {
         service.reviewCrmAnswer.mockImplementation(async (_, { history_id, action }) => (
             action === 'status' ? []
