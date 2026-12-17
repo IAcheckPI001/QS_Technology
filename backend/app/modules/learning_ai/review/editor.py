@@ -136,6 +136,9 @@ async def compose(provider: JsonCompletionProvider, data: dict) -> EditorialOutp
         action += (" Giữ đủ các bước và thông số của bản mới nhất, kể cả cảnh báo và giới hạn. "
                    "Bảo toàn lần xuất hiện đầu tiên của các nhãn theo thứ tự " +
                    json.dumps(labels, ensure_ascii=False))
+    if _FORMAT.search(data.get("notes", "")) and not _MODIFY.search(data["notes"]):
+        action += (" Chỉ đổi cách trình bày. Giữ nguyên cách viết chữ số, đơn vị và mã model, "
+                   "không lặp lại thông số và không thêm giới hạn mới. Không thêm model từ tài liệu.")
     context = {k: v for k, v in data.items() if k not in ("notes", "rewrite", "previous") and v}
     task = {"Văn bản cần sửa": source, "rewrite" if "rewrite" in data else "notes":
             data.get("rewrite") or data.get("notes")}
