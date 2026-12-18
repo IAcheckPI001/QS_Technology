@@ -29,7 +29,7 @@ from app.modules.chatbot.reporting.raw.compile import (
     map_rows,
     map_totals,
 )
-from app.modules.chatbot.reporting.raw import paging, provenance, table
+from app.modules.chatbot.reporting.raw import links, paging, provenance, table
 from app.modules.chatbot.reporting.raw.policy import (
     column_blocked,
     static_column_type,
@@ -420,10 +420,13 @@ def build_crm_query_tool(
     pagination_guard: Literal["off", "log", "enforce"] = "off",
     pagination_ttl_s: int = 600,
     deterministic_tables: bool = False,
+    deep_links: bool = False,
 ) -> ToolSpec:
     """audit: ghi cả giá trị query (sau cờ CRM_QUERY_AUDIT_LOG); None = tắt.
 
-    identifier_guard (P4): off = không kiểm; log = ghi vi phạm vào audit/trace, không chặn; enforce = chặn."""
+    identifier_guard (P4): off = không kiểm; log = ghi vi phạm vào audit/trace, không chặn; enforce = chặn.
+    deep_links: link `crm:<bảng>/<id>` trong câu trả lời thành đường dẫn CRM tương đối (`reporting/raw/links.py`);
+    bằng chứng P4 vẫn được ghi kể cả khi identifier_guard = off."""
     audit = audit or QueryAudit(enabled=False)
     enforce = pagination_guard == "enforce"
 
@@ -563,8 +566,10 @@ def build_crm_query_tool(
             compiled = compile_now(known_columns)
             if deterministic_tables and compiled.mode == "list" and paging.list_request(text):
                 # ID vẫn có trong body để phân trang, không đi vào output, facts hoặc bảng khi chỉ là khóa phụ.
+                # Có link CRM: giữ id trong output để dựng link từng dòng, bảng vẫn không hiện cột id.
                 if ("id" in compiled.columns and paging.matches_subject(text, arguments.dataset)
-                        and paging.hide_key(text, prior)):
+                        and paging.hide_key(text, prior)
+                        and not (deep_links and arguments.dataset in links.ROUTES)):
                     if len(compiled.columns) == 1:
                         raise RawQueryError("Chọn ít nhất một cột hiển thị ngoài khóa phụ id.")
                     compiled = replace(compiled, columns=tuple(k for k in compiled.columns if k != "id"))
@@ -659,6 +664,10 @@ def build_crm_query_tool(
                 raise ToolArgumentError(detail)
             output.page_fingerprint = paging.fingerprint(state, compiled)
             output.page_columns = list(compiled.columns)
+            if (deep_links and arguments.dataset in links.ROUTES and "id" in compiled.columns
+                    and paging.matches_subject(text, arguments.dataset) and paging.hide_key(text, prior)
+                    and len(compiled.columns) > 1):
+                output.page_columns.remove("id")
             output.page_started = started
             if enforce:
                 output.page_target = prior.target if prior else (None if compiled.offset else paging.requested_size(text))
@@ -689,7 +698,7 @@ def build_crm_query_tool(
         turn = state.agent.ensure_tool_state(QueryTurnState)
         if deterministic_tables and output.applied.mode == "list" and output.returned and query_progress(output) == "ok":
             turn.candidates[call_id] = output
-        if identifier_guard == "off":
+        if identifier_guard == "off" and not deep_links:
             return
         _remember_identifiers(turn, provenance.rows_evidence(
             output.applied.dataset, output.columns, output.rows, relation_target, column_type,
@@ -773,7 +782,9 @@ def build_crm_query_tool(
                 total=result.total, more=result.has_more, stable=result.stable_order,
                 target=result.page_target, started=result.page_started, page_size=result.applied.limit,
             )
-            response = table.render(result, page, can_continue=enforce)
+            # Link từng dòng dựng từ id của chính dòng output, không qua LLM nên không cần kiểm P4.
+            link = (lambda row: links.route(result.applied.dataset, row.get("id"))) if deep_links else None
+            response = table.render(result, page, can_continue=enforce, link=link)
             if enforce:
                 page.table_digest = paging.table_digest(state, response)
                 page.signature = paging.sign_page(state, page)
@@ -793,13 +804,24 @@ def build_crm_query_tool(
             return "Chưa xác định được một bảng kết quả duy nhất. Vui lòng chọn lại danh sách cần xem."
         return answer
 
+    def compose_links(state: RunState, answer: str) -> str:
+        """Bảng/trang trước (compose), rồi đổi `crm:` thành đường dẫn đã kiểm P4. Cờ tắt thì chỉ bỏ link `crm:`."""
+        if enforce or deterministic_tables:
+            answer = compose(state, answer)
+        assert state.agent is not None
+        turn = state.agent.tool_state(QueryTurnState) or QueryTurnState()
+        answer, report = links.resolve(answer, lambda: identifier_evidence(state, turn), enabled=deep_links)
+        if report.built or report.dropped:
+            set_root(**report.trace())
+        return answer
+
     return ToolSpec(
         name=CRM_QUERY_TOOL_NAME,
         description=CRM_QUERY_DESCRIPTION,
         input_model=RawQuery,
         output_model=QueryOutput,
         run=run,
-        guide=CRM_QUERY_GUIDE,
+        guide=CRM_QUERY_GUIDE + ("\n\n" + links.GUIDE if deep_links else ""),
         read_only=True,
         concurrency_safe=True,
         max_calls_per_turn=MAX_QUERY_ATTEMPTS_PER_TURN,
@@ -807,12 +829,13 @@ def build_crm_query_tool(
         on_invalid_args=on_invalid_args,
         progress=query_progress,
         remember=query_memory,
-        on_visible=on_visible if identifier_guard != "off" or deterministic_tables else None,
+        on_visible=on_visible if identifier_guard != "off" or deterministic_tables or deep_links else None,
         turn_guide=turn_guide if enforce or deterministic_tables else None,
         answer_from_context=answer_from_context if enforce and deterministic_tables else None,
         requires_attempt=requires_attempt if enforce else None,
         delivery_note=delivery_note if deterministic_tables else None,
-        compose_answer=compose if enforce or deterministic_tables else None,
+        # Luôn chạy compose_links: cờ link tắt vẫn bỏ link `crm:` sót lại (vd lịch sử khi cờ đang bật).
+        compose_answer=compose_links,
         final_note=identity_final_note,
         # 400 của query do LLM dựng (cột/quan hệ sai): sửa được như tool_invalid_args. Định danh bị P4 chặn
         # cũng sửa được bằng cách tra lại định danh đúng.

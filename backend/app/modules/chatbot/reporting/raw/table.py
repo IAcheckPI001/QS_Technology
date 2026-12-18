@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from app.modules.chatbot.reporting.raw.compile import MAX_TEXT_CHARS
 from . import paging
+from .links import MAX_LINKS
 
 if TYPE_CHECKING:
     from app.modules.chatbot.schemas.system import RunState
@@ -33,7 +35,15 @@ def cell(value: object, field: str) -> str:
     return _ESCAPE.sub(lambda m: "\\" + m[0], text)
 
 
-def render(output: QueryOutput, page: CrmPage, *, can_continue: bool) -> str:
+_LINK_COLUMNS = ("code", "full_name", "name", "title")
+
+
+def render(
+    output: QueryOutput, page: CrmPage, *, can_continue: bool,
+    link: Callable[[dict[str, Any]], str | None] | None = None,
+) -> str:
+    """`link(row)`: đường dẫn CRM của dòng (links.route) hoặc None. Có thì ô nhãn (mã/tên/tiêu đề, không có thì
+    STT) thành link; tối đa links.MAX_LINKS dòng. Cột vẫn như cũ nên `recall` đọc được bảng."""
     start, end = page.offset + 1, page.offset + page.displayed_rows
     scope = f" trong {page.target} dòng yêu cầu" if page.target else ""
     lines = [f"**Dòng {start}–{end}**{scope}."]
@@ -42,8 +52,19 @@ def render(output: QueryOutput, page: CrmPage, *, can_continue: bool) -> str:
     columns = page.columns
     lines.extend(["", "| STT | " + " | ".join(cell(_LABELS.get(k, k), k) for k in columns) + " |",
                   "| ---: |" + " --- |" * len(columns)])
+    label = next((k for k in _LINK_COLUMNS if k in columns), None)
+    linked = 0
     for n, row in enumerate(output.rows[:page.displayed_rows], start):
-        lines.append(f"| {n} | " + " | ".join(cell(row.get(k), k) for k in columns) + " |")
+        cells = {k: cell(row.get(k), k) for k in columns}
+        number = str(n)
+        path = link(row) if link is not None and linked < MAX_LINKS else None
+        if path:
+            linked += 1
+            if label is not None and cells[label] not in ("—", "(giá trị bị cắt)"):
+                cells[label] = f"[{cells[label]}]({path})"
+            else:
+                number = f"[{n}]({path})"
+        lines.append(f"| {number} | " + " | ".join(cells[k] for k in columns) + " |")
     lines.append("")
     source = [f"Nguồn: `{page.dataset}`"]
     if output.applied.date_range:

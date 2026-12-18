@@ -70,6 +70,7 @@ def build_agent_runner(
             pagination_guard=settings.crm_pagination_guard,
             pagination_ttl_s=settings.crm_pagination_ttl_s,
             deterministic_tables=settings.crm_deterministic_tables,
+            deep_links=settings.crm_deep_links_enabled,
         ))
 
     registry = ToolRegistry(tools)

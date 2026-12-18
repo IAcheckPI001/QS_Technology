@@ -8,6 +8,8 @@ if (window.parent !== window && host && new URL(host).origin === host) {
     const root = createRoot(document.getElementById('widget'));
     const notify = (type, fields) => window.parent.postMessage({ type, ...fields }, host);
     const onOpenChange = (open) => notify('qs-chat:state', { open });
+    // Link nội bộ: trang CRM nhận `qs-chat:navigate` và chuyển trang bằng router, không tải lại.
+    const onNavigate = (path) => notify('qs-chat:navigate', { path });
     async function receive(event) {
         if (event.source !== window.parent || event.origin !== host) return;
         const { type, token, user_id, lang } = event.data || {};
@@ -25,7 +27,7 @@ if (window.parent !== window && host && new URL(host).origin === host) {
             && typeof user_id === 'string' && user_id.trim()) {
             const localLab = document.documentElement.hasAttribute('data-local-lab');
             root.render(<ChatbotWidget key={user_id} crmAuth={{ user_id, token, localLab }}
-                lang={lang === 'en' ? 'en' : 'vi'} onOpenChange={onOpenChange} />);
+                lang={lang === 'en' ? 'en' : 'vi'} onOpenChange={onOpenChange} onNavigate={onNavigate} />);
         }
     }
     window.addEventListener('message', receive);

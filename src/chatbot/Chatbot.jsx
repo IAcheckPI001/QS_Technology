@@ -33,15 +33,15 @@ function makeMessageId() {
 
 // Giữ nguyên các nút trích dẫn khi mở nguồn hoặc gõ tin tiếp theo. Nếu dựng lại
 // Markdown, nút dưới con trỏ nhận mouseenter lần nữa và bật lại chú thích vừa đóng.
-const AnswerMarkdown = memo(function AnswerMarkdown({ text, sources, staff, messageId, setSourceFocus }) {
-    return <Markdown className="qs-chat-answer" text={text} renderCitation={(id) => (
+const AnswerMarkdown = memo(function AnswerMarkdown({ text, sources, staff, messageId, setSourceFocus, onNavigate }) {
+    return <Markdown className="qs-chat-answer" text={text} onNavigate={onNavigate} renderCitation={(id) => (
         <Citation key={id} id={id} sources={sources} staff={staff}
             onActivate={(sourceId) => setSourceFocus({ messageId, id: sourceId, at: Date.now() })} />
     )} />;
 });
 
 function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, trial, toolbar,
-    reviewRole = 'staff', drafts = false, showQueue = trial?.showQueue }) {
+    reviewRole = 'staff', drafts = false, showQueue = trial?.showQueue, onNavigate }) {
     const { t, i18n } = useTranslation();
     const [messages, setMessages] = useState(() => trial?.session.messages ?? []);
     const session = trial?.session;
@@ -370,7 +370,8 @@ function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, tr
                                 {message.content ? (
                                     <>
                                         <AnswerMarkdown text={message.content} messageId={message.id}
-                                            sources={message.sources} staff={staff} setSourceFocus={setSourceFocus} />
+                                            sources={message.sources} staff={staff} setSourceFocus={setSourceFocus}
+                                            onNavigate={crmAuth ? onNavigate : undefined} />
                                         <SourceList
                                             sources={message.sources}
                                             staff={staff}

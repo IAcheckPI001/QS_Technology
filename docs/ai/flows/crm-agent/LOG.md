@@ -8,6 +8,36 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-18 · Backend dựng link CRM (cách A, `CRM_DEEP_LINKS_ENABLED`) · loại: thay đổi
+
+- Toma chọn cách A. Mới: `reporting/raw/links.py` gồm bảng `ROUTES` (20 bảng, theo danh sách CRM 18/12), `resolve` đổi `[nhãn](crm:<bảng>/<uuid>)` thành `/crm/…`, `/erp/…`, và `GUIDE`.
+- Một link chỉ được dựng khi bảng có route, uuid có bằng chứng P4 đúng loại (output `crm_query` lượt này, facts, tin nhắn người dùng) và chưa quá 20 link. Không đạt thì chỉ giữ nhãn; trace root ghi `crm_links`, `crm_links_dropped` theo lý do (`no_route`, `unsourced`, `incompatible`, `limit`, `crm_url`, `disabled`). URL tuyệt đối tới domain công ty (`qstechnology.vn`, `qstechnology.me`, `qstcnc.com`) bị bỏ link, như link bịa ở hai lượt DEV.
+- `crm_query`: thêm tham số `deep_links`. Guide có thêm phần link khi bật cờ. Bằng chứng P4 được ghi kể cả khi `CRM_IDENTIFIER_GUARD=off`. `compose_answer` luôn chạy, nên khi tắt cờ link `crm:` chỉ còn nhãn. Bảng backend dựng: ô mã/tên thành link khi query chọn `id`; có cờ thì id được giữ trong output nhưng bảng không hiện cột id.
+- Chưa làm: chưa tự thêm `id` vào danh sách khi LLM không chọn (vướng trần số cột), chưa có link danh sách đã lọc.
+- Kiểm: test mới `tests/chatbot/test_crm_links.py` 14/14; `pytest tests` (trừ doc_ingest) 1552 passed, 15 skipped. Chưa chạy với LLM và CRM thật, chưa bật trên DEV.
+- Contract: không đổi HTTP/SSE. Văn bản câu trả lời kênh CRM có thể chứa link Markdown tương đối khi bật cờ; đã ghi vào api_guidelines và deploy-rules.
+
+## 2026-12-18 · Widget gửi `qs-chat:navigate` khi bấm link nội bộ · loại: thay đổi
+
+- ERP đã nhận `qs-chat:navigate`, chuyển trang bằng router, chặn link ngoài và sửa lỗi đổi ngôn ngữ (CRM báo 9/9 test). Widget thì chưa gửi tin này.
+- Thay đổi: `src/components/internalPath.js` (mới), `Markdown.jsx` (prop `onNavigate`), `Chatbot.jsx`, `ChatbotWidget.jsx` (thu khung trên điện thoại), `src/embed/frame.jsx` gửi `{type: 'qs-chat:navigate', path}` tới `?parent=`. Chỉ áp cho khung CRM (`crmAuth`); website và Workspace vẫn hiện đường dẫn tương đối như chữ. Test mới `src/components/Markdown.test.jsx`.
+- Kiểm: `vitest src/components src/chatbot` 44/44. `npm test` toàn bộ 160/162: 2 lỗi trong `conversations.test.jsx`, có sẵn (`@xyflow/react` lấy từ `node_modules` của repo chính, React bị nạp hai bản). Lint các file đã sửa sạch (cả repo còn 46 lỗi có sẵn). Build đạt. Chưa deploy, chưa thử với ERP thật.
+- Còn mở: backend vẫn để LLM tự viết link (host bịa), cần bước 1 của [đề xuất](../../reports/crm_deep_links_proposal_2026-12-18.md). CRM chưa chặn gõ thẳng URL `/crm/service-requests`.
+- Contract: thêm tin `qs-chat:navigate` từ frame lên trang cha, đã ghi ở [crm_widget_embed.md](../../reports/crm_widget_embed.md).
+
+## 2026-12-18 · CRM xác nhận bảng route và cách điều hướng cho link CRM · loại: quyết định
+
+- `work_orders` là phiếu dịch vụ, tính năng đã bỏ (ca hỗ trợ thay thế): không link. `/crm/waiting-messages/<id>` dùng `support_waiting_messages.id` của tin gốc; `/crm/waiting-messages/customer/<userId>` dùng `auth_users.id` của khách (để sau). Đại lý là `organizations`.
+- CRM đồng ý: widget gửi `qs-chat:navigate`, ERP chỉ nhận đường dẫn bắt đầu bằng `/` (không phải `//`) và chuyển trang bằng router. CRM tự sửa lỗi đổi ngôn ngữ gọi logout rồi init: chỉ gọi `updateAuth`.
+- Đã cập nhật [báo cáo](../../reports/crm_deep_links_proposal_2026-12-18.md). Còn chờ chọn A/B; chưa đổi code hay contract.
+
+## 2026-12-18 · Link mở thẳng trang CRM: hai lượt DEV trả link sai, đề xuất bảng route + điều hướng qua SDK · loại: đánh giá, đề xuất
+
+- Vấn đề: trên DEV, "trỏ link tới khách hàng có sđt …" và "trỏ link mở cuộc trò chuyện đó" tra đúng dữ liệu nhưng link sai. Host `crm.qstechnology.vn` do LLM bịa, đường dẫn do LLM đoán (`/customers/C000404` dùng `code`, `/chat/conversations/<id>`). Widget là iframe, `Markdown.jsx` chỉ mở `http(s)` sang tab mới, SDK không có lệnh điều hướng trang cha.
+- Đề xuất: [báo cáo](../../reports/crm_deep_links_proposal_2026-12-18.md). LLM viết `crm:<bảng>/<id>`, backend dựng đường dẫn tương đối từ bảng route (nguồn: danh sách route do CRM gửi 18/12) và kiểm id bằng P4. Widget gửi `qs-chat:navigate` tới `widget.js`, CRM truyền `onNavigate` để `router.navigate`. Đặt sau cờ `CRM_DEEP_LINKS_ENABLED`, mặc định tắt.
+- Chưa làm: chờ chọn cách A/B và CRM xác nhận `work_orders`, `support_waiting_messages`, `organizations`, `onNavigate`.
+- Ảnh hưởng contract: chưa đổi gì.
+
 ## 2026-12-17 · Nạp danh sách model kỹ thuật cho widget CRM · loại: thay đổi
 
 - [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) ở 72fbc22 nạp model trước khi dựng agent. Tool tài liệu dùng chung registry với pipeline, không đổi schema hay quyền.

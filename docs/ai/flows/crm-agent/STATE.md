@@ -1,6 +1,5 @@
 # Trạng thái luồng crm-agent
-Cập nhật: 2026-12-17 (P0-02.1/2 và phân quyền widget CRM thử nghiệm) · CRM DEV chọn Agent theo CRM_WIDGET_AGENT_IDS. Token nhân viên chỉ phục vụ tool, tra tài liệu luôn giới hạn public. [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) dùng chung danh sách 6 model kỹ thuật với pipeline, chưa đo riêng agent có token.
-
+Cập nhật: 2026-12-18 (đề xuất link CRM; trước đó P0-02.1/2 và phân quyền widget CRM thử nghiệm) · CRM DEV chọn Agent theo CRM_WIDGET_AGENT_IDS. Token nhân viên chỉ phục vụ tool, tra tài liệu luôn giới hạn public. [Nạp model CRM DEV](../../reports/2026-12-17-crm-technical-coverage/README.md) dùng chung danh sách 6 model kỹ thuật với pipeline, chưa đo riêng agent có token.
 Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định và kiểm thử ở [báo cáo 2026-11-20](../../reports/crm_agent_status_2026-11-20.md).
 
 ## Tóm tắt
@@ -42,6 +41,7 @@ Lịch sử ở [LOG.md](LOG.md). Tổng hợp luồng xử lý, quyết định
 | ID | Vấn đề | Ảnh hưởng / hướng |
 |---|---|---|
 | [D-018](../../reports/widget_crm_website_plan_2026-12-14.md) | Đã kiểm integration widget riêng. Một tài khoản có token dùng agent, còn lại public. [D-019](../learning/STATE.md) mặc định tắt | Chờ CRM xác nhận cách kiểm token và callback. Kiểm bằng fake, chưa đổi integration cũ. |
+| Link CRM (2026-12-18) | Agent tự bịa host và đường dẫn khi được nhờ "trỏ link". Widget không điều hướng được trang CRM cha | [Đề xuất](../../reports/crm_deep_links_proposal_2026-12-18.md): bảng route + `crm:` + P4, `qs-chat:navigate` → router CRM. ERP và widget đã gửi/nhận `qs-chat:navigate` (widget chưa deploy). Backend cách A đã code sau `CRM_DEEP_LINKS_ENABLED` (tắt), chưa thử với LLM/CRM thật |
 | LC-8 | Lượt liệt kê không chọn cột tên/tiêu đề thì facts không có nhãn; gọi bản ghi bằng nội dung không khớp | Chờ Toma: guide bắt chọn cột nhãn, hoặc nhãn từ đoạn đầu `content` |
 | LC-9 | `plateau` cắt sau 2 lỗi argument sửa được (2.4); trần 30000 cắt trước bước join, bước chốt trả lời bằng dữ liệu lệch câu hỏi (2.7) | Đã làm: một lần sửa bổ sung khi sắp plateau + luật bước chốt; nhánh mới chưa gặp trong 69 lượt thật (chỉ test fake). Còn: so trần 40000/6 bước khi cần |
 | LC-10 | Câu nối tiếp mất đường query lượt trước (2.4, 2.7); tập id nhiều dòng không lưu | Thử `shape` và đã gỡ (1.3 bỏ tool 5/5 khi bật, 0/5 tắt; 2.4 đúng đường 5/5 cả hai). Còn mở nếu cần: hướng khác, không đổi prompt facts |

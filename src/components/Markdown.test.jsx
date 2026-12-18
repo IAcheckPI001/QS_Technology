@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import Markdown from './Markdown.jsx';
 import { linkCitations } from './markdownCitations.js';
+import { internalPath } from './internalPath.js';
 
 describe('linkCitations', () => {
   it('đổi [S1] thành link nội bộ, giữ nguyên trong code', () => {
@@ -60,3 +61,41 @@ describe('Markdown', () => {
     expect(screen.getByRole('button', { name: 'nút S2' })).toBeTruthy();
   });
 });
+
+describe('Markdown internal links', () => {
+    it('calls onNavigate for an internal path instead of following href', () => {
+        const onNavigate = vi.fn();
+        render(<Markdown text="[Mở cuộc trò chuyện](/erp/internal-chat?c=59cdbe15)" onNavigate={onNavigate} />);
+        const link = screen.getByRole('link', { name: 'Mở cuộc trò chuyện' });
+        expect(link.getAttribute('target')).toBeNull();
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+        fireEvent(link, event);
+        expect(event.defaultPrevented).toBe(true);
+        expect(onNavigate).toHaveBeenCalledWith('/erp/internal-chat?c=59cdbe15');
+    });
+
+    it('renders internal paths as plain text without onNavigate', () => {
+        render(<Markdown text="[Khách](/crm/customers/abc)" />);
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(screen.getByText('Khách')).toBeTruthy();
+    });
+
+    it('keeps external links in a new tab even with onNavigate', () => {
+        const onNavigate = vi.fn();
+        render(<Markdown text="[Web](https://example.com/a)" onNavigate={onNavigate} />);
+        const link = screen.getByRole('link', { name: 'Web' });
+        expect(link.getAttribute('target')).toBe('_blank');
+        fireEvent.click(link);
+        expect(onNavigate).not.toHaveBeenCalled();
+    });
+
+    it('accepts only single-slash relative paths', () => {
+        expect(internalPath('/crm/customers/1')).toBe('/crm/customers/1');
+        expect(internalPath('//evil.example/x')).toBeNull();
+        expect(internalPath('/\\evil.example')).toBeNull();
+        expect(internalPath('javascript:alert(1)')).toBeNull();
+        expect(internalPath('crm/customers')).toBeNull();
+        expect(internalPath('/a b')).toBeNull();
+    });
+});
+

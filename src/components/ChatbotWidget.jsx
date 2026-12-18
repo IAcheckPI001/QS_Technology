@@ -1,6 +1,6 @@
 
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { pickLanguage } from '../i18n.js';
 import Chatbot from '../chatbot/Chatbot.jsx';
@@ -11,7 +11,8 @@ const TestChat = import.meta.env.DEV ? lazy(() => import('../chatbot/TestChat.js
 const CrmChat = lazy(() => import('../chatbot/CrmChat.jsx'));
 
 // `lang`: ngôn ngữ giao diện do trang nhúng truyền (Workspace: "vi"; website: ngôn ngữ trang khách đang xem).
-function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange } = {}) {
+// `onNavigate(path)`: chỉ khung nhúng CRM truyền; link nội bộ trong câu trả lời gọi hàm này thay vì mở href.
+function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange, onNavigate } = {}) {
     const [isOpen, setIsOpen] = useState(false);
     const [hasOpened, setHasOpened] = useState(false);
     const [isThinking, setIsThinking] = useState(false);
@@ -47,6 +48,13 @@ function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange } = {}) {
         window.requestAnimationFrame(() => toggleRef.current?.focus());
     };
 
+    // Điện thoại: khung chat che cả trang, nên thu lại để người dùng thấy trang vừa mở.
+    // Giữ cùng một hàm giữa các lần render để AnswerMarkdown (memo) không dựng lại.
+    const navigate = useMemo(() => onNavigate && ((path) => {
+        onNavigate(path);
+        if (window.matchMedia?.('(max-width: 600px)').matches) setIsOpen(false);
+    }), [onNavigate]);
+
     useEffect(() => {
         if (!isOpen) return undefined;
 
@@ -69,6 +77,7 @@ function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange } = {}) {
                         hidden={!isOpen}
                         closeWinChatbot={closeWidget}
                         onSendingChange={setIsThinking}
+                        onNavigate={navigate}
                     />
                 </Suspense>
             )}
