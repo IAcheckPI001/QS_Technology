@@ -30,6 +30,7 @@ class RunState(SystemModel):
     analysis: Analysis | None = None           # Context stage
     plan: ExecutionPlan | None = None          # Execution stage
     retrieval_traces: list[RetrievalTrace] = Field(default_factory=list)  # Tool stage
+    review_question: str | None = Field(default=None, exclude=True)
     review_lookup: str | None = Field(default=None, exclude=True)
     review_io_alias: str | None = Field(default=None, exclude=True)
     review_blocked: bool = Field(default=False, exclude=True)

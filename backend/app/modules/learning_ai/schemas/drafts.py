@@ -33,6 +33,8 @@ class DraftAction(DraftScope, Proof):
 
 
 class ComposeDraft(DraftScope):
+    confirmed_question: str | None = Field(default=None, max_length=2000)
+    confirmed_version: int | None = Field(default=None, ge=1)
     mode: Literal["notes", "rewrite"] = "notes"
     content: str = Field(min_length=1, max_length=8000)
     previous: DraftReference | None = None
@@ -68,6 +70,7 @@ class Clarify(BaseModel):
 
 
 class DraftContext(BaseModel):
+    question: str | None = None
     current_answer: str | None
     base_version: int
 

@@ -11,16 +11,21 @@ from app.modules.chatbot.schemas.system import RunState
 from app.util.normalize import make_casefold_view
 
 
-def use_c2(state: RunState) -> bool:
+def dev_widget(state: RunState) -> bool:
     ctx, user = state.request_context, state.principal
     return bool(
-        settings.crm_dev_c2_tester and user.acting_user_id == settings.crm_dev_c2_tester
+        user.acting_user_id
         and ctx.channel == ChannelType.CRM and ctx.origin == "live"
         and ctx.verified_tenant == user.tenant_id == CRM_DEV_TENANT
         and user.subject_id == WIDGET_INTEGRATION and user.authn_method == "service_key"
         and ctx.public_docs_only and not ctx.widget_agent and not state.agent and not state.evidence_models
         and conditions_enabled() and settings.retrieval_evidence_enabled
     )
+
+
+def use_c2(state: RunState) -> bool:
+    return bool(settings.crm_dev_c2_tester and dev_widget(state)
+                and state.principal.acting_user_id == settings.crm_dev_c2_tester)
 
 
 def hybrid_arm(state: RunState) -> str:

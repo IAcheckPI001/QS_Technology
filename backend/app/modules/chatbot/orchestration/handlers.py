@@ -87,6 +87,7 @@ def build_task_handlers(
     verified_tenant: str | None = None,
     review_lookup: str | None = None,
     review_io_alias: str | None = None,
+    review_question: str | None = None,
     review_expand: bool = False,
 ) -> dict[str, TaskHandler]:
     sub_queries = {sub_query.id: sub_query for sub_query in analysis.sub_queries}
@@ -134,6 +135,7 @@ def build_task_handlers(
                         if target.product_scope_mode != "comparison":
                             target.verified_tenant = verified_tenant
                             target.review_lookup = review_lookup
+                            target.review_question = review_question
                             target.review_expand = review_expand
                             target.review_io_alias = review_io_alias
                 result = await retriever.search(targets, fallback_targets)

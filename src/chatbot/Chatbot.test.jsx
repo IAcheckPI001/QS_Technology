@@ -563,3 +563,19 @@ describe('Widget · dòng hoạt động AI và giọng nói (WU-17 đợt 3A)',
         expect(service.streamChatbotResponse).not.toHaveBeenCalled();
     });
 });
+
+it('confirms the full follow-up and pins its version before drafting', async () => {
+    const { default: ReviewActions } = await import('./ReviewActions.jsx');
+    const submit = vi.fn().mockResolvedValueOnce({ question: 'F54 có mấy trục?', base_version: 3 })
+        .mockResolvedValueOnce({ clarification: 'Làm rõ' });
+    render(<ReviewActions drafts auth={{}} submit={submit}
+        message={{ question: 'Còn F54?', historyId: 'followup', content: '4 trục' }} />);
+    fireEvent.click(screen.getByText('Sửa'));
+    await screen.findByText('F54 có mấy trục?');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByText('Sửa'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ghi rõ model' } });
+    fireEvent.click(screen.getByText('Lưu và xác nhận'));
+    await screen.findByText('Làm rõ');
+    expect(submit.mock.calls[1][1]).toMatchObject({ confirmed_question: 'F54 có mấy trục?', confirmed_version: 3 });
+});

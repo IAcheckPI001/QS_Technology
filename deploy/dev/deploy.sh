@@ -26,6 +26,17 @@ if [[ -f crm-drafts ]]; then
   esac
 fi
 flags+=("QS_CRM_DRAFTS=$drafts")
+for switch in scope followup; do
+  value=false
+  if [[ -f crm-$switch ]]; then
+    case "$(cat crm-$switch)" in
+      on) value=true ;;
+      off) ;;
+      *) echo "Invalid CRM DEV $switch switch" >&2; exit 1 ;;
+    esac
+  fi
+  flags+=("QS_CRM_${switch^^}=$value")
+done
 sudo caddy validate --config "$PWD/$cfg/Caddyfile"
 sudo env REV="$rev" "${flags[@]}" docker compose -f "$cfg/compose.yaml" config -q
 git -C repo archive HEAD:backend app requirements.txt Dockerfile | sudo docker build --network host --build-arg BUNDLE_CHAT_TOKENIZERS=1 -t "qs-api:$rev" -

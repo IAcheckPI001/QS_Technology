@@ -57,7 +57,7 @@ async def prepare_draft(payload: ComposeDraft, principal: PrincipalContext = Dep
     return await service.prepare(principal.acting_for(payload.user_id), payload)
 
 
-@router.post("/drafts/context", response_model=DraftContext)
+@router.post("/drafts/context", response_model=DraftContext, response_model_exclude_unset=True)
 async def draft_context(payload: DraftScope, principal: PrincipalContext = Depends(get_crm_principal),
                         service: DraftService = Depends(draft_service)):
     return await service.prepare(principal.acting_for(payload.user_id), payload)

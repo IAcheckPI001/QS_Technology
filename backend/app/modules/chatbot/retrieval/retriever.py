@@ -63,6 +63,7 @@ class ChunkSearchRepository(Protocol):
         verified_tenant: str | None = None,
         review_lookup: str | None = None,
         review_io_alias: str | None = None,
+        review_question: str | None = None,
         review_expand: bool = False,
     ) -> list[ChunkMatch]: ...
 
@@ -296,6 +297,8 @@ class Retriever:
                 spec_boost=self._config.spec_boost,
                 audiences=request.audiences,
                 **({"verified_tenant": request.verified_tenant} if request.verified_tenant else {}),
+                **({"review_question": request.review_question}
+                   if request.verified_tenant and request.review_question else {}),
                 **({"review_expand": True} if request.verified_tenant and request.review_expand else {}),
                 **({"review_io_alias": request.review_io_alias}
                    if request.verified_tenant and request.review_io_alias else {}),

@@ -315,7 +315,8 @@ export function createRouter({ config, ai, logger = console }) {
                 const upstream = await ai.staffDraft({
                     userId, sessionId, action, history_id, queue_version, draft_id, revision, digest,
                     previous: previous && { draft_id: previous.draft_id, revision: previous.revision, digest: previous.digest },
-                    mode, content,
+                    mode, content, confirmed_question: payload.confirmed_question,
+                    confirmed_version: payload.confirmed_version,
                 });
                 if (!upstream.ok) return relayError(res, ctx, upstream);
                 return sendJson(res, ctx, 200, await upstream.json());
