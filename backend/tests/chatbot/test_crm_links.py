@@ -88,6 +88,35 @@ def test_no_link_does_not_build_evidence():
     assert not called
 
 
+ERP = "https://erp.qstcnc.com"
+
+
+def test_base_url_prefixes_built_links_and_survives_second_pass():
+    text, report = links.resolve(f"[Mở](crm:customers/{CUSTOMER})", lambda: _evidence(customers=[CUSTOMER]),
+                                 enabled=True, base=ERP)
+    assert text == f"[Mở]({ERP}/crm/customers/{CUSTOMER})" and report.built == 1
+    again, report = links.resolve(text, Evidence, enabled=True, base=ERP)
+    assert again == text and not report.dropped
+    assert links.route("chat_conversations", CUSTOMER, ERP) == f"{ERP}/erp/internal-chat?c={CUSTOMER}"
+
+
+def test_base_url_does_not_whitelist_invented_paths():
+    text, report = links.resolve(f"[A]({ERP}/customers/C000404) [B]({ERP}/crm/customers/{CUSTOMER}/edit)",
+                                 Evidence, enabled=True, base=ERP)
+    assert text == "A B" and report.dropped == {"crm_url": 2}
+
+
+def test_base_url_setting_accepts_origin_only():
+    import pytest
+    from app.core.config import Settings
+    check = Settings._crm_web_origin
+    assert check("https://erp.qstcnc.com/".rstrip("/")) == ERP
+    assert check(" ") == ""
+    for bad in ("http://erp.qstcnc.com", "https://erp.qstcnc.com/crm", "erp.qstcnc.com"):
+        with pytest.raises(ValueError):
+            check(bad)
+
+
 def test_route_requires_uuid():
     assert links.route("customers", CUSTOMER.upper()) == f"/crm/customers/{CUSTOMER}"
     assert links.route("customers", "C000404") is None

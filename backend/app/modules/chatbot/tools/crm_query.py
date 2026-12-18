@@ -421,12 +421,13 @@ def build_crm_query_tool(
     pagination_ttl_s: int = 600,
     deterministic_tables: bool = False,
     deep_links: bool = False,
+    link_base: str = "",
 ) -> ToolSpec:
     """audit: ghi cả giá trị query (sau cờ CRM_QUERY_AUDIT_LOG); None = tắt.
 
     identifier_guard (P4): off = không kiểm; log = ghi vi phạm vào audit/trace, không chặn; enforce = chặn.
     deep_links: link `crm:<bảng>/<id>` trong câu trả lời thành đường dẫn CRM tương đối (`reporting/raw/links.py`);
-    bằng chứng P4 vẫn được ghi kể cả khi identifier_guard = off."""
+    bằng chứng P4 vẫn được ghi kể cả khi identifier_guard = off. link_base: origin ERP ghép trước đường dẫn."""
     audit = audit or QueryAudit(enabled=False)
     enforce = pagination_guard == "enforce"
 
@@ -783,7 +784,7 @@ def build_crm_query_tool(
                 target=result.page_target, started=result.page_started, page_size=result.applied.limit,
             )
             # Link từng dòng dựng từ id của chính dòng output, không qua LLM nên không cần kiểm P4.
-            link = (lambda row: links.route(result.applied.dataset, row.get("id"))) if deep_links else None
+            link = (lambda row: links.route(result.applied.dataset, row.get("id"), link_base)) if deep_links else None
             response = table.render(result, page, can_continue=enforce, link=link)
             if enforce:
                 page.table_digest = paging.table_digest(state, response)
@@ -810,7 +811,9 @@ def build_crm_query_tool(
             answer = compose(state, answer)
         assert state.agent is not None
         turn = state.agent.tool_state(QueryTurnState) or QueryTurnState()
-        answer, report = links.resolve(answer, lambda: identifier_evidence(state, turn), enabled=deep_links)
+        answer, report = links.resolve(
+            answer, lambda: identifier_evidence(state, turn), enabled=deep_links, base=link_base,
+        )
         if report.built or report.dropped:
             set_root(**report.trace())
         return answer

@@ -89,6 +89,17 @@ describe('Markdown internal links', () => {
         expect(onNavigate).not.toHaveBeenCalled();
     });
 
+    it('absolute link on the parent origin navigates in place; other origins open a new tab', () => {
+        const onNavigate = vi.fn();
+        render(<Markdown text={'[Khách](https://erp.qstcnc.com/crm/customers/abc) [Khác](https://qstcnc.com/a)'}
+            onNavigate={onNavigate} navigateOrigin="https://erp.qstcnc.com" />);
+        fireEvent.click(screen.getByRole('link', { name: 'Khách' }));
+        expect(onNavigate).toHaveBeenCalledWith('/crm/customers/abc');
+        expect(screen.getByRole('link', { name: 'Khác' }).getAttribute('target')).toBe('_blank');
+        expect(internalPath('https://erp.qstcnc.com.evil.example/x', 'https://erp.qstcnc.com')).toBeNull();
+        expect(internalPath('https://erp.qstcnc.com//evil.example', 'https://erp.qstcnc.com')).toBeNull();
+    });
+
     it('accepts only single-slash relative paths', () => {
         expect(internalPath('/crm/customers/1')).toBe('/crm/customers/1');
         expect(internalPath('//evil.example/x')).toBeNull();

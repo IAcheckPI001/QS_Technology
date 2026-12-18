@@ -37,6 +37,7 @@ services:
       RETRIEVAL_CATALOG_LISTING_ENABLED: "${QS_CRM_CATALOG_LISTING:-true}"
       # 2026-12-18: link mở trang ERP (crm:<bảng>/<id> → /crm/…); tắt bằng QS_CRM_DEEP_LINKS=false khi chạy deploy.sh.
       CRM_DEEP_LINKS_ENABLED: "${QS_CRM_DEEP_LINKS:-true}"
+      CRM_WEB_BASE_URL: "${QS_CRM_WEB_BASE_URL:-https://erp.qstcnc.com}"
       CRM_REVIEW_SEMANTIC_KEY_ENABLED: "${CRM_REVIEW_SEMANTIC_KEY_ENABLED:-false}"
       CRM_REVIEW_IO_ALIAS_ENABLED: "${QS_CRM_P149:-false}"
       CRM_REVIEW_PARAPHRASE_ENABLED: "${QS_CRM_P149:-false}"

@@ -8,6 +8,13 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-18 · Link CRM đầy đủ `https://erp.qstcnc.com/…` (`CRM_WEB_BASE_URL`) · loại: thay đổi
+
+- Toma muốn link bắt đầu bằng `https://erp.qstcnc.com/`. Thêm `CRM_WEB_BASE_URL` (chỉ nhận origin; rỗng = đường dẫn tương đối); compose DEV đặt cho crm-api.
+- `links.resolve`/`route` nhận `base`. Link `base + mẫu route + UUID` đi qua lại hậu kiểm được giữ (bảng đọc lại từ history), URL khác tới domain công ty vẫn bị bỏ link. Rủi ro còn lại: LLM chép đúng mẫu đó với UUID bịa thì link qua được, trang ERP báo không tìm thấy.
+- Widget: `internalPath(href, origin)`; link cùng origin trang cha (`?parent=`) gửi phần đường dẫn qua `qs-chat:navigate`, không tải lại. Origin khác mở tab mới.
+- Kiểm: `test_crm_links.py` 17/17, vitest `src/components src/chatbot` 50/50.
+
 ## 2026-12-18 · Backend dựng link CRM (cách A, `CRM_DEEP_LINKS_ENABLED`) · loại: thay đổi
 
 - Toma chọn cách A. Mới: `reporting/raw/links.py` gồm bảng `ROUTES` (20 bảng, theo danh sách CRM 18/12), `resolve` đổi `[nhãn](crm:<bảng>/<uuid>)` thành `/crm/…`, `/erp/…`, và `GUIDE`.

@@ -27,7 +27,7 @@ if (window.parent !== window && host && new URL(host).origin === host) {
             && typeof user_id === 'string' && user_id.trim()) {
             const localLab = document.documentElement.hasAttribute('data-local-lab');
             root.render(<ChatbotWidget key={user_id} crmAuth={{ user_id, token, localLab }}
-                lang={lang === 'en' ? 'en' : 'vi'} onOpenChange={onOpenChange} onNavigate={onNavigate} />);
+                lang={lang === 'en' ? 'en' : 'vi'} onOpenChange={onOpenChange} onNavigate={onNavigate} navigateOrigin={host} />);
         }
     }
     window.addEventListener('message', receive);

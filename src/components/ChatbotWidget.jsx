@@ -12,7 +12,8 @@ const CrmChat = lazy(() => import('../chatbot/CrmChat.jsx'));
 
 // `lang`: ngôn ngữ giao diện do trang nhúng truyền (Workspace: "vi"; website: ngôn ngữ trang khách đang xem).
 // `onNavigate(path)`: chỉ khung nhúng CRM truyền; link nội bộ trong câu trả lời gọi hàm này thay vì mở href.
-function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange, onNavigate } = {}) {
+// `navigateOrigin`: origin trang cha; link tuyệt đối cùng origin cũng đi qua onNavigate.
+function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange, onNavigate, navigateOrigin } = {}) {
     const [isOpen, setIsOpen] = useState(false);
     const [hasOpened, setHasOpened] = useState(false);
     const [isThinking, setIsThinking] = useState(false);
@@ -78,6 +79,7 @@ function ChatbotWidget ({ crmAuth, tester, lang, onOpenChange, onNavigate } = {}
                         closeWinChatbot={closeWidget}
                         onSendingChange={setIsThinking}
                         onNavigate={navigate}
+                        navigateOrigin={navigate ? navigateOrigin : undefined}
                     />
                 </Suspense>
             )}

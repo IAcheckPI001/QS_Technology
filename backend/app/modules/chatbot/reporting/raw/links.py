@@ -60,12 +60,25 @@ DISABLED = "disabled"
 CRM_URL = "crm_url"
 
 
-def route(table: str, record_id: object) -> str | None:
-    """Đường dẫn của một bản ghi đã chắc chắn (dòng output thật), hoặc None khi bảng không có route/id không phải UUID."""
+def route(table: str, record_id: object, base: str = "") -> str | None:
+    """Link của một bản ghi đã chắc chắn (dòng output thật), hoặc None khi bảng không có route/id không phải UUID.
+
+    `base`: origin ERP (CRM_WEB_BASE_URL, vd https://erp.qstcnc.com); rỗng = đường dẫn tương đối."""
     template = ROUTES.get(table)
     if template is None or not isinstance(record_id, str) or not UUID_RE.fullmatch(record_id):
         return None
-    return template.format(id=record_id.lower())
+    return base + template.format(id=record_id.lower())
+
+
+# Đường dẫn đúng mẫu route với một UUID: link backend đã dựng (bảng, bảng đọc lại từ history) đi qua lại resolve.
+_BUILT_PATH = re.compile("|".join(
+    re.escape(template).replace(re.escape("{id}"), "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+    for template in ROUTES.values()
+))
+
+
+def _built(href: str, base: str) -> bool:
+    return bool(base) and href.startswith(base + "/") and _BUILT_PATH.fullmatch(href[len(base):]) is not None
 
 
 @dataclass
@@ -86,16 +99,21 @@ def _own_domain(href: str) -> bool:
     return any(host == domain or host.endswith("." + domain) for domain in OWN_DOMAINS)
 
 
-def resolve(answer: str, evidence: Callable[[], Evidence], *, enabled: bool) -> tuple[str, LinkReport]:
-    """Đổi `crm:` thành đường dẫn đã kiểm; link không đạt chỉ giữ nhãn.
+def resolve(
+    answer: str, evidence: Callable[[], Evidence], *, enabled: bool, base: str = "",
+) -> tuple[str, LinkReport]:
+    """Đổi `crm:` thành link đã kiểm (`base` + đường dẫn); link không đạt chỉ giữ nhãn.
 
-    `evidence` gọi lười: lượt không có link `crm:` thì không dựng bằng chứng."""
+    `evidence` gọi lười: lượt không có link `crm:` thì không dựng bằng chứng. Link `base` + đúng mẫu route + UUID
+    (bảng backend dựng) giữ nguyên; URL khác tới domain công ty bị bỏ link."""
     report = LinkReport()
     cache: list[Evidence] = []
 
     def replace(match: re.Match[str]) -> str:
         label, href = match.group(1), match.group(2)
         if href.lower().startswith(("http://", "https://")):
+            if enabled and _built(href, base):
+                return match.group(0)
             if enabled and _own_domain(href):
                 report.dropped[CRM_URL] += 1
                 return label
@@ -124,7 +142,7 @@ def resolve(answer: str, evidence: Callable[[], Evidence], *, enabled: bool) -> 
             report.dropped[LIMIT] += 1
             return label
         report.built += 1
-        return f"[{label}]({ROUTES[table].format(id=record_id)})"
+        return f"[{label}]({base}{ROUTES[table].format(id=record_id)})"
 
     return _LINK.sub(replace, answer), report
 

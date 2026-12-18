@@ -3,6 +3,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -134,6 +135,22 @@ class Settings(BaseSettings):
     crm_deterministic_tables: bool = Field(default=False, alias="CRM_DETERMINISTIC_TABLES")
     # Link mở trang CRM (reporting/raw/links.py): LLM viết crm:<bảng>/<id>, backend dựng đường dẫn tương đối sau P4.
     crm_deep_links_enabled: bool = Field(default=False, alias="CRM_DEEP_LINKS_ENABLED")
+    # Origin ERP ghép trước đường dẫn (vd https://erp.qstcnc.com); rỗng = đường dẫn tương đối.
+    crm_web_base_url: str = Field(default="", alias="CRM_WEB_BASE_URL")
+
+    @field_validator("crm_web_base_url")
+    @classmethod
+    def _crm_web_origin(cls, value: str) -> str:
+        """Chỉ nhận origin HTTPS (hoặc http://localhost), không có đường dẫn, query hay dấu / cuối."""
+        value = value.strip()
+        if not value:
+            return ""
+        parsed = urlsplit(value)
+        local = parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1")
+        if (parsed.scheme != "https" and not local) or not parsed.hostname or parsed.path or parsed.query \
+                or parsed.fragment or parsed.username or parsed.password:
+            raise ValueError("CRM_WEB_BASE_URL must be an origin such as https://erp.qstcnc.com")
+        return f"{parsed.scheme}://{parsed.netloc}"
     crm_api_timeout_s: float = Field(default=10.0, alias="CRM_API_TIMEOUT_S")
     crm_report_timezone: str = Field(default="Asia/Ho_Chi_Minh", alias="CRM_REPORT_TIMEZONE")
     # Lease chống hai lượt chạy song song trên cùng phiên; hết hạn tự giải phóng nếu tiến trình chết.

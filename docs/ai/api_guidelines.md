@@ -46,7 +46,7 @@ Lỗi trả detail gồm code, message và request_id. Login cần JSON (400 inv
 
 [SDK CRM](reports/crm_widget_embed.md) tải `GET /qs-chat/widget.js` và `GET /qs-chat/frame.html?parent=<origin>` từ BFF. Cờ danh sách trống trả 404. Trang cha ngoài danh sách trả 403 cho iframe. Khung tải `frame.js` và `frame.css` cùng thư mục. `POST /api/chat/staff/logout` không có body, trả 200 `{"status":"ok"}` và xóa cookie staff. Origin bị chặn trả 403, route chưa bật trả 404. Dữ liệu phiên vẫn lưu theo chính sách của AI service.
 
-Link mở trang CRM (2026-12-18, cờ `CRM_DEEP_LINKS_ENABLED`, mặc định tắt): câu trả lời kênh CRM có thể chứa link Markdown tương đối `/crm/…`, `/erp/…`, không có host, do backend dựng ([đề xuất](reports/crm_deep_links_proposal_2026-12-18.md)). Không đổi SSE hay schema. Frame gửi `{type: 'qs-chat:navigate', path}` tới trang cha khi bấm link loại này. Client khác hiện link như chữ.
+Link mở trang CRM (2026-12-18, cờ `CRM_DEEP_LINKS_ENABLED`, mặc định tắt): câu trả lời kênh CRM có thể chứa link Markdown `/crm/…`, `/erp/…` do backend dựng, có origin `CRM_WEB_BASE_URL` phía trước nếu cấu hình (DEV: `https://erp.qstcnc.com/…`). Frame coi link cùng origin trang cha là link nội bộ ([đề xuất](reports/crm_deep_links_proposal_2026-12-18.md)). Không đổi SSE hay schema. Frame gửi `{type: 'qs-chat:navigate', path}` tới trang cha khi bấm link loại này. Client khác hiện link như chữ.
 
 Riêng lab 8793 nhận `user_id` thử trực tiếp, không cần `crm_access_token` trong yêu cầu duyệt. Cổng 8792 chỉ dùng kho PostgreSQL và service key tạm. BFF thường giữ điều kiện xác minh D-021.
 
