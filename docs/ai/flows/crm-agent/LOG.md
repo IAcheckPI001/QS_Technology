@@ -15,6 +15,10 @@ Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.m
 - Widget: `internalPath(href, origin)`; link cùng origin trang cha (`?parent=`) gửi phần đường dẫn qua `qs-chat:navigate`, không tải lại. Origin khác mở tab mới.
 - Kiểm: `test_crm_links.py` 17/17, vitest `src/components src/chatbot` 50/50.
 
+## 2026-12-18 · CSKH và quyền báo cáo CRM DEV · loại: triển khai
+
+- CRM DEV bổ sung CRM_DEV_EXTRA_AGENT_IDS. Chỉ đưa yêu cầu có token sang Agent, CRM quyết định quyền dữ liệu. Công cụ báo cáo là crm_schema và crm_query. [Vận hành](../../rules/deploy-rules.md). Kiểm bằng pytest và test BFF. Không đổi DB, HTTP hay SSE.
+
 ## 2026-12-18 · Backend dựng link CRM (cách A, `CRM_DEEP_LINKS_ENABLED`) · loại: thay đổi
 
 - Toma chọn cách A. Mới: `reporting/raw/links.py` gồm bảng `ROUTES` (20 bảng, theo danh sách CRM 18/12), `resolve` đổi `[nhãn](crm:<bảng>/<uuid>)` thành `/crm/…`, `/erp/…`, và `GUIDE`.

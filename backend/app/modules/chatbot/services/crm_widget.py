@@ -24,7 +24,8 @@ def verified_context(principal: PrincipalContext, context: RequestContext, *, en
         return context
     # Giữ identity CRM cho lịch sử và session, tách quyền tài liệu khỏi kênh.
     dev = principal.tenant_id == CRM_DEV_TENANT
-    allowed = (settings.crm_widget_user_id_only and principal.acting_user_id in settings.crm_widget_agent_ids
+    allowed = (settings.crm_widget_user_id_only and principal.acting_user_id in (
+                   settings.crm_widget_agent_ids | settings.crm_dev_extra_agent_ids)
                if dev else principal.acting_user_id == DEFAULT_CRM_AGENT_ID)
     agent = (enabled and has_runner and principal.authn_method == "service_key"
              and allowed and principal.crm_access_token is not None

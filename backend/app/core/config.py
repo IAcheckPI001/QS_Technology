@@ -174,6 +174,9 @@ class Settings(BaseSettings):
     crm_review_paraphrase_enabled: bool = Field(default=False, alias="CRM_REVIEW_PARAPHRASE_ENABLED")
     crm_review_preserve_query_enabled: bool = Field(default=False, alias="CRM_REVIEW_PRESERVE_QUERY_ENABLED")
     crm_review_conditions_enabled: bool = Field(default=False, alias="CRM_REVIEW_CONDITIONS_ENABLED")
+    crm_lab_style: bool = Field(default=False, alias="CRM_LAB_STYLE")
+    crm_lab_social: bool = Field(default=False, alias="CRM_LAB_SOCIAL")
+    crm_lab_independent: bool = Field(default=False, alias="CRM_LAB_INDEPENDENT")
     crm_dev_scope_tester: str = Field(default="", alias="CRM_DEV_SCOPE_TESTER")
     crm_dev_scope_enabled: bool = Field(default=False, alias="CRM_DEV_SCOPE_ENABLED")
     crm_dev_followup_enabled: bool = Field(default=False, alias="CRM_DEV_FOLLOWUP_ENABLED")
@@ -187,14 +190,16 @@ class Settings(BaseSettings):
     crm_widget_user_id_only: bool = Field(default=False, alias="CRM_WIDGET_USER_ID_ONLY")
     crm_widget_agent_ids: frozenset[str] = Field(default_factory=frozenset, alias="CRM_WIDGET_AGENT_IDS")
 
-    @field_validator("crm_widget_agent_ids", mode="before")
+    crm_dev_extra_agent_ids: frozenset[str] = Field(default_factory=frozenset, alias="CRM_DEV_EXTRA_AGENT_IDS")
+
+    @field_validator("crm_widget_agent_ids", "crm_dev_extra_agent_ids", mode="before")
     @classmethod
     def parse_widget_agents(cls, value):
         ids = json.loads(value) if isinstance(value, str) else value
         if not isinstance(ids, (list, set, frozenset)) or any(
             not isinstance(uid, str) or not uid or uid != uid.strip() or len(uid) > 128 for uid in ids
         ):
-            raise ValueError("CRM_WIDGET_AGENT_IDS must be an array of CRM IDs")
+            raise ValueError("CRM widget agent list must be an array of CRM IDs")
         return ids
 
     # Tenant có mặt trong map dùng hàng chờ của widget thay cho callback bên CRM.

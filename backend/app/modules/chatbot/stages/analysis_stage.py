@@ -2,6 +2,7 @@ import logging
 
 from app.core.config import settings
 from app.core.tracing import current_span
+from app.modules.chatbot.analysis import service_lab
 from app.modules.chatbot.analysis.dev_profile import hybrid_arm, use_c2
 from app.modules.chatbot.analysis.standalone_lookup import check_technical_intent, standalone_lookup
 from app.modules.chatbot.analysis.prompt.compact import VERSIONS
@@ -80,6 +81,17 @@ class AnalysisStage:
             current_span().set(analysis_mode="resumed")
             return state
 
+        lab = (self._standard_prompt and (settings.crm_lab_social or settings.crm_lab_independent)
+               and service_lab.eligible(state))
+        social = lab and settings.crm_lab_social
+        if social and (kind := service_lab.social_kind(state.input.message.text)):
+            state.analysis = build_analysis([_acknowledgement(state.context.query.origin)],
+                                            routing_version=self._routing_version)
+            state.analysis.language = "vi"
+            state.social_reply = kind
+            current_span().set(analysis_mode="fast_path", rule_id="lab_" + kind, fallback=False)
+            return state
+
         enabled = state.request_context.channel == self._fast_path_channel
         if enabled:
             analysis = axis_lookup(state, routing_version=self._routing_version)
@@ -93,6 +105,12 @@ class AnalysisStage:
                 state.analysis = analysis
                 current_span().set(analysis_mode="fast_path", rule_id="crm_standalone", fallback=False)
                 return state
+        if lab and settings.crm_lab_independent and enabled:
+            candidate = service_lab.independent_question(state, self._routing_version)
+            if candidate:
+                state.analysis = candidate
+                current_span().set(analysis_mode="fast_path", rule_id="lab_independent", fallback=False)
+                return state
         current_span().set(analysis_mode="llm", fallback=enabled)
         context = state.context
         last_models = context.conversation.state.last_models
@@ -101,13 +119,14 @@ class AnalysisStage:
         if self._compact and use_c2(state) and hybrid_arm(state) == "B3":
             analyzer = self._compact
         payload = self.build_context_analysis(context)
+        options = {"social_rules": service_lab.SOCIAL_RULES} if social else {}
         try:
-            data = await analyzer.analyze_raw(payload)
+            data = await analyzer.analyze_raw(payload, **options)
         except AnalysisError as exc:
             if analyzer is not self._compact or exc.code != "analysis_invalid_output":
                 raise
             current_span().set(compact_invalid=True)
-            data = await self.analyzer.analyze_raw(payload)
+            data = await self.analyzer.analyze_raw(payload, **options)
         # Bằng chứng là tin nhắn thật của người dùng, không phải context.query.origin:
         # khi agent gọi tra cứu, origin là câu agent tự viết và có thể chứa model
         # người dùng chưa từng nhắc. Ở luồng chat, hai giá trị này trùng nhau.

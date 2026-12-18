@@ -120,6 +120,7 @@ def test_agent_ids_from_environment(monkeypatch):
 
 @pytest.mark.parametrize("employee,token,agent", [
     ("hieu", "token", False), (REVIEWER_ID, None, False), (REVIEWER_ID, "token", True),
+    ("extra", None, False), ("extra", "token", False),
 ])
 @pytest.mark.parametrize("dev", [False, True])
 def test_verified_widget_scopes(monkeypatch, employee, token, agent, dev):
@@ -127,7 +128,10 @@ def test_verified_widget_scopes(monkeypatch, employee, token, agent, dev):
     question = "Hướng dẫn lắp đặt F86"
     principal = make_service_principal(integration_id=WIDGET_INTEGRATION).acting_for(
         employee, SecretStr(token) if token else None)
+    monkeypatch.setattr(settings, "crm_dev_extra_agent_ids", frozenset({"extra"}))
     if dev:
+        if employee == "extra":
+            agent = bool(token)
         monkeypatch.setattr(settings, "crm_widget_user_id_only", True)
         monkeypatch.setattr(settings, "crm_widget_agent_ids", frozenset({REVIEWER_ID}))
         monkeypatch.setattr(settings, "crm_review_experts", {"qs_crm_dev": frozenset({"hieu"})})

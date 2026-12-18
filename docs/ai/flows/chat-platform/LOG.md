@@ -7,6 +7,14 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-18 · CSKH và quyền báo cáo CRM DEV · loại: triển khai
+
+- CRM DEV dùng mã phản hồi xã giao nội bộ. BFF và API cùng đọc danh sách Agent bổ sung, không cấp quyền duyệt. [Vận hành](../../rules/deploy-rules.md). Kiểm bằng pytest và test BFF. Không đổi DB, HTTP hay SSE.
+
+## 2026-12-18 · CSKH P0.3–P0.5 · loại: thử nghiệm
+
+- P0.4 chọn lời đáp giao tiếp qua trạng thái nội bộ sau phân tích. Không đổi hợp đồng HTTP, SSE hoặc DB. [Lab CSKH](../../reports/2026-12-18-service-lab/README.md). Chạy riêng trong lab với ba cờ CRM_LAB_STYLE, CRM_LAB_SOCIAL và CRM_LAB_INDEPENDENT. Không triển khai DEV.
+
 ## 2026-12-17 · Mở nháp cho toàn bộ CRM DEV (D-022) · loại: thay đổi
 
 - Theo yêu cầu người dùng, bỏ giới hạn hai ID tại FeedbackService.access. Giữ kiểm tra tenant và vai trò, không cấp thêm quyền duyệt hàng chờ. Tắt bằng crm-drafts nếu cần.

@@ -21,11 +21,12 @@ def parser_input(state, text):
     })
 
 
-def _recognize(state, text):
+def _recognize(state, text, *, routing_version=None):
     isolated = parser_input(state, text)
     if not independent_crm_turn(isolated):
         return None
-    return axis_lookup(isolated, routing_version=None) or standalone_lookup(isolated, routing_version=None)
+    return axis_lookup(isolated, routing_version=routing_version) or standalone_lookup(
+        isolated, routing_version=routing_version)
 
 
 def review_question(state):

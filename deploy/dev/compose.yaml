@@ -20,6 +20,9 @@ services:
         format: raw
       - path: /etc/qs-technology/crm-dev.env
         format: raw
+      - path: /etc/qs-technology/crm-agents.override
+        required: false
+        format: raw
     volumes:
       - /etc/qs-technology/prod-ca-2021.crt:/supabase.crt:ro
     environment:
@@ -45,6 +48,9 @@ services:
       CRM_REVIEW_CONDITIONS_ENABLED: "${QS_CRM_P149:-false}"
       RETRIEVAL_SECTION_RANK_ENABLED: "${QS_CRM_P149:-false}"
       RETRIEVAL_EVIDENCE_ENABLED: "${QS_CRM_P149:-false}"
+      CRM_LAB_STYLE: "${QS_CRM_STYLE:-false}"
+      CRM_LAB_SOCIAL: "${QS_CRM_SOCIAL:-false}"
+      CRM_LAB_INDEPENDENT: "${QS_CRM_INDEPENDENT:-false}"
       CRM_DEV_SCOPE_TESTER: "${QS_CRM_SCOPE_TESTER:-}"
       CRM_DEV_SCOPE_ENABLED: "${QS_CRM_SCOPE:-false}"
       CRM_DEV_FOLLOWUP_ENABLED: "${QS_CRM_FOLLOWUP:-false}"
@@ -139,6 +145,9 @@ services:
     image: qs-widget:${REV:?}
     env_file:
       - path: /etc/qs-technology/crm-dev.env
+        format: raw
+      - path: /etc/qs-technology/crm-agents.override
+        required: false
         format: raw
     environment:
       CHATBOT_API_KEY: disabled-website-channel
