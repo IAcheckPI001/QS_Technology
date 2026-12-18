@@ -31,6 +31,11 @@ for switch in scope followup; do
   if [[ -f crm-$switch ]]; then
     case "$(cat crm-$switch)" in
       on) value=true ;;
+      workspace)
+        [[ "$switch" = scope ]] || exit 1
+        value=true
+        flags+=("QS_CRM_SCOPE_TESTER=workspace-dev-staff")
+        ;;
       off) ;;
       *) echo "Invalid CRM DEV $switch switch" >&2; exit 1 ;;
     esac

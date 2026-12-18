@@ -170,7 +170,8 @@ class ReviewRepository:
     async def pending(self, tenant: str):
         # Trả đúng phiên bản của nội dung đang hiển thị, không dùng mốc cũ lúc tạo ticket.
         return (await self.db.execute(text("""
-            select r.history_id,r.sender_id,r.created_at,h.query_origin as question,h.answer as original,
+            select r.history_id,r.sender_id,r.created_at,
+                   coalesce(h.retrieval_snapshot->>'review_question', h.query_origin) as question,h.answer as original,
                    r.proposed,r.review_reason as reason,v.answer as current_answer,coalesce(v.version,0) as base_version
             from crm_reviews r join chat_history h on h.id=r.history_id
             left join verified_answers v on v.tenant_id=r.tenant_id and v.knowledge_key=r.knowledge_key

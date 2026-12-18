@@ -915,3 +915,7 @@ Nội dung mục "Trạng thái và giới hạn hiện tại" cũ được ché
 ### Ngoại lệ CRM DEV theo user_id
 
 Khi CRM_WIDGET_USER_ID_ONLY bật trên DEV, API /api/chat/staff và /reviews dùng user_id do CRM cung cấp. Không gọi API danh tính. BFF loại token khỏi mọi yêu cầu duyệt và chat ngoài nhóm Agent. Origin của POST phải là origin iframe, thiếu hoặc sai trả 403 origin_not_allowed. SDK không đổi hai tham số. Cờ tắt giữ kiểm tra danh tính hiện có. Demo riêng có tiền tố /demo cho iframe và API, cookie chỉ dùng ở /demo/api.
+
+## CRM DEV · xác nhận câu nối tiếp
+
+POST /chat/crm/reviews/drafts/context trả thêm question khi có duy nhất nguồn duyệt khớp chính xác với câu khôi phục. Nhân viên xem question và base_version. POST /chat/crm/reviews/drafts cho lượt này cần confirmed_question và confirmed_version tương ứng, kể cả khi sửa tiếp bản nháp. BFF chỉ chuyển hai trường này khi tạo nháp. Các lượt khác và phiếu có queue_version giữ hợp đồng cũ. Thiếu hoặc sai bằng chứng xác nhận trả 409 review_outdated, duyệt thẳng từ câu rút gọn trả 422 turn_not_reviewable. Vẫn dùng session, history_id, revision và digest cũ. Không phát nội dung JSON kiểm nguồn trong SSE.

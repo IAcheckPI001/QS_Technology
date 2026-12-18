@@ -8,6 +8,11 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-18 · P0 CRM DEV · loại: thử nghiệm
+
+- P0.2 CRM DEV xác nhận câu đầy đủ và phiên bản trước khi tạo nháp từ câu nối tiếp đủ điều kiện. Kiểm lại nguồn và phiên bản khi ghi kể cả khi nới kiểm nháp. [A/B 20 cặp](../../reports/2026-12-18-dev-scope/README.md).
+- Cờ mặc định tắt. Không đổi schema SQL. Kiểm pytest, widget và DB tạm.
+
 ## 2026-12-18 · BFF trả đúng 403 reviewer_forbidden · loại: thay đổi
 
 - `widget-backend/src/routes.js`: `relayError` cho qua 403 có mã `reviewer_forbidden` (danh sách `RELAYED_FORBIDDEN`);

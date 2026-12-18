@@ -109,7 +109,8 @@ export default function ReviewActions({ auth, message, onResult, submit = review
     if (editOnly && !editing) {
         return (<>
             {summary}
-            <button type="button" ref={editRef} className={styles.expertEdit} onClick={openEditor}>
+            {error && <p role="alert">{error}</p>}
+            <button type="button" ref={editRef} disabled={busy} className={styles.expertEdit} onClick={openEditor}>
                 <Pencil size={14} aria-hidden="true" />
                 {t('chatbot.reviewEdit')}
             </button>

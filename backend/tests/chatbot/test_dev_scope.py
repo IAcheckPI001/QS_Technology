@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.core.config import settings
+from app.modules.chatbot.analysis.dev_profile import use_scope
 from app.modules.chatbot.analysis.dev_followup import review_question, _recognize
 from app.modules.chatbot.schemas.system import ConversationMessage
 from app.modules.chatbot.stages.scope_answer import screen_tasks, task_input, render
@@ -50,3 +51,14 @@ def test_reopen_only_unchanged_scope(lab, monkeypatch):
         snap["chunks"] = [{**chunk, **patch}]
         with pytest.raises(ReviewError):
             _scope(turn)
+
+
+def test_widget_scope_tester(lab, monkeypatch):
+    state = pilot(monkeypatch, "F54 có bao nhiêu trục?")
+    monkeypatch.setattr(settings, "crm_dev_scope_enabled", True)
+    monkeypatch.setattr(settings, "crm_dev_scope_tester", "workspace-dev-staff")
+    assert not use_scope(state)
+    state.principal.acting_user_id = "workspace-dev-staff"
+    assert use_scope(state)
+    state.request_context.verified_tenant = None
+    assert not use_scope(state)

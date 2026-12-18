@@ -8,6 +8,11 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · P0 CRM DEV · loại: thử nghiệm
+
+- P0.1 CRM DEV kiểm câu trả lời trong một lần gọi có cấu trúc, chỉ phát sau khi đối chiếu đoạn nguồn. P0.2 tra đúng câu đã khôi phục khi đổi model, không dùng vector gần nghĩa để nối câu rút gọn. [A/B 20 cặp](../../reports/2026-12-18-dev-scope/README.md).
+- Cờ mặc định tắt. Không đổi schema SQL. Kiểm pytest, widget và DB tạm.
+
 ## 2026-12-18 · Danh mục chuẩn 7 dòng, 11 mã · loại: quyết định
 
 - Toma chốt: 7 dòng theo thứ tự F54, F86, F10T, Astro 10S, Astro 6AH, Astro 6AV, Astro 10i; 11 mã kể cả bản EtherCAT

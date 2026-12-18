@@ -157,7 +157,7 @@ class DraftService:
         if not revision:
             raise ReviewError(409, "review_outdated")
         return DraftPreview(history_id=payload.history_id, draft_id=draft_id, revision=revision, digest=digest,
-                            warnings=warnings, **ctx.model_dump(), **output.model_dump())
+                            warnings=warnings, **ctx.model_dump(exclude={"question"}), **output.model_dump())
 
     async def cancel(self, principal, draft_id: UUID, payload: DraftAction):
         expert, _, _ = await self._open(principal, payload)

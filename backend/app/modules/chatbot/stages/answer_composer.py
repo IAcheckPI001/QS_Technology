@@ -4,7 +4,7 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.tracing import current_span
-from app.modules.chatbot.analysis.dev_profile import dev_widget, use_c2
+from app.modules.chatbot.analysis.dev_profile import use_scope, use_c2
 from app.modules.chatbot.stages import scope_answer
 from app.modules.chatbot.prompts.dev_single_answer import single_answer
 from app.modules.chatbot.extraction.validate_registry import display_name
@@ -218,11 +218,11 @@ class AnswerComposer:
             if selected is not messages:
                 current_span().set(prompt_version="dev_c2")
             return selected, None
-        if (settings.crm_dev_scope_enabled and self._prompt_version == "baseline"
+        if (self._prompt_version == "baseline"
                 and not listing and not clarification and state.context.query.language == "vi"
                 and sources and len(sources) == len(state.analysis.sub_queries)
                 and all(g["sources"] and g["answer_mode"] == "full" for g in sources)
-                and dev_widget(state)):
+                and use_scope(state)):
             try:
                 shape = scope_answer.task_input(sources)
             except ValueError:

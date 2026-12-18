@@ -283,6 +283,27 @@ async def scenario(monkeypatch):
             assert result[0] == result[1] and result[0]["version"] == 1
             assert await retrieve("Đổi dao F86 thế nào?") == [(second["answer"], "1", "staff")]
 
+            with monkeypatch.context() as m:
+                m.setattr(settings, "crm_dev_followup_enabled", True)
+                m.setattr(settings, "crm_review_draft_relaxed", True)
+                full = "Đổi dao F86 thế nào?"
+                linked = await scalar("select knowledge_key from verified_answers where question='Đổi dao F86 thế nào?'")
+                assert linked
+                follow = await seed(factory, uuid4(), question="Còn F86?", review_question=full,
+                                    review_blocked=True, retrieval_tasks=[{}], chunks=[dict(
+                                        verified_key=linked, domain="technical_docs", doc_version="1", score=1,
+                                        section_title="Đã xác nhận · " + full, uses=[dict(prompt_chars=12)])])
+                context = await post("/drafts/context", follow)
+                assert context["question"] == full and context["base_version"] == 1
+                await post("", dict(follow, action="confirm"), 422)
+                body = dict(follow, mode="notes", content="Thay dao.")
+                await post("/drafts", body, 409)
+                await post("/drafts", dict(body, confirmed_question=full, confirmed_version=2), 409)
+                draft = await post("/drafts", dict(body, confirmed_question=full, confirmed_version=1))
+                async with factory.begin() as db:
+                    await db.execute(text("update verified_answers set version=2 where knowledge_key=:key"), {"key": linked})
+                await finish(follow, draft, 409)
+
             await seed_catalog(factory, provider)
             digest = await scalar("select content_hash from doc_chunks_v2 limit 1")
             source = dict(doc_id="example", chunk_key="axes", doc_version="1", content_hash=digest,

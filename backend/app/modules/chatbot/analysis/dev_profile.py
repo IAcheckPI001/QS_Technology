@@ -23,6 +23,12 @@ def dev_widget(state: RunState) -> bool:
     )
 
 
+def use_scope(state: RunState) -> bool:
+    tester = settings.crm_dev_scope_tester
+    return (settings.crm_dev_scope_enabled and dev_widget(state)
+            and (not tester or state.principal.acting_user_id == tester))
+
+
 def use_c2(state: RunState) -> bool:
     return bool(settings.crm_dev_c2_tester and dev_widget(state)
                 and state.principal.acting_user_id == settings.crm_dev_c2_tester)
