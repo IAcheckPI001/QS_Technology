@@ -8,6 +8,10 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-18 · CSKH và quyền báo cáo CRM DEV · loại: triển khai
+
+- CRM DEV bổ sung CRM_DEV_EXTRA_AGENT_IDS. Chỉ đưa yêu cầu có token sang Agent, CRM quyết định quyền dữ liệu. Công cụ báo cáo là crm_schema và crm_query. [Vận hành](../../rules/deploy-rules.md). Kiểm bằng pytest và test BFF. Không đổi DB, HTTP hay SSE.
+
 ## 2026-12-18 · Backend dựng link CRM (cách A, `CRM_DEEP_LINKS_ENABLED`) · loại: thay đổi
 
 - Toma chọn cách A. Mới: `reporting/raw/links.py` gồm bảng `ROUTES` (20 bảng, theo danh sách CRM 18/12), `resolve` đổi `[nhãn](crm:<bảng>/<uuid>)` thành `/crm/…`, `/erp/…`, và `GUIDE`.

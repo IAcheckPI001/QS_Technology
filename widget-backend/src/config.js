@@ -32,11 +32,13 @@ export function loadConfig(env = process.env) {
     const userIdOnly = env.CRM_WIDGET_USER_ID_ONLY === 'true';
     const agentIds = new Set();
     if (userIdOnly) {
-        const ids = JSON.parse(env.CRM_WIDGET_AGENT_IDS || '[]');
-        if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !id.trim() || id !== id.trim() || id.length > 128)) {
-            throw new Error('CRM_WIDGET_AGENT_IDS must be an array of CRM IDs');
+        for (const key of ['CRM_WIDGET_AGENT_IDS', 'CRM_DEV_EXTRA_AGENT_IDS']) {
+            const ids = JSON.parse(env[key] || '[]');
+            if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !id.trim() || id !== id.trim() || id.length > 128)) {
+                throw new Error(key + ' must be an array of CRM IDs');
+            }
+            for (const id of ids) agentIds.add(id);
         }
-        for (const id of ids) agentIds.add(id);
         if (!staffApiKey || !parents.size || staffIdentityUrl || env.COOKIE_SECURE !== 'true'
             || env.AI_SERVICE_URL !== 'http://127.0.0.1:8794'
             || env.ALLOWED_ORIGINS !== 'https://dev-ai.qstechnology.me') {

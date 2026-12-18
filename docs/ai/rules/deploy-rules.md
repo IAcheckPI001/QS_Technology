@@ -167,6 +167,9 @@ Trước khi triển khai lần đầu, chạy `backend/sql/crm_widget_dev_trace
 
 Áp backend/sql/crm_widget_dev.sql trong một giao dịch sau crm_reviews.sql. Tạo /etc/qs-technology/crm-dev.env (root 600) với CRM_WIDGET_API_KEY ngẫu nhiên 32 byte hex riêng và CRM_WIDGET_AGENT_IDS dạng mảng JSON ID. Quyền duyệt lấy từ CRM_REVIEW_EXPERTS của qs_technology trong cấu hình backend, ánh xạ sang qs_crm_dev trong tiến trình riêng. Không đưa bí mật vào Git.
 
+Trên DEV, tệp tùy chọn /etc/qs-technology/crm-agents.override (root 600, format raw) chỉ chứa CRM_DEV_EXTRA_AGENT_IDS dạng mảng JSON. Cả widget lẫn crm-api hợp danh sách này với CRM_WIDGET_AGENT_IDS, giữ nguyên quyền duyệt. Khi thu hồi, bỏ ID khỏi danh sách đã cấp rồi chạy lại deploy.sh. DEV tin ID từ trang nhúng, token dùng cho API báo cáo. Không dùng cơ chế này trên production.
+Các tệp crm-style, crm-social, crm-independent ở /srv/qs-technology nhận on hoặc off, mặc định off. Deploy.sh truyền lần lượt CRM_LAB_STYLE, CRM_LAB_SOCIAL, CRM_LAB_INDEPENDENT cho crm-api qua Compose. Chỉ tác động pipeline widget CRM DEV có hồ sơ p149, không áp dụng cho vòng gọi công cụ Agent.
+
 Compose DEV bật CRM_WIDGET_USER_ID_ONLY riêng trên widget và crm-api. BFF 8787 dùng 8794, chỉ cho iframe từ trang cha https://erp.qstcnc.com, http://localhost:3000 và https://dev-ai.qstechnology.me, cookie staff Secure, HttpOnly, SameSite=None và Partitioned. CRM xử lý đăng nhập. Giới hạn origin không ngăn giả mạo ID. Chỉ dùng dữ liệu thử, lọc theo mẫu và giới hạn tài liệu public. Token chỉ dùng cho tool gọi https://erp.qstcnc.com. Xem [hướng dẫn CRM](../reports/crm_widget_embed.md).
 
 Để thử riêng, chạy QS_CRM_ROLLBACK=1 bash repo/deploy/dev/deploy.sh. Kiểm tra rollback trên 127.0.0.1:8794/health. Dừng crm-api để rollback rồi kiểm số hàng và chạy lại với QS_CRM_ROLLBACK=0. Dừng widget và crm-api để ngắt tích hợp. Demo nằm ở /demo và /demo/api, vẫn cần Basic Auth.

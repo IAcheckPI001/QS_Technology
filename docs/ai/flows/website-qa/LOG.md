@@ -8,6 +8,10 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · CSKH và quyền báo cáo CRM DEV · loại: triển khai
+
+- P0.3–5 bật riêng trên pipeline CRM DEV qua crm-style, crm-social và crm-independent. Các câu ngoài điều kiện dùng luồng cũ. [Vận hành](../../rules/deploy-rules.md). Kiểm bằng pytest và test BFF. Không đổi DB, HTTP hay SSE.
+
 ## 2026-12-18 · CSKH P0.3–P0.5 · loại: thử nghiệm
 
 - P0.3 đổi giọng tư vấn, P0.4 phân biệt giao tiếp với nghiệp vụ, P0.5 thử câu độc lập có lịch sử. [Lab CSKH](../../reports/2026-12-18-service-lab/README.md). Chạy riêng trong lab với ba cờ CRM_LAB_STYLE, CRM_LAB_SOCIAL và CRM_LAB_INDEPENDENT. Không triển khai DEV.

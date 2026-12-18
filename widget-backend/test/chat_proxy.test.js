@@ -121,7 +121,7 @@ test('CRM DEV only passes tool tokens for agent chat, with partitioned session c
     const env = {
         CHATBOT_API_KEY: API_KEY, CRM_WIDGET_API_KEY: CRM_API_KEY,
         ALLOWED_ORIGINS: origin, CRM_WIDGET_PARENT_ORIGINS: parent,
-        CRM_WIDGET_USER_ID_ONLY: 'true', CRM_WIDGET_AGENT_IDS: '["agent"]',
+        CRM_WIDGET_USER_ID_ONLY: 'true', CRM_WIDGET_AGENT_IDS: '["agent"]', CRM_DEV_EXTRA_AGENT_IDS: '["extra"]',
         AI_SERVICE_URL: 'http://127.0.0.1:8794', CRM_WIDGET_PARTITIONED: 'true', COOKIE_SECURE: 'true',
     };
     assert.throws(() => loadConfig({ ...env, COOKIE_SECURE: 'false' }));
@@ -148,7 +148,10 @@ test('CRM DEV only passes tool tokens for agent chat, with partitioned session c
         assert.equal((await send('', 'expert')).status, 200);
         const agent = await send('', 'agent');
         assert.equal(agent.status, 200);
-        assert.deepEqual(calls.map(x => x.crm_access_token), [undefined, undefined, 'tool-only']);
+        assert.equal((await send('', 'extra')).status, 200);
+        assert.equal((await send('/reviews', 'extra')).status, 200);
+        assert.deepEqual(calls.map(x => x.crm_access_token), [undefined, undefined, 'tool-only', 'tool-only', undefined]);
+        assert.throws(() => loadConfig({ ...env, CRM_DEV_EXTRA_AGENT_IDS: '[1]' }));
         assert.deepEqual(calls[0], { user_id: 'expert' });
         const logout = await send('/logout', 'agent');
         for (const reply of [agent, logout]) {
