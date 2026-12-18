@@ -85,10 +85,10 @@ export function createAiClient(config, fetchImpl = fetch) {
         },
 
         staffDraft({ userId, sessionId, action, history_id, queue_version, draft_id, revision, digest,
-            previous, mode, content }) {
+            previous, mode, content, confirmed_question, confirmed_version }) {
             const suffix = action === 'draft' ? '' : action === 'draft_context' ? '/context'
                 : '/' + draft_id + (action === 'draft_confirm' ? '/confirm' : '/cancel');
-            const fields = action === 'draft' ? { previous, mode, content }
+            const fields = action === 'draft' ? { previous, mode, content, confirmed_question, confirmed_version }
                 : action === 'draft_context' ? {} : { revision, digest };
             return request('/chat/crm/reviews/drafts' + suffix, {
                 method: 'POST', apiKey: config.staffApiKey,

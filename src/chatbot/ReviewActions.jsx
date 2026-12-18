@@ -11,6 +11,7 @@ const withoutSourceRefs = (text) => String(text || '').replace(SOURCE_REFS, '').
 
 export default function ReviewActions({ auth, message, onResult, submit = reviewCrmAnswer, describeError, editOnly = false, drafts = false }) {
     const { t } = useTranslation();
+    const [confirmation, setConfirmation] = useState(null);
     const [draft, setDraft] = useState(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -37,6 +38,7 @@ export default function ReviewActions({ auth, message, onResult, submit = review
     }, [editing]);
 
     const cancel = () => {
+        setConfirmation(null);
         setDraft(null);
         setError('');
         requestAnimationFrame(() => editRef.current?.focus());
@@ -53,6 +55,11 @@ export default function ReviewActions({ auth, message, onResult, submit = review
                 history_id: message.historyId, action,
                 ...(action === 'edit' ? { proposed: draft.trim() } : {}),
             }, controller.signal);
+            if (!controller.signal.aborted && action === 'draft_context') {
+                if (result.question) setConfirmation(result);
+                else setDraft('');
+                return;
+            }
             if (!controller.signal.aborted && result.history_id === message.historyId) {
                 onResult(result);
                 setDraft(null);
@@ -79,9 +86,22 @@ export default function ReviewActions({ auth, message, onResult, submit = review
         </div>
     );
     if (result && result.status !== 'local') return summary;
-    if (drafts && editing) return <DraftEditor auth={auth} submit={submit} historyId={message.historyId}
+    if (confirmation && !editing) return <div role="group" className={styles.reviewResult}>
+        <p>{t('chatbot.reviewFullQuestion', { version: confirmation.base_version })}</p>
+        <strong>{confirmation.question}</strong>
+        <div>
+            <button type="button" className={styles.choiceButton} onClick={() => setDraft('')}>{t('chatbot.reviewEdit')}</button>
+            <button type="button" className={styles.choiceButton} onClick={cancel}>{t('chatbot.reviewCancel')}</button>
+        </div>
+    </div>;
+    if (drafts && editing) return <DraftEditor confirmation={confirmation} auth={auth} submit={submit} historyId={message.historyId}
         original={original} expert={editOnly} onResult={onResult} onCancel={cancel} />;
-    const openEditor = () => setDraft(drafts ? '' : original);
+    const openEditor = () => {
+        if (drafts && /^(còn|vậy)\s+\S+(\s+thì\s+sao)?\??$/iu.test(message.question?.trim() || '')) {
+            return send('draft_context');
+        }
+        setDraft(drafts ? '' : original);
+    };
     const button = (action, label, disabled = false) => (
         <button type="button" ref={label === 'reviewEdit' ? editRef : undefined} className={styles.choiceButton} disabled={busy || disabled}
             onClick={action}>{t(`chatbot.${label}`)}</button>
@@ -89,7 +109,8 @@ export default function ReviewActions({ auth, message, onResult, submit = review
     if (editOnly && !editing) {
         return (<>
             {summary}
-            <button type="button" ref={editRef} className={styles.expertEdit} onClick={openEditor}>
+            {error && <p role="alert">{error}</p>}
+            <button type="button" ref={editRef} disabled={busy} className={styles.expertEdit} onClick={openEditor}>
                 <Pencil size={14} aria-hidden="true" />
                 {t('chatbot.reviewEdit')}
             </button>

@@ -1,0 +1,21 @@
+case,question,first_A_ms,first_B_ms,done_A_ms,done_B_ms,verified_A,verified_B,same_doc_ids,decision_B,usd_A,usd_B
+1,F54 có mấy trục?,4704,2387,4874,2403,staff:1,staff:1,True,direct,0.00018726,0.00027866
+2,F54 có bao nhiêu trục?,1207,1799,1328,1814,staff:1,staff:1,True,direct,4.193e-05,8.062e-05
+3,Bộ điều khiển F54 hỗ trợ được mấy trục ạ?,3542,1688,3685,1703,staff:1,staff:1,True,direct,4.741e-05,8.31e-05
+4,F54 có bao nhiêu trục chính?,5320,5716,5697,5732,,,True,different,0.0008365,0.00056944
+5,Cách copy chương trình từ USB vào bộ nhớ máy F86?,2085,5728,2552,5745,,,True,direct,0.00031608,0.00054818
+6,Xem mô phỏng chương trình trên F10T mà không chạy máy thật bằng cách nào?,1439,3748,2143,3764,,,True,incomplete,0.00040902,0.00060462
+7,"Em mới nhận F54, trên màn hình có hai dãy số tọa độ, dãy nào là vị trí trên tấm gỗ để tránh đặt nhầm gốc?",6905,6994,7406,7009,,,True,incomplete,0.00046527,0.00038826
+8,"Cho mình xin đúng trang sơ đồ giắc tay quay của F54. Trên dây cũ mất tem, cần đối chiếu A B và chân chung.",4715,5690,5207,5706,,,True,incomplete,0.00033125,0.00045128
+9,Cách sao chép chương trình từ USB vào bộ nhớ máy F54?,1236,2449,1636,2469,,,True,direct,0.00016234,0.00020415
+10,Cách xem mô phỏng đường chạy dao F54 mà không cho máy chạy thật?,2075,2076,2960,2092,,,True,method,0.00020052,0.00022533
+11,F54 Feedrate override là bao nhiêu?,3801,3830,3934,3845,,,False,direct,0.00025433,0.00029305
+12,Có bao nhiêu dòng bộ điều khiển?,4725,2922,4981,3206,,,False,baseline,0.00051475,0.00041544
+13,F86 có mấy trục?,1145,2429,1293,2444,,,True,direct,0.00017788,0.00011058
+14,F54 có hỗ trợ cảm ứng khi đeo găng tay không?,1361,2432,1678,2449,,,True,incomplete,0.00029444,0.00039454
+15,"Đọc giúp mục các cổng kết nối của 6AVE, cổng BAT dùng pin gì và khi hết pin sẽ bị mất dữ liệu nào?",5519,3263,5940,3830,,,False,baseline,0.00043973,0.00035095
+16,Cách sao chép chương trình từ USB vào bộ nhớ máy 10iV?,1558,3417,1886,3433,,,True,different,0.00013668,0.00019599
+17,F86 có mấy trục?,1189,4657,1452,4714,,,True,direct,4.027e-05,0.00045916
+18,Còn F54?,3227,5015,3341,5031,,,True,direct,0.00030379,0.00037894
+19,F86 có bao nhiêu trục,2480,3631,2623,3647,,,True,direct,0.00017814,0.00032545
+20,Còn F54?,3701,4272,3822,4290,,staff:1,False,direct,0.00030231,0.00021657

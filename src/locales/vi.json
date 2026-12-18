@@ -38,6 +38,7 @@
       "expert": "Chuyên gia"
     },
     "askReviewer": "Hỏi",
+    "reviewFullQuestion": "Xác nhận sửa câu hỏi đầy đủ ở phiên bản {{version}}?",
     "reviewEdit": "Sửa",
     "reviewRetry": "Chưa xác minh được quyền duyệt. Thử lại",
     "reviewOutdated": "Nội dung đã thay đổi. Vui lòng xem lại bản mới.",

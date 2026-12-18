@@ -505,6 +505,8 @@ class ChatbotService:
                 snapshot["review_io_alias"] = state.review_io_alias
         if getattr(state, "review_blocked", False):
             snapshot["review_blocked"] = True
+            if getattr(state, "review_question", None):
+                snapshot["review_question"] = state.review_question
         return snapshot
 
     async def _record_cancelled(

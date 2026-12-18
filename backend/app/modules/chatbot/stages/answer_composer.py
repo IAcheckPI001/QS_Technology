@@ -4,7 +4,8 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.tracing import current_span
-from app.modules.chatbot.analysis.dev_profile import use_c2
+from app.modules.chatbot.analysis.dev_profile import use_scope, use_c2
+from app.modules.chatbot.stages import scope_answer
 from app.modules.chatbot.prompts.dev_single_answer import single_answer
 from app.modules.chatbot.extraction.validate_registry import display_name
 from app.modules.chatbot.orchestration import collect_results
@@ -130,6 +131,9 @@ class AnswerComposer:
         return self._provider.model
 
     def build_messages(self, state: RunState) -> list[dict[str, str]]:
+        return self._prepare(state)[0]
+
+    def _prepare(self, state: RunState):
         if state.context is None or state.analysis is None or state.plan is None:
             raise AnswerCompositionError(
                 "answer_state_incomplete",
@@ -213,11 +217,36 @@ class AnswerComposer:
             selected = single_answer(messages)
             if selected is not messages:
                 current_span().set(prompt_version="dev_c2")
-            return selected
-        return messages
+            return selected, None
+        if (self._prompt_version == "baseline"
+                and not listing and not clarification and state.context.query.language == "vi"
+                and sources and len(sources) == len(state.analysis.sub_queries)
+                and all(g["sources"] and g["answer_mode"] == "full" for g in sources)
+                and use_scope(state)):
+            try:
+                shape = scope_answer.task_input(sources)
+            except ValueError:
+                return messages, None
+            messages[0]["content"] += scope_answer.INSTRUCTION
+            return messages, shape
+        return messages, None
 
     async def stream(self, state: RunState) -> AsyncIterator[str]:
         current_span().set(prompt_version=self._prompt_version)
-        async with aclosing(self._provider.stream_chat(self.build_messages(state))) as stream:
+        messages, shape = self._prepare(state)
+        if shape:
+            schema, references = shape
+            current_span().set(prompt_version="dev_scope")
+            try:
+                data = await self._provider.chat_complete_json(messages, {
+                    "type": "json_schema", "json_schema": {"name": "evidence", "strict": True, "schema": schema},
+                })
+                decisions = scope_answer.screen_tasks(data, references)
+            except ValueError:
+                yield "Chưa đủ thông tin để xác nhận yêu cầu này."
+                return
+            yield scope_answer.render(decisions)
+            return
+        async with aclosing(self._provider.stream_chat(messages)) as stream:
             async for chunk in stream:
                 yield chunk

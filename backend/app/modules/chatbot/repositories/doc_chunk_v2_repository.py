@@ -81,18 +81,20 @@ _VERIFIED_COLUMNS = """
 _VECTOR = "cast(cast(:embedding as text) as vector)"
 
 
-def _widget_match(semantic: bool):
+def _widget_match(semantic: bool, *, exact_only=False):
     # Khi tắt không tham chiếu bảng ánh xạ. Khi có xung đột chỉ trả tài liệu.
     candidates = f"matched as materialized ({REVIEW_KEYS_SQL})," if semantic else ""
     exact = ("v.knowledge_key=(select min(knowledge_key) from matched having count(*)=1)"
              if semantic else "v.knowledge_key=:knowledge_key")
+    if exact_only:
+        exact += " and v.knowledge_key=:knowledge_key and v.question=:review_question"
     return text(f"""
     with {candidates} exact as (
         select {_VERIFIED_COLUMNS}, true as verified_exact, 1.0 as vector_score, 1.0 as fused_score
         from verified_answers v where {exact} and {_VERIFIED_FILTER}
     ), nearest as materialized (
         select {_VERIFIED_COLUMNS}, v.sources, 1-(v.embedding <=> {_VECTOR}) as vector_score, 0.035 as fused_score
-        from verified_answers v where not exists(select from {"matched" if semantic else "exact"})
+        from verified_answers v where {"false and" if exact_only else ""} not exists(select from {"matched" if semantic else "exact"})
           and v.embedding is not null and v.embedding_model=:embedding_model
           and v.domain=:domain and v.product_models=cast(:verified_models as text[])
           and v.internal_only=:internal and v.tenant_id=:tenant
@@ -107,6 +109,7 @@ def _widget_match(semantic: bool):
 
 _WIDGET_MATCH = _widget_match(False)
 _WIDGET_LOOKUP = _widget_match(True)
+_WIDGET_FOLLOWUP = _widget_match(True, exact_only=True)
 _WIDGET_FETCH = text(f"""
     select to_jsonb(d) as payload from ({_FETCH_SQL.text}) d
     union all select to_jsonb(s) from (
@@ -197,6 +200,7 @@ class DocChunkV2Repository(SessionFactoryMixin):
         verified_tenant: str | None = None,
         review_lookup: str | None = None,
         review_io_alias: str | None = None,
+        review_question: str | None = None,
         review_expand: bool = False,
     ) -> list[ChunkMatch]:
         o = self.options
@@ -250,6 +254,10 @@ class DocChunkV2Repository(SessionFactoryMixin):
                     lookups.append(scoped_lookup(review_io_alias, domain, verified_models, internal))
                 params.update(keys=candidate_keys(query_text, domain, verified_models, internal, lookup),
                               lookups=lookups)
+                if review_question:
+                    stmt = _WIDGET_FOLLOWUP
+                    key = knowledge_key(review_question, domain, verified_models, internal)
+                    params.update(keys=[key], knowledge_key=key, lookups=[], review_question=review_question)
         async with self._session() as session:
             result = await session.execute(stmt, params)
             # Hàm v2 trả thêm cột (doc_title, trang in) mà ChunkMatch chưa dùng.

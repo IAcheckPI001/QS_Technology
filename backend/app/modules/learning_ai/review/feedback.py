@@ -79,13 +79,15 @@ def _scope(turn):
     chunks = [c for c in snapshot.get("chunks", []) if any(
         u.get("prompt_chars") for u in c.get("uses", []))]
     domains = {c["domain"] for c in chunks if c.get("domain")}
-    question = (turn.normalized_query or turn.query_origin).strip()
+    reopened = snapshot.get("review_question") if settings.crm_dev_followup_enabled else None
+    question = (reopened or turn.normalized_query or turn.query_origin).strip()
     if (turn.status != "completed" or turn.channel != "crm" or turn.origin != "live"
             or not turn.model or not turn.answer or not question
             or summarize_turn(snapshot).answer_source != "documents"
             # Tra cứu lỗi hoặc chưa xong: câu trả lời là thông báo của hệ thống, không phải tri thức.
             or snapshot.get("retrieval_status") in _FAILED_RETRIEVAL
-            or len(domains) > 1 or "\n" in question or snapshot.get("choice") or snapshot.get("review_blocked")):
+            or len(domains) > 1 or "\n" in question or snapshot.get("choice")
+            or (snapshot.get("review_blocked") and not reopened)):
         raise ReviewError(422, "turn_not_reviewable")
     # Nếu không có hit, bản bổ sung vẫn cần đúng domain chính mà retriever đã tra.
     domain = next(iter(domains), (snapshot.get("retrieval_domains") or ["technical_docs"])[0])
@@ -102,6 +104,16 @@ def _scope(turn):
     if links and not refs and not settings.crm_review_semantic_key_enabled:
         key = next(iter(links))[0]
     scope = dict(question=question, domain=domain, models=models, internal=internal, sources=refs)
+    if reopened:
+        if (not settings.crm_review_semantic_key_enabled or not snapshot.get("review_blocked")
+                or internal or len(models) != 1 or len(chunks) != 1 or not links
+                or snapshot.get("partial_no_hits") or snapshot.get("retrieval_status") != "ok"
+                or len(snapshot.get("retrieval_tasks") or []) != 1 or chunks[0].get("score") != 1
+                or chunks[0].get("section_title") != "Đã xác nhận · " + question
+                or chunks[0].get("verified_key") != key):
+            raise ReviewError(422, "turn_not_reviewable")
+        scope.update(linked_key=key, confirmed_version=next(iter(links))[1])
+        return key, scope
     if settings.crm_review_semantic_key_enabled:
         if (axis_scope_changed(turn.query_origin, question, domain, models)
                 or review_paraphrase.changed_scope(turn.query_origin, question, models)):
@@ -266,7 +278,11 @@ class FeedbackService:
 
     async def draft_sources(self, draft, key, current, scope, ambiguous):
         refs = scope["sources"] or (current["sources"] if current else [])
-        if _relaxed():
+        if "confirmed_version" in scope:
+            if (not current or current["version"] != scope["confirmed_version"] or ambiguous
+                    or current["question"] != scope["question"] or key != scope["linked_key"]):
+                raise ReviewError(409, "review_outdated")
+        elif _relaxed():
             # Bản duyệt hoặc nguồn đổi trong lúc soạn: đi tiếp trên bản mới nhất. Bảng quyết định D-020 và
             # điều kiện nguồn khi ghi (publish) vẫn chuyển chuyên gia khi cần.
             return refs
@@ -296,6 +312,8 @@ class FeedbackService:
             raise ReviewError(403, "reviewer_forbidden")
         turn = await self._owned_turn(principal, payload.session_id, payload.history_id)
         key, scope = _scope(turn)
+        if "confirmed_version" in scope and not draft:
+            raise ReviewError(422, "turn_not_reviewable")
         previous = await self.reviews.get(principal.tenant_id, turn.id)
         if previous:
             return _result(previous, turn, payload)
@@ -382,7 +400,7 @@ class FeedbackService:
             if _unsafe(without_source_ids(payload.correction)):
                 raise ReviewError(422, "unsafe_knowledge")
             await self._check_privacy(turn.session_id, [payload.correction])
-        if widget and _relaxed() and row["status"] == "pending":
+        if widget and _relaxed() and row["status"] == "pending" and not (turn.retrieval_snapshot or {}).get("review_question"):
             # Bản đã duyệt đổi từ lúc chuyên gia mở phiếu: quyết định trên bản mới nhất thay cho 409.
             latest = await self.reviews.current(row["tenant_id"], row["knowledge_key"])
             payload = payload.model_copy(update={"version": latest["version"] if latest else 0})
@@ -433,6 +451,8 @@ class FeedbackService:
 
     async def _publish(self, row, scope, current, answer, sources, *, approved_by, actor, correction,
                        embedding=None):
+        if "confirmed_version" in scope:
+            await self.draft_sources(None, row["knowledge_key"], current, scope, False)
         lookup = None
         if settings.crm_review_semantic_key_enabled:
             # Kiểm cả phiếu chờ có từ trước khi bật cờ, tránh duyệt vào sai thuộc tính.

@@ -1,4 +1,5 @@
 from app.core.config import settings
+from app.modules.chatbot.analysis.dev_followup import review_question
 from app.modules.chatbot.retrieval.review_paraphrase import allow_expansion
 from app.modules.chatbot.retrieval.review_lookup import attribute_conflict, lookup_hash
 from app.modules.chatbot.orchestration import (
@@ -47,7 +48,8 @@ class ExecutionStage:
         plan = build_execution_plan(state.analysis)
         context = state.request_context
         strict = bool(context.verified_tenant and settings.crm_review_semantic_key_enabled)
-        state.review_blocked = strict and attribute_conflict(state)
+        state.review_question = review_question(state) if strict else None
+        state.review_blocked = strict and (bool(state.review_question) or attribute_conflict(state))
         state.review_lookup = lookup_hash(state) if strict and not state.review_blocked else None
         state.review_io_alias = (lookup_hash(state, io_alias=True)
                                  if state.review_lookup and settings.crm_review_io_alias_enabled else None)
@@ -58,7 +60,8 @@ class ExecutionStage:
         audiences = DEFAULT_AUDIENCES if context.public_docs_only else audiences_for(context.channel)
         scheduler = ExecutionScheduler(
             build_task_handlers(state.analysis, self._retriever, audiences,
-                                verified_tenant=None if state.review_blocked else context.verified_tenant,
+                                verified_tenant=context.verified_tenant if state.review_question or not state.review_blocked else None,
+                                review_question=state.review_question,
                                 review_lookup=state.review_lookup, review_io_alias=state.review_io_alias,
                                 review_expand=expand),
             max_concurrency=self._max_concurrency,

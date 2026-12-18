@@ -9,7 +9,7 @@ function proof({ draft_id, revision, digest }) {
 }
 
 export default function DraftEditor({ auth, historyId, original, expert, ticket, onCancel, onResult,
-    submit = reviewCrmAnswer, outdated = false }) {
+    submit = reviewCrmAnswer, outdated = false, confirmation }) {
     const { t } = useTranslation();
     const [preview, setPreview] = useState(null);
     const [notes, setNotes] = useState(true);
@@ -59,7 +59,8 @@ export default function DraftEditor({ auth, historyId, original, expert, ticket,
                 return;
             }
             setRetry(true);
-            const row = await send({ action, mode: notes ? 'notes' : 'rewrite', content: value,
+            const row = await send({ action, confirmed_question: confirmation?.question,
+                confirmed_version: confirmation?.base_version, mode: notes ? 'notes' : 'rewrite', content: value,
                 previous: preview ? proof(preview) : undefined });
             if (controller.signal.aborted) return;
             if (row.clarification) {

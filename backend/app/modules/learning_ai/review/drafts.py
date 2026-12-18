@@ -126,6 +126,12 @@ class DraftService:
         _guard(warnings, check_scope, question, scope["models"], content, original=original, excerpts=excerpts)
         prior = previous["answer"] if previous else None
         await self._privacy(turn, [ctx.current_answer or "", prior or "", *excerpts])
+        if "confirmed_version" in scope:
+            if not editing:
+                ctx.question = question
+            elif payload.queue_version is None and (
+                    payload.confirmed_question != question or payload.confirmed_version != ctx.base_version):
+                raise ReviewError(409, "review_outdated")
         if not editing:
             return ctx
         draft_id, token = await self.repo.reserve(
@@ -151,7 +157,7 @@ class DraftService:
         if not revision:
             raise ReviewError(409, "review_outdated")
         return DraftPreview(history_id=payload.history_id, draft_id=draft_id, revision=revision, digest=digest,
-                            warnings=warnings, **ctx.model_dump(), **output.model_dump())
+                            warnings=warnings, **ctx.model_dump(exclude={"question"}), **output.model_dump())
 
     async def cancel(self, principal, draft_id: UUID, payload: DraftAction):
         expert, _, _ = await self._open(principal, payload)

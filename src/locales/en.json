@@ -38,6 +38,7 @@
       "expert": "Expert"
     },
     "askReviewer": "Ask",
+    "reviewFullQuestion": "Edit this full question at version {{version}}?",
     "reviewEdit": "Edit",
     "reviewRetry": "Review access unavailable. Try again",
     "reviewOutdated": "The content changed. Check the latest version.",
