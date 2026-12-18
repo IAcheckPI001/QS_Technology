@@ -1,0 +1,224 @@
+﻿k,five,io_link,arm,group,q,flow,status,delta,done,ms,retrieve,cp,expected,picked,correct,queries,key_compatible,table,touch,answer,docs,usd
+1,False,False,A,seed,So sánh F54 và F86 về RTCP,agent,108,5637,5685,1483.6,1193,[],,[],True,"[['So sánh khả năng RTCP của F54 và F86', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |
+
+Theo tài liệu, F54 không hỗ trợ RTCP; F86 có RTCP dạng tùy chọn. [S5]","[['2715', 'S5', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2735', 'S2', 'qs_product_catalogue', 6], ['2696', 'S4', 'qs_product_catalogue', 19], ['2717', 'S6', 'qs_product_catalogue', 6], ['2716', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2691', 'S3', 'qs_product_catalogue', 8]]",0.00049694
+1,False,False,B,seed,So sánh F54 và F86 về RTCP,agent,129,5410,5440,1170.47,786,[],,[],True,"[['So sánh F54 và F86 về RTCP', True], ['So sánh F54 và F86 về RTCP', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |
+
+Tài liệu xác nhận F54 không hỗ trợ RTCP; F86 có RTCP dạng tùy chọn.","[['2715', 'S5', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2696', 'S2', 'qs_product_catalogue', 19], ['2735', 'S4', 'qs_product_catalogue', 6], ['2717', 'S6', 'qs_product_catalogue', 6], ['2716', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2729', 'S3', 'qs_product_catalogue', 6]]",0.00048105
+2,True,True,A,seed,So sánh bộ điều khiển F86 và F54,agent,25,4510,4533,1250.49,434,[],,[],True,"[['So sánh tổng quan bộ điều khiển F86 và F54', False]]",,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 4 axis [S2] |
+| Giao tiếp điều khiển | Pulse Train (Standard) · EtherCAT (Optional) [S6] | Pulse Train (Standard) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S6] | 220 x 140 x 30 (mm) [S6] |
+| Màn hình | 8 inches [S5] | 5 inches [S5] |
+| I/O tiêu chuẩn | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | 16/6 [S5] |
+
+Cả hai đều hỗ trợ ATC và bù rơ cơ khí (Backlash). [S7] [S8] F86 có thêm EtherCAT tùy chọn, màn hình lớn hơn và hỗ trợ điều khiển đồng thời tối đa 4 spindle; F54 tối đa 2 spindle. [S6]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2733', 'S3', 'qs_product_catalogue', 6], ['2728', 'S4', 'qs_product_catalogue', 6], ['2694', 'S1', 'qs_product_catalogue', 9], ['2691', 'S2', 'qs_product_catalogue', 8], ['2712', 'S6', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6]]",0.00048742
+2,True,True,B,seed,So sánh bộ điều khiển F86 và F54,agent,31,5256,5278,1415.79,487,[],,[],True,"[['So sánh tổng quan bộ điều khiển F86 và F54', False]]",,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 4 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard); EtherCAT (Optional) [S6] | Pulse Train (Standard) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S6] | 220 x 140 x 30 (mm) [S6] |
+| Màn hình | 8 inches [S5] | 5 inches [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S5] | Pulse Train: 16/6 [S5] |
+
+Một số khác biệt khác:
+
+| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Điều khiển spindle đồng thời tối đa | 4 [S6] | 2 [S6] |
+| Look-Ahead | 500 [S6] | 250 [S6] |
+| Block Processing Time | 500 [S6] | 250 [S6] |
+| Quản lý tuổi thọ dao | ✓ [S7] | ✗ [S7] |
+| Giám sát tuổi thọ dao | ✓ [S7] | ✗ [S7] |
+| Hỗ trợ ATC | ✓ [S7] | ✓ [S7] |
+| Bù rơ cơ khí (Backlash) | ✓ [S8] | ✓ [S8] |
+
+Theo thông số trên, F86 có nhiều trục điều khiển hơn, màn hình lớn hơn và hỗ trợ EtherCAT tùy chọn; F54 có kích thước nhỏ hơn và dùng Pulse Train tiêu chuẩn.","[['2717', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2733', 'S3', 'qs_product_catalogue', 6], ['2728', 'S4', 'qs_product_catalogue', 6], ['2694', 'S1', 'qs_product_catalogue', 9], ['2691', 'S2', 'qs_product_catalogue', 8], ['2712', 'S6', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6]]",0.00056884
+4,True,True,A,seed,So sánh tổng quan F10T với F86,agent,25,4771,4790,1498.06,448,[],,[],True,"[['So sánh tổng quan F10T với F86', True], ['So sánh tổng quan F10T với F86', False]]",,True,True,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train (tiêu chuẩn), EtherCAT (tùy chọn) [S3] | Pulse Train (tiêu chuẩn), EtherCAT (tùy chọn) [S4] |
+| Kích thước | 254 x 195 x 40 (mm) [S1] | 326 x 185 x 30 (mm) [S2] |
+| Màn hình | 10.4 inches (Touch screen) [S5] | 8 inches [S5] |
+| I/O tiêu chuẩn | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S2] |
+
+Hai model có cùng số trục điều khiển, giao tiếp và I/O tiêu chuẩn. Khác biệt chính theo tài liệu là F10T có màn hình lớn hơn, còn kích thước tổng thể khác nhau.","[['2717', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2694', 'S2', 'qs_product_catalogue', 9], ['2713', 'S5', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6], ['2697', 'S1', 'qs_product_catalogue', 10], ['2738', 'S3', 'qs_product_catalogue', 6]]",0.00049797
+4,True,True,B,seed,So sánh tổng quan F10T với F86,agent,29,4595,4618,1266.56,659,[],,[],True,"[['So sánh tổng quan bộ điều khiển F10T và F86', False]]",,True,True,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train (tiêu chuẩn); EtherCAT (tùy chọn) [S3] | Pulse Train (tiêu chuẩn); EtherCAT (tùy chọn) [S4] |
+| Kích thước | 254 x 195 x 40 (mm) [S3] | 326 x 185 x 30 (mm) [S4] |
+| Màn hình | 10.4 inches (Touch screen) [S5] | 8 inches [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S2] |
+
+Hai model có thông số trục điều khiển, giao tiếp và I/O như nhau; khác biệt chính trong bảng là kích thước và màn hình. [S1][S2][S3][S4][S5]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2694', 'S2', 'qs_product_catalogue', 9], ['2713', 'S5', 'qs_product_catalogue', 6], ['2697', 'S1', 'qs_product_catalogue', 10], ['2738', 'S3', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6]]",0.0005094
+5,True,True,A,overview,So sánh bộ điều khiển F86 và F54,agent,23,5123,5142,1995.06,447,[],2,[],False,"[['So sánh tổng quan bộ điều khiển F86 và F54', False]]",False,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 4 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard); EtherCAT (Optional) [S3] | Pulse Train (Standard) [S4] |
+| Kích thước | 326 x 185 x 30 (mm) [S3] | 220 x 140 x 30 (mm) [S4] |
+| Màn hình | 8 inches [S1] | 5 inches [S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | 16/6 [S2] |
+
+Cả hai đều hỗ trợ ATC và bù rơ cơ khí. [S7][S8] F86 có thêm tùy chọn EtherCAT và màn hình lớn hơn; F54 có kích thước nhỏ hơn. [S3][S4]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2733', 'S3', 'qs_product_catalogue', 6], ['2728', 'S4', 'qs_product_catalogue', 6], ['2694', 'S1', 'qs_product_catalogue', 9], ['2691', 'S2', 'qs_product_catalogue', 8], ['2712', 'S6', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6]]",0.0002978
+5,True,True,B,overview,So sánh bộ điều khiển F86 và F54,agent,27,4317,4339,1288.26,452,[],2,[],False,"[['So sánh tổng quan bộ điều khiển F86 và F54', False]]",False,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 4 axis [S2] |
+| Giao tiếp | Pulse Train (Standard); EtherCAT (Optional) [S6] | Pulse Train (Standard) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S6] | 220 x 140 x 30 (mm) [S6] |
+| Màn hình | 8 inches [S5] | 5 inches [S5] |
+| I/O tiêu chuẩn | Pulse Train: 24/16; EtherCAT: 16/16 [S5] | 16/6 [S5] |
+
+Cả hai đều hỗ trợ ATC và bù rơ cơ khí (Backlash). [S7][S8] F86 có quản lý tuổi thọ dao; F54 không hỗ trợ tính năng này. [S7]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2733', 'S3', 'qs_product_catalogue', 6], ['2728', 'S4', 'qs_product_catalogue', 6], ['2694', 'S1', 'qs_product_catalogue', 9], ['2691', 'S2', 'qs_product_catalogue', 8], ['2712', 'S6', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6]]",0.00029622
+6,False,False,A,overview,"F54 hay F86, tôi muốn biết điểm khác biệt chính",agent,24,4331,4349,1391.56,536,[],2,[],False,"[['So sánh F54 và F86, nêu các điểm khác biệt chính', False]]",False,True,False,"Khác biệt chính theo tài liệu:
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Quản lý tuổi thọ dao | ✗ [S6] | ✓ [S6] |
+| Giám sát tuổi thọ dao | ✗ [S6] | ✓ [S6] |
+| DWO, TWP, RTCP | ✗ [S8] | (Option) [S8] |
+
+Các mục được tài liệu đối chiếu cũng gồm hỗ trợ ATC, bù bán kính dao trong mặt phẳng và bù backlash đều giống nhau; Pitch Error Compensation đều không có. [S6][S7]","[['2716', 'S5', 'qs_product_catalogue', 6], ['2717', 'S6', 'qs_product_catalogue', 6], ['2714', 'S7', 'qs_product_catalogue', 6], ['2715', 'S8', 'qs_product_catalogue', 6], ['2736', 'S2', 'qs_product_catalogue', 6], ['2735', 'S4', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2728', 'S3', 'qs_product_catalogue', 6]]",0.00036754
+6,False,False,B,overview,"F54 hay F86, tôi muốn biết điểm khác biệt chính",agent,29,4799,4818,1428.51,450,[],2,[],False,"[['So sánh F54 và F86, nêu các điểm khác biệt chính', False]]",False,True,False,"Điểm khác biệt chính theo tài liệu:
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Quản lý tuổi thọ dao (Tool-life management) | ✗ [S6] | ✓ [S6] |
+| Giám sát tuổi thọ dao (Tool life monitoring) | ✗ [S6] | ✓ [S6] |
+| DWO, TWP, RTCP | ✗ [S8] | (Option) [S8] |
+
+Các mục vận hành được liệt kê như MPG Simulation, MPG Offsets, Restart at feedhold và Start from any block giống nhau trên cả hai model [S5].","[['2716', 'S5', 'qs_product_catalogue', 6], ['2717', 'S6', 'qs_product_catalogue', 6], ['2714', 'S7', 'qs_product_catalogue', 6], ['2715', 'S8', 'qs_product_catalogue', 6], ['2736', 'S2', 'qs_product_catalogue', 6], ['2735', 'S4', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2728', 'S3', 'qs_product_catalogue', 6]]",0.00036583
+7,True,True,A,overview,So sánh F54 và F86,agent,22,4334,4354,1199.22,624,[],2,[],False,"[['So sánh tổng quan bộ điều khiển F54 và F86', False]]",False,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp điều khiển | Pulse Train (Standard) [S3] | Pulse Train (Standard), EtherCAT (Optional) [S4] |
+| Kích thước | 220 x 140 x 30 (mm) [S3] | 326 x 185 x 30 (mm) [S4] |
+| Màn hình | 5 inches [S5] | 8 inches [S5] |
+| I/O tiêu chuẩn theo giao tiếp | 16/6 [S5] | Pulse Train: 24/16; EtherCAT: 16/16 [S5] |","[['2717', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2728', 'S3', 'qs_product_catalogue', 6], ['2691', 'S1', 'qs_product_catalogue', 8], ['2694', 'S2', 'qs_product_catalogue', 9], ['2713', 'S5', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6]]",0.00045593
+7,True,True,B,overview,So sánh F54 và F86,agent,26,4933,4957,2144.55,404,[],2,[],False,"[['So sánh tổng quan bộ điều khiển F54 và F86', False]]",False,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Trục điều khiển | 4 trục [S1] | 6 trục [S2] |
+| Giao tiếp điều khiển | Pulse Train (tiêu chuẩn) [S3] | Pulse Train (tiêu chuẩn); EtherCAT (tùy chọn) [S4] |
+| Kích thước | 220 x 140 x 30 (mm) [S3] | 326 x 185 x 30 (mm) [S4] |
+| Màn hình | 5 inches [S1] | 8 inches [S2] |
+| I/O tiêu chuẩn theo giao tiếp | Pulse Train: 16/6 [S5] | Pulse Train: 24/16; EtherCAT: 16/16 [S5] |
+
+Cả hai đều hỗ trợ ATC và bù rơ cơ khí (Backlash). [S7][S8] F86 có thêm quản lý tuổi thọ dao và giám sát tuổi thọ dao; F54 không có hai tính năng này. [S7]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2728', 'S3', 'qs_product_catalogue', 6], ['2691', 'S1', 'qs_product_catalogue', 8], ['2694', 'S2', 'qs_product_catalogue', 9], ['2713', 'S5', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6]]",0.00049665
+9,True,True,A,overview,So sánh tổng quan F10T với F86,agent,22,7205,7225,4048.48,404,[],4,[],False,"[['So sánh tổng quan bộ điều khiển F10T với F86', False]]",False,True,True,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train (Standard), EtherCAT (Optional) [S6] | Pulse Train (Standard), EtherCAT (Optional) [S6] |
+| Kích thước | 254 x 195 x 40 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |
+| Màn hình | 10.4 inches (Touch screen) [S5] | 8 inches [S5] |
+| I/O tiêu chuẩn | Pulse Train: 24/16; EtherCAT: 16/16 [S5] | Pulse Train: 24/16; EtherCAT: 16/16 [S5] |
+
+Hai model có cấu hình trục, giao tiếp và I/O tiêu chuẩn giống nhau; khác biệt chính trong các tiêu chí trên là kích thước và màn hình. [S5][S6]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2694', 'S2', 'qs_product_catalogue', 9], ['2713', 'S5', 'qs_product_catalogue', 6], ['2697', 'S1', 'qs_product_catalogue', 10], ['2712', 'S6', 'qs_product_catalogue', 6], ['2738', 'S3', 'qs_product_catalogue', 6]]",0.00048956
+9,True,True,B,overview,So sánh tổng quan F10T với F86,agent,27,4357,4379,1330.54,537,[],4,[],False,"[['So sánh tổng quan bộ điều khiển F10T với F86', False]]",False,True,True,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard), EtherCAT (Optional) [S3] | Pulse Train (Standard), EtherCAT (Optional) [S4] |
+| Kích thước | 254 x 195 x 40 (mm) [S1] | 326 x 185 x 30 (mm) [S2] |
+| Màn hình | 10.4 inches (Touch screen) [S5] | 8 inches [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S2] |
+
+Tổng quan: hai model cùng 6 trục, có giao tiếp và I/O như nhau; F10T có màn hình lớn hơn, còn F86 có kích thước thân máy khác. [S1][S2][S5]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2694', 'S2', 'qs_product_catalogue', 9], ['2713', 'S5', 'qs_product_catalogue', 6], ['2697', 'S1', 'qs_product_catalogue', 10], ['2712', 'S6', 'qs_product_catalogue', 6], ['2738', 'S3', 'qs_product_catalogue', 6]]",0.00050248
+10,True,True,A,overview,So sánh bộ điều khiển F86 với F10T,agent,23,5695,5714,1570.22,501,[],4,[],False,"[['So sánh bộ điều khiển F86 với F10T', True], ['So sánh bộ điều khiển F86 với F10T', False]]",True,True,True,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train (tiêu chuẩn), EtherCAT (tùy chọn) [S6] | Pulse Train (tiêu chuẩn), EtherCAT (tùy chọn) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S1] | 254 x 195 x 40 (mm) [S2] |
+| Màn hình | 8 inches [S1] | 10.4 inches (Touch screen) [S5] |
+| I/O tiêu chuẩn | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+Cả hai đều hỗ trợ Open loop, PLC Ladder, bù rơ cơ khí, ATC và khôi phục chương trình sau gián đoạn. [S1][S2]","[['2717', 'S7', 'qs_product_catalogue', 6], ['2715', 'S8', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6], ['2736', 'S3', 'qs_product_catalogue', 6], ['2741', 'S4', 'qs_product_catalogue', 6], ['2697', 'S2', 'qs_product_catalogue', 10], ['2694', 'S1', 'qs_product_catalogue', 9]]",0.00049222
+10,True,True,B,overview,So sánh bộ điều khiển F86 với F10T,agent,27,4375,4399,1381.01,423,[],4,[],False,"[['So sánh tổng quan bộ điều khiển F86 và F10T', False]]",False,True,True,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp điều khiển | Pulse Train (tiêu chuẩn); EtherCAT (tùy chọn) [S6] | Pulse Train (tiêu chuẩn); EtherCAT (tùy chọn) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S6] | 254 x 195 x 40 (mm) [S6] |
+| Màn hình | 8 inches [S5] | 10.4 inches (Touch screen) [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S5] | Pulse Train: 24/16; EtherCAT: 16/16 [S5] |
+
+Hai model có cùng số trục điều khiển, giao tiếp và I/O theo giao tiếp. F10T có màn hình lớn hơn; F86 có kích thước bộ điều khiển khác.","[['2717', 'S7', 'qs_product_catalogue', 6], ['2715', 'S8', 'qs_product_catalogue', 6], ['2733', 'S3', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6], ['2697', 'S2', 'qs_product_catalogue', 10], ['2712', 'S6', 'qs_product_catalogue', 6], ['2694', 'S1', 'qs_product_catalogue', 9], ['2738', 'S4', 'qs_product_catalogue', 6]]",0.00051802
+11,False,False,A,axis,F54 có bao nhiêu trục?,pipeline,27,1932,1948,0.43,375,['dev_scope'],3,['3'],True,"[['F54 có bao nhiêu trục?', False]]",,False,False,F54 có 4 trục. [S1],[],9.891e-05
+11,False,False,B,axis,F54 có bao nhiêu trục?,pipeline,29,463,486,0.47,415,['lab_verified_axis'],3,['3'],True,"[['F54 có bao nhiêu trục?', False]]",,False,False,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",[],2.4e-07
+12,False,False,A,detail,So sánh F54 và F86 về RTCP,agent,22,3662,3678,1469.17,388,[],1,['1'],True,"[['So sánh F54 và F86 về RTCP', True], ['So sánh F54 và F86 về RTCP', False]]",True,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |",[],0.00022095
+12,False,False,B,detail,So sánh F54 và F86 về RTCP,agent,28,3181,3349,1274.22,456,[],1,['1'],True,"[['So sánh F54 và F86 về RTCP', True], ['So sánh F54 và F86 về RTCP', False]]",True,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Có, dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |",[],0.00022028
+13,False,False,A,detail,F86 và F54 có gì khác nhau về RTCP?,agent,21,3439,3456,1355.16,389,[],1,[],False,"[['So sánh F86 và F54 về RTCP', False]]",True,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| RTCP | (Option) [S1] | ✗ [S2] |
+
+Tóm lại, F86 hỗ trợ RTCP dưới dạng tùy chọn; F54 không hỗ trợ theo bảng thông số.","[['2715', 'S5', 'qs_product_catalogue', 6], ['2735', 'S1', 'qs_product_catalogue', 6], ['2730', 'S2', 'qs_product_catalogue', 6], ['2696', 'S3', 'qs_product_catalogue', 19], ['2717', 'S6', 'qs_product_catalogue', 6], ['2714', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6], ['2729', 'S4', 'qs_product_catalogue', 6]]",0.00031632
+13,False,False,B,detail,F86 và F54 có gì khác nhau về RTCP?,agent,26,3333,3354,1369.58,432,[],1,['1'],True,"[['So sánh F86 và F54 về RTCP', True], ['So sánh F86 và F54 về RTCP', False]]",True,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| RTCP | Có, dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] | Không hỗ trợ RTCP [S1] |",[],0.00022037
+14,False,False,A,guard,So sánh F54 và F86 về RTCP khi dùng EtherCAT,agent,21,4454,4475,1659.23,434,[],,[],True,"[['So sánh khả năng hỗ trợ RTCP khi dùng EtherCAT của QS Technology F54 và F86, gồm điều kiện hoặc cấu hình liên quan nếu tài liệu có nêu', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S3] | (Option) [S3] |
+| EtherCAT | Không có EtherCAT trong giao diện điều khiển được liệt kê [S6] | EtherCAT (Optional) [S6] |
+
+Theo tài liệu, F86 có RTCP dạng tùy chọn và EtherCAT cũng là tùy chọn; F54 không hỗ trợ RTCP. Tài liệu không nêu rõ điều kiện hoặc cấu hình cụ thể để dùng RTCP qua EtherCAT.","[['2715', 'S3', 'qs_product_catalogue', 6], ['2696', 'S1', 'qs_product_catalogue', 19], ['2718', 'S4', 'qs_product_catalogue', 6], ['2735', 'S2', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6], ['2717', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6]]",0.00042112
+14,False,False,B,guard,So sánh F54 và F86 về RTCP khi dùng EtherCAT,agent,32,3761,3783,1419.13,383,[],,[],True,"[['So sánh F54 và F86 về RTCP khi sử dụng EtherCAT', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S3] | Tùy chọn [S3] |
+| Giao tiếp | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Dùng chung | Không hỗ trợ RTCP [S3] | Chưa xác nhận |
+
+Các thông số riêng chưa đủ để xác nhận khả năng dùng chung.","[['2715', 'S3', 'qs_product_catalogue', 6], ['2696', 'S1', 'qs_product_catalogue', 19], ['2735', 'S2', 'qs_product_catalogue', 6], ['2718', 'S4', 'qs_product_catalogue', 6], ['2713', 'S5', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6], ['2717', 'S7', 'qs_product_catalogue', 6], ['2716', 'S8', 'qs_product_catalogue', 6]]",0.00038822
+15,False,False,A,guard,So sánh F54 và F10T về RTCP,agent,21,5479,5495,1537.57,548,[],,[],True,"[['So sánh F54 và F10T về RTCP', True], ['So sánh F54 và F10T về RTCP', False]]",,True,False,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |","[['2715', 'S5', 'qs_product_catalogue', 6], ['2740', 'S2', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2699', 'S4', 'qs_product_catalogue', 19], ['2717', 'S6', 'qs_product_catalogue', 6], ['2716', 'S7', 'qs_product_catalogue', 6], ['2713', 'S8', 'qs_product_catalogue', 6], ['2731', 'S3', 'qs_product_catalogue', 6]]",0.00047541
+15,False,False,B,guard,So sánh F54 và F10T về RTCP,agent,26,3292,3314,1165.27,555,[],,[],True,"[['So sánh F54 và F10T về RTCP', True], ['So sánh F54 và F10T về RTCP', False]]",,True,False,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| RTCP | ✗ [S1] | (Option) [S2] |","[['2715', 'S5', 'qs_product_catalogue', 6], ['2740', 'S2', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2699', 'S4', 'qs_product_catalogue', 19], ['2717', 'S6', 'qs_product_catalogue', 6], ['2716', 'S7', 'qs_product_catalogue', 6], ['2713', 'S8', 'qs_product_catalogue', 6], ['2731', 'S3', 'qs_product_catalogue', 6]]",0.00032138
+16,False,False,A,guard,So sánh F54 và F86 về TWP,agent,21,3529,3544,1248.59,396,[],,[],True,"[['So sánh F54 và F86 về TWP', True], ['So sánh F54 và F86 về TWP', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| TWP | ✗ [S1] | (Option) [S2] |
+
+TWP không có trên F54; F86 hỗ trợ dạng tùy chọn. [S5]","[['2715', 'S5', 'qs_product_catalogue', 6], ['2717', 'S6', 'qs_product_catalogue', 6], ['2716', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2735', 'S2', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2736', 'S4', 'qs_product_catalogue', 6], ['2731', 'S3', 'qs_product_catalogue', 6]]",0.0003267
+16,False,False,B,guard,So sánh F54 và F86 về TWP,agent,25,3423,3443,1360.32,421,[],,[],True,"[['So sánh F54 và F86 về TWP', True], ['So sánh F54 và F86 về TWP', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| TWP | ✗ [S1] | (Option) [S2] |","[['2715', 'S5', 'qs_product_catalogue', 6], ['2717', 'S6', 'qs_product_catalogue', 6], ['2716', 'S7', 'qs_product_catalogue', 6], ['2714', 'S8', 'qs_product_catalogue', 6], ['2735', 'S2', 'qs_product_catalogue', 6], ['2730', 'S1', 'qs_product_catalogue', 6], ['2736', 'S4', 'qs_product_catalogue', 6], ['2731', 'S3', 'qs_product_catalogue', 6]]",0.00031153
+17,False,False,A,guard,So sánh số trục của F54 và F86,agent,21,3792,3814,1547.48,403,[],,[],True,"[['So sánh số trục điều khiển của F54 và F86', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---:|---:|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S2] |","[['2728', 'S3', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2694', 'S2', 'qs_product_catalogue', 9], ['2712', 'S6', 'qs_product_catalogue', 6], ['2691', 'S1', 'qs_product_catalogue', 8], ['2714', 'S7', 'qs_product_catalogue', 6], ['2715', 'S8', 'qs_product_catalogue', 6], ['2718', 'S5', 'qs_product_catalogue', 6]]",0.00039231
+17,False,False,B,guard,So sánh số trục của F54 và F86,agent,26,3436,3459,1484.75,416,[],,[],True,"[['So sánh số trục điều khiển của F54 và F86', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---:|---:|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S2] |","[['2728', 'S3', 'qs_product_catalogue', 6], ['2733', 'S4', 'qs_product_catalogue', 6], ['2694', 'S2', 'qs_product_catalogue', 9], ['2712', 'S6', 'qs_product_catalogue', 6], ['2691', 'S1', 'qs_product_catalogue', 8], ['2714', 'S7', 'qs_product_catalogue', 6], ['2715', 'S8', 'qs_product_catalogue', 6], ['2718', 'S5', 'qs_product_catalogue', 6]]",0.00039219
+18,True,False,A,guard,So sánh các thông số chính của F54 và F86 nếu không dùng EtherCAT,agent,22,6027,6046,1605.87,503,[],,[],True,"[['So sánh các thông số chính của F54 và F86 trong trường hợp không sử dụng EtherCAT', False]]",,True,False,"Không dùng EtherCAT thì cả hai dùng Pulse Train. So sánh các thông số chính:
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Giao tiếp điều khiển | Pulse Train (Standard) [S6] | Pulse Train (Standard) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |
+| Màn hình | 5 inches [S7] | 8 inches [S7] |
+| I/O tiêu chuẩn | 16/6 [S7] | Pulse Train: 24/16 [S7] |
+| Max. PLC Axis control | 0 [S6] | Pulse Train: 6 [S6] |
+| Max.Spindle Simultaneous Control | 2 [S6] | 4 [S6] |
+| Look-Ahead | 250 [S6] | 500 [S6] |
+| Block Processing Time | 250 [S6] | 500 [S6] |
+
+F86 có màn hình lớn hơn, nhiều I/O tiêu chuẩn hơn, hỗ trợ 6 PLC Axis qua Pulse Train và có Look-Ahead/Block Processing Time cao hơn. [S6][S7]","[['2718', 'S5', 'qs_product_catalogue', 6], ['2733', 'S2', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6], ['2728', 'S1', 'qs_product_catalogue', 6], ['2695', 'S4', 'qs_product_catalogue', 9], ['2713', 'S7', 'qs_product_catalogue', 6], ['2717', 'S8', 'qs_product_catalogue', 6], ['2692', 'S3', 'qs_product_catalogue', 8]]",0.00051541
+18,True,False,B,guard,So sánh các thông số chính của F54 và F86 nếu không dùng EtherCAT,agent,27,5093,5115,1401.88,595,[],,[],True,"[['So sánh các thông số chính của F54 và F86 khi không dùng EtherCAT', False]]",,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục PLC tối đa (Pulse Train) | 0 [S6] | 6 [S6] |
+| Giao tiếp khi không dùng EtherCAT | Pulse Train (tiêu chuẩn) [S6] | Pulse Train (tiêu chuẩn) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |
+| Màn hình | 5 inches [S7] | 8 inches [S7] |
+| I/O tiêu chuẩn (Pulse Train) | 16/6 [S7] | 24/16 [S7] |
+| Điều khiển spindle đồng thời tối đa | 2 [S6] | 4 [S6] |
+| Look-Ahead | 250 [S6] | 500 [S6] |
+| Phản hồi encoder (Pulse Train) | Index [S5] | Index [S5] |
+| Phản hồi torque (Pulse Train) | ✗ [S5] | ✗ [S5] |
+| Quản lý tham số servo (Pulse Train) | ✗ [S5] | ✗ [S5] |","[['2718', 'S5', 'qs_product_catalogue', 6], ['2733', 'S2', 'qs_product_catalogue', 6], ['2712', 'S6', 'qs_product_catalogue', 6], ['2728', 'S1', 'qs_product_catalogue', 6], ['2695', 'S4', 'qs_product_catalogue', 9], ['2713', 'S7', 'qs_product_catalogue', 6], ['2717', 'S8', 'qs_product_catalogue', 6], ['2692', 'S3', 'qs_product_catalogue', 8]]",0.00067089
+19,False,False,A,axis,F54 có bao nhiêu trục?,pipeline,21,1767,1782,0.31,388,['dev_scope'],3,['3'],True,"[['F54 có bao nhiêu trục?', False]]",,False,False,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",[],0.00010641
+19,False,False,B,axis,F54 có bao nhiêu trục?,pipeline,25,442,460,0.35,400,['lab_verified_axis'],3,['3'],True,"[['F54 có bao nhiêu trục?', False]]",,False,False,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",[],2.4e-07

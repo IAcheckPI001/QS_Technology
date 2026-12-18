@@ -8,6 +8,10 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · P0.8 và P0.9 trên DEV cô lập · loại: kiểm chứng
+
+- [A/B DEV cô lập](../../reports/2026-12-18-p09-dev-isolated/README.md) So sánh 10c3278 với c57f649 qua BFF. Trả trực tiếp số trục F54 đúng 2/2, giảm 1,865 → 0,473 s. Giữ nguyên DEV chính. Không thay đổi API, SSE hay schema DB.
+
 ## 2026-12-18 · So sánh có bản duyệt và điều kiện kết hợp · loại: thử nghiệm
 
 - [P0.9 lab](../../reports/2026-12-18-p09-lab/README.md) Thêm cách hỏi tổng quan, giữ bản duyệt đầu tiên. Chỉ lấy thêm dòng màn hình cùng nguồn khi đúng cột, phiên bản, hash và kích thước. Cờ CRM_COMPARISON_CONTEXT_LAB mặc định tắt. Không đổi HTTP, SSE, schema DB hoặc DEV.

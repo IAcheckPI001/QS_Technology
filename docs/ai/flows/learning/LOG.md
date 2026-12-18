@@ -8,6 +8,10 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-18 · P0.8 và P0.9 trên DEV cô lập · loại: kiểm chứng
+
+- [A/B DEV cô lập](../../reports/2026-12-18-p09-dev-isolated/README.md) So sánh 10c3278 với c57f649 qua BFF. Bản duyệt trúng 3/9 → 4/9, không ghi nhận ghép sai trong 5 đối chứng. Đã rollback dữ liệu mẫu. Không thay đổi API, SSE hay schema DB.
+
 ## 2026-12-18 · So sánh có bản duyệt và điều kiện kết hợp · loại: thử nghiệm
 
 - [P0.9 lab](../../reports/2026-12-18-p09-lab/README.md) Khi sửa so sánh có dòng màn hình bổ sung, kiểm tra phiên bản, khóa và tập nguồn trước khi giữ lại toàn bộ tham chiếu của bản đã duyệt. Cờ CRM_COMPARISON_CONTEXT_LAB mặc định tắt. Không đổi HTTP, SSE, schema DB hoặc DEV.

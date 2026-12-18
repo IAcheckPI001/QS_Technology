@@ -8,6 +8,10 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-18 · P0.8 và P0.9 trên DEV cô lập · loại: kiểm chứng
+
+- [A/B DEV cô lập](../../reports/2026-12-18-p09-dev-isolated/README.md) So sánh 10c3278 với c57f649 qua BFF. Cả 5 câu tổng quan đều trượt bản duyệt sau khi Agent viết lại. Chưa mở cờ trên CRM chính. Không thay đổi API, SSE hay schema DB.
+
 ## 2026-12-18 · So sánh có bản duyệt và điều kiện kết hợp · loại: thử nghiệm
 
 - [P0.9 lab](../../reports/2026-12-18-p09-lab/README.md) product_docs_ask đối chiếu nguồn đã hiện trước khi bổ sung cảm ứng và tách bằng chứng riêng khỏi kết luận dùng chung trong bảng. Cờ CRM_COMPARISON_CONTEXT_LAB mặc định tắt. Không đổi HTTP, SSE, schema DB hoặc DEV.
