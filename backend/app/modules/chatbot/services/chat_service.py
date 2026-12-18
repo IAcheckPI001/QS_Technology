@@ -254,6 +254,8 @@ class ChatbotService:
                     )
                     context.query.language = language
                     direct_code = select_direct_response_code(state.plan, language)
+                    if direct_code == "chitchat" and state.social_reply:
+                        direct_code = state.social_reply
                     if direct_code is not None:
                         set_root(direct_response=direct_code)
                         # Span ngắn cho dòng hoạt động: trả lời cố định (chào hỏi, hỏi lại, chuyển nhân viên…).

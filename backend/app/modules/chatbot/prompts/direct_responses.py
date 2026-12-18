@@ -8,6 +8,25 @@ from app.modules.chatbot.stages.security.policies.responses import (
 )
 
 DIRECT_RESPONSES: Final = {
+    "capabilities": {
+        "vi": "Em là trợ lý AI của QS Technology. Em có thể giúp anh/chị so sánh bộ điều khiển CNC, "
+              "tra thông số, tìm hướng dẫn cài đặt và kiểm tra mã lỗi. Anh/chị đang cần chọn máy "
+              "hay cần hỗ trợ với thiết bị đang dùng ạ?",
+        "en": "I can compare CNC controllers, look up specifications and help with setup or error codes.",
+    },
+    "identity": {
+        "vi": "Em là trợ lý AI của QS Technology, chuyên hỗ trợ về bộ điều khiển CNC.",
+        "en": "I’m QS Technology’s AI assistant for CNC controllers.",
+    },
+    "greeting": {
+        "vi": "Chào anh/chị! Em có thể hỗ trợ gì cho anh/chị hôm nay ạ?",
+        "en": "Hello! How can I help today?",
+    },
+    "thanks": {"vi": "Rất vui được hỗ trợ anh/chị ạ.", "en": "You're welcome."},
+    "feedback": {
+        "vi": "Cảm ơn anh/chị đã góp ý. Anh/chị cho em biết phần nào chưa đúng để em kiểm tra lại nhé?",
+        "en": "Thanks for pointing that out. Which part should I check again?",
+    },
     "chitchat": {
         "vi": "Dạ em chào anh/chị! Em là trợ lý hỗ trợ kỹ thuật CNC của QS Technology. Anh/chị cần hỗ trợ về bộ điều khiển, lắp đặt, vận hành hay xử lý lỗi ạ?",
         "en": "Hello! I'm the QS Technology CNC support assistant. How can I help with your controller, installation, operation or troubleshooting?",

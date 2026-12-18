@@ -8,6 +8,10 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · CSKH P0.3–P0.5 · loại: thử nghiệm
+
+- P0.3 đổi giọng tư vấn, P0.4 phân biệt giao tiếp với nghiệp vụ, P0.5 thử câu độc lập có lịch sử. [Lab CSKH](../../reports/2026-12-18-service-lab/README.md). Chạy riêng trong lab với ba cờ CRM_LAB_STYLE, CRM_LAB_SOCIAL và CRM_LAB_INDEPENDENT. Không triển khai DEV.
+
 ## 2026-12-18 · P0 CRM DEV · loại: thử nghiệm
 
 - P0.1 CRM DEV kiểm câu trả lời trong một lần gọi có cấu trúc, chỉ phát sau khi đối chiếu đoạn nguồn. P0.2 tra đúng câu đã khôi phục khi đổi model, không dùng vector gần nghĩa để nối câu rút gọn. [A/B 20 cặp](../../reports/2026-12-18-dev-scope/README.md).

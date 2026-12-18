@@ -1,5 +1,5 @@
 # Nền tảng chat dùng chung (chat-platform)
-[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID.
+[Lab CSKH](../../reports/2026-12-18-service-lab/README.md) · P0.4 chọn lời đáp giao tiếp qua trạng thái nội bộ sau phân tích. Không đổi hợp đồng HTTP, SSE hoặc DB. Cờ mặc định tắt. [CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID.
 D-019 dùng `history_id` từ `done` đã commit. [Phản hồi CRM](../learning/README.md) kiểm lại
 session, tenant, integration và nhân viên. Không lấy lease chat khi chờ hoặc nhận kết quả.
 D-021 dùng key widget cho kiểm quyền và quyết định của chuyên gia. Callback cũ có key riêng

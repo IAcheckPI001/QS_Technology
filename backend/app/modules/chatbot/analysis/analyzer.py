@@ -59,14 +59,17 @@ class QueryAnalyzer:
         schema = compact.compact_schema() if version == "v4_compact" else build_output_schema()
         return prompt, schema
 
-    async def analyze_raw(self, context_analysis: str) -> dict:
+    async def analyze_raw(self, context_analysis: str, *, social_rules: str = "") -> dict:
         """Call the provider and return the validated raw LLM output."""
         current_span().set(
             prompt_version=self.prompt_info["prompt_version"],
             intent_desc_version=self.prompt_info["intent_desc_version"],
         )
         prompt, schema = self.request_parts(context_analysis)
-        if self.prompt_info["prompt_version"] in compact.VERSIONS:
+        if social_rules:
+            prompt += social_rules
+            current_span().set(lab_social=True)
+        if social_rules or self.prompt_info["prompt_version"] in compact.VERSIONS:
             current_span().set(analysis_prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest()[:12])
         RESPONSE_FORMAT = {
             "type": "json_schema",
