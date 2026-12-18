@@ -1,0 +1,17 @@
+﻿kind,rep,arm,ret,ms,ans,raw
+axis08,0,B,51.236399995104875,0.31489999673794955,"Theo phản hồi đã xác nhận, F54 điều khiển 4 trục. [S1]",
+axis08,0,A,22.88799999951152,4773,F54 điều khiển 4 trục. [S1],"{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 điều khiển 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""F54 điều khiển 4 trục.""}}"
+axis08,1,A,198.28200000483776,3406,F54 điều khiển 4 trục. [S1],"{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 điều khiển 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""F54 điều khiển 4 trục.""}}"
+axis08,1,B,116.89720000140369,0.3547000014805235,"Theo phản hồi đã xác nhận, F54 điều khiển 4 trục. [S1]",
+axis08,2,B,49.605699998210184,0.302100001135841,"Theo phản hồi đã xác nhận, F54 điều khiển 4 trục. [S1]",
+axis08,2,A,93.92079999815905,5924,F54 điều khiển 4 trục. [S1],"{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 điều khiển 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""F54 điều khiển 4 trục.""}}"
+axis08,3,A,72.80029999674298,3867,"Theo phản hồi đã xác nhận, F54 điều khiển 4 trục. [S1]","{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 điều khiển 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""Theo phản hồi đã xác nhận, F54 điều khiển 4 trục.""}}"
+axis08,3,B,45.078600000124425,0.3071999963140115,"Theo phản hồi đã xác nhận, F54 điều khiển 4 trục. [S1]",
+staff08,0,B,15.640099998563528,0.16569999570492655,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",
+staff08,0,A,11.612900001637172,6708,F54 có 4 trục. [S1],"{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 có 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""F54 có 4 trục.""}}"
+staff08,1,A,18.28430000023218,3490,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]","{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 có 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""Theo phản hồi đã xác nhận, F54 có 4 trục.""}}"
+staff08,1,B,23.05809999961639,0.33999999868683517,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",
+staff08,2,B,15.706300000601914,0.27630000113276765,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",
+staff08,2,A,11.102100004791282,4164,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]","{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 có 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""Theo phản hồi đã xác nhận, F54 có 4 trục.""}}"
+staff08,3,A,26.971100000082515,3115,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]","{""T1"":{""kind"":""direct"",""source"":""S1"",""quote"":""F54 có 4 trục."",""restriction"":"""",""same_scope"":true,""complete"":true,""answer"":""Theo phản hồi đã xác nhận, F54 có 4 trục.""}}"
+staff08,3,B,20.753400000103284,0.2651000031619333,"Theo phản hồi đã xác nhận, F54 có 4 trục. [S1]",

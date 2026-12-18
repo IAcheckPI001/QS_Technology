@@ -184,6 +184,8 @@ class Settings(BaseSettings):
     crm_review_io_alias_enabled: bool = Field(default=False, alias="CRM_REVIEW_IO_ALIAS_ENABLED")
     retrieval_section_rank_enabled: bool = Field(default=False, alias="RETRIEVAL_SECTION_RANK_ENABLED")
     retrieval_comparison_focus_enabled: bool = Field(default=False, alias="RETRIEVAL_COMPARISON_FOCUS_ENABLED")
+    crm_review_evidence_lab: bool = Field(default=False, alias="CRM_REVIEW_EVIDENCE_LAB")
+    crm_comparison_context_lab: bool = Field(default=False, alias="CRM_COMPARISON_CONTEXT_LAB")
     crm_review_comparison_exact_enabled: bool = Field(default=False, alias="CRM_REVIEW_COMPARISON_EXACT_ENABLED")
     retrieval_evidence_enabled: bool = Field(default=False, alias="RETRIEVAL_EVIDENCE_ENABLED")
     # Câu liệt kê/đếm danh mục (lookup.product_catalog, không model, không điều kiện): tra theo từng dòng

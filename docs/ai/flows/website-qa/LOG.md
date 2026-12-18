@@ -8,6 +8,18 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · So sánh có bản duyệt và điều kiện kết hợp · loại: thử nghiệm
+
+- [P0.9 lab](../../reports/2026-12-18-p09-lab/README.md) Thêm cách hỏi tổng quan, giữ bản duyệt đầu tiên. Chỉ lấy thêm dòng màn hình cùng nguồn khi đúng cột, phiên bản, hash và kích thước. Cờ CRM_COMPARISON_CONTEXT_LAB mặc định tắt. Không đổi HTTP, SSE, schema DB hoặc DEV.
+- Sửa comparison.py, retriever.py, table_columns.py và doc_chunk_v2_repository.py. Dùng lại ứng viên SQL và kiểm hash sau fetch. Truy xuất đúng 11/12 → 12/12 cách hỏi trên 983 chunk và 6 bản duyệt mẫu.
+- So sánh 24 cặp câu trả lời. Phần bổ sung màn hình giữ đúng cột 4/4 lần. Kiểm thử 2.113 bài backend qua, 30 bỏ qua. Chưa đo từ trình duyệt trên DEV.
+
+## 2026-12-18 · Bản duyệt trong so sánh và trả lời số trục · loại: thử nghiệm
+
+- [P0.8 lab](../../reports/2026-12-18-p08-lab/README.md) Tra theo nhóm câu tương đương cho đúng cặp model và tiêu chí. dev_scope chỉ hiển thị thẳng một câu số trục đúng mẫu có nguồn đã xác nhận duy nhất. Các trường hợp còn lại giữ bước đối chiếu của model. Cờ CRM_REVIEW_EVIDENCE_LAB mặc định tắt. Không thay đổi HTTP, SSE, schema DB hay DEV.
+- Sửa comparison.py, review_lookup.py, retriever.py, doc_chunk_v2_repository.py và answer_composer.py. PostgreSQL tạm có 983 chunk và 6 bản duyệt mẫu. Trúng 6/12 → 11/12 cách hỏi có bản duyệt phù hợp. Cả hai nhánh trả lời đúng 8/8 lượt số trục. Chưa tái hiện được từ chối tự phát.
+- Kiểm thử backend qua 2.101 bài, bỏ qua 30. Cần kiểm thêm phiên thật và trường hợp có điều kiện trước khi mở rộng.
+
 ## 2026-12-18 · So sánh theo nhu cầu · loại: thử nghiệm
 
 - [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) So sánh catalog ưu tiên độ phủ theo mục đích. Chỉ kích hoạt trong lab. RETRIEVAL_COMPARISON_FOCUS_ENABLED phân biệt tổng quan với tiêu chí cụ thể theo câu gốc và câu viết lại. Xếp lại trong từng nhóm D-014, giữ nguyên hạn mức và điểm gốc. Chủ đề lạ không được tự nâng hạng thông tin tổng quan. Kiểm thử A/B với 983 chunk công khai và 6 bản duyệt mẫu. Không đổi HTTP, SSE hay schema DB.

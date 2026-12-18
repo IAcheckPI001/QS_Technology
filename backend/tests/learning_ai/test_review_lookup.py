@@ -84,3 +84,42 @@ def test_mixed_history_does_not_expand_legacy_keys():
     first = lookup_hash(state)
     state.context.conversation.state.last_models = ["F54"]
     assert first and lookup_hash(state) != first
+
+
+def test_comparison_feedback_uses_unique_key_and_never_nearest(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from app.core.config import settings
+    from app.modules.learning_ai.review.feedback import FeedbackService, ReviewError
+
+    for flag in ("retrieval_comparison_focus_enabled", "crm_review_comparison_exact_enabled",
+                 "crm_review_semantic_key_enabled", "crm_review_evidence_lab"):
+        monkeypatch.setattr(settings, flag, True)
+    reviews = AsyncMock()
+    service = FeedbackService(reviews, None, None, None)
+    scope = dict(question="So sánh F86 với F54", domain="product_catalog", models=["F54", "F86"], internal=False)
+    old = knowledge_key("So sánh bộ điều khiển F54 và F86", "product_catalog", scope["models"], False)
+    reviews.matching_keys.return_value = [old]
+    reviews.current.return_value = {"knowledge_key": old}
+    assert asyncio.run(service._target("lab", "new", scope))[0] == old
+    assert old in reviews.matching_keys.await_args.kwargs["keys"]
+    reviews.matching_keys.return_value = [old, "second"]
+    with pytest.raises(ReviewError, match="ambiguous_knowledge"):
+        asyncio.run(service._target("lab", "new", scope))
+    reviews.matching_keys.return_value = []
+    reviews.current.return_value = None
+    assert asyncio.run(service._target("lab", "new", scope, vector=[1])) == ("new", None, [1], False)
+    reviews.nearest.assert_not_called()
+
+
+def test_supplement_does_not_replace_original_sources():
+    from app.modules.learning_ai.review.feedback import _review_sources, ReviewError
+
+    scope = dict(linked_key="group", supplement_version=2, sources=[{"key": "display"}])
+    current = dict(valid=True, version=2, sources=[{"key": "display"}, {"key": "general"}])
+    assert _review_sources(scope, current, "group") == current["sources"]
+    for patch in [dict(version=3), dict(valid=False), dict(sources=[{"key": "other"}])]:
+        with pytest.raises(ReviewError, match="review_outdated"):
+            _review_sources(scope, {**current, **patch}, "group")
+    with pytest.raises(ReviewError, match="review_outdated"):
+        _review_sources(scope, current, "different")

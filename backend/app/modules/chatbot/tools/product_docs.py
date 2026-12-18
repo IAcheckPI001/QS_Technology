@@ -20,6 +20,7 @@ from app.core.config import settings
 from app.core.tracing import current_span
 from app.modules.chatbot.extraction.registry import REGISTRY
 from app.modules.chatbot.extraction.validate_registry import display_name, models_in_text
+from app.modules.chatbot.retrieval.comparison import comparison_context_enabled
 from app.modules.chatbot.schemas.default import SystemModel
 from app.modules.chatbot.schemas.system import ChoiceOption, PendingChoice, SessionLookup, ToolMemory
 from app.modules.chatbot.schemas.system.facts import MAX_CHOICE_OPTIONS, clip
@@ -37,6 +38,7 @@ from app.modules.chatbot.stages.answer_composer import serialize_turn
 from app.modules.chatbot.stages.catalog_lookup_stage import AWAITING_MODELS
 from app.modules.chatbot.stages.retrieval_pipeline import RetrievalPipeline
 
+from .comparison_answer import restore_display, separate_capabilities
 from .base import (
     TOOL_OUTPUT_TOO_LARGE, TRUNCATION_MARGIN_TOKENS, Progress,
     ToolArgumentError, ToolContext, ToolOutput, ToolRejected, ToolSpec,
@@ -242,7 +244,40 @@ class ProductDocsAskOutput(ToolOutput):
 def product_docs_guide() -> str:
     if not settings.retrieval_comparison_focus_enabled:
         return PRODUCT_DOCS_GUIDE
-    return PRODUCT_DOCS_GUIDE.replace(_DEFAULT_COMPARISON, _FOCUSED_COMPARISON)
+    comparison = _FOCUSED_COMPARISON
+    if settings.crm_review_evidence_lab:
+        comparison += (
+            "\n- Luôn giữ bảng kể cả một tiêu chí. Nếu nguồn nêu các giá trị tương ứng, ghi rõ từng cặp "
+            "(ví dụ giao tiếp và I/O). Hai tính năng liệt kê riêng không chứng minh dùng chung được. "
+            "Khi thiếu bằng chứng về kết hợp, ghi rõ chưa xác nhận được kết hợp đó, "
+            "không gắn điều kiện vào dòng thông số riêng."
+        )
+    if comparison_context_enabled():
+        comparison += (
+            "\n- Ưu tiên câu đã xác nhận. Nếu bảng nguồn bổ sung chi tiết của cùng thông số "
+            "(như loại màn hình), giữ chi tiết đúng cột với mã nguồn riêng. Không suy ra từ ô trống. "
+            "Không lặp dòng I/O. Tách dòng tính năng, giao tiếp và khả năng dùng chung."
+        )
+    return PRODUCT_DOCS_GUIDE.replace(_DEFAULT_COMPARISON, comparison)
+
+
+def _compose_comparison(state: RunState, answer: str) -> str:
+    if not comparison_context_enabled() or not state.agent or state.agent.final_reason != "answered":
+        return answer
+    plans = product_docs_plans(state.agent)
+    if len(plans) != 1 or any(step.kind == "tool" and step.name != PRODUCT_DOCS_TOOL_NAME
+                              for step in state.agent.steps):
+        return answer
+    plan = plans[0]
+    hits = [hit for task in plan.plan.tasks if task.result and task.result.retrieval
+            for group in task.result.retrieval.results for hit in group.hits]
+    if any(hit.verified_key for hit in hits):
+        if (len(hits) == 2 and hits[0].verified_exact_question and hits[0].source_id
+                and not hits[1].verified_key and hits[1].source_id
+                and all(state.agent.source_texts.get(hit.source_id) == hit.content for hit in hits)):
+            return restore_display(answer, plan.product_models, state.agent.source_texts, hits[0].source_id)
+        return answer
+    return separate_capabilities(state.input.message.text, plan.product_models, state.agent.source_texts) or answer
 
 
 def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0) -> ToolSpec:
@@ -311,6 +346,7 @@ def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0
         progress=docs_progress,
         remember=docs_memory,
         on_visible=on_visible,
+        compose_answer=_compose_comparison,
     )
 
 

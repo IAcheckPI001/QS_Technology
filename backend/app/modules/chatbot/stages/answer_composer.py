@@ -1,3 +1,4 @@
+import re
 from collections.abc import AsyncIterator
 from contextlib import aclosing
 from typing import Any
@@ -14,6 +15,7 @@ from app.modules.chatbot.prompts.answer_conditions import condition_prompt
 from app.modules.chatbot.providers.openai import OpenAIProvider
 from app.modules.chatbot.retrieval.catalog_listing import PROMPT as CATALOG_PROMPT, catalog_payload, is_catalog_listing
 from app.modules.chatbot.retrieval.evidence import evidence_gaps
+from app.modules.chatbot.retrieval.review_lookup import verified_axis_model
 from app.modules.chatbot.retrieval.review_paraphrase import conditions_enabled
 from app.modules.chatbot.schemas.default import ChannelType
 from app.modules.chatbot.schemas.system import RunState
@@ -112,6 +114,27 @@ def serialize_turn(
                 ],
             })
     return task_results, sources
+
+
+def _verified_axis_answer(state: RunState) -> str | None:
+    """Chỉ hiển thị nguyên câu đơn đã duyệt. Không rút số từ câu có điều kiện."""
+    hits = [hit for result in collect_results(state.plan) if result.retrieval
+            for group in result.retrieval.results for hit in group.hits]
+    if len(hits) != 1:
+        return None
+    hit = hits[0]
+    if (not hit.verified_key or not hit.verified_by or not hit.verified_exact_question
+            or hit.domain != "product_catalog" or not hit.source_id):
+        return None
+    model = verified_axis_model(state, hit.verified_exact_question)
+    text = hit.content.strip()
+    if model and re.fullmatch(
+        rf"(?:bộ điều khiển |model )?{re.escape(model)} (?:có|điều khiển|hỗ trợ)(?: được)? [1-9][0-9]? trục[.!]?",
+        text, re.IGNORECASE,
+    ):
+        prefix = "Theo phản hồi đã xác nhận, " if settings.crm_lab_style else ""
+        return f"{prefix}{text} [{hit.source_id}]"
+    return None
 
 
 class AnswerComposer:
@@ -247,6 +270,12 @@ class AnswerComposer:
         current_span().set(prompt_version=self._prompt_version)
         messages, shape = self._prepare(state)
         if shape:
+            if settings.crm_review_evidence_lab and settings.crm_review_semantic_key_enabled:
+                answer = _verified_axis_answer(state)
+                if answer:
+                    current_span().set(prompt_version="lab_verified_axis")
+                    yield answer
+                    return
             schema, references = shape
             current_span().set(prompt_version="dev_scope")
             try:

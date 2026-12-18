@@ -8,6 +8,16 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-18 · So sánh có bản duyệt và điều kiện kết hợp · loại: thử nghiệm
+
+- [P0.9 lab](../../reports/2026-12-18-p09-lab/README.md) product_docs_ask đối chiếu nguồn đã hiện trước khi bổ sung cảm ứng và tách bằng chứng riêng khỏi kết luận dùng chung trong bảng. Cờ CRM_COMPARISON_CONTEXT_LAB mặc định tắt. Không đổi HTTP, SSE, schema DB hoặc DEV.
+- Xem [nhật ký website-qa](../website-qa/LOG.md) và báo cáo A/B để biết phạm vi áp dụng.
+
+## 2026-12-18 · Bản duyệt trong so sánh và trả lời số trục · loại: thử nghiệm
+
+- [P0.8 lab](../../reports/2026-12-18-p08-lab/README.md) product_docs_ask dùng nhóm khóa so sánh có kiểm tra câu gốc. Hướng dẫn giữ bảng, ghép đúng I/O với giao tiếp và yêu cầu bằng chứng riêng cho điều kiện kết hợp. Cờ CRM_REVIEW_EVIDENCE_LAB mặc định tắt. Không thay đổi HTTP, SSE, schema DB hay DEV.
+- Phương pháp và hạn chế trong [nhật ký website-qa](../website-qa/LOG.md) và báo cáo A/B.
+
 ## 2026-12-18 · So sánh theo nhu cầu · loại: thử nghiệm
 
 - [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) Thử hướng dẫn theo mục đích và tách số trục điều khiển khỏi số trục PLC. Chưa mở DEV. Khi bật RETRIEVAL_COMPARISON_FOCUS_ENABLED, product_docs_ask yêu cầu 5 tiêu chí chính cho tổng quan, thu hẹp theo tiêu chí khi hỏi chi tiết. Trường verified của AnswerComposer được bỏ trước bước kiểm DocsSource, vẫn giữ khóa duyệt trên hit. Kiểm thử A/B với 983 chunk công khai và 6 bản duyệt mẫu. Không đổi HTTP, SSE hay schema DB.

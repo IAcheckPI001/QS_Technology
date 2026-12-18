@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from app.core.config import settings
 from app.modules.chatbot.retrieval import review_paraphrase
+from app.modules.chatbot.retrieval.comparison import comparison_aliases, comparison_aliases_enabled
 from app.modules.chatbot.retrieval.conditions import question_conditions
 from app.modules.chatbot.retrieval.evidence import compatible_subject
 from app.util.json_text import to_json
@@ -54,6 +55,11 @@ def candidate_keys(question: str, domain: str, models: list[str], internal: bool
     model = _axis_model(question, domain, models)
     if model and lookup == scoped_lookup(_axis_hash(model), domain, models, internal):
         return list(_legacy_axis_keys(model, internal))
+    if domain == "product_catalog" and comparison_aliases_enabled():
+        aliases = comparison_aliases(question, models)
+        if aliases:
+            return sorted(knowledge_key(q + suffix, domain, models, internal)
+                          for q in aliases for suffix in ("", " giúp mình"))
     return [knowledge_key(question, domain, models, internal)]
 
 
@@ -93,7 +99,9 @@ def matches_review(question: str, other: str, *, models: list[str], similarity: 
         question, other, strict=settings.crm_review_semantic_key_enabled)
 
 
-def axis_scope_changed(origin: str, rewritten: str, domain: str, models: list[str]) -> bool:
+def review_scope_changed(origin: str, rewritten: str, domain: str, models: list[str]) -> bool:
+    if domain == "product_catalog" and len(models) == 2 and comparison_aliases_enabled():
+        return comparison_aliases(origin, models) != comparison_aliases(rewritten, models)
     return _axis_model(origin, domain, models) != _axis_model(rewritten, domain, models)
 
 
@@ -107,7 +115,7 @@ def attribute_conflict(state: "RunState") -> bool:
     origin = state.input.message.text
     models = sq.retrieval_scope.model_filter or []
     domain = sq.retrieval_scope.targets[0].domain
-    if (axis_scope_changed(origin, sq.standalone_query, domain, models)
+    if (review_scope_changed(origin, sq.standalone_query, domain, models)
             or review_paraphrase.changed_scope(origin, sq.standalone_query, models)):
         return True
     if not _axis_model(sq.standalone_query, domain, models):
@@ -173,3 +181,16 @@ def lookup_hash(state: "RunState", *, io_alias: bool = False) -> str | None:
         conversation.state.last_models, [(m.role, m.content) for m in conversation.history],
     ]
     return hashlib.sha256(to_json(identity).encode()).hexdigest()
+
+
+def verified_axis_model(state: "RunState", question: str) -> str | None:
+    """Chỉ nhận định danh đếm trục độc lập đã kiểm tra cả lịch sử trong lookup_hash."""
+    if not state.review_lookup or state.review_blocked or not state.analysis or len(state.analysis.sub_queries) != 1:
+        return None
+    scope = state.analysis.sub_queries[0].retrieval_scope
+    if not scope:
+        return None
+    model = _axis_model(question, scope.targets[0].domain, scope.model_filter or [])
+    if model and state.review_lookup == _axis_hash(model) == lookup_hash(state):
+        return model
+    return None

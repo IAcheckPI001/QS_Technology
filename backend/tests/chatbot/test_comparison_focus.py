@@ -129,3 +129,48 @@ def test_guide_is_opt_in(monkeypatch):
     assert "chỉ đối chiếu đúng yêu cầu" in product_docs_guide()
     assert "Axis control" in product_docs_guide()
     assert "Mở đầu bằng số trục" not in product_docs_guide()
+
+
+@pytest.fixture
+def review_lab(monkeypatch):
+    for flag in ("retrieval_comparison_focus_enabled", "crm_review_comparison_exact_enabled",
+                 "crm_review_semantic_key_enabled", "crm_review_evidence_lab"):
+        monkeypatch.setattr(settings, flag, True)
+
+
+def test_review_aliases_are_symmetric_and_opt_in(review_lab, monkeypatch):
+    from app.modules.chatbot.retrieval.review_lookup import candidate_keys
+    from app.util.knowledge_key import knowledge_key
+
+    original = "So sánh bộ điều khiển F86 và F54"
+    other = "Đối chiếu hai model F54 với F86 giúp mình?"
+    args = ("product_catalog", ["F54", "F86"], False)
+    assert exact_comparison(request(original, other))
+    keys = candidate_keys(other, *args, None)
+    assert knowledge_key(original, *args) in keys
+    assert knowledge_key(other, *args) in keys
+    assert keys == candidate_keys(original, *args, None)
+    assert len(keys) <= 72
+    assert "chưa xác nhận được kết hợp" in product_docs_guide()
+    monkeypatch.setattr(settings, "crm_review_evidence_lab", False)
+    assert not exact_comparison(request(original, other))
+    assert candidate_keys(other, *args, None) == [knowledge_key(other, *args)]
+    assert "chưa xác nhận được kết hợp" not in product_docs_guide()
+
+
+@pytest.mark.parametrize("other,same", [
+    ("F86 và F54 có gì khác nhau về RTCP?", True),
+    ("So sánh sự khác nhau về RTCP giữa F86 và F54", True),
+    ("So sánh F54 với F86", False),
+    ("So sánh F54 với F86 về TWP", False),
+    ("So sánh F54 với F86 về RTCP nếu dùng EtherCAT", False),
+    ("So sánh F54 với F86 về RTCP và ATC", False),
+    ("So sánh F54 với F10T về RTCP", False),
+    ("So sánh F54 với F86 không có RTCP", False),
+])
+def test_review_alias_scope(review_lab, other, same):
+    from app.modules.chatbot.retrieval.review_lookup import review_scope_changed
+
+    q = "So sánh F54 và F86 về RTCP"
+    assert exact_comparison(request(q, other)) is same
+    assert review_scope_changed(other, q, "product_catalog", ["F54", "F86"]) is not same

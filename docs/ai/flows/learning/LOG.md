@@ -8,6 +8,16 @@ Thiết kế và backlog trước 2026-11-11 (nguyên văn): [LOG-archive-2026-1
 Mục kiểm thử 2026-10-19 (104 test `learning_ai` đạt) nằm trong archive của
 [website-qa](../website-qa/LOG-archive-2026-11-11.md) vì ghi chung một lần chạy.
 
+## 2026-12-18 · So sánh có bản duyệt và điều kiện kết hợp · loại: thử nghiệm
+
+- [P0.9 lab](../../reports/2026-12-18-p09-lab/README.md) Khi sửa so sánh có dòng màn hình bổ sung, kiểm tra phiên bản, khóa và tập nguồn trước khi giữ lại toàn bộ tham chiếu của bản đã duyệt. Cờ CRM_COMPARISON_CONTEXT_LAB mặc định tắt. Không đổi HTTP, SSE, schema DB hoặc DEV.
+- Xem [nhật ký website-qa](../website-qa/LOG.md) và báo cáo A/B để biết phạm vi áp dụng.
+
+## 2026-12-18 · Bản duyệt trong so sánh và trả lời số trục · loại: thử nghiệm
+
+- [P0.8 lab](../../reports/2026-12-18-p08-lab/README.md) Đường chọn đích sửa dùng chung nhóm khóa so sánh với đường đọc. Chặn nhiều khóa và không chọn bản khác theo vector cho so sánh catalog nhiều model. Cờ CRM_REVIEW_EVIDENCE_LAB mặc định tắt. Không thay đổi HTTP, SSE, schema DB hay DEV.
+- Phương pháp và hạn chế trong [nhật ký website-qa](../website-qa/LOG.md) và báo cáo A/B.
+
 ## 2026-12-18 · So sánh theo nhu cầu · loại: thử nghiệm
 
 - [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) Đã thử đọc lại so sánh đã duyệt trên PostgreSQL tạm. Chưa mở DEV. CRM_REVIEW_COMPARISON_EXACT_ENABLED cùng cờ xếp hạng và khóa ngữ nghĩa cho tra chính xác câu so sánh cùng tập model, tenant, quyền và domain. Không ghép bản của một model vào cặp. Không đổi quy trình ghi. Kiểm thử A/B với 983 chunk công khai và 6 bản duyệt mẫu. Không đổi HTTP, SSE hay schema DB.

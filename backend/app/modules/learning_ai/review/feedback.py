@@ -14,8 +14,9 @@ from app.db.models.support_chat import SupportChatHistory
 from app.modules.chatbot.repositories.chat_session_repository import ChatSessionRepository
 from app.modules.chatbot.repositories.history_repository import HistoryRepository
 from app.modules.chatbot.retrieval import review_paraphrase
+from app.modules.chatbot.retrieval.comparison import comparison_aliases_enabled, comparison_context_enabled
 from app.modules.chatbot.retrieval.review_lookup import (
-    axis_scope_changed, candidate_keys, matches_review, scoped_lookup,
+    review_scope_changed, candidate_keys, matches_review, scoped_lookup,
 )
 from app.modules.chatbot.retrieval.retriever import QueryEmbedder
 from app.modules.chatbot.schemas.default import ChannelType
@@ -73,6 +74,15 @@ def _relaxed() -> bool:
 _FAILED_RETRIEVAL = frozenset({"error", "partial_error", "incomplete"})
 
 
+def _review_sources(scope, current, key):
+    if "supplement_version" in scope:
+        if (not current or key != scope["linked_key"] or current["version"] != scope["supplement_version"]
+                or not current["valid"] or any(ref not in current["sources"] for ref in scope["sources"])):
+            raise ReviewError(409, "review_outdated")
+        return current["sources"]
+    return scope["sources"] or (current["sources"] if current else [])
+
+
 def _scope(turn):
     snapshot = turn.retrieval_snapshot or {}
     # Chỉ dùng nguồn đã có mặt sau khi cắt theo ngân sách.
@@ -115,7 +125,7 @@ def _scope(turn):
         scope.update(linked_key=key, confirmed_version=next(iter(links))[1])
         return key, scope
     if settings.crm_review_semantic_key_enabled:
-        if (axis_scope_changed(turn.query_origin, question, domain, models)
+        if (review_scope_changed(turn.query_origin, question, domain, models)
                 or review_paraphrase.changed_scope(turn.query_origin, question, models)):
             raise ReviewError(422, "turn_not_reviewable")
         scope["lookup"] = scoped_lookup(snapshot.get("review_lookup"), domain, models, internal)
@@ -124,6 +134,10 @@ def _scope(turn):
         if (scope["lookup"] and settings.crm_review_io_alias_enabled and domain == "technical_docs"
                 and snapshot.get("review_io_alias")):
             scope["io_alias"] = scoped_lookup(snapshot["review_io_alias"], domain, models, internal)
+        if (links and refs and comparison_context_enabled()
+                and domain == "product_catalog" and len(models) == 2):
+            # Dòng bổ sung chỉ trích một phần bộ nguồn cũ. Giữ đầy đủ căn cứ khi duyệt lại.
+            scope["linked_key"], scope["supplement_version"] = next(iter(links))
         if links and not refs:
             scope["linked_key"] = next(iter(links))[0]
     return key, scope
@@ -239,6 +253,10 @@ class FeedbackService:
             return key, current, None, False
         if vector is None:
             vector = await self._embed(scope["question"])
+        if (comparison_aliases_enabled() and scope["domain"] == "product_catalog"
+                and len(scope["models"]) > 1):
+            # Như khi đọc, không gắn bản sửa vào so sánh khác chỉ vì gần vector.
+            return key, None, vector, False
         expand = bool(scope.get("expand") and review_paraphrase.enabled())
         minimum = review_paraphrase.CANDIDATE_FLOOR if expand else settings.crm_review_similarity
         near = [row for row in await self.reviews.nearest(
@@ -277,7 +295,7 @@ class FeedbackService:
         return updates
 
     async def draft_sources(self, draft, key, current, scope, ambiguous):
-        refs = scope["sources"] or (current["sources"] if current else [])
+        refs = _review_sources(scope, current, key)
         if "confirmed_version" in scope:
             if (not current or current["version"] != scope["confirmed_version"] or ambiguous
                     or current["question"] != scope["question"] or key != scope["linked_key"]):
@@ -345,7 +363,7 @@ class FeedbackService:
             outcome, reason = ("keep" if unchanged else "publish"), None
         else:
             outcome, reason = decide_route(payload.action, answer, current, ambiguous=ambiguous)
-        sources = scope["sources"] or (current["sources"] if current else [])
+        sources = _review_sources(scope, current, key)
         if outcome == "publish" and not await self.reviews.sources_valid(sources, scope["internal"]):
             if not expert:
                 outcome, reason = "expert", "source_changed"
@@ -439,7 +457,7 @@ class FeedbackService:
                                                   base=current["version"] if current else 0)
             else:
                 _, scope = _scope(turn)
-                sources = scope["sources"] or (current["sources"] if current else [])
+                sources = _review_sources(scope, current, row["knowledge_key"])
                 if _keep_expert_draft(draft, current, answer):
                     row = await self.reviews.resolve(row, status="published", actor=actor,
                                                      correction=payload.correction, version=current["version"])

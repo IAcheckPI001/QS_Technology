@@ -1,0 +1,273 @@
+﻿test,i,rep,arm,question,rewrite,expected,review,ids,ms
+base,0,0,A,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,,"[2694, 2691, 2736, 2730, 2713, 2712, 2714, 2715]",37.213
+base,0,0,B,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,-1,[-1],37.844
+base,1,0,B,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",71.602
+base,1,0,A,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",41.377
+base,2,0,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],25.803
+base,2,0,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],25.252
+base,3,0,B,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",42.007
+base,3,0,A,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",44.546
+base,4,0,A,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",62.638
+base,4,0,B,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",49.818
+base,5,0,B,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",36.022
+base,5,0,A,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",35.794
+base,6,0,A,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],25.333
+base,6,0,B,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],27.128
+base,7,0,B,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,-1,[-1],26.345
+base,7,0,A,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,,"[2691, 2694, 2693, 2696, 2713, 2712, 2717, 2716]",37.024
+base,8,0,A,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],30.608
+base,8,0,B,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],29.047
+base,9,0,B,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",40.127
+base,9,0,A,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",34.575
+base,10,0,A,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],25.709
+base,10,0,B,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],28.344
+base,11,0,B,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",36.476
+base,11,0,A,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",38.993
+base,12,0,A,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",35.048
+base,12,0,B,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",37.735
+base,13,0,B,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",34.772
+base,13,0,A,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",39.335
+base,14,0,A,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],25.054
+base,14,0,B,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],24.526
+base,15,0,B,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",35.607
+base,15,0,A,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",40.561
+base,16,0,A,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",44.978
+base,16,0,B,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",48.724
+base,17,0,B,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",36.699
+base,17,0,A,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",35.46
+base,18,0,A,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",33.112
+base,18,0,B,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",34.041
+base,19,0,B,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",32.611
+base,19,0,A,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",37.582
+base,20,0,A,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],22.02
+base,20,0,B,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],16.552
+base,21,0,B,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",22.147
+base,21,0,A,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",20.728
+base,22,0,A,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",25.139
+base,22,0,B,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",24.013
+base,23,0,B,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",22.718
+base,23,0,A,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",22.563
+base,24,0,A,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,,"[2735, 2730, 2696, 2691, 2715, 2714, 2717, 2716]",34.953
+base,24,0,B,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,-3,[-3],31.299
+base,25,0,B,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",33.44
+base,25,0,A,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",33.071
+base,26,0,A,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",34.112
+base,26,0,B,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",36.445
+base,27,0,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",39.246
+base,27,0,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",32.586
+base,28,0,A,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,,"[2691, 2694, 2730, 2736, 2713, 2712, 2717, 2714]",34.92
+base,28,0,B,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,-1,[-1],24.743
+base,29,0,B,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,-2,[-2],25.447
+base,29,0,A,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,,"[2694, 2697, 2736, 2741, 2713, 2712, 2717, 2715]",34.951
+base,0,1,B,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,-1,[-1],27.986
+base,0,1,A,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,,"[2694, 2691, 2736, 2730, 2713, 2712, 2714, 2715]",34.19
+base,1,1,A,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",35.023
+base,1,1,B,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",35.875
+base,2,1,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],23.395
+base,2,1,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],23.722
+base,3,1,A,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",36.696
+base,3,1,B,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",36.416
+base,4,1,B,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",50.831
+base,4,1,A,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",50.373
+base,5,1,A,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",37.974
+base,5,1,B,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",36.751
+base,6,1,B,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],25.731
+base,6,1,A,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],26.985
+base,7,1,A,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,,"[2691, 2694, 2693, 2696, 2713, 2712, 2717, 2716]",33.031
+base,7,1,B,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,-1,[-1],26.437
+base,8,1,B,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],24.706
+base,8,1,A,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],24.193
+base,9,1,A,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",39.111
+base,9,1,B,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",35.008
+base,10,1,B,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],24.027
+base,10,1,A,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],24.798
+base,11,1,A,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",36.937
+base,11,1,B,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",38.806
+base,12,1,B,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",34.982
+base,12,1,A,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",33.518
+base,13,1,A,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",34.904
+base,13,1,B,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",35.257
+base,14,1,B,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],24.148
+base,14,1,A,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],24.309
+base,15,1,A,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",37.469
+base,15,1,B,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",35.936
+base,16,1,B,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",40.609
+base,16,1,A,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",39.461
+base,17,1,A,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",36.857
+base,17,1,B,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",34.73
+base,18,1,B,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",34.479
+base,18,1,A,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",32.71
+base,19,1,A,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",33.945
+base,19,1,B,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",35.705
+base,20,1,B,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],13.414
+base,20,1,A,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],11.912
+base,21,1,A,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",20.492
+base,21,1,B,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",21.385
+base,22,1,B,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",26.959
+base,22,1,A,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",23.285
+base,23,1,A,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",21.155
+base,23,1,B,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",23.651
+base,24,1,B,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,-3,[-3],27.676
+base,24,1,A,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,,"[2735, 2730, 2696, 2691, 2715, 2714, 2717, 2716]",35.343
+base,25,1,A,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",32.826
+base,25,1,B,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",33.461
+base,26,1,B,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",33.734
+base,26,1,A,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",32.879
+base,27,1,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",39.532
+base,27,1,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",34.416
+base,28,1,B,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,-1,[-1],25.684
+base,28,1,A,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,,"[2691, 2694, 2730, 2736, 2713, 2712, 2717, 2714]",33.546
+base,29,1,A,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,,"[2694, 2697, 2736, 2741, 2713, 2712, 2717, 2715]",32.441
+base,29,1,B,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,-2,[-2],25.312
+base,0,2,A,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,,"[2694, 2691, 2736, 2730, 2713, 2712, 2714, 2715]",31.813
+base,0,2,B,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,-1,[-1],24.691
+base,1,2,B,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",37.238
+base,1,2,A,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",36.372
+base,2,2,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],26.378
+base,2,2,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],37.506
+base,3,2,B,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",46.483
+base,3,2,A,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",35.942
+base,4,2,A,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",49.3
+base,4,2,B,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",55.065
+base,5,2,B,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",37.87
+base,5,2,A,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",37.822
+base,6,2,A,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],24.075
+base,6,2,B,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],25.932
+base,7,2,B,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,-1,[-1],24.418
+base,7,2,A,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,,"[2691, 2694, 2693, 2696, 2713, 2712, 2717, 2716]",33.503
+base,8,2,A,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],23.736
+base,8,2,B,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],25.009
+base,9,2,B,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",35.946
+base,9,2,A,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",38.457
+base,10,2,A,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],23.938
+base,10,2,B,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],23.596
+base,11,2,B,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",36.274
+base,11,2,A,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",36.443
+base,12,2,A,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",34.699
+base,12,2,B,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",35.611
+base,13,2,B,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",34.904
+base,13,2,A,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",35.361
+base,14,2,A,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],24.865
+base,14,2,B,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],24.826
+base,15,2,B,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",39.734
+base,15,2,A,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",34.626
+base,16,2,A,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",40.846
+base,16,2,B,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",41.157
+base,17,2,B,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",39.546
+base,17,2,A,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",35.027
+base,18,2,A,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",35.33
+base,18,2,B,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",32.514
+base,19,2,B,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",32.942
+base,19,2,A,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",31.861
+base,20,2,A,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],14.531
+base,20,2,B,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],13.436
+base,21,2,B,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",25.438
+base,21,2,A,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",22.109
+base,22,2,A,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",25.507
+base,22,2,B,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",25.333
+base,23,2,B,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",22.83
+base,23,2,A,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",22.769
+base,24,2,A,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,,"[2735, 2730, 2696, 2691, 2715, 2714, 2717, 2716]",37.584
+base,24,2,B,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,-3,[-3],32.683
+base,25,2,B,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",43.255
+base,25,2,A,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",42.422
+base,26,2,A,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",40.662
+base,26,2,B,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",46.556
+base,27,2,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",39.371
+base,27,2,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",40.158
+base,28,2,A,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,,"[2691, 2694, 2730, 2736, 2713, 2712, 2717, 2714]",42.285
+base,28,2,B,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,-1,[-1],29.825
+base,29,2,B,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,-2,[-2],29.095
+base,29,2,A,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,,"[2694, 2697, 2736, 2741, 2713, 2712, 2717, 2715]",39.735
+base,0,3,B,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,-1,[-1],31.958
+base,0,3,A,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,-1,,"[2694, 2691, 2736, 2730, 2713, 2712, 2714, 2715]",40.1
+base,1,3,A,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",45.694
+base,1,3,B,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,,,"[2691, 2697, 2731, 2741, 2713, 2712, 2717, 2715]",51.124
+base,2,3,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],31.948
+base,2,3,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,-1,-1,[-1],37.694
+base,3,3,A,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",155.749
+base,3,3,B,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,,,"[2694, 2697, 2735, 2740, 2713, 2712, 2715, 2717]",50.993
+base,4,3,B,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",68.224
+base,4,3,A,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",,,"[2691, 2694, 2697, 2728, 2733, 2738, 2713, 2712, 2717, 2714]",66.261
+base,5,3,A,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",43.73
+base,5,3,B,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,-1,,"[2691, 2694, 2731, 2736, 2713, 2712, 2716, 2717]",53.179
+base,6,3,B,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],32.68
+base,6,3,A,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,-2,-2,[-2],31.588
+base,7,3,A,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,,"[2691, 2694, 2693, 2696, 2713, 2712, 2717, 2716]",46.238
+base,7,3,B,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,-1,-1,[-1],33.764
+base,8,3,B,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],32.166
+base,8,3,A,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,-3,-3,[-3],32.272
+base,9,3,A,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",50.394
+base,9,3,B,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,,,"[2731, 2736, 2728, 2695, 2717, 2715, 2714, 2716]",51.515
+base,10,3,B,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],31.498
+base,10,3,A,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,-4,-4,[-4],35.502
+base,11,3,A,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",62.524
+base,11,3,B,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,,,"[2691, 2694, 2729, 2734, 2713, 2712, 2717, 2719]",52.418
+base,12,3,B,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",57.205
+base,12,3,A,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,,,"[2734, 2739, 2694, 2697, 2713, 2717, 2715, 2719]",59.539
+base,13,3,A,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",56.875
+base,13,3,B,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,,,"[2729, 2734, 2691, 2694, 2713, 2716, 2714, 2717]",49.991
+base,14,3,B,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],36.796
+base,14,3,A,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,-5,-5,[-5],33.051
+base,15,3,A,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",53.117
+base,15,3,B,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,,,"[2735, 2730, 2736, 2731, 2714, 2716, 2717, 2715]",51.202
+base,16,3,B,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",57.801
+base,16,3,A,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,,,"[2728, 2733, 2692, 2695, 2712, 2717, 2716, 2714]",55.973
+base,17,3,A,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",50.266
+base,17,3,B,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,,,"[2737, 2733, 2718, 2712, 2713, 2715, 2717, 2719]",52.053
+base,18,3,B,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",51.296
+base,18,3,A,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",55.983
+base,19,3,A,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",46.923
+base,19,3,B,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,,,"[2731, 2736, 2691, 2694, 2717, 2716, 2719, 2715]",47.096
+base,20,3,B,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],16.544
+base,20,3,A,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,-6,-6,[-6],18.567
+base,21,3,A,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",33.47
+base,21,3,B,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,,,"[2736, 2735, 2695, 2717, 2694]",34.133
+base,22,3,B,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",36.045
+base,22,3,A,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,,,"[1846, 1780, 1852, 1794, 1793]",39.76
+base,23,3,A,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",34.367
+base,23,3,B,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,,,"[2713, 2694, 2734, 2736, 2737]",36.888
+base,24,3,B,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,-3,[-3],41.969
+base,24,3,A,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,-3,,"[2735, 2730, 2696, 2691, 2715, 2714, 2717, 2716]",54.183
+base,25,3,A,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",50.753
+base,25,3,B,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,,,"[2730, 2740, 2731, 2699, 2715, 2717, 2716, 2713]",51.41
+base,26,3,B,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",47.672
+base,26,3,A,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,,,"[2730, 2735, 2731, 2736, 2715, 2717, 2716, 2714]",55.634
+base,27,3,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",46.716
+base,27,3,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,,,"[2696, 2735, 2715, 2718, 2713, 2712, 2717, 2716]",49.328
+base,28,3,B,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,-1,[-1],38.497
+base,28,3,A,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,-1,,"[2691, 2694, 2730, 2736, 2713, 2712, 2717, 2714]",49.439
+base,29,3,A,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,,"[2694, 2697, 2736, 2741, 2713, 2712, 2717, 2715]",49.632
+base,29,3,B,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,-2,-2,[-2],33.016
+rewrite,2,0,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F54 và F86,-1,,"[2691, 2694, 2730, 2736, 2713, 2712, 2717, 2714]",50.022
+rewrite,2,0,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F54 và F86,-1,-1,[-1],35.513
+rewrite,27,0,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP,,,"[2730, 2696, 2729, 2735, 2715, 2713, 2717, 2716]",54.417
+rewrite,27,0,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP,,,"[2730, 2696, 2729, 2735, 2715, 2713, 2717, 2716]",54.312
+rewrite,26,0,A,So sánh F54 và F86 về TWP,So sánh F54 và F86 về RTCP,,,"[2730, 2735, 2729, 2696, 2715, 2717, 2716, 2714]",59.241
+rewrite,26,0,B,So sánh F54 và F86 về TWP,So sánh F54 và F86 về RTCP,,,"[2730, 2735, 2729, 2696, 2715, 2717, 2716, 2714]",55.52
+rewrite,25,0,B,So sánh F54 và F10T về RTCP,So sánh F54 và F86 về RTCP,,,"[2730, 2696, 2729, 2735, 2715, 2717, 2716, 2714]",62.255
+rewrite,25,0,A,So sánh F54 và F10T về RTCP,So sánh F54 và F86 về RTCP,,,"[2730, 2696, 2729, 2735, 2715, 2717, 2716, 2714]",72.577
+rewrite,10,0,A,So sánh số trục của F54 và F86,So sánh bộ điều khiển F86 và F54,,,"[2737, 2691, 2735, 2730, 2718, 2714, 2715, 2717]",58.824
+rewrite,10,0,B,So sánh số trục của F54 và F86,So sánh bộ điều khiển F86 và F54,,,"[2737, 2691, 2735, 2730, 2718, 2714, 2715, 2717]",53.486
+rewrite,8,0,A,So sánh F54 và F86 về RTCP,So sánh bộ điều khiển F86 và F54,,,"[2735, 2730, 2736, 2693, 2715, 2714, 2717, 2716]",49.577
+rewrite,8,0,B,So sánh F54 và F86 về RTCP,So sánh bộ điều khiển F86 và F54,,,"[2735, 2730, 2736, 2693, 2715, 2714, 2717, 2716]",53.346
+rewrite,17,0,B,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh bộ điều khiển F86 và F54,,,"[2737, 2730, 2735, 2693, 2718, 2714, 2715, 2717]",59.926
+rewrite,17,0,A,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh bộ điều khiển F86 và F54,,,"[2737, 2730, 2735, 2693, 2718, 2714, 2715, 2717]",53.51
+rewrite,4,0,A,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính",So sánh bộ điều khiển F86 và F54,,,"[2735, 2730, 2736, 2693, 2714, 2715, 2717, 2716]",46.241
+rewrite,4,0,B,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính",So sánh bộ điều khiển F86 và F54,,,"[2735, 2730, 2736, 2693, 2714, 2715, 2717, 2716]",44.239
+conflict,2,0,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,,-1,[-1],37.876
+conflict,2,0,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,,,"[2694, 2691, 2735, 2730, 2713, 2712, 2714, 2715]",57.769
+stale,2,0,A,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,,,"[2734, 2693, 2733, 2728, 2713, 2712, 2714, 2716]",51.241
+stale,2,0,B,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,,,"[2734, 2693, 2733, 2728, 2713, 2712, 2714, 2716]",54.349
+stale,6,0,A,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,,,"[2697, 2734, 2738, 2733, 2713, 2712, 2714, 2716]",56.094
+stale,6,0,B,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,,,"[2697, 2734, 2738, 2733, 2713, 2712, 2714, 2716]",63.882
+stale,8,0,A,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,,,"[2730, 2696, 2729, 2735, 2716, 2714, 2713, 2718]",49.696
+stale,8,0,B,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,,,"[2730, 2696, 2729, 2735, 2716, 2714, 2713, 2718]",56.697
+stale,10,0,A,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,,,"[2692, 2695, 2728, 2733, 2718, 2712, 2714, 2716]",85.88
+stale,10,0,B,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,,,"[2692, 2695, 2728, 2733, 2718, 2712, 2714, 2716]",58.934
+stale,14,0,A,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,,,"[2731, 2736, 2730, 2737, 2714, 2716, 2718, 2719]",55.889
+stale,14,0,B,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,,,"[2731, 2736, 2730, 2737, 2714, 2716, 2718, 2719]",57.485
+stale,20,0,A,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,,,"[2728, 2692, 2712, 2718, 2730]",33.46
+stale,20,0,B,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,,,"[2728, 2692, 2712, 2718, 2730]",30.955
+stale,24,0,A,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,,,"[2735, 2730, 2696, 2729, 2714, 2716, 2718, 2713]",52.909
+stale,24,0,B,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,,,"[2735, 2730, 2696, 2729, 2714, 2716, 2718, 2713]",56.751

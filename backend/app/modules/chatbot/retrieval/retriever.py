@@ -14,10 +14,12 @@ from uuid import uuid4
 from app.core.config import settings
 from app.core.tracing import span
 from app.modules.chatbot.retrieval.catalog_listing import CATALOG_LISTING, search_models
-from app.modules.chatbot.retrieval.comparison import comparison_focus, exact_comparison, prioritize
+from app.modules.chatbot.retrieval.comparison import (
+    comparison_context_enabled, comparison_focus, equivalent_comparison, exact_comparison, prioritize,
+)
 from app.modules.chatbot.retrieval.evidence import rerank
 from app.modules.chatbot.retrieval.review_lookup import matches_review
-from app.modules.chatbot.retrieval.table_columns import trim_model_columns
+from app.modules.chatbot.retrieval.table_columns import supplemental_display, trim_model_columns
 from app.modules.chatbot.schemas.default import SourceMetadata
 from app.modules.chatbot.schemas.system import (
     Candidate,
@@ -197,6 +199,19 @@ class Retriever:
                     else hit
                     for hit in hits
                 ]
+                if (comparison_context_enabled() and not listing and len(kept) == 2
+                        and kept[0].verified_key and kept[0].verified_references):
+                    # Nguồn phụ không được đứng một mình nếu bản duyệt vừa bị thu hồi.
+                    primary = [h for h in hits if h.verified_key == kept[0].verified_key]
+                    supplement = [h for h in hits if not h.verified_key and h.domain == "product_catalog"]
+                    hits = primary
+                    if primary and len(supplement) == 1:
+                        extra = supplement[0]
+                        ref = dict(doc_id=extra.doc_id, key=extra.chunk_key,
+                                   version=extra.doc_version, hash=extra.content_hash)
+                        rows = supplemental_display(extra.content, sorted(compared), primary[0].content, self._header_models)
+                        if rows and ref in kept[0].verified_references:
+                            hits.append(extra.model_copy(update={"content": rows}))
             else:
                 # Không nâng hạng bản duyệt nếu đường đọc/sửa chưa bật kiểm điều kiện P0.
                 if settings.retrieval_evidence_enabled and (
@@ -319,7 +334,9 @@ class Retriever:
             )
             if request.verified_tenant and request.product_scope_mode == "comparison":
                 matches = [m for m in matches if not m.verified_key or
-                           (m.verified_exact and m.verified_question == request.review_question)]
+                           (m.verified_exact and m.verified_question and request.review_question and
+                            equivalent_comparison(m.verified_question, request.review_question,
+                                                  request.model_filter or []))]
             elif request.verified_tenant:
                 # Nếu có nhiều câu đã xác nhận gần nhau, không lựa ngẫu nhiên theo thứ tự ANN.
                 learned = [m for m in matches if m.verified_key and m.verified_question
@@ -372,6 +389,17 @@ class Retriever:
         if settings.retrieval_comparison_focus_enabled and per_model is None:
             exact = [m for items in own for m in items if m.verified_key and m.verified_exact]
             if len(exact) == 1:
+                if comparison_context_enabled() and comparison_focus(runs[0].request).mode == "overview":
+                    # Chỉ lấy bảng đã được bản duyệt tham chiếu và có mặt trong kết quả thật.
+                    # Đối chiếu lại hash sau fetch. Không cấp thêm lượt tra hoặc thay bản duyệt.
+                    refs = {(r.get("doc_id"), r.get("key"), r.get("version")) for r in exact[0].verified_references}
+                    for group in per_run:
+                        for item in group:
+                            if (not item.parent_id and not item.verified_key
+                                    and (item.doc_id, item.chunk_key, item.doc_version) in refs
+                                    and supplemental_display(item.content, runs[0].request.model_filter or [],
+                                                             exact[0].content, self._header_models)):
+                                return [exact[0], item]
                 return exact
             focus = comparison_focus(runs[0].request)
             own = [prioritize(items, focus) for items in own]
@@ -473,6 +501,7 @@ class Retriever:
             hits.append(ChunkHit(
                 chunk_id=str(record.id),
                 verified_key=record.verified_key,
+                verified_exact_question=best.verified_question if best.verified_exact else None,
                 verified_by=record.verified_by,
                 verified_at=record.verified_at,
                 matched_chunk_ids=[str(match.id) for match in matches],

@@ -146,6 +146,7 @@ class ChunkMatch(ChunkRecord):
 
     vector_score: float
     verified_question: str | None = None
+    verified_references: list[dict[str, str]] = Field(default_factory=list, exclude=True)
     verified_exact: bool = Field(default=False, exclude=True)
     keyword_score: float | None = None
     fused_score: float
@@ -162,6 +163,7 @@ class ChunkHit(SystemModel):
     """Chunk context đã chọn cho sub-query (chunk cha nếu được mở rộng)."""
 
     chunk_id: Identifier
+    verified_exact_question: str | None = Field(default=None, exclude=True)
     verified_key: str | None = None
     verified_by: Literal["staff", "expert"] | None = None
     verified_at: AwareDatetime | None = None

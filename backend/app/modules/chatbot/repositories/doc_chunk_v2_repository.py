@@ -24,6 +24,7 @@ from app.modules.chatbot.repositories.review_keys import REVIEW_KEYS_SQL
 from app.modules.chatbot.retrieval import review_paraphrase
 from app.modules.chatbot.retrieval.review_lookup import candidate_keys, scoped_lookup
 
+from app.modules.chatbot.retrieval.comparison import comparison_aliases_enabled, comparison_context_enabled
 from app.modules.chatbot.retrieval.fts_query import clean_fts_query
 from app.modules.chatbot.schemas.system import ChunkMatch, ChunkRecord
 
@@ -81,16 +82,17 @@ _VERIFIED_COLUMNS = """
 _VECTOR = "cast(cast(:embedding as text) as vector)"
 
 
-def _widget_match(semantic: bool, *, exact_only=False):
+def _widget_match(semantic: bool, *, exact_only=False, group_keys=False, references=False):
     # Khi tắt không tham chiếu bảng ánh xạ. Khi có xung đột chỉ trả tài liệu.
     candidates = f"matched as materialized ({REVIEW_KEYS_SQL})," if semantic else ""
     exact = ("v.knowledge_key=(select min(knowledge_key) from matched having count(*)=1)"
              if semantic else "v.knowledge_key=:knowledge_key")
-    if exact_only:
+    if exact_only and not group_keys:
         exact += " and v.knowledge_key=:knowledge_key and v.question=:review_question"
     return text(f"""
     with {candidates} exact as (
-        select {_VERIFIED_COLUMNS}, true as verified_exact, 1.0 as vector_score, 1.0 as fused_score
+        select {_VERIFIED_COLUMNS}, {"v.sources as verified_references," if references else ""}
+               true as verified_exact, 1.0 as vector_score, 1.0 as fused_score
         from verified_answers v where {exact} and {_VERIFIED_FILTER}
     ), nearest as materialized (
         select {_VERIFIED_COLUMNS}, v.sources, 1-(v.embedding <=> {_VECTOR}) as vector_score, 0.035 as fused_score
@@ -109,6 +111,8 @@ def _widget_match(semantic: bool, *, exact_only=False):
 
 _WIDGET_MATCH = _widget_match(False)
 _WIDGET_LOOKUP = _widget_match(True)
+_WIDGET_GROUP_KEYS = _widget_match(True, exact_only=True, group_keys=True)
+_WIDGET_GROUP_CONTEXT = _widget_match(True, exact_only=True, group_keys=True, references=True)
 _WIDGET_FOLLOWUP = _widget_match(True, exact_only=True)
 _WIDGET_FETCH = text(f"""
     select to_jsonb(d) as payload from ({_FETCH_SQL.text}) d
@@ -258,7 +262,11 @@ class DocChunkV2Repository(SessionFactoryMixin):
                     lookups.append(scoped_lookup(review_io_alias, domain, verified_models, internal))
                 params.update(keys=candidate_keys(query_text, domain, verified_models, internal, lookup),
                               lookups=lookups)
-                if review_question:
+                if comparison_models and comparison_aliases_enabled() and len(params["keys"]) > 1:
+                    # REVIEW_KEYS_SQL kiểm duy nhất, đúng tenant, model và quyền. Tắt nhánh ANN.
+                    params["lookups"] = []
+                    stmt = _WIDGET_GROUP_CONTEXT if comparison_context_enabled() else _WIDGET_GROUP_KEYS
+                elif review_question:
                     stmt = _WIDGET_FOLLOWUP
                     key = knowledge_key(review_question, domain, verified_models, internal)
                     params.update(keys=[key], knowledge_key=key, lookups=[], review_question=review_question)

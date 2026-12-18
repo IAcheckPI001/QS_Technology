@@ -1,7 +1,9 @@
-"""Phạm vi câu so sánh catalog. Chỉ thay đổi thứ tự các ứng viên đủ điều kiện."""
+"""Phạm vi câu so sánh catalog. Xác định nhóm khóa đã duyệt và ưu tiên tài liệu đủ điều kiện."""
 import re
 from dataclasses import dataclass
 
+from app.core.config import settings
+from app.util.normalize import normalize_nfc
 from app.modules.chatbot.retrieval.evidence import _has, _terms, _view
 from app.modules.chatbot.extraction.validate_registry import models_in_text
 from app.modules.chatbot.schemas.system import ChunkMatch, RetrievalRequest
@@ -32,6 +34,71 @@ class Focus:
     groups: tuple[tuple[str, ...], ...] = ()
 
 
+def comparison_aliases_enabled() -> bool:
+    return (settings.crm_review_evidence_lab and settings.retrieval_comparison_focus_enabled
+            and settings.crm_review_comparison_exact_enabled and settings.crm_review_semantic_key_enabled)
+
+
+def comparison_context_enabled() -> bool:
+    return settings.crm_comparison_context_lab and comparison_aliases_enabled()
+
+
+def comparison_aliases(question: str, models: list[str]) -> set[str]:
+    """Chỉ đổi cách hỏi đối xứng. Phần tiêu chí phải trùng hoàn toàn, không bỏ từ lạ."""
+    if len(models) != 2 or len(set(models)) != 2:
+        return set()
+    a, b = sorted(model.casefold() for model in models)
+    pairs = [f"{left} {join} {right}" for left, right in ((a, b), (b, a)) for join in ("và", "với")]
+    forms = (
+        "so sánh {}", "so sánh bộ điều khiển {}", "so sánh hai model {}",
+        "so sánh tổng quan {}", "đối chiếu hai model {}", "so sánh sự khác nhau giữa {}",
+        "{} khác nhau thế nào", "{} có gì khác nhau",
+    )
+    titles = {template.format(pair) for template in forms for pair in pairs}
+    text = " ".join(normalize_nfc(question).casefold().split()).rstrip(" ?")
+    text = text.removesuffix(" giúp mình")
+    if comparison_context_enabled():
+        # Mẫu trọn câu, không biến câu chọn mua hay điều kiện thành so sánh chung.
+        overview = titles | {
+            f"{prefix} {pair}" for pair in pairs for prefix in (
+                "so sánh những điểm khác biệt chính giữa", "điểm khác biệt giữa",
+                "so sánh các thông số chính của", "khác biệt giữa",
+            )
+        } | {
+            f"{left} hay {right}, {who} muốn biết điểm khác biệt chính"
+            for left, right in ((a, b), (b, a)) for who in ("tôi", "mình")
+        }
+        if text in overview:
+            return overview
+    if text in titles:
+        return titles
+    # Chỉ một tên tính năng. Không gom thuật ngữ gần nghĩa, phép phủ định hoặc câu có điều kiện.
+    for title in titles:
+        if text.startswith(title + " về "):
+            subject = text.removeprefix(title + " về ")
+            break
+    else:
+        for pair in pairs:
+            if text.startswith("so sánh sự khác nhau về ") and text.endswith(" giữa " + pair):
+                subject = text.removeprefix("so sánh sự khác nhau về ").removesuffix(" giữa " + pair)
+                break
+        else:
+            return set()
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,23}", subject):
+        return set()
+    return ({f"{t} về {subject}" for t in titles}
+            | {f"so sánh sự khác nhau về {subject} giữa {p}" for p in pairs})
+
+
+def equivalent_comparison(origin: str, query: str, models: list[str]) -> bool:
+    if origin == query:
+        return True
+    if not comparison_aliases_enabled():
+        return False
+    aliases = comparison_aliases(origin, models)
+    return bool(aliases) and aliases == comparison_aliases(query, models)
+
+
 def exact_comparison(request: RetrievalRequest) -> bool:
     """Bản duyệt phải trùng câu chuẩn hóa và toàn bộ tập model. Chặn viết lại đổi điều kiện."""
     models = request.model_filter or []
@@ -40,7 +107,7 @@ def exact_comparison(request: RetrievalRequest) -> bool:
             or request.product_scope_mode != "comparison" or set(models_in_text(origin)) != set(models)):
         return False
     query = request.queries[0].query
-    if query == origin:
+    if equivalent_comparison(origin, query, models):
         return True
     # Chỉ cho đổi liên từ giữa hai mã đầy đủ, không thay từ ở phần điều kiện.
     codes = "|".join(re.escape(model) for model in models)

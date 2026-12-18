@@ -1,0 +1,306 @@
+﻿rep,i,arm,question,first_ms,done_ms,post_ms,table,contact,answer,raw
+0,27,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,6406,8350.003,0.0035,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S3] | (Option) [S3] |
+| EtherCAT | Chưa có EtherCAT trong giao tiếp được nêu [S6] | EtherCAT (Optional) [S6] |
+
+Tài liệu xác nhận F86 có RTCP tùy chọn, còn F54 không hỗ trợ RTCP. Chưa có thông tin xác nhận RTCP hoạt động khi dùng EtherCAT.",
+0,27,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,2424,4454.211,1.2111,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S3] | Tùy chọn [S3] |
+| Giao tiếp | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Dùng chung | Không hỗ trợ RTCP [S3] | Chưa xác nhận |
+
+Các thông số riêng chưa đủ để xác nhận khả năng dùng chung.","| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S3] | (Option) [S3] |
+| Giao tiếp EtherCAT | Chưa có thông tin [S6] | EtherCAT (Optional) [S6] |
+
+Tài liệu xác nhận F86 có RTCP dạng tùy chọn và EtherCAT dạng tùy chọn, nhưng chưa xác nhận cụ thể RTCP hoạt động khi dùng EtherCAT. [S1][S3][S6]"
+0,29,B,So sánh bộ điều khiển F86 với F10T,2724,6275.325,0.3255,True,True,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 254 × 195 × 40 mm [S1] |
+| Màn hình | 8 inch [S1][S2] | 10,4 inch cảm ứng [S1][S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |","| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 254 × 195 × 40 mm [S1] |
+| Màn hình | 8 inch [S1][S2] | 10,4 inch (Touch screen) [S1][S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |"
+0,29,A,So sánh bộ điều khiển F86 với F10T,2376,5557.003,0.0025,True,False,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 254 × 195 × 40 mm [S1] |
+| Màn hình | 8 inch [S1] | 10,4 inch [S1] |
+| I/O theo giao tiếp | 24/16 hoặc 16/16 [S1] | 24/16 hoặc 16/16 [S1] |",
+0,5,A,"F54 hay F86, tôi muốn biết điểm khác biệt chính",2977,6953.003,0.0026,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 326 x 185 x 30 (mm) [S2] |
+| Màn hình | 5 inches [S1] | 8 inches [S2] |
+| I/O theo giao tiếp | 16/6 [S1] | Pulse Train: 24/16 · EtherCAT: 16/16 [S2] |
+
+Cả hai đều hỗ trợ ATC; F86 có thêm quản lý tuổi thọ dao và giám sát tuổi thọ dao, còn F54 không hỗ trợ hai tính năng này. [S8]",
+0,5,B,"F54 hay F86, tôi muốn biết điểm khác biệt chính",1657,4412.014,0.0143,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục | 4 trục [S1] | 6 trục [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| I/O | 16/6 [S1] | 24/16 hoặc 16/16 [S1] |",
+0,24,B,F86 và F54 có gì khác nhau về RTCP?,2723,3544.013,0.0133,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| RTCP | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình. [S1] | Không hỗ trợ. [S1] |",
+0,24,A,F86 và F54 có gì khác nhau về RTCP?,3336,4353.002,0.0021,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| RTCP | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình. [S1] | Không hỗ trợ. [S1] |",
+0,6,A,So sánh tổng quan F10T với F86,2549,5466.003,0.0027,True,False,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 6 trục [S1] |
+| Giao tiếp và I/O | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch [S1] | 8 inch [S1] |",
+0,6,B,So sánh tổng quan F10T với F86,2090,5714.12,0.1197,True,True,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch cảm ứng [S1][S2] | 8 inch [S1][S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |","| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch [S1]; Touch screen [S2] | 8 inch [S1][S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |"
+0,0,B,So sánh F86 với F54,2104,5109.008,0.0082,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 16/6 [S1] |",
+0,0,A,So sánh F86 với F54,2208,5193.003,0.0026,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 4 [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | 24/16 hoặc 16/16 [S1] | 16/6 [S1] |",
+0,8,A,So sánh F54 và F86 về RTCP,1840,2827.002,0.0017,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |",
+0,8,B,So sánh F54 và F86 về RTCP,1765,2777.008,0.0082,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |",
+0,2,B,So sánh bộ điều khiển F86 và F54,2298,5336.009,0.0086,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 16/6 [S1] |",
+0,2,A,So sánh bộ điều khiển F86 và F54,2962,6084.001,0.0013,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train (tiêu chuẩn) hoặc EtherCAT (tùy chọn) [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 16/6 [S1] |",
+0,26,A,So sánh F54 và F86 về TWP,3341,4080.003,0.003,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| TWP | ✗ [S1] | (Option) [S2] |",
+0,26,B,So sánh F54 và F86 về TWP,1863,2516.021,0.0213,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| TWP | ✗ [S1] | (Option) [S2] |",
+0,7,B,Đối chiếu hai model F54 và F86 giúp mình,2886,6041.009,0.009,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+0,7,A,Đối chiếu hai model F54 và F86 giúp mình,3683,6813.001,0.0014,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+0,25,A,So sánh F54 và F10T về RTCP,2925,3641.002,0.0018,True,False,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| RTCP | ✗ [S1] | (Option) [S2] |",
+0,25,B,So sánh F54 và F10T về RTCP,3591,4304.017,0.0165,True,False,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |",
+0,28,B,So sánh F54 và F86,3513,6636.015,0.015,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+0,28,A,So sánh F54 và F86,2657,5856.003,0.0026,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+1,28,A,So sánh F54 và F86,2797,6075.003,0.0025,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+1,28,B,So sánh F54 và F86,2384,5408.009,0.0095,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+1,25,B,So sánh F54 và F10T về RTCP,2051,2970.019,0.0189,True,False,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| RTCP | ✗ [S1] | (Option) [S2] |",
+1,25,A,So sánh F54 và F10T về RTCP,3701,4437.003,0.0029,True,False,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| RTCP | ✗ [S1] | (Option) [S2] |",
+1,7,A,Đối chiếu hai model F54 và F86 giúp mình,4962,7974.002,0.0022,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+1,7,B,Đối chiếu hai model F54 và F86 giúp mình,3065,6084.009,0.0092,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |",
+1,26,B,So sánh F54 và F86 về TWP,6131,6858.014,0.0141,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| TWP | ✗ [S1] | (Option) [S2] |",
+1,26,A,So sánh F54 và F86 về TWP,2501,3226.003,0.0035,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| TWP | ✗ [S1] | (Option) [S2] |",
+1,2,A,So sánh bộ điều khiển F86 và F54,3343,5831.003,0.0025,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | 24/16 hoặc 16/16 [S1] | 16/6 [S1] |",
+1,2,B,So sánh bộ điều khiển F86 và F54,1668,4350.01,0.0099,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp và I/O tương ứng | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] | Pulse Train: 16/6 [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |",
+1,8,B,So sánh F54 và F86 về RTCP,3162,4155.01,0.0104,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |",
+1,8,A,So sánh F54 và F86 về RTCP,2473,3446.003,0.0028,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |",
+1,0,A,So sánh F86 với F54,4670,7633.002,0.0019,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | 16/6 [S1] |",
+1,0,B,So sánh F86 với F54,5660,8748.012,0.0124,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 16/6 [S1] |",
+1,6,B,So sánh tổng quan F10T với F86,1896,5089.172,0.172,True,True,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn; EtherCAT tùy chọn [S1] | Pulse Train tiêu chuẩn; EtherCAT tùy chọn [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch cảm ứng [S1][S2] | 8 inch [S1][S2] |
+| I/O theo giao tiếp | 24/16 hoặc 16/16 [S1] | 24/16 hoặc 16/16 [S1] |","| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn; EtherCAT tùy chọn [S1] | Pulse Train tiêu chuẩn; EtherCAT tùy chọn [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch [S1] | 8 inch [S1][S2] |
+| I/O theo giao tiếp | 24/16 hoặc 16/16 [S1] | 24/16 hoặc 16/16 [S1] |"
+1,6,A,So sánh tổng quan F10T với F86,1691,4667.002,0.0021,True,False,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp và I/O | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch [S1] | 8 inch [S1] |",
+1,24,A,F86 và F54 có gì khác nhau về RTCP?,2661,3676.002,0.002,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| RTCP | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình. [S1] | Không hỗ trợ. [S1] |",
+1,24,B,F86 và F54 có gì khác nhau về RTCP?,3307,4272.009,0.0092,True,False,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| RTCP | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] | Không hỗ trợ [S1] |",
+1,5,B,"F54 hay F86, tôi muốn biết điểm khác biệt chính",1620,4340.007,0.0074,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục | 4 trục [S1] | 6 trục [S1] |
+| Màn hình | 5 inch [S1] | 8 inch [S1] |
+| Kích thước | 220 × 140 × 30 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Giao tiếp và I/O | Pulse Train; I/O 16/6 [S1] | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn; I/O tương ứng 24/16 hoặc 16/16 [S1] |",
+1,5,A,"F54 hay F86, tôi muốn biết điểm khác biệt chính",4350,9440.002,0.0017,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 326 x 185 x 30 (mm) [S2] |
+| Màn hình | 5 inches [S1] | 8 inches [S2] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16 · EtherCAT: 16/16 [S2] |
+| Quản lý tuổi thọ dao | ✗ [S8] | ✓ [S8] |
+| Giám sát tuổi thọ dao | ✗ [S8] | ✓ [S8] |
+
+Điểm khác biệt chính: F86 hỗ trợ nhiều trục hơn, màn hình lớn hơn, có EtherCAT (tùy chọn) và thêm tính năng quản lý/giám sát tuổi thọ dao. [S1][S2][S6][S8]",
+1,29,A,So sánh bộ điều khiển F86 với F10T,7206,9674.001,0.0015,True,False,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 6 trục [S1] |
+| Giao tiếp và I/O | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] | Pulse Train tiêu chuẩn: 24/16; EtherCAT tùy chọn: 16/16 [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 254 × 195 × 40 mm [S1] |
+| Màn hình | 8 inch [S1] | 10,4 inch [S1] |",
+1,29,B,So sánh bộ điều khiển F86 với F10T,3592,7110.127,0.1267,True,True,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 254 × 195 × 40 mm [S1] |
+| Màn hình | 8 inch [S1][S2] | 10,4 inch cảm ứng [S1][S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |","| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 6 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] | Pulse Train tiêu chuẩn; EtherCAT (Option) [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 254 × 195 × 40 mm [S1] |
+| Màn hình | 8 inch [S1] | 10,4 inch (Touch screen) [S1][S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S1] |"
+1,27,B,So sánh F54 và F86 về RTCP khi dùng EtherCAT,2895,5015.729,0.7286,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S3] | Tùy chọn [S3] |
+| Giao tiếp | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Dùng chung | Không hỗ trợ RTCP [S3] | Chưa xác nhận |
+
+Các thông số riêng chưa đủ để xác nhận khả năng dùng chung.","| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S3] | (Option) [S3] |
+| Giao tiếp EtherCAT | Chưa hỗ trợ EtherCAT; Pulse Train là tiêu chuẩn [S6] | EtherCAT là tùy chọn [S6] |
+
+Tài liệu xác nhận F86 có RTCP tùy chọn và EtherCAT tùy chọn riêng; chưa xác nhận RTCP hoạt động khi dùng EtherCAT. [S1][S3][S6]"
+1,27,A,So sánh F54 và F86 về RTCP khi dùng EtherCAT,2275,3930.002,0.0021,True,False,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP khi dùng EtherCAT | ✗ [S3] | (Option) [S3] |
+| EtherCAT | Chưa có thông tin [S6] | (Optional) [S6] |
+
+Tài liệu không xác nhận riêng việc RTCP tùy chọn trên F86 có áp dụng khi dùng EtherCAT hay không.",
