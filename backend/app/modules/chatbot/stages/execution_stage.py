@@ -61,6 +61,7 @@ class ExecutionStage:
         scheduler = ExecutionScheduler(
             build_task_handlers(state.analysis, self._retriever, audiences,
                                 verified_tenant=context.verified_tenant if state.review_question or not state.review_blocked else None,
+                                comparison_origin=state.input.message.text,
                                 review_question=state.review_question,
                                 review_lookup=state.review_lookup, review_io_alias=state.review_io_alias,
                                 review_expand=expand),

@@ -89,6 +89,8 @@
     "placeholder": "Nhập câu hỏi…",
     "inputHint": "Enter để gửi, Shift+Enter để xuống dòng",
     "charCount": "{{count}}/{{max}} ký tự",
+    "showCitations": "Hiện số nguồn",
+    "hideCitations": "Ẩn số nguồn",
     "sourcesToggle": "Nguồn · {{count}} tài liệu",
     "sourcesToggle_one": "Nguồn · 1 tài liệu",
     "sourceGroupVerified": "Đã xác nhận",

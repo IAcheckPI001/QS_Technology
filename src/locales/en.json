@@ -89,6 +89,8 @@
     "placeholder": "Type your question…",
     "inputHint": "Enter to send, Shift+Enter for a new line",
     "charCount": "{{count}}/{{max}} characters",
+    "showCitations": "Show citation numbers",
+    "hideCitations": "Hide citation numbers",
     "sourcesToggle": "Sources · {{count}} documents",
     "sourcesToggle_one": "Sources · 1 document",
     "sourceGroupVerified": "Verified",

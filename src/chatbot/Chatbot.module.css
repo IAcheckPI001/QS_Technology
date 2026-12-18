@@ -450,6 +450,25 @@
     font-size: 13.5px;
 }
 
+/* Căn thẳng hai cột model giữa các bảng, kể cả trong widget hẹp. */
+.assistantMessage .comparison :is(th, td) {
+    padding-inline: 6px;
+    vertical-align: middle;
+}
+
+.assistantMessage .comparison th:first-child {
+    width: 54%;
+}
+
+.assistantMessage .comparison :is(th, td):not(:first-child) {
+    width: 23%;
+    text-align: center;
+}
+
+.assistantMessage .comparison tbody tr:nth-child(even) {
+    background: #f6f9fa;
+}
+
 .sourceImages {
     display: flex;
     gap: 6px;

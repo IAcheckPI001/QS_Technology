@@ -14,6 +14,7 @@ from uuid import uuid4
 from app.core.config import settings
 from app.core.tracing import span
 from app.modules.chatbot.retrieval.catalog_listing import CATALOG_LISTING, search_models
+from app.modules.chatbot.retrieval.comparison import comparison_focus, exact_comparison, prioritize
 from app.modules.chatbot.retrieval.evidence import rerank
 from app.modules.chatbot.retrieval.review_lookup import matches_review
 from app.modules.chatbot.retrieval.table_columns import trim_model_columns
@@ -65,6 +66,7 @@ class ChunkSearchRepository(Protocol):
         review_io_alias: str | None = None,
         review_question: str | None = None,
         review_expand: bool = False,
+        comparison_models: list[str] | None = None,
     ) -> list[ChunkMatch]: ...
 
     async def fetch_by_ids(self, ids: list[int], audiences: Sequence[str], *,
@@ -185,7 +187,8 @@ class Retriever:
                 listing = ranked_runs[0].request.product_scope_mode == CATALOG_LISTING
                 kept = (self._select_comparison(ranked_runs, _LISTING_PER_MODEL, _LISTING_SHARED) if listing
                         else self._select_comparison(ranked_runs))
-                hits = await self._expand_parents(kept, audiences, max(len(kept), 1))
+                tenant = ranked_runs[0].request.verified_tenant
+                hits = await self._expand_parents(kept, audiences, max(len(kept), 1), verified_tenant=tenant)
                 # Liệt kê cần giữ mọi cột model của bảng chọn.
                 compared = set() if listing else {model for run in ranked_runs for model in run.models or []}
                 hits = [
@@ -245,8 +248,16 @@ class Retriever:
                 continue
             # So sánh: tra cứu riêng từng model để một model không chiếm hết top-k.
             if request.product_scope_mode == "comparison" and models and len(models) > 1:
-                for model in models:
-                    runs.append(await self._search_one(request, embedding, [model]))
+                # Chỉ tra khóa chính xác của cả nhóm trong lượt SQL đầu.
+                # Không ghép câu đã duyệt của model đơn vào so sánh.
+                exact = (settings.retrieval_comparison_focus_enabled and settings.crm_review_comparison_exact_enabled
+                         and settings.crm_review_semantic_key_enabled and request.verified_tenant
+                         and exact_comparison(request))
+                plain = request.model_copy(update={"verified_tenant": None}) if request.verified_tenant else request
+                for index, model in enumerate(models):
+                    target = (request.model_copy(update={"review_question": request.queries[0].query})
+                              if exact and index == 0 else plain)
+                    runs.append(await self._search_one(target, embedding, [model]))
             else:
                 runs.append(await self._search_one(request, embedding, models))
         return runs
@@ -297,6 +308,8 @@ class Retriever:
                 spec_boost=self._config.spec_boost,
                 audiences=request.audiences,
                 **({"verified_tenant": request.verified_tenant} if request.verified_tenant else {}),
+                **({"comparison_models": request.model_filter}
+                   if request.verified_tenant and request.product_scope_mode == "comparison" else {}),
                 **({"review_question": request.review_question}
                    if request.verified_tenant and request.review_question else {}),
                 **({"review_expand": True} if request.verified_tenant and request.review_expand else {}),
@@ -304,7 +317,10 @@ class Retriever:
                    if request.verified_tenant and request.review_io_alias else {}),
                 **({"review_lookup": request.review_lookup} if request.verified_tenant and request.review_lookup else {}),
             )
-            if request.verified_tenant:
+            if request.verified_tenant and request.product_scope_mode == "comparison":
+                matches = [m for m in matches if not m.verified_key or
+                           (m.verified_exact and m.verified_question == request.review_question)]
+            elif request.verified_tenant:
                 # Nếu có nhiều câu đã xác nhận gần nhau, không lựa ngẫu nhiên theo thứ tự ANN.
                 learned = [m for m in matches if m.verified_key and m.verified_question
                            and ((settings.crm_review_semantic_key_enabled and m.verified_exact) or matches_review(
@@ -352,6 +368,14 @@ class Retriever:
                 ):
                     shared_best[match.id] = match
         shared = sorted(shared_best.values(), key=lambda match: match.fused_score, reverse=True)
+
+        if settings.retrieval_comparison_focus_enabled and per_model is None:
+            exact = [m for items in own for m in items if m.verified_key and m.verified_exact]
+            if len(exact) == 1:
+                return exact
+            focus = comparison_focus(runs[0].request)
+            own = [prioritize(items, focus) for items in own]
+            shared = prioritize(shared, focus)
 
         quota = self._config.compare_per_model if per_model is None else per_model
         own = [_diverse_top(items, quota, quota) for items in own]

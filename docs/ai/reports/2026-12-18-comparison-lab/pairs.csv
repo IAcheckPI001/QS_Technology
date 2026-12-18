@@ -1,0 +1,544 @@
+﻿case,group,question,analysis_ms,arm,execution_median_ms,first_delta_ms,answer_ms,output_tokens,source_ids,numbered_citations_valid,answer
+approved2,review,So sánh bộ điều khiển F86 và F54,4171,A,33.67,4584,10232,308,2735 2730 2736 2693 2714 2715 2717 2716,yes,"## Khác nhau
+
+| Tiêu chí | F86 | F54 |
+|---|---|---|
+| DWO | (Option) [S6] | ✗ [S6] |
+| TWP | (Option) [S6] | ✗ [S6] |
+| RTCP | (Option) [S6] | ✗ [S6] |
+| Tool-life management | ✓ [S7] | ✗ [S7] |
+| Tool life monitoring | ✓ [S7] | ✗ [S7] |
+
+## Giống nhau
+
+| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Backlash Compensation | ✓ [S5] | ✓ [S5] |
+| Pitch Error Compensation | ✗ [S5] | ✗ [S5] |
+| ATC support | ✓ [S7] | ✓ [S7] |
+| Tool radius compensation in plane | ✓ [S7] | ✓ [S7] |
+| Look-ahead contour violantions detect | ✗ [S7] | ✗ [S7] |
+| MPG Simulation | ✓ [S8] | ✓ [S8] |
+| MPG Offsets | ✓ [S8] | ✓ [S8] |
+| Restart at feedhold | ✓ [S8] | ✓ [S8] |
+| Start from any block | ✓ [S8] | ✓ [S8] |"
+approved2,review,So sánh bộ điều khiển F86 và F54,4171,B,24.28,2718,5555,158,-1,yes,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Số trục điều khiển | 6 trục [S1] | 4 trục [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn hoặc EtherCAT tùy chọn [S1] | Pulse Train [S1] |
+| Kích thước | 326 × 185 × 30 mm [S1] | 220 × 140 × 30 mm [S1] |
+| Màn hình | 8 inch [S1] | 5 inch [S1] |
+| I/O | 24/16 hoặc 16/16 [S1] | 16/6 [S1] |"
+approved6,review,So sánh tổng quan F10T với F86,4907,A,32.12,3505,11258,434,2697 2733 2738 2694 2717 2716 2714 2715,yes,"## Khác nhau
+
+| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Kích thước | 254 x 195 x 40 (mm) [S3] | 326 x 185 x 30 (mm) [S2] |
+| Màn hình | 10.4 inches [S1] | 8 inches [S4] |
+
+## Giống nhau
+
+| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S4] |
+| Giao tiếp điều khiển | Pulse Train (Standard) · EtherCAT (Optional) [S3] | Pulse Train (Standard) · EtherCAT (Optional) [S2] |
+| Vật liệu | Aluminum [S3] | Aluminum [S2] |
+| Max. PLC Axis control | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S3] | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S2] |
+| Max. Analog Spindle (V/I) | 1/1 [S3] | 1/1 [S2] |
+| Max.Spindle Simultaneous Control | 4 [S3] | 4 [S2] |
+| I/O link | Pulse Train: 24/16; EtherCAT: 16/16 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S4] |
+| Tính năng ATC | ✓ [S5] | ✓ [S5] |
+| Bù rơ cơ khí (Backlash) | ✓ [S7] | ✓ [S7] |
+| Khởi động lại chương trình | ✓ [S6] | ✓ [S6] |
+| DWO / TWP / RTCP | (Option) [S8] | (Option) [S8] |"
+approved6,review,So sánh tổng quan F10T với F86,4907,B,27.56,3022,6340,170,-2,yes,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 [S1] | 6 [S1] |
+| Giao tiếp | Pulse Train tiêu chuẩn; EtherCAT tùy chọn [S1] | Pulse Train tiêu chuẩn; EtherCAT tùy chọn [S1] |
+| Kích thước | 254 × 195 × 40 mm [S1] | 326 × 185 × 30 mm [S1] |
+| Màn hình | 10,4 inch [S1] | 8 inch [S1] |
+| I/O | 24/16 hoặc 16/16 [S1] | 24/16 hoặc 16/16 [S1] |"
+approved8,review,So sánh F54 và F86 về RTCP,4429,A,31.18,2137,3157,59,2730 2696 2729 2735 2715 2717 2716 2714,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |
+
+F54 không hỗ trợ RTCP; F86 có RTCP dạng tùy chọn."
+approved8,review,So sánh F54 và F86 về RTCP,4429,B,23.66,2924,3997,56,-3,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | Không hỗ trợ [S1] | Có dạng tùy chọn; cần xác nhận tùy chọn trước khi chọn cấu hình [S1] |"
+approved10,review,So sánh số trục của F54 và F86,33870,A,31.68,1994,2822,47,2728 2733 2691 2694 2712 2714 2717 2716,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S3] | 6 axis [S4] |"
+approved10,review,So sánh số trục của F54 và F86,33870,B,26.02,3193,4736,70,-4,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 trục [S1] | 6 trục [S1] |
+
+Đây là số trục điều khiển, không phải số trục PLC. [S1]"
+approved14,review,F54 với F86 có hỗ trợ ATC không?,10553,A,32.21,14627,15028,23,2731 2736 2732 2737 2717 2714 2715 2718,yes,Có. Cả F54 và F86 đều hỗ trợ ATC. [S5]
+approved14,review,F54 với F86 có hỗ trợ ATC không?,10553,B,25.53,3012,3467,27,-5,yes,Cả F54 và F86 đều hỗ trợ ATC (thay dao tự động). [S1]
+docs0,overview,So sánh F86 với F54,11061,A,34.89,4293,10568,347,2736 2730 2735 2693 2714 2715 2717 2716,yes,"## Khác nhau
+
+| Tiêu chí | F86 | F54 |
+|---|---|---|
+| DWO | (Option) [S6] | ✗ [S6] |
+| TWP | (Option) [S6] | ✗ [S6] |
+| RTCP | (Option) [S6] | ✗ [S6] |
+| Tool-life management | ✓ [S7] | ✗ [S7] |
+| Tool life monitoring | ✓ [S7] | ✗ [S7] |
+
+## Giống nhau
+
+| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Backlash Compensation | ✓ [S5] | ✓ [S5] |
+| Pitch Error Compensation | ✗ [S5] | ✗ [S5] |
+| ATC support | ✓ [S7] | ✓ [S7] |
+| Tool radius compensation in plane | ✓ [S7] | ✓ [S7] |
+| Look-ahead contour violantions detect | ✗ [S7] | ✗ [S7] |
+| MPG Simulation | ✓ [S8] | ✓ [S8] |
+| MPG Offsets | ✓ [S8] | ✓ [S8] |
+| Restart at feedhold | ✓ [S8] | ✓ [S8] |
+| Start from any block | ✓ [S8] | ✓ [S8] |
+
+Tài liệu có thông tin F54 là 4 axis (Openloop), giao tiếp Pulse Train; chưa có thông tin tương ứng của F86 để đối chiếu. [S4]"
+docs0,overview,So sánh F86 với F54,11061,B,46.21,4967,9157,226,2694 2691 2736 2730 2713 2712 2714 2715,yes,"| Tiêu chí | F86 | F54 |
+|---|---|---|
+| Trục điều khiển | 6 axis [S1] | 4 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard) · EtherCAT (Optional) [S6] | Pulse Train (Standard) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S6] | 220 x 140 x 30 (mm) [S6] |
+| Màn hình | 8 inches [S5] | 5 inches [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | 16/6 [S5] |
+
+Cả hai đều có Bù rơ cơ khí (Backlash) [S7]. F86 hỗ trợ DWO, TWP và RTCP dạng tùy chọn; F54 không hỗ trợ các chế độ này [S8]."
+docs1,overview,F54 và F10T khác nhau thế nào?,4435,A,42.13,3092,10000,385,2691 2697 2731 2741 2717 2715 2716 2714,yes,"### Khác nhau
+
+| Tiêu chí | F54 | F10T |
+|---|---|---|
+| Số trục | 4 axis [S1] | 6 axis [S2] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 254 x 195 x 40 (mm) [S2] |
+| Màn hình | 5 inches [S1] | 10.4 inches [S2] |
+| I/O link | Pulse Train: 16/6 [S1] | Pulse Train: 24/16; EtherCAT: 16/16 [S2] |
+| Tool-life management | ✗ [S5] | ✓ [S5] |
+| Tool life monitoring | ✗ [S5] | ✓ [S5] |
+| DWO, TWP, RTCP (Multi axis control mode) | ✗ [S6] | (Option) [S6] |
+
+### Giống nhau
+
+| Tiêu chí | F54 | F10T |
+|---|---|---|
+| MPG Simulation | ✓ [S7] | ✓ [S7] |
+| MPG Offsets | ✓ [S7] | ✓ [S7] |
+| Restart at feedhold | ✓ [S7] | ✓ [S7] |
+| Start from any block | ✓ [S7] | ✓ [S7] |
+| ATC support | ✓ [S5] | ✓ [S5] |
+| Tool radius compensation in plane | ✓ [S5] | ✓ [S5] |
+| Look-ahead contour violantions detect | ✗ [S5] | ✗ [S5] |
+| Backlash Compensation | ✓ [S8] | ✓ [S8] |"
+docs1,overview,F54 và F10T khác nhau thế nào?,4435,B,45.7,4309,8312,223,2691 2697 2731 2741 2713 2712 2717 2715,yes,"| Tiêu chí | F54 | F10T |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train (Standard), EtherCAT (Optional) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 254 x 195 x 40 (mm) [S2] |
+| Màn hình | 5 inches [S1] | 10.4 inches (Touch screen) [S5] |
+| I/O tiêu chuẩn | 16/6 [S1] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+Cả hai đều hỗ trợ ATC và bù rơ cơ khí. F10T có thêm quản lý tuổi thọ dao và giám sát tuổi thọ dao; F54 không có các tính năng này [S7]."
+docs3,overview,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",6012,A,37.77,2564,5761,180,2735 2740 2737 2699 2715 2717 2719 2716,yes,"**F86 và F10T giống nhau** ở các tính năng có dữ liệu trong tài liệu: bù Backlash ✓ và Pitch Error ✗ [S1][S2]; DWO, TWP, RTCP đều là tùy chọn [S5]. Cả hai cũng có cùng hỗ trợ ATC, quản lý tuổi thọ dao cụ, các chức năng Builder Support và vận hành được liệt kê [S6][S7][S8].
+
+Tài liệu cung cấp thêm thông tin riêng về F10T: 6 trục (Openloop), giao tiếp Pulse Train / EtherCAT và RTCP là tùy chọn [S4]. Chưa có đủ dữ liệu tương ứng về F86 để kết luận model nào phù hợp hơn. Nếu bạn chia sẻ ưu tiên sử dụng hoặc cấu hình máy, có thể đối chiếu thêm."
+docs3,overview,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",6012,B,41.1,2394,8177,270,2694 2697 2735 2740 2713 2712 2715 2717,yes,"| Tiêu chí | F86 | F10T |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard) · EtherCAT (Optional) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S1] | 254 x 195 x 40 (mm) [S2] |
+| Màn hình | 8 inches [S1] | 10.4 inches (Touch screen) [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+Cả hai đều có 6 trục điều khiển và I/O như nhau. Nếu ưu tiên màn hình lớn, cảm ứng, chọn F10T; nếu ưu tiên kích thước màn hình 8 inches, chọn F86. Ưu tiên cuối cùng tùy nhu cầu bố trí và thao tác của bạn."
+docs4,overview,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính",5427,A,60.2,3339,18816,861,2728 2733 2738 2692 2695 2698 2717 2714 2716 2715,yes,"### Khác nhau
+
+| Tiêu chí | F54 | F86 | F10T |
+|---|---|---|---|
+| Control Interface | Pulse Train (Standard) [S1] | Pulse Train (Standard) · EtherCAT (Optional) [S2] | Pulse Train (Standard) · EtherCAT (Optional) [S3] |
+| Dimension | 220 x 140 x 30 (mm) [S1] | 326 x 185 x 30 (mm) [S2] | 254 x 195 x 40 (mm) [S3] |
+| Max. PLC Axis control | 0 [S1] | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S2] | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S3] |
+| Max.Spindle Simultaneous Control | 2 [S1] | 4 [S2] | 4 [S3] |
+| Look-Ahead | 250 [S1] | 500 [S2] | 500 [S3] |
+| Block Processing Time | 250 [S1] | 500 [S2] | 500 [S3] |
+| Max. Spindle | 1 [S4] | 2 [S5] | 2 [S6] |
+| Look-Ahead (lines) | 250 lines [S4] | 500 lines [S5] | 500 lines [S6] |
+| Tool-life management | ✗ [S7] | ✓ [S7] | ✓ [S7] |
+| Tool life monitoring | ✗ [S7] | ✓ [S7] | ✓ [S7] |
+| DWO | ✗ [S10] | (Option) [S10] | (Option) [S10] |
+| TWP | ✗ [S10] | (Option) [S10] | (Option) [S10] |
+| RTCP | ✗ [S10] | (Option) [S10] | (Option) [S10] |
+
+### Giống nhau
+
+| Tiêu chí | F54 | F86 | F10T |
+|---|---|---|---|
+| Materials | Aluminum [S1] | Aluminum [S2] | Aluminum [S3] |
+| Max. Analog Spindle (V/I) | 1/1 [S1] | 1/1 [S2] | 1/1 [S3] |
+| Min. Control Unit | 0.0001 [S1] | 0.0001 [S2] | 0.0001 [S3] |
+| Max.Number Of Program Coordinate | 18 [S1] | 18 [S2] | 18 [S3] |
+| Max Number Of Table Tools | 40 [S1] | 40 [S2] | 40 [S3] |
+| ATC support | ✓ [S7] | ✓ [S7] | ✓ [S7] |
+| Tool radius compensation in plane | ✓ [S7] | ✓ [S7] | ✓ [S7] |
+| Look-ahead contour violantions detect | ✗ [S7] | ✗ [S7] | ✗ [S7] |
+| Backlash Compensation | ✓ [S8] | ✓ [S8] | ✓ [S8] |
+| Pitch Error Compensation | ✗ [S8] | ✗ [S8] | ✗ [S8] |
+| MPG Simulation | ✓ [S9] | ✓ [S9] | ✓ [S9] |
+| MPG Offsets | ✓ [S9] | ✓ [S9] | ✓ [S9] |
+| Restart at feedhold | ✓ [S9] | ✓ [S9] | ✓ [S9] |
+| Start from any block | ✓ [S9] | ✓ [S9] | ✓ [S9] |"
+docs4,overview,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính",5427,B,62.47,2229,9600,411,2691 2694 2697 2728 2733 2738 2713 2712 2717 2714,yes,"| Tiêu chí | F54 | F86 | F10T |
+|---|---|---|---|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] | 6 axis [S3] |
+| Giao tiếp | Pulse Train (Standard) [S8] | Pulse Train (Standard) · EtherCAT (Optional) [S8] | Pulse Train (Standard) · EtherCAT (Optional) [S8] |
+| Kích thước | 220 x 140 x 30 (mm) [S8] | 326 x 185 x 30 (mm) [S8] | 254 x 195 x 40 (mm) [S8] |
+| Màn hình | 5 inches [S7] | 8 inches [S7] | 10.4 inches (Touch screen) [S7] |
+| I/O tiêu chuẩn | 16/6 [S7] | Pulse Train: 24/16 · EtherCAT: 16/16 [S7] | Pulse Train: 24/16 · EtherCAT: 16/16 [S7] |
+
+| Tiêu chí | F54 | F86 | F10T |
+|---|---|---|---|
+| Số spindle đồng thời tối đa | 2 [S8] | 4 [S8] | 4 [S8] |
+| Look-Ahead | 250 [S8] | 500 [S8] | 500 [S8] |
+| Block Processing Time | 250 [S8] | 500 [S8] | 500 [S8] |
+| Hỗ trợ ATC | ✓ [S9] | ✓ [S9] | ✓ [S9] |
+| Quản lý tuổi thọ dao | ✗ [S9] | ✓ [S9] | ✓ [S9] |"
+docs5,overview,"F54 hay F86, tôi muốn biết điểm khác biệt chính",3700,A,47.3,3229,6527,184,2731 2736 2730 2733 2716 2717 2714 2715,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| DWO | ✗ [S8] | (Option) [S8] |
+| TWP | ✗ [S8] | (Option) [S8] |
+| RTCP | ✗ [S8] | (Option) [S8] |
+| Tool-life management | ✗ [S6] | ✓ [S6] |
+| Tool life monitoring | ✗ [S6] | ✓ [S6] |
+
+F86 có thêm các tùy chọn điều khiển đa trục DWO, TWP, RTCP và hỗ trợ quản lý/theo dõi tuổi thọ dao. Các mục vận hành, hỗ trợ ATC và bù bán kính dao trong mặt phẳng giống nhau giữa hai model. [S5] [S6]"
+docs5,overview,"F54 hay F86, tôi muốn biết điểm khác biệt chính",3700,B,47.35,2155,6013,212,2691 2694 2731 2736 2713 2712 2716 2717,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |
+| Màn hình | 5 inches [S5] | 8 inches [S5] |
+| I/O tiêu chuẩn theo giao tiếp | 16/6 [S5] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+Khác biệt thêm: F86 hỗ trợ quản lý tuổi thọ dao và giám sát tuổi thọ dao (✓); F54 không hỗ trợ (✗). [S8]"
+docs6,overview,So sánh tổng quan F10T với F86,4907,A,39.41,13767,24157,579,2697 2733 2738 2694 2717 2716 2714 2715,yes,"## Khác nhau
+
+| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Kích thước | 254 x 195 x 40 (mm) [S1] | 326 x 185 x 30 (mm) [S4] |
+| Kích thước màn hình | 10.4 inches [S1] | 8 inches [S4] |
+
+## Giống nhau
+
+| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S4] |
+| I/O link (Pulse Train) | 24/16 [S1] | 24/16 [S4] |
+| I/O link (EtherCAT) | 16/16 [S1] | 16/16 [S4] |
+| Giao diện điều khiển | Pulse Train (Standard) · EtherCAT (Optional) [S3] | Pulse Train (Standard) · EtherCAT (Optional) [S2] |
+| Max. PLC Axis control | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S3] | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S2] |
+| Max. Analog Spindle (V/I) | 1/1 [S3] | 1/1 [S2] |
+| Max.Spindle Simultaneous Control | 4 [S3] | 4 [S2] |
+| Tính năng chính | Open loop control system; PLC Ladder; Backlash compensation; ATC; khôi phục chương trình sau gián đoạn/sự cố [S1] | Open loop control system; PLC Ladder; Backlash compensation; ATC; khôi phục chương trình sau gián đoạn/sự cố [S4] |
+| Kết nối | Terminal block; I/O integrated 24/16 (Max.Optional 256/256); USB port: 1; MPG port: 1; Voltage input: 24VDC [S1] | Terminal block; I/O integrated 24/16 (Max.Optional 256/256); USB port: 1; MPG port: 1; Voltage input: 24VDC [S4] |
+| Hỗ trợ ATC | ✓ [S5] | ✓ [S5] |
+| Backlash Compensation | ✓ [S7] | ✓ [S7] |
+| Restart at feedhold | ✓ [S6] | ✓ [S6] |
+| DWO / TWP / RTCP | (Option) [S8] | (Option) [S8] |"
+docs6,overview,So sánh tổng quan F10T với F86,4907,B,47.37,3038,7177,231,2697 2694 2738 2733 2713 2712 2717 2716,yes,"| Tiêu chí | F10T | F86 |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train (Standard) · EtherCAT (Optional) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 254 x 195 x 40 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |
+| Màn hình | 10.4 inches (Touch screen) [S5] | 8 inches [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+Hai model có cùng số trục điều khiển, giao tiếp và I/O. F10T có màn hình lớn hơn; kích thước hai model khác nhau."
+docs7,overview,Đối chiếu hai model F54 và F86 giúp mình,3518,A,35.55,7008,16994,555,2693 2696 2729 2736 2717 2716 2715 2714,yes,"### Khác nhau
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục (Openloop) | 4 [S1] | 6 [S2] |
+| Giao tiếp điều khiển | Pulse Train [S1] | Pulse Train / EtherCAT [S2] |
+| Tool-life management | ✗ [S5] | ✓ [S5] |
+| Tool life monitoring | ✗ [S5] | ✓ [S5] |
+| DWO | ✗ [S7] | (Option) [S7] |
+| TWP | ✗ [S7] | (Option) [S7] |
+| RTCP | ✗ [S7] | (Option) [S7] |
+
+### Giống nhau
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| ATC support | ✓ [S5] | ✓ [S5] |
+| Tool radius compensation in plane | ✓ [S5] | ✓ [S5] |
+| Look-ahead contour violantions detect | ✗ [S5] | ✗ [S5] |
+| MPG Simulation | ✓ [S6] | ✓ [S6] |
+| MPG Offsets | ✓ [S6] | ✓ [S6] |
+| Restart at feedhold | ✓ [S6] | ✓ [S6] |
+| Start from any block | ✓ [S6] | ✓ [S6] |
+| Backlash Compensation | ✓ [S8] | ✓ [S8] |
+| Pitch Error Compensation | ✗ [S8] | ✗ [S8] |
+
+### Chỉ có thông tin cho một model
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| I/O tiêu chuẩn | 16/6 [S3] | Chưa có thông tin |
+| I/O tùy chọn tối đa | 256/256 [S3] | Chưa có thông tin |
+| DA | 1 [S3] | Chưa có thông tin |
+| Monitor | 5 inches [S3] | Chưa có thông tin |
+| RS485 | 1 [S3] | Chưa có thông tin |
+| USB Port | 1 [S3] | Chưa có thông tin |
+| MPG | 4 axis MPG [S1] | 4 axis MPG [S2] |
+| Tool Setter | Chưa có thông tin | Có [S2] |
+| I/O Link board | RLTR [S1] | 1616 [S2] |"
+docs7,overview,Đối chiếu hai model F54 và F86 giúp mình,3518,B,42.73,2086,5982,211,2691 2694 2693 2696 2713 2712 2717 2716,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 326 x 185 x 30 (mm) [S2] |
+| Màn hình | 5 inches [S1] | 8 inches [S2] |
+| I/O theo giao tiếp | Pulse Train: 16/6 [S1] | Pulse Train: 24/16 · EtherCAT: 16/16 [S2] |
+
+Cả hai đều hỗ trợ ATC và có I/O tối đa 256/256 (tùy chọn). [S5][S7]"
+docs8,focused,So sánh F54 và F86 về RTCP,4429,A,34.16,1690,2666,41,2730 2696 2729 2735 2715 2717 2716 2714,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |"
+docs8,focused,So sánh F54 và F86 về RTCP,4429,B,40.9,4110,4855,41,2730 2696 2729 2735 2715 2717 2716 2714,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |"
+docs9,focused,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,3878,A,38.19,1913,3703,100,2731 2736 2728 2695 2717 2715 2714 2716,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Quản lý tuổi thọ dao (Tool-life management) | ✗ [S1] | ✓ [S2] |
+| Giám sát tuổi thọ dao (Tool life monitoring) | ✗ [S1] | ✓ [S2] |
+
+F86 có cả quản lý và giám sát tuổi thọ dao; F54 không có hai tính năng này."
+docs9,focused,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,3878,B,44.49,2728,4178,81,2731 2736 2728 2695 2717 2715 2714 2716,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Tool-life management | ✗ [S5] | ✓ [S5] |
+| Tool life monitoring | ✗ [S5] | ✓ [S5] |
+
+Cả hai đều hỗ trợ ATC và bù bán kính dao trong mặt phẳng. [S5]"
+docs10,focused,So sánh số trục của F54 và F86,33870,A,33.81,5202,6001,47,2728 2733 2691 2694 2712 2714 2717 2716,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S3] | 6 axis [S4] |"
+docs10,focused,So sánh số trục của F54 và F86,33870,B,37.43,3677,4861,47,2691 2694 2728 2733 2718 2712 2714 2717,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] |"
+docs11,focused,So sánh màn hình và kích thước F54 với F86,3989,A,38.2,7522,8960,81,2729 2734 2728 2733 2713 2712 2717 2719,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Màn hình | 5 inches [S5] | 8 inches [S5] |
+| Kích thước | 220 x 140 x 30 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |"
+docs11,focused,So sánh màn hình và kích thước F54 với F86,3989,B,45.27,4919,6391,81,2691 2694 2729 2734 2713 2712 2717 2719,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Màn hình | 5 inches [S5] | 8 inches [S5] |
+| Kích thước | 220 x 140 x 30 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |"
+docs13,focused,So sánh I/O tiêu chuẩn F54 và F86,4048,A,45.82,4058,5311,85,2729 2734 2691 2694 2713 2716 2714 2717,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| I/O tiêu chuẩn | 16/6 [S5] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+F86 có I/O tiêu chuẩn được nêu riêng cho Pulse Train và EtherCAT; F54 được ghi là 16/6."
+docs13,focused,So sánh I/O tiêu chuẩn F54 và F86,4048,B,45.26,2595,3630,57,2729 2734 2691 2694 2713 2716 2714 2717,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| I/O tiêu chuẩn | 16/6 [S1] | Pulse Train: 24/16 · EtherCAT: 16/16 [S2] |"
+docs14,focused,F54 với F86 có hỗ trợ ATC không?,10553,A,43.61,2929,3276,23,2731 2736 2732 2737 2717 2714 2715 2718,yes,Có. Cả F54 và F86 đều hỗ trợ ATC. [S5]
+docs14,focused,F54 với F86 có hỗ trợ ATC không?,10553,B,48.24,2110,2971,41,2731 2736 2732 2737 2717 2714 2715 2718,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Hỗ trợ ATC | ✓ [S1] | ✓ [S2] |"
+docs17,focused,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,3876,A,39.87,3660,5003,73,2737 2733 2718 2712 2713 2715 2717 2719,yes,"Nếu cần EtherCAT, chọn **F86**: hỗ trợ EtherCAT dạng tùy chọn; có phản hồi encoder trên tất cả trục và phản hồi mô-men xoắn qua EtherCAT. **F54** chỉ có giao diện Pulse Train tiêu chuẩn, không nêu hỗ trợ EtherCAT. [S3] [S4]"
+docs17,focused,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,3876,B,43.44,3201,4867,92,2737 2733 2718 2712 2713 2715 2717 2719,yes,"**F86 phù hợp hơn** nếu cần EtherCAT: EtherCAT là tùy chọn trên F86; tài liệu ghi hỗ trợ phản hồi encoder trên tất cả các trục và phản hồi mô-men xoắn. F54 chỉ ghi giao tiếp Pulse Train tiêu chuẩn, không có EtherCAT. [S3][S4]
+
+Lưu ý: EtherCAT trên F86 là **tùy chọn**. [S4]"
+docs18,focused,So sánh DWO và TWP của F54 với F86,5499,A,39.82,2613,3670,60,2730 2735 2731 2736 2715 2717 2716 2714,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| DWO | ✗ [S5] | (Option) [S5] |
+| TWP | ✗ [S5] | (Option) [S5] |"
+docs18,focused,So sánh DWO và TWP của F54 với F86,5499,B,41.34,4201,5253,60,2730 2735 2731 2736 2715 2717 2716 2714,yes,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| DWO | ✗ [S5] | (Option) [S5] |
+| TWP | ✗ [S5] | (Option) [S5] |"
+docs19,focused,So sánh khả năng vệ sinh tự động trên F54 và F86,3854,A,36.33,3414,5891,158,2731 2736 2691 2694 2717 2716 2719 2715,yes,"Tài liệu không nêu khả năng vệ sinh tự động trên F54 hoặc F86. Các mục được ghi nhận ở đây là thay dao tự động (ATC), không phải vệ sinh tự động: cả hai đều hỗ trợ ATC. [S3][S4]
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Hỗ trợ ATC | ✓ [S5] | ✓ [S5] |
+| Quản lý tuổi thọ dao | ✗ [S5] | ✓ [S5] |
+| Giám sát tuổi thọ dao | ✗ [S5] | ✓ [S5] |
+
+Tài liệu chưa xác nhận tính năng vệ sinh tự động cho hai model."
+docs19,focused,So sánh khả năng vệ sinh tự động trên F54 và F86,3854,B,40.45,8111,9069,52,2731 2736 2691 2694 2717 2716 2719 2715,yes,"Tài liệu không nêu chức năng vệ sinh tự động trên F54 hoặc F86. Nếu bạn muốn hỏi về quản lý tuổi thọ dao: F54 không hỗ trợ, còn F86 có hỗ trợ. [S5]"
+unseen30,overview,So sánh ASTRO 6AH và ASTRO 6AV,8668,A,48.09,4117,15698,639,2756 2751 2703 2706 2725 2724 2723 2722,yes,"### Khác nhau
+
+| Tiêu chí | ASTRO 6AH | ASTRO 6AV |
+|---|---|---|
+| Kích thước | 325 x 285 x 42 (mm) [S3] | 220 x 460 x 42 (mm) [S4] |
+
+### Giống nhau
+
+| Tiêu chí | ASTRO 6AH | ASTRO 6AV |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S3] | 6 axis [S4] |
+| Kích thước màn hình | 8 inches [S3] | 8 inches [S4] |
+| I/O link (Pulse Train) | 24/16 [S3] | 24/16 [S4] |
+| I/O link (EtherCAT, MII/MIII) | 16/16 [S3] | 16/16 [S4] |
+| Giao tiếp | Pulse Train, EtherCAT, Mechatrolink MII/MIII [S3] | Pulse Train, EtherCAT, Mechatrolink MII/MIII [S4] |
+| Loại kết nối | Terminal block/D-Sub [S3] | Terminal block/D-Sub [S4] |
+| I/O tích hợp | 24/16 (Max.Optional 256/256) [S3] | 24/16 (Max.Optional 256/256) [S4] |
+| USB port (Pulse Train) | 1 [S3] | 1 [S4] |
+| USB port (EtherCAT, MII/MIII) | 2 [S3] | 2 [S4] |
+| MPG port | 1 [S3] | 1 [S4] |
+| Voltage input | 24VDC [S3] | 24VDC [S4] |
+| Hệ thống điều khiển closed loop | Có [S3] | Có [S4] |
+| Tích hợp module xử lý PLC Ladder | Có [S3] | Có [S4] |
+| Bù rơ cơ khí, sai số hành trình | Có [S3] | Có [S4] |
+| Hỗ trợ thay dao tự động (ATC) | Có [S3] | Có [S4] |
+| Chạy lại chương trình sau sự cố | Có [S3] | Có [S4] |
+| MPG Simulation, MPG Offsets, Restart at feedhold, Start from any block | ✓ [S6] | ✓ [S6] |
+| ATC support, Tool-life management, Tool radius compensation in plane, Look-ahead contour violantions detect, Tool life monitoring | ✓ [S5] | ✓ [S5] |
+| Backlash Compensation, Pitch Error Compensation | ✓ [S8] | ✓ [S8] |
+| DWO, TWP, RTCP | (Option) [S7] | (Option) [S7] |"
+unseen30,overview,So sánh ASTRO 6AH và ASTRO 6AV,8668,B,40.74,4388,8801,245,2703 2706 2756 2751 2721 2720 2725 2724,yes,"| Tiêu chí | ASTRO 6AH | ASTRO 6AV |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train, EtherCAT, Mechatrolink MII/MIII [S1] | Pulse Train, EtherCAT, Mechatrolink MII/MIII [S2] |
+| Kích thước | 325 x 285 x 42 (mm) [S1] | 220 x 460 x 42 (mm) [S2] |
+| Màn hình | 8 inches [S1] | 8 inches [S2] |
+| I/O theo giao tiếp | Pulse Train: 24/16; EtherCAT, MII/MIII: 16/16 [S1] | Pulse Train: 24/16; EtherCAT, MII/MIII: 16/16 [S2] |
+
+Hai model giống nhau về số trục, màn hình, giao tiếp và I/O theo tài liệu; khác kích thước. [S1][S2]"
+unseen31,overview,Khác biệt giữa F10T và ASTRO 10S là gì?,5541,A,39.99,7879,18389,581,2697 2701 2741 2746 2717 2715 2716 2714,yes,"### Khác nhau
+
+| Tiêu chí | F10T | ASTRO 10S |
+|---|---|---|
+| Kích thước | 254 x 195 x 40 (mm) [S1] | chưa có thông tin |
+| Màn hình | 10.4 inches [S1] | chưa có thông tin |
+| I/O link (Pulse Train) | 24/16 [S1] | chưa có thông tin |
+| I/O link (EtherCAT) | 16/16 [S1] | chưa có thông tin |
+| Encoder feedback (Pulse Train) | chưa có thông tin | Index Z [S2] |
+| Encoder feedback (EtherCAT) | chưa có thông tin | Full axis [S2] |
+| Torque feedback (EtherCAT) | chưa có thông tin | Yes [S2] |
+| Servo Parameters Management (EtherCAT) | chưa có thông tin | Yes [S2] |
+| Pitch error compensation | chưa có thông tin | No [S2] |
+| Feedrate override | chưa có thông tin | 0 - 150% [S2] |
+| Pulse output frequency | chưa có thông tin | 500 KHz [S2] |
+| Max. Spindle | chưa có thông tin | 2 [S2] |
+| Look-Ahead | chưa có thông tin | 500 lines [S2] |
+
+### Giống nhau
+
+| Tiêu chí | F10T | ASTRO 10S |
+|---|---|---|
+| Backlash Compensation | ✓ [S8] | ✓ [S8] |
+| Pitch Error Compensation | ✗ [S8] | ✗ [S8] |
+| MPG Simulation | ✓ [S7] | ✓ [S7] |
+| MPG Offsets | ✓ [S7] | ✓ [S7] |
+| Restart at feedhold | ✓ [S7] | ✓ [S7] |
+| Start from any block | ✓ [S7] | ✓ [S7] |
+| ATC support | ✓ [S5] | ✓ [S5] |
+| Tool-life management | ✓ [S5] | ✓ [S5] |
+| Tool radius compensation in plane | ✓ [S5] | ✓ [S5] |
+| Look-ahead contour violantions detect | ✗ [S5] | ✗ [S5] |
+| Tool life monitoring | ✓ [S5] | ✓ [S5] |
+| DWO | (Option) [S6] | (Option) [S6] |
+| TWP | (Option) [S6] | (Option) [S6] |
+| RTCP | (Option) [S6] | (Option) [S6] |"
+unseen31,overview,Khác biệt giữa F10T và ASTRO 10S là gì?,5541,B,40.53,3478,7670,237,2697 2700 2741 2701 2713 2712 2717 2715,yes,"| Tiêu chí | F10T | ASTRO 10S |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 16 axis [S2] |
+| Giao tiếp | Pulse Train, EtherCAT [S1] | Pulse Train, EtherCAT [S2] |
+| Kích thước | 254 x 195 x 40 (mm) [S1] | 254 x 210 x 40 (mm) [S2] |
+| Màn hình | 10.4 inches [S1] | 10.4 inches [S2] |
+| I/O tiêu chuẩn | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | 16/16 [S5] |
+| Kiểu kết nối | Terminal block [S1] | Terminal block/D-Sub [S2] |
+
+Cả hai đều có Open loop, PLC Ladder, bù rơ cơ khí (Backlash), hỗ trợ ATC và chạy lại chương trình sau sự cố [S1][S2]."
+unseen32,overview,Tư vấn giúp mình giữa F54 và ASTRO 6AH,4878,A,33.59,2095,6409,241,2715 2723 2717 2725,yes,"### Khác nhau
+
+| Tiêu chí | F54 | ASTRO 6AH |
+|---|---|---|
+| DWO | ✗ [S1] | (Option) [S2] |
+| TWP | ✗ [S1] | (Option) [S2] |
+| RTCP | ✗ [S1] | (Option) [S2] |
+| ATC support | ✓ [S3] | ✓ [S4] |
+| Tool-life management | ✗ [S3] | ✓ [S4] |
+| Tool radius compensation in plane | ✓ [S3] | ✓ [S4] |
+| Look-ahead contour violantions detect | ✗ [S3] | ✓ [S4] |
+| Tool life monitoring | ✗ [S3] | ✓ [S4] |
+
+Theo tài liệu tìm được, ASTRO 6AH có thêm các tính năng quản lý và giám sát tuổi thọ dao; DWO, TWP và RTCP là tùy chọn. Cả hai đều hỗ trợ ATC và bù bán kính dao trong mặt phẳng."
+unseen32,overview,Tư vấn giúp mình giữa F54 và ASTRO 6AH,4878,B,43.65,1683,6727,280,2691 2703 2715 2723,yes,"| Tiêu chí | F54 | ASTRO 6AH |
+|---|---|---|
+| Trục điều khiển | 4 axis [S1] | 6 axis [S2] |
+| Giao tiếp | Pulse Train [S1] | Pulse Train, EtherCAT, Mechatrolink MII/MIII [S2] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 325 x 285 x 42 (mm) [S2] |
+| Màn hình | 5 inches [S1] | 8 inches [S2] |
+| I/O theo giao tiếp | 16/6 [S1] | Pulse Train: 24/16; EtherCAT, MII/MIII: 16/16 [S2] |
+
+Cả hai đều có PLC Ladder, ATC và hỗ trợ chạy lại chương trình sau sự cố. F54 dùng điều khiển open loop; ASTRO 6AH dùng closed loop và có bù Backlash/Pitch error. [S1][S2]
+
+Nếu cần 6 trục, closed loop hoặc EtherCAT/Mechatrolink, cân nhắc ASTRO 6AH; nếu chỉ cần 4 trục và Pulse Train, F54 có thể phù hợp hơn."
+unseen33,overview,Mình muốn đối chiếu F86 và ASTRO 10S,3823,A,34.7,3159,10763,422,2735 2700 2736 2745 2717 2714 2715 2716,yes,"## Khác nhau
+
+| Tiêu chí | F86 | ASTRO-10S |
+|---|---|---|
+| Số trục | chưa có thông tin | 16 axis [S2] |
+| Giao tiếp điều khiển | chưa có thông tin | Pulse Train, EtherCAT [S2] |
+| Kích thước | chưa có thông tin | 254 x 210 x 40 (mm) [S2] |
+| Màn hình | chưa có thông tin | 10.4 inches [S2] |
+| I/O | chưa có thông tin | 16/16 [S2] |
+
+## Giống nhau
+
+| Tiêu chí | F86 | ASTRO-10S |
+|---|---|---|
+| Backlash Compensation | ✓ [S6] | ✓ [S6] |
+| Pitch Error Compensation | ✗ [S6] | ✗ [S6] |
+| DWO | (Option) [S7] | (Option) [S7] |
+| TWP | (Option) [S7] | (Option) [S7] |
+| RTCP | (Option) [S7] | (Option) [S7] |
+| MPG Simulation | ✓ [S8] | ✓ [S8] |
+| MPG Offsets | ✓ [S8] | ✓ [S8] |
+| Restart at feedhold | ✓ [S8] | ✓ [S8] |
+| Start from any block | ✓ [S8] | ✓ [S8] |
+| ATC support | ✓ [S5] | ✓ [S5] |
+| Tool-life management | ✓ [S5] | ✓ [S5] |
+| Tool radius compensation in plane | ✓ [S5] | ✓ [S5] |
+| Look-ahead contour violantions detect | ✗ [S5] | ✗ [S5] |
+| Tool life monitoring | ✓ [S5] | ✓ [S5] |"
+unseen33,overview,Mình muốn đối chiếu F86 và ASTRO 10S,3823,B,37.76,2000,5909,224,2694 2700 2735 2745 2713 2712 2717 2714,yes,"| Tiêu chí | F86 | ASTRO 10S |
+|---|---|---|
+| Số trục điều khiển | 6 axis [S1] | 16 axis [S2] |
+| Giao tiếp tiêu chuẩn/tùy chọn | Pulse Train (Standard) · EtherCAT (Optional) [S6] | Pulse Train (Standard) · EtherCAT (Optional) [S6] |
+| Kích thước | 326 x 185 x 30 (mm) [S6] | 254 x 210 x 40 (mm) [S6] |
+| Màn hình | 8 inches [S5] | 10.4 inches (Touch screen) [S5] |
+| I/O theo giao tiếp | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] | 16/16 [S5] |
+
+Cả hai đều hỗ trợ ATC và bù rơ cơ khí (Backlash Compensation) [S1][S2][S8]."
+unseen34,focused,Màn hình và kích thước ASTRO 6AV và ASTRO 6AH khác nhau thế nào?,6798,A,39.79,2847,4396,87,2749 2703 2706 2754 2721 2720 2725 2724,yes,"| Tiêu chí | ASTRO 6AV | ASTRO 6AH |
+|---|---|---|
+| Màn hình | 8 inches [S3] | 8 inches [S2] |
+| Kích thước | 220 x 460 x 42 (mm) [S3] | 325 x 285 x 42 (mm) [S2] |"
+unseen34,focused,Màn hình và kích thước ASTRO 6AV và ASTRO 6AH khác nhau thế nào?,6798,B,43.44,3196,5057,105,2706 2703 2749 2754 2721 2720 2725 2724,yes,"| Tiêu chí | ASTRO 6AV | ASTRO 6AH |
+|---|---|---|
+| Màn hình | 8 inches [S1] | 8 inches [S2] |
+| Kích thước | 220 x 460 x 42 (mm) [S1] | 325 x 285 x 42 (mm) [S2] |
+
+Hai model có cùng kích thước màn hình; kích thước thân máy khác nhau."
+unseen35,focused,So sánh số trục ASTRO 10S với F10T,5787,A,36.16,2625,4243,95,2743 2738 2702 2697 2712 2717 2715 2714,yes,"Theo tài liệu, số trục tối đa:
+
+| Tiêu chí | ASTRO 10S | F10T |
+|---|---|---|
+| Max. PLC Axis control | 14 [S1] | Pulse Train: 6 · EtherCAT: Standard: 6, Optional: 8 [S2] |
+
+**ASTRO 10S:** tài liệu khác ghi 16 axis (Openloop) [S3]."
+unseen35,focused,So sánh số trục ASTRO 10S với F10T,5787,B,40.57,3384,4287,51,2700 2697 2743 2738 2718 2712 2717 2715,yes,"| Tiêu chí | ASTRO 10S | F10T |
+|---|---|---|
+| Số trục điều khiển | 16 axis [S1] | 6 axis [S2] |"
+unseen36,focused,ASTRO 6AH và ASTRO 6AV có RTCP không?,5383,A,35.02,3367,3996,36,2755 2750 2705 2708 2723 2725 2724 2722,yes,Có. ASTRO 6AH và ASTRO 6AV đều hỗ trợ RTCP theo tùy chọn (Option). [S3][S4]
+unseen36,focused,ASTRO 6AH và ASTRO 6AV có RTCP không?,5383,B,43.29,5276,5919,37,2755 2750 2705 2708 2723 2725 2724 2722,yes,Có. ASTRO 6AH và ASTRO 6AV đều hỗ trợ RTCP dưới dạng tùy chọn (Option). [S3][S4]
+unseen37,focused,So sánh độ ồn của ASTRO 6AH với ASTRO 6AV,5073,A,37.28,2086,2325,30,2756 2751 2754 2749 2725 2724 2722 2723,none,Tài liệu tìm được không có thông tin về độ ồn của ASTRO 6AH hoặc ASTRO 6AV.
+unseen37,focused,So sánh độ ồn của ASTRO 6AH với ASTRO 6AV,5073,B,37.9,2492,3129,36,2756 2751 2754 2749 2725 2724 2722 2723,none,Tài liệu tìm được không có thông tin về độ ồn của ASTRO 6AH hoặc ASTRO 6AV nên chưa thể so sánh.

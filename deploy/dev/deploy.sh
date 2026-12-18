@@ -26,7 +26,7 @@ if [[ -f crm-drafts ]]; then
   esac
 fi
 flags+=("QS_CRM_DRAFTS=$drafts")
-for switch in scope followup style social independent; do
+for switch in scope followup style social independent comparison; do
   value=false
   if [[ -f crm-$switch ]]; then
     case "$(cat crm-$switch)" in

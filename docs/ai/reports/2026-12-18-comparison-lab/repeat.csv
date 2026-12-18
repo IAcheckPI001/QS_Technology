@@ -1,0 +1,79 @@
+﻿case,arm,first_delta_ms,answer_ms,answer
+docs8,A,6717,7939,"## Khác nhau
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |
+
+F86 có RTCP dạng tùy chọn; F54 không hỗ trợ RTCP theo bảng chọn model."
+docs8,B,2355,3130,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S1] | (Option) [S4] |"
+docs9,B,2340,3987,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Tool-life management | ✗ [S5] | ✓ [S5] |
+| Tool life monitoring | ✗ [S5] | ✓ [S5] |
+
+F86 có cả quản lý tuổi thọ dao và giám sát tuổi thọ dao; F54 không có hai tính năng này. [S5]"
+docs9,A,5314,6823,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Tool-life management | ✗ [S5] | ✓ [S5] |
+| Tool life monitoring | ✗ [S5] | ✓ [S5] |
+
+F86 có cả quản lý và giám sát tuổi thọ dao; F54 không có hai tính năng này."
+docs10,A,3701,4137,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Số trục điều khiển | 4 axis [S3] | 6 axis [S4] |"
+docs10,B,5258,6116,"| Tiêu chí | F54 | F86 |
+|---|---:|---:|
+| Số trục điều khiển | 4 axis [S1] | 6 axis [S2] |"
+docs11,B,2869,4321,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Màn hình | 5 inches [S1] | 8 inches [S2] |
+| Kích thước | 220 x 140 x 30 (mm) [S1] | 326 x 185 x 30 (mm) [S2] |"
+docs11,A,3936,5395,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Màn hình | 5 inches [S5] | 8 inches [S5] |
+| Kích thước | 220 x 140 x 30 (mm) [S6] | 326 x 185 x 30 (mm) [S6] |"
+docs13,A,4302,5801,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| I/O tiêu chuẩn | 16/6 [S5] | Pulse Train: 24/16 · EtherCAT: 16/16 [S5] |
+
+F54 có I/O tiêu chuẩn 16/6; F86 có I/O tiêu chuẩn khác nhau theo giao tiếp: Pulse Train 24/16 và EtherCAT 16/16."
+docs13,B,3597,4622,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| I/O tiêu chuẩn | 16/6 [S1] | Pulse Train: 24/16 · EtherCAT: 16/16 [S2] |"
+docs14,B,3014,3409,Có. Cả F54 và F86 đều hỗ trợ ATC. [S5]
+docs14,A,4897,5434,Có. Cả F54 và F86 đều hỗ trợ ATC (✓). [S5]
+docs17,A,3610,4702,"F86 phù hợp hơn nếu cần EtherCAT: EtherCAT là tùy chọn; hỗ trợ encoder feedback trên tất cả trục và torque feedback. F54 chỉ ghi Control Interface: Pulse Train (Standard), không có EtherCAT trong bảng chọn model. [S3][S4]"
+docs17,B,2067,3788,"F86 phù hợp hơn nếu cần EtherCAT: giao tiếp EtherCAT là tùy chọn trên F86; tài liệu không liệt kê EtherCAT cho F54. Lưu ý cần chọn cấu hình EtherCAT tùy chọn cho F86. [S4]
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| Giao tiếp EtherCAT | Chưa có thông tin | (Optional) [S4] |"
+docs18,B,4760,5801,"| Tiêu chí | F54 | F86 |
+|---|---|---|
+| DWO | ✗ [S5] | (Option) [S5] |
+| TWP | ✗ [S5] | (Option) [S5] |"
+docs18,A,5870,5978,"**Khác nhau**
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| DWO | ✗ [S5] | (Option) [S5] |
+| TWP | ✗ [S5] | (Option) [S5] |
+
+**Giống nhau**
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| RTCP | ✗ [S5] | (Option) [S5] |"
+docs19,A,3045,3729,Tài liệu không nêu tính năng vệ sinh tự động trên F54 hoặc F86 nên chưa thể so sánh khả năng này. [S3][S4]
+docs19,B,2517,5023,"Tài liệu không nêu khả năng vệ sinh tự động cho F54 hoặc F86. Các chức năng quản lý dao được ghi nhận:
+
+| Tiêu chí | F54 | F86 |
+|---|---|---|
+| ATC support | ✓ [S5] | ✓ [S5] |
+| Tool-life management | ✗ [S5] | ✓ [S5] |
+| Tool life monitoring | ✗ [S5] | ✓ [S5] |
+
+Vì vậy, tài liệu cho thấy F86 có thêm quản lý và giám sát tuổi thọ dao; không đủ thông tin để kết luận về vệ sinh tự động."

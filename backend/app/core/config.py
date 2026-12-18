@@ -183,6 +183,8 @@ class Settings(BaseSettings):
     crm_dev_c2_tester: str = Field(default="", alias="CRM_DEV_C2_TESTER")
     crm_review_io_alias_enabled: bool = Field(default=False, alias="CRM_REVIEW_IO_ALIAS_ENABLED")
     retrieval_section_rank_enabled: bool = Field(default=False, alias="RETRIEVAL_SECTION_RANK_ENABLED")
+    retrieval_comparison_focus_enabled: bool = Field(default=False, alias="RETRIEVAL_COMPARISON_FOCUS_ENABLED")
+    crm_review_comparison_exact_enabled: bool = Field(default=False, alias="CRM_REVIEW_COMPARISON_EXACT_ENABLED")
     retrieval_evidence_enabled: bool = Field(default=False, alias="RETRIEVAL_EVIDENCE_ENABLED")
     # Câu liệt kê/đếm danh mục (lookup.product_catalog, không model, không điều kiện): tra theo từng dòng
     # trong coverage catalog thay cho top-k chung, để câu trả lời thấy đủ các dòng (kiểm CRM DEV 2026-12-18).

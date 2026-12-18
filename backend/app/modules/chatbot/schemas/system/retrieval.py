@@ -86,6 +86,7 @@ class RetrievalRequest(SystemModel):
 
     task_id: NonEmptyStr
     verified_tenant: Identifier | None = None
+    comparison_origin: str | None = Field(default=None, exclude=True)
     review_question: str | None = Field(default=None, exclude=True)
     review_lookup: str | None = Field(default=None, exclude=True)
     review_expand: bool = Field(default=False, exclude=True)

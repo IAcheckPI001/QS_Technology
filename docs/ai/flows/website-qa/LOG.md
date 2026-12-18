@@ -8,6 +8,14 @@ Các mục tới 2026-10-29 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Lịch sử session, service key, lease,
 tracing: [chat-platform/LOG.md](../chat-platform/LOG.md).
 
+## 2026-12-18 · So sánh theo nhu cầu · loại: thử nghiệm
+
+- [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) So sánh catalog ưu tiên độ phủ theo mục đích. Chỉ kích hoạt trong lab. RETRIEVAL_COMPARISON_FOCUS_ENABLED phân biệt tổng quan với tiêu chí cụ thể theo câu gốc và câu viết lại. Xếp lại trong từng nhóm D-014, giữ nguyên hạn mức và điểm gốc. Chủ đề lạ không được tự nâng hạng thông tin tổng quan. Kiểm thử A/B với 983 chunk công khai và 6 bản duyệt mẫu. Không đổi HTTP, SSE hay schema DB.
+
+## 2026-12-18 · Bảng so sánh và số nguồn · loại: sửa lỗi
+
+- Widget mặc định ẩn số nguồn khi câu trả lời có ít nhất 4 lần trích (có nút bật lại). Với nhân viên, danh sách so sánh cũ đúng mẫu hai model có đủ nguồn được dựng lại thành hai bảng. AnswerMarkdown.test.jsx kiểm tra 21 trích dẫn, thứ tự model và trường hợp giữ nguyên. Chromium kiểm bố cục thu gọn ở 320, 360 và 430 px. Chưa triển khai DEV. Giữ nguyên dữ liệu lưu, API và SSE.
+
 ## 2026-12-18 · CSKH và quyền báo cáo CRM DEV · loại: triển khai
 
 - P0.3–5 bật riêng trên pipeline CRM DEV qua crm-style, crm-social và crm-independent. Các câu ngoài điều kiện dùng luồng cũ. [Vận hành](../../rules/deploy-rules.md). Kiểm bằng pytest và test BFF. Không đổi DB, HTTP hay SSE.

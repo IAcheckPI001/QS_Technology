@@ -1,6 +1,6 @@
 # Trạng thái luồng learning
 
-Cập nhật: 2026-12-18 · P0.2 CRM DEV xác nhận câu đầy đủ và phiên bản trước khi tạo nháp từ câu nối tiếp đủ điều kiện. Kiểm lại nguồn và phiên bản khi ghi kể cả khi nới kiểm nháp. [A/B 20 cặp](../../reports/2026-12-18-dev-scope/README.md). Trước đó, CRM DEV chạy ce8ef79. Đã kiểm sửa và xuất bản v1 cho F54 và danh sách bộ điều khiển. Cả 4 lượt hỏi lại trong phiên cũ và mới dùng đúng nguồn duyệt. AI có thể đổi cách trình bày danh sách. Kho qs_widget_dev tách khỏi qs_crm_dev và public. CRM DEV dùng CRM_REVIEW_EXPERTS, không yêu cầu token khi duyệt.
+Cập nhật: 2026-12-18 · P0.2 CRM DEV xác nhận câu đầy đủ và phiên bản trước khi tạo nháp từ câu nối tiếp đủ điều kiện. Kiểm lại nguồn và phiên bản khi ghi kể cả khi nới kiểm nháp. [A/B 20 cặp](../../reports/2026-12-18-dev-scope/README.md). Trước đó, CRM DEV chạy ce8ef79. Đã kiểm sửa và xuất bản v1 cho F54 và danh sách bộ điều khiển. Cả 4 lượt hỏi lại trong phiên cũ và mới dùng đúng nguồn duyệt. AI có thể đổi cách trình bày danh sách. Kho qs_widget_dev tách khỏi qs_crm_dev và public. CRM DEV dùng CRM_REVIEW_EXPERTS, không yêu cầu token khi duyệt. [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) Đã thử đọc lại so sánh đã duyệt trên PostgreSQL tạm. Chưa mở DEV.
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 

@@ -1,0 +1,149 @@
+﻿case,question,rewrite,focus_if_enabled,arm,chunks,execution_ms_by_run
+approved0,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,overview,A,2736 2730 2735 2693 2714 2715 2717 2716,95.46 29.87 32.0 36.14 37.49
+approved0,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,overview,B,2694 2691 2736 2730 2713 2712 2714 2715,82.78 32.74 33.5 41.44 35.27
+approved1,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,overview,A,2691 2697 2731 2741 2717 2715 2716 2714,41.54 34.86 35.09 33.45 39.6
+approved1,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,overview,B,2691 2697 2731 2741 2713 2712 2717 2715,68.61 40.85 37.67 45.66 42.39
+approved2,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,overview,A,2735 2730 2736 2693 2714 2715 2717 2716,34.52 39.42 32.93 33.67 32.93
+approved2,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,overview,B,-1,30.37 28.27 22.93 24.28 24.05
+approved3,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,overview,A,2735 2740 2737 2699 2715 2717 2719 2716,35.83 38.81 30.79 35.81 34.84
+approved3,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,overview,B,2694 2697 2735 2740 2713 2712 2715 2717,39.89 43.73 38.02 71.75 38.11
+approved4,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",overview,A,2728 2733 2738 2692 2695 2698 2717 2714 2716 2715,51.94 56.44 42.51 50.87 47.88
+approved4,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",overview,B,2691 2694 2697 2728 2733 2738 2713 2712 2717 2714,56.77 56.27 51.1 67.95 54.59
+approved5,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,overview,A,2731 2736 2730 2733 2716 2717 2714 2715,33.78 37.3 32.56 35.19 34.35
+approved5,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,overview,B,2691 2694 2731 2736 2713 2712 2716 2717,39.13 40.44 38.01 39.97 39.52
+approved6,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,overview,A,2697 2733 2738 2694 2717 2716 2714 2715,31.3 40.47 32.59 31.76 32.12
+approved6,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,overview,B,-2,26.66 29.7 25.96 31.4 27.56
+approved7,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,overview,A,2693 2696 2729 2736 2717 2716 2715 2714,30.0 32.84 35.17 38.44 29.63
+approved7,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,overview,B,2691 2694 2693 2696 2713 2712 2717 2716,35.42 43.54 34.48 48.22 39.49
+approved8,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,focused,A,2730 2696 2729 2735 2715 2717 2716 2714,31.18 35.58 28.55 40.52 30.58
+approved8,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,focused,B,-3,22.73 26.28 23.66 28.55 23.2
+approved9,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,focused,A,2731 2736 2728 2695 2717 2715 2714 2716,31.75 37.95 30.92 41.4 32.41
+approved9,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,focused,B,2731 2736 2728 2695 2717 2715 2714 2716,33.78 46.53 35.05 48.34 37.56
+approved10,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,focused,A,2728 2733 2691 2694 2712 2714 2717 2716,30.56 31.68 28.24 50.32 33.4
+approved10,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,focused,B,-4,24.85 26.02 27.2 37.11 24.34
+approved11,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,focused,A,2729 2734 2728 2733 2713 2712 2717 2719,34.77 34.27 33.25 73.91 31.66
+approved11,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,focused,B,2691 2694 2729 2734 2713 2712 2717 2719,41.28 37.08 35.8 91.7 40.52
+approved12,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,focused,A,2734 2739 2694 2697 2713 2717 2715 2719,32.81 37.03 30.87 36.64 30.85
+approved12,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,focused,B,2734 2739 2694 2697 2713 2717 2715 2719,36.54 36.21 33.71 45.52 32.43
+approved13,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,focused,A,2729 2734 2691 2694 2713 2716 2714 2717,30.82 37.18 30.31 38.24 31.62
+approved13,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,focused,B,2729 2734 2691 2694 2713 2716 2714 2717,37.99 32.27 37.59 39.79 38.1
+approved14,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,focused,A,2731 2736 2732 2737 2717 2714 2715 2718,32.91 30.63 34.34 32.21 31.32
+approved14,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,focused,B,-5,28.88 25.07 24.64 25.84 25.53
+approved15,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,focused,A,2735 2730 2736 2731 2714 2716 2717 2715,38.5 32.73 33.99 36.47 46.79
+approved15,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,focused,B,2735 2730 2736 2731 2714 2716 2717 2715,48.72 36.94 36.98 41.33 67.35
+approved16,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,focused,A,2728 2733 2692 2695 2712 2717 2716 2714,41.37 37.48 35.23 40.33 42.27
+approved16,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,focused,B,2728 2733 2692 2695 2712 2717 2716 2714,44.03 44.25 42.77 42.34 40.72
+approved17,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,focused,A,2737 2733 2718 2712 2713 2715 2717 2719,41.8 35.44 32.33 35.62 39.03
+approved17,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,focused,B,2737 2733 2718 2712 2713 2715 2717 2719,44.95 37.05 35.99 41.36 42.84
+approved18,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,focused,A,2730 2735 2731 2736 2715 2717 2716 2714,33.16 40.03 31.96 31.03 36.23
+approved18,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,focused,B,2730 2735 2731 2736 2715 2717 2716 2714,38.21 44.06 38.62 40.1 40.64
+approved19,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,original,A,2731 2736 2691 2694 2717 2716 2719 2715,35.66 42.95 34.67 38.2 40.87
+approved19,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,original,B,2731 2736 2691 2694 2717 2716 2719 2715,35.4 43.8 35.97 34.89 41.54
+approved20,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,original,A,-6,13.26 13.84 11.52 13.26 15.92
+approved20,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,original,B,-6,12.0 15.1 11.54 12.2 16.94
+approved21,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,original,A,2736 2735 2695 2717 2694,23.0 24.98 18.53 22.5 22.0
+approved21,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,original,B,2736 2735 2695 2717 2694,23.17 26.94 20.65 20.23 23.2
+approved22,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,original,A,1846 1780 1852 1794 1793,25.3 29.25 21.95 23.69 27.61
+approved22,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,original,B,1846 1780 1852 1794 1793,24.95 33.09 21.33 24.01 25.01
+approved23,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,original,A,2713 2694 2734 2736 2737,22.91 29.39 43.71 24.44 22.05
+approved23,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,original,B,2713 2694 2734 2736 2737,23.96 27.73 36.49 25.19 25.46
+approved24,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,focused,A,2735 2730 2696 2691 2715 2714 2717 2716,31.25 35.67 50.64 38.34 37.73
+approved24,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,focused,B,2735 2730 2696 2691 2715 2714 2717 2716,37.33 41.26 75.97 41.5 38.44
+approved25,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,focused,A,2730 2740 2731 2699 2715 2717 2716 2713,26.69 33.08 45.09 36.54 30.68
+approved25,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,focused,B,2730 2740 2731 2699 2715 2717 2716 2713,35.28 43.11 84.71 40.65 45.15
+approved26,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,focused,A,2730 2735 2731 2736 2715 2717 2716 2714,29.4 32.18 41.64 36.89 32.8
+approved26,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,focused,B,2730 2735 2731 2736 2715 2717 2716 2714,35.4 40.32 50.84 41.94 34.86
+approved27,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,focused,A,2696 2735 2715 2718 2713 2712 2717 2716,32.39 32.33 46.4 38.72 37.94
+approved27,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,focused,B,2696 2735 2715 2718 2713 2712 2717 2716,33.96 39.54 52.08 40.96 36.79
+approved28,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,overview,A,2730 2736 2731 2735 2717 2714 2715 2716,27.84 30.37 42.18 32.53 34.03
+approved28,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,overview,B,2691 2694 2730 2736 2713 2712 2717 2714,32.76 36.47 48.1 38.41 37.29
+approved29,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,overview,A,2736 2741 2735 2740 2717 2715 2716 2714,29.96 32.69 42.44 29.76 31.85
+approved29,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,overview,B,2694 2697 2736 2741 2713 2712 2717 2715,35.54 38.34 38.99 37.22 39.87
+docs0,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,overview,A,2736 2730 2735 2693 2714 2715 2717 2716,66.89 32.66 29.86 42.19 34.89
+docs0,So sánh F86 với F54,So sánh bộ điều khiển F86 với F54,overview,B,2694 2691 2736 2730 2713 2712 2714 2715,49.61 42.93 40.43 52.01 46.21
+docs1,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,overview,A,2691 2697 2731 2741 2717 2715 2716 2714,61.66 33.13 32.24 48.08 42.13
+docs1,F54 và F10T khác nhau thế nào?,So sánh sự khác nhau giữa F54 và F10T,overview,B,2691 2697 2731 2741 2713 2712 2717 2715,71.59 37.2 37.28 45.7 52.67
+docs2,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,overview,A,2735 2730 2736 2693 2714 2715 2717 2716,40.5 31.0 33.1 35.13 37.94
+docs2,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,overview,B,2694 2691 2735 2730 2713 2712 2714 2715,52.03 36.92 37.87 40.72 47.82
+docs3,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,overview,A,2735 2740 2737 2699 2715 2717 2719 2716,39.46 34.7 34.38 37.77 40.36
+docs3,"Tôi đang phân vân giữa F86 và F10T, nên chọn loại nào?",So sánh F86 và F10T để chọn loại phù hợp,overview,B,2694 2697 2735 2740 2713 2712 2715 2717,41.1 37.84 39.28 49.72 50.98
+docs4,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",overview,A,2728 2733 2738 2692 2695 2698 2717 2714 2716 2715,68.36 46.81 46.6 82.7 60.2
+docs4,"Đặt F54, F86 và F10T cạnh nhau giúp tôi xem thông số chính","So sánh các thông số chính của F54, F86 và F10T",overview,B,2691 2694 2697 2728 2733 2738 2713 2712 2717 2714,62.47 53.76 56.76 75.14 63.87
+docs5,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,overview,A,2731 2736 2730 2733 2716 2717 2714 2715,37.13 35.87 47.3 61.35 60.4
+docs5,"F54 hay F86, tôi muốn biết điểm khác biệt chính",So sánh những điểm khác biệt chính giữa F54 và F86,overview,B,2691 2694 2731 2736 2713 2712 2716 2717,47.35 38.52 40.54 88.36 48.98
+docs6,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,overview,A,2697 2733 2738 2694 2717 2716 2714 2715,36.81 31.89 39.41 49.15 51.66
+docs6,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,overview,B,2697 2694 2738 2733 2713 2712 2717 2716,47.37 34.64 41.01 164.14 60.23
+docs7,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,overview,A,2693 2696 2729 2736 2717 2716 2715 2714,35.55 32.42 33.56 50.77 36.94
+docs7,Đối chiếu hai model F54 và F86 giúp mình,Đối chiếu hai model F54 và F86,overview,B,2691 2694 2693 2696 2713 2712 2717 2716,41.41 36.05 44.88 42.73 48.42
+docs8,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,focused,A,2730 2696 2729 2735 2715 2717 2716 2714,30.43 30.2 35.9 38.2 34.16
+docs8,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,focused,B,2730 2696 2729 2735 2715 2717 2716 2714,40.9 31.55 37.92 44.69 41.69
+docs9,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,focused,A,2731 2736 2728 2695 2717 2715 2714 2716,41.64 32.07 34.58 39.64 38.19
+docs9,F54 và F86 khác nhau thế nào về quản lý tuổi thọ dao?,So sánh F54 và F86 về quản lý tuổi thọ dao,focused,B,2731 2736 2728 2695 2717 2715 2714 2716,44.49 44.88 43.61 50.39 42.01
+docs10,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,focused,A,2728 2733 2691 2694 2712 2714 2717 2716,33.81 32.73 32.04 35.75 34.61
+docs10,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,focused,B,2691 2694 2728 2733 2718 2712 2714 2717,35.96 35.41 38.23 37.43 40.25
+docs11,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,focused,A,2729 2734 2728 2733 2713 2712 2717 2719,39.98 38.2 34.14 50.57 34.25
+docs11,So sánh màn hình và kích thước F54 với F86,So sánh màn hình và kích thước F54 với F86,focused,B,2691 2694 2729 2734 2713 2712 2717 2719,39.93 45.9 39.71 60.46 45.27
+docs12,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,focused,A,2734 2739 2694 2697 2713 2717 2715 2719,37.17 35.47 31.63 47.73 37.7
+docs12,F86 và F10T có khác nhau về cổng USB không?,So sánh F86 và F10T về cổng USB,focused,B,2734 2739 2694 2697 2713 2717 2715 2719,37.0 49.34 40.08 48.56 42.18
+docs13,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,focused,A,2729 2734 2691 2694 2713 2716 2714 2717,35.91 33.42 52.81 46.98 45.82
+docs13,So sánh I/O tiêu chuẩn F54 và F86,So sánh I/O tiêu chuẩn của F54 và F86,focused,B,2729 2734 2691 2694 2713 2716 2714 2717,39.15 45.79 41.29 48.37 45.26
+docs14,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,focused,A,2731 2736 2732 2737 2717 2714 2715 2718,31.85 66.25 42.7 43.61 47.96
+docs14,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,focused,B,2731 2736 2732 2737 2717 2714 2715 2718,45.57 52.5 48.24 49.15 44.33
+docs15,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,focused,A,2735 2730 2736 2731 2714 2716 2717 2715,34.34 43.78 45.93 43.46 75.29
+docs15,So sánh khả năng bù backlash trên F86 và F54,So sánh khả năng bù backlash trên F86 và F54,focused,B,2735 2730 2736 2731 2714 2716 2717 2715,42.96 36.22 70.98 45.04 47.22
+docs16,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,focused,A,2728 2733 2692 2695 2712 2717 2716 2714,37.57 40.86 40.89 43.07 66.94
+docs16,F54 và F86 khác nhau gì về Look-Ahead?,So sánh sự khác nhau về Look-Ahead giữa F54 và F86,focused,B,2728 2733 2692 2695 2712 2717 2716 2714,40.54 45.05 50.51 44.27 76.21
+docs17,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,focused,A,2737 2733 2718 2712 2713 2715 2717 2719,36.77 34.92 39.87 42.26 54.03
+docs17,F54 hay F86 phù hợp nếu tôi cần EtherCAT?,So sánh F54 và F86 để chọn model phù hợp nếu cần EtherCAT,focused,B,2737 2733 2718 2712 2713 2715 2717 2719,36.68 37.1 43.44 51.07 53.8
+docs18,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,focused,A,2730 2735 2731 2736 2715 2717 2716 2714,39.82 32.97 38.09 43.89 40.5
+docs18,So sánh DWO và TWP của F54 với F86,So sánh DWO và TWP của F54 với F86,focused,B,2730 2735 2731 2736 2715 2717 2716 2714,54.76 38.15 38.13 59.71 41.34
+docs19,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,original,A,2731 2736 2691 2694 2717 2716 2719 2715,33.9 34.14 36.33 91.51 38.21
+docs19,So sánh khả năng vệ sinh tự động trên F54 và F86,So sánh khả năng vệ sinh tự động trên F54 và F86,original,B,2731 2736 2691 2694 2717 2716 2719 2715,40.45 37.65 37.51 70.28 41.42
+docs20,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,original,A,2728 2691 2692 2712 2718,28.54 22.88 18.79 30.51 20.9
+docs20,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,original,B,2728 2691 2692 2712 2718,21.46 20.64 23.02 34.39 20.32
+docs21,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,original,A,2736 2735 2695 2717 2694,21.2 21.8 24.63 23.54 21.71
+docs21,F86 có chức năng bù dao không?,F86 có chức năng bù dao không?,original,B,2736 2735 2695 2717 2694,24.08 25.48 26.03 24.0 20.62
+docs22,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,original,A,1846 1780 1852 1794 1793,27.25 26.97 25.3 28.51 24.97
+docs22,Cách chép tệp từ USB vào bộ nhớ máy F86?,Cách chép tệp từ USB vào bộ nhớ máy F86?,original,B,1846 1780 1852 1794 1793,24.08 26.77 27.27 25.78 24.61
+docs23,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,original,A,2713 2694 2734 2736 2737,23.48 25.28 22.56 28.81 23.51
+docs23,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,F86 có màn hình cảm ứng sử dụng được khi đeo găng tay không?,original,B,2713 2694 2734 2736 2737,26.07 30.04 26.99 25.19 25.42
+docs24,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,focused,A,2735 2730 2696 2691 2715 2714 2717 2716,32.83 34.06 33.09 45.6 33.42
+docs24,F86 và F54 có gì khác nhau về RTCP?,So sánh sự khác nhau về RTCP giữa F86 và F54,focused,B,2735 2730 2696 2691 2715 2714 2717 2716,40.63 41.27 37.25 48.48 34.97
+docs25,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,focused,A,2730 2740 2731 2699 2715 2717 2716 2713,30.45 32.19 42.46 35.7 32.12
+docs25,So sánh F54 và F10T về RTCP,So sánh F54 và F10T về RTCP,focused,B,2730 2740 2731 2699 2715 2717 2716 2713,36.7 36.82 34.96 36.75 36.49
+docs26,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,focused,A,2730 2735 2731 2736 2715 2717 2716 2714,29.46 33.56 62.92 31.36 31.36
+docs26,So sánh F54 và F86 về TWP,So sánh F54 và F86 về TWP,focused,B,2730 2735 2731 2736 2715 2717 2716 2714,34.21 34.29 136.32 38.96 36.6
+docs27,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,focused,A,2696 2735 2715 2718 2713 2712 2717 2716,36.62 32.98 110.81 33.68 48.13
+docs27,So sánh F54 và F86 về RTCP khi dùng EtherCAT,So sánh F54 và F86 về RTCP khi sử dụng EtherCAT,focused,B,2696 2735 2715 2718 2713 2712 2717 2716,41.33 37.51 99.46 108.91 34.66
+docs28,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,overview,A,2730 2736 2731 2735 2717 2714 2715 2716,30.83 32.83 80.08 70.6 35.16
+docs28,So sánh F54 và F86,So sánh bộ điều khiển F54 và F86,overview,B,2691 2694 2730 2736 2713 2712 2717 2714,34.21 36.41 100.76 117.32 33.55
+docs29,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,overview,A,2736 2741 2735 2740 2717 2715 2716 2714,35.23 33.23 59.12 55.35 30.65
+docs29,So sánh bộ điều khiển F86 với F10T,So sánh bộ điều khiển F86 với F10T,overview,B,2694 2697 2736 2741 2713 2712 2717 2715,36.53 35.89 84.29 44.58 40.79
+revoked2,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,overview,A,2735 2730 2736 2693 2714 2716 2718 2712,30.48
+revoked2,So sánh bộ điều khiển F86 và F54,So sánh bộ điều khiển F86 và F54,overview,B,2734 2693 2733 2728 2713 2712 2714 2716,35.08
+revoked6,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,overview,A,2697 2733 2738 2736 2714 2716 2719 2713,31.14
+revoked6,So sánh tổng quan F10T với F86,So sánh tổng quan F10T với F86,overview,B,2697 2734 2738 2733 2713 2712 2714 2716,34.96
+revoked8,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,focused,A,2730 2696 2729 2735 2716 2714 2713 2718,29.0
+revoked8,So sánh F54 và F86 về RTCP,So sánh F54 và F86 về RTCP,focused,B,2730 2696 2729 2735 2716 2714 2713 2718,35.47
+revoked10,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,focused,A,2728 2733 2692 2695 2712 2714 2716 2719,29.26
+revoked10,So sánh số trục của F54 và F86,So sánh số trục của F54 và F86,focused,B,2692 2695 2728 2733 2718 2712 2714 2716,34.94
+revoked14,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,focused,A,2731 2736 2730 2737 2714 2716 2718 2719,35.54
+revoked14,F54 với F86 có hỗ trợ ATC không?,F54 và F86 có hỗ trợ ATC không?,focused,B,2731 2736 2730 2737 2714 2716 2718 2719,35.61
+revoked20,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,original,A,2728 2692 2712 2718 2730,19.45
+revoked20,F54 có bao nhiêu trục?,F54 có bao nhiêu trục?,original,B,2728 2692 2712 2718 2730,18.87
+unseen30,So sánh ASTRO 6AH và ASTRO 6AV,So sánh bộ điều khiển Astro 6AH và Astro 6AV,overview,A,2756 2751 2703 2706 2725 2724 2723 2722,50.8 48.09 36.63
+unseen30,So sánh ASTRO 6AH và ASTRO 6AV,So sánh bộ điều khiển Astro 6AH và Astro 6AV,overview,B,2703 2706 2756 2751 2721 2720 2725 2724,42.99 40.74 38.11
+unseen31,Khác biệt giữa F10T và ASTRO 10S là gì?,So sánh sự khác biệt giữa F10T và Astro 10S,overview,A,2697 2701 2741 2746 2717 2715 2716 2714,39.99 43.36 35.79
+unseen31,Khác biệt giữa F10T và ASTRO 10S là gì?,So sánh sự khác biệt giữa F10T và Astro 10S,overview,B,2697 2700 2741 2701 2713 2712 2717 2715,40.53 45.96 38.82
+unseen32,Tư vấn giúp mình giữa F54 và ASTRO 6AH,Tư vấn lựa chọn giữa bộ điều khiển F54 và Astro 6AH,overview,A,2715 2723 2717 2725,34.51 33.59 32.55
+unseen32,Tư vấn giúp mình giữa F54 và ASTRO 6AH,Tư vấn lựa chọn giữa bộ điều khiển F54 và Astro 6AH,overview,B,2691 2703 2715 2723,46.12 43.65 36.73
+unseen33,Mình muốn đối chiếu F86 và ASTRO 10S,So sánh bộ điều khiển F86 và Astro 10S,overview,A,2735 2700 2736 2745 2717 2714 2715 2716,33.63 34.7 35.97
+unseen33,Mình muốn đối chiếu F86 và ASTRO 10S,So sánh bộ điều khiển F86 và Astro 10S,overview,B,2694 2700 2735 2745 2713 2712 2717 2714,43.68 36.66 37.76
+unseen34,Màn hình và kích thước ASTRO 6AV và ASTRO 6AH khác nhau thế nào?,So sánh màn hình và kích thước của ASTRO 6AV và ASTRO 6AH,focused,A,2749 2703 2706 2754 2721 2720 2725 2724,34.87 39.79 43.28
+unseen34,Màn hình và kích thước ASTRO 6AV và ASTRO 6AH khác nhau thế nào?,So sánh màn hình và kích thước của ASTRO 6AV và ASTRO 6AH,focused,B,2706 2703 2749 2754 2721 2720 2725 2724,48.31 40.66 43.44
+unseen35,So sánh số trục ASTRO 10S với F10T,So sánh số trục của bộ điều khiển Astro 10S với F10T,focused,A,2743 2738 2702 2697 2712 2717 2715 2714,35.28 37.05 36.16
+unseen35,So sánh số trục ASTRO 10S với F10T,So sánh số trục của bộ điều khiển Astro 10S với F10T,focused,B,2700 2697 2743 2738 2718 2712 2717 2715,40.84 39.87 40.57
+unseen36,ASTRO 6AH và ASTRO 6AV có RTCP không?,ASTRO 6AH và ASTRO 6AV có RTCP không?,focused,A,2755 2750 2705 2708 2723 2725 2724 2722,42.67 29.05 35.02
+unseen36,ASTRO 6AH và ASTRO 6AV có RTCP không?,ASTRO 6AH và ASTRO 6AV có RTCP không?,focused,B,2755 2750 2705 2708 2723 2725 2724 2722,49.19 43.29 39.54
+unseen37,So sánh độ ồn của ASTRO 6AH với ASTRO 6AV,So sánh độ ồn của Astro 6AH với Astro 6AV,original,A,2756 2751 2754 2749 2725 2724 2722 2723,40.9 34.69 37.28
+unseen37,So sánh độ ồn của ASTRO 6AH với ASTRO 6AV,So sánh độ ồn của Astro 6AH với Astro 6AV,original,B,2756 2751 2754 2749 2725 2724 2722 2723,46.36 32.32 37.9

@@ -1,7 +1,7 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ImagePlus, LoaderCircle, Mic, Send, Square, X } from 'lucide-react';
-import Markdown from '../components/Markdown.jsx';
-import SourceList, { Citation } from './SourceList.jsx';
+import AnswerMarkdown from './AnswerMarkdown.jsx';
+import SourceList from './SourceList.jsx';
 import ImageViewer from './ImageViewer.jsx';
 import ChoiceButtons from './ChoiceButtons.jsx';
 import ReviewActions from './ReviewActions.jsx';
@@ -30,17 +30,6 @@ const IMAGE_MAX_COUNT = 3;
 function makeMessageId() {
     return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 }
-
-// Giữ nguyên các nút trích dẫn khi mở nguồn hoặc gõ tin tiếp theo. Nếu dựng lại
-// Markdown, nút dưới con trỏ nhận mouseenter lần nữa và bật lại chú thích vừa đóng.
-const AnswerMarkdown = memo(function AnswerMarkdown({ text, sources, staff, messageId, setSourceFocus, onNavigate,
-    navigateOrigin }) {
-    return <Markdown className="qs-chat-answer" text={text} onNavigate={onNavigate} navigateOrigin={navigateOrigin}
-        renderCitation={(id) => (
-        <Citation key={id} id={id} sources={sources} staff={staff}
-            onActivate={(sourceId) => setSourceFocus({ messageId, id: sourceId, at: Date.now() })} />
-    )} />;
-});
 
 function Chatbot({ closeWinChatbot, hidden = false, onSendingChange, crmAuth, trial, toolbar,
     reviewRole = 'staff', drafts = false, showQueue = trial?.showQueue, onNavigate, navigateOrigin }) {

@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from app.core.config import settings
 from app.core.tracing import current_span
 from app.modules.chatbot.extraction.registry import REGISTRY
 from app.modules.chatbot.extraction.validate_registry import display_name, models_in_text
@@ -55,6 +56,17 @@ PRODUCT_DOCS_DESCRIPTION = (
 )
 
 # Luật riêng của tool này: chỉ vào system prompt khi principal được dùng tool.
+_DEFAULT_COMPARISON = """- Mở đầu bằng số trục, giao tiếp điều khiển, kích thước, màn hình, I/O rồi tới tính năng: mỗi thuộc tính ghi giá trị của từng model và [S#] NGAY SAU giá trị đó (không gom nguồn ở cuối câu trả lời).
+- Hai phần tách biệt: "Khác nhau" chỉ gồm thuộc tính mà CẢ HAI giá trị có trong nguồn và khác nhau; "Giống nhau" gồm thuộc tính có cùng giá trị. Trước khi xếp, so từng cặp giá trị: bằng nhau thì KHÔNG đưa vào "Khác nhau", khác nhau thì KHÔNG đưa vào "Giống nhau".
+- Bảng có cột theo model: đọc giá trị theo đúng tiêu đề cột của model đó; đọc hết mọi dòng của bảng (vd General: số trục PLC, số spindle đồng thời).
+- Không kết luận "lớn hơn/nhỏ hơn/nhỏ gọn hơn" từ nhiều số đo (dài, rộng, dày): nêu từng chiều. Thuộc tính chỉ có nguồn cho một model thì ghi "chưa có thông tin" cho model kia. Không kết luận "nhiều hơn/tốt hơn" khi không có nguồn nói vậy.
+- Giữ nguyên số và đơn vị như nguồn; nguồn không ghi đơn vị thì không tự thêm.
+- Đọc kỹ bảng chọn model (selection table): ✓/✗/(Option) của từng cột là dữ liệu so sánh chính."""
+
+_FOCUSED_COMPARISON = """- Hỏi một tính năng hoặc có điều kiện cụ thể: chỉ đối chiếu đúng yêu cầu, phân biệt tiêu chuẩn với tùy chọn. Không thêm thông số khác.
+- Hỏi tổng quan hoặc chọn model: bảng chính gồm 5 dòng nếu có căn cứ. Dòng đầu là số trục điều khiển từ "Axis control" của từng model. Không lấy "PLC Axis", số spindle hay tính năng đa trục thay cho số trục điều khiển. Sau đó là giao tiếp tiêu chuẩn/tùy chọn, kích thước, màn hình, I/O theo giao tiếp. Chỉ mở rộng nếu khách yêu cầu.
+- Dùng đúng cột từng model và [S#] NGAY SAU từng giá trị. Giữ số, đơn vị, ✓/✗/(Option). Thiếu nguồn ghi "chưa có thông tin", không suy diễn. Nếu cần tư vấn, kết luận ngắn theo nhu cầu có căn cứ, không tự suy ra hiệu năng hoặc giá."""
+
 PRODUCT_DOCS_GUIDE = """Output.status:
 - answered: chỉ dựa vào sources; ghi [S#] theo source_id. Giữ nguyên mã model, connector, tham số, lỗi. Nguồn của model nào chỉ dùng cho model đó (sources[].product_models).
 - matched / no_match: kết quả tìm model theo dữ liệu sản phẩm (catalog_match), xem bên dưới.
@@ -67,12 +79,8 @@ PRODUCT_DOCS_GUIDE = """Output.status:
 
 So sánh model (khác nhau, giống nhau, nên chọn model nào):
 - Gọi tool MỘT lần cho cả câu so sánh; không gọi thêm riêng từng model nếu kết quả đã có nguồn của các model đó.
-- Trình bày theo thuộc tính, mở đầu bằng số trục, giao tiếp điều khiển, kích thước, màn hình, I/O rồi tới tính năng: mỗi thuộc tính ghi giá trị của từng model và [S#] NGAY SAU giá trị đó (không gom nguồn ở cuối câu trả lời).
-- Hai phần tách biệt: "Khác nhau" chỉ gồm thuộc tính mà CẢ HAI giá trị có trong nguồn và khác nhau; "Giống nhau" gồm thuộc tính có cùng giá trị. Trước khi xếp, so từng cặp giá trị: bằng nhau thì KHÔNG đưa vào "Khác nhau", khác nhau thì KHÔNG đưa vào "Giống nhau".
-- Bảng có cột theo model: đọc giá trị theo đúng tiêu đề cột của model đó; đọc hết mọi dòng của bảng (vd General: số trục PLC, số spindle đồng thời).
-- Không kết luận "lớn hơn/nhỏ hơn/nhỏ gọn hơn" từ nhiều số đo (dài, rộng, dày): nêu từng chiều. Thuộc tính chỉ có nguồn cho một model thì ghi "chưa có thông tin" cho model kia. Không kết luận "nhiều hơn/tốt hơn" khi không có nguồn nói vậy.
-- Giữ nguyên số và đơn vị như nguồn; nguồn không ghi đơn vị thì không tự thêm.
-- Đọc kỹ bảng chọn model (selection table): ✓/✗/(Option) của từng cột là dữ liệu so sánh chính.
+- Với mỗi phần có dữ liệu, bắt buộc dùng bảng Markdown riêng, không dùng danh sách gạch đầu dòng. Dòng tiêu đề | Tiêu chí | Model A | Model B | (thay bằng mã thật theo thứ tự hỏi, mỗi model một cột), ngay dưới là dòng phân cách |---|---|---| tương ứng số cột. Mỗi thuộc tính một dòng.
+""" + _DEFAULT_COMPARISON + """
 
 Câu hỏi nhiều bước (tìm model theo tiêu chí, rồi hỏi tiếp về model đó): tìm trước, đọc kết quả, rồi mới hỏi tiếp.
 - Đếm và chọn model theo catalog_match.models (dữ liệu sản phẩm), không theo văn bản nguồn. Làm đúng catalog_match.next_action:
@@ -231,6 +239,12 @@ class ProductDocsAskOutput(ToolOutput):
         return payload
 
 
+def product_docs_guide() -> str:
+    if not settings.retrieval_comparison_focus_enabled:
+        return PRODUCT_DOCS_GUIDE
+    return PRODUCT_DOCS_GUIDE.replace(_DEFAULT_COMPARISON, _FOCUSED_COMPARISON)
+
+
 def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0) -> ToolSpec:
     async def run(arguments: ProductDocsAskInput, context: ToolContext) -> ProductDocsAskOutput:
         parent = context.parent_state
@@ -288,7 +302,7 @@ def build_product_docs_tool(pipeline: RetrievalPipeline, timeout_s: float = 20.0
         input_model=ProductDocsAskInput,
         output_model=ProductDocsAskOutput,
         run=run,
-        guide=PRODUCT_DOCS_GUIDE,
+        guide=product_docs_guide(),
         read_only=True,
         concurrency_safe=True,
         timeout_s=timeout_s,
@@ -438,6 +452,11 @@ def child_state(parent: RunState, question: str, evidence: list[str] | None = No
 def build_output(state: RunState) -> ProductDocsAskOutput:
     assert state.analysis is not None and state.plan is not None
     task_results, groups = serialize_turn(state, include_models=True)
+    # verified chỉ dành cho AnswerComposer. DocsSource giữ nguyên contract, trạng thái
+    # duyệt vẫn nằm trên ChunkHit cho lịch sử và widget.
+    for group in groups:
+        for source in group["sources"]:
+            source.pop("verified", None)
     awaiting = _awaiting_ids(state)
     for item, task in zip(task_results, state.plan.tasks):
         if set(task.sub_query_ids) & awaiting:

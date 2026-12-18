@@ -1,5 +1,5 @@
 # Luồng crm-agent: agent gọi tool trên kênh CRM
-[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID. CRM DEV bổ sung CRM_DEV_EXTRA_AGENT_IDS. Chỉ đưa yêu cầu có token sang Agent, CRM quyết định quyền dữ liệu. Công cụ báo cáo là crm_schema và crm_query.
+[CRM DEV theo user_id](../../reports/crm_widget_embed.md) tách service key, schema và phiên khỏi demo. Không dùng token để xác minh ID. CRM DEV bổ sung CRM_DEV_EXTRA_AGENT_IDS. Chỉ đưa yêu cầu có token sang Agent, CRM quyết định quyền dữ liệu. Công cụ báo cáo là crm_schema và crm_query. [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) Khi bật RETRIEVAL_COMPARISON_FOCUS_ENABLED, product_docs_ask yêu cầu 5 tiêu chí chính cho tổng quan, thu hẹp theo tiêu chí khi hỏi chi tiết. Trường verified của AnswerComposer được bỏ trước bước kiểm DocsSource, vẫn giữ khóa duyệt trên hit.
 [Trạng thái](STATE.md) · [Nhật ký](LOG.md) · [Trước 2026-11-11](LOG-archive-2026-11-11.md). Phương án A đã gỡ (D-010).
 
 ## Phạm vi
@@ -44,7 +44,7 @@ ChatbotService (session/lease → security → context → prune: chat-platform)
 
 | Tool | Bật khi | Việc | Trần mỗi lượt |
 |---|---|---|---|
-| `product_docs_ask` | luôn | Tra tài liệu: clarification → analysis → `CatalogLookupStage` → execution, không compose. Status `answered`, `matched`, `no_match`, `needs_clarification`, `no_docs`, `handoff`, `out_of_scope`, `failed` | theo spec |
+| `product_docs_ask` | luôn | Tra tài liệu: clarification → analysis → `CatalogLookupStage` → execution, không compose. Agent trình bày từng phần so sánh bằng bảng Markdown, giữ [S#] ngay cạnh từng giá trị. Status `answered`, `matched`, `no_match`, `needs_clarification`, `no_docs`, `handoff`, `out_of_scope`, `failed` | theo spec |
 | `crm_schema` | `CRM_REPORT_ENABLED` | Mô tả bảng và cột của CRM, quan hệ (kèm 1-1, tuỳ chọn), bảng con, nghĩa của `deleted_at`, giá trị hợp lệ, `known_values` (giá trị thật của bảng tra cứu) của 1–4 bảng; cột bị chặn không trả về | 2 |
 | `crm_query` | như trên | `RawQuery`: `mode=list` (`select`) hoặc `aggregate` (`dimensions`/`metrics`), `filters` ≤ 20 (AND), `date_range` (preset tương đối, `month`/`year` do code tính, `custom`; giờ Việt Nam), `order_by`, `limit` ≤ 100, `offset` ≤ 1000, `include_inactive` (bỏ filter mặc định). Giá trị filter được kiểm theo kiểu cột (`reporting/raw/values.py`). Filter mặc định theo dataset (`hints.DEFAULT_FILTERS`: `user_roles` chỉ tài khoản còn dùng, `customers` không tính khách spam) được thêm khi LLM không tự lọc cột đó, ghi "(mặc định: …)" trong `applied.filters`. Danh sách chạy thêm query `count` song song để có `total`. Output: chọn cả `<tiền tố>first_name` và `<tiền tố>last_name` thì có thêm `<tiền tố>full_name` = "last_name first_name" ngay sau cặp đó, trừ khi đã chọn cột cùng tên (LC-18, `with_full_names`); `has_more` thì có `pages_left`, `crm_queries_left`, và `paging_hint` khi số trang còn lại vượt số lần gửi CRM còn lại (LC-19, `with_paging`; khoá rỗng không gửi LLM) | 6 lần thử, trong đó 4 lần tới CRM |
 

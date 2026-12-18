@@ -202,11 +202,15 @@ class DocChunkV2Repository(SessionFactoryMixin):
         review_io_alias: str | None = None,
         review_question: str | None = None,
         review_expand: bool = False,
+        comparison_models: list[str] | None = None,
     ) -> list[ChunkMatch]:
         o = self.options
         if o.scope_mode not in ("filter", "boost"):
             raise ValueError(f"scope_mode lạ: {o.scope_mode}")
-        verified_models = sorted(set(models or []))
+        # Lọc tài liệu theo từng model, tra đúng khóa duyệt của toàn bộ nhóm so sánh.
+        if comparison_models and not (review_question and verified_tenant and settings.crm_review_semantic_key_enabled):
+            raise ValueError("comparison reviews require an exact question")
+        verified_models = sorted(set(comparison_models or models or []))
         # Các phiên bản catalog đã nạp còn lưu tag 10i theo tiêu đề in của dòng Astro 10i.
         if domain == "product_catalog" and models and "10iV" in models and "10i" not in models:
             models = [*models, "10i"]

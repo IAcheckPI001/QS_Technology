@@ -8,6 +8,14 @@ Các mục tới 2026-11-10 (nguyên văn từ `current-state.md` và `architect
 [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md). Các mục 2026-11-10 đến 2026-11-19: [LOG-archive-2026-11-19.md](LOG-archive-2026-11-19.md).
 Các mục 2026-11-20 từ gói A trở về trước: [LOG-archive-2026-11-20.md](LOG-archive-2026-11-20.md).
 
+## 2026-12-18 · So sánh theo nhu cầu · loại: thử nghiệm
+
+- [P0.6–7](../../reports/2026-12-18-comparison-lab/README.md) Thử hướng dẫn theo mục đích và tách số trục điều khiển khỏi số trục PLC. Chưa mở DEV. Khi bật RETRIEVAL_COMPARISON_FOCUS_ENABLED, product_docs_ask yêu cầu 5 tiêu chí chính cho tổng quan, thu hẹp theo tiêu chí khi hỏi chi tiết. Trường verified của AnswerComposer được bỏ trước bước kiểm DocsSource, vẫn giữ khóa duyệt trên hit. Kiểm thử A/B với 983 chunk công khai và 6 bản duyệt mẫu. Không đổi HTTP, SSE hay schema DB.
+
+## 2026-12-18 · Bảng so sánh và số nguồn · loại: sửa lỗi
+
+- Hướng dẫn product_docs_ask yêu cầu một bảng Markdown cho mỗi phần so sánh có dữ liệu, mỗi model một cột, giữ [S#] ngay sau từng giá trị. Kiểm quy tắc trong test_agent_guards.py. Chưa đo tỷ lệ tuân thủ bằng model thật. Chưa triển khai DEV. Giữ nguyên dữ liệu lưu, API và SSE.
+
 ## 2026-12-18 · Link CRM đầy đủ `https://erp.qstcnc.com/…` (`CRM_WEB_BASE_URL`) · loại: thay đổi
 
 - Toma muốn link bắt đầu bằng `https://erp.qstcnc.com/`. Thêm `CRM_WEB_BASE_URL` (chỉ nhận origin; rỗng = đường dẫn tương đối); compose DEV đặt cho crm-api.

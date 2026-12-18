@@ -85,6 +85,7 @@ def build_task_handlers(
     audiences: Sequence[str] = DEFAULT_AUDIENCES,
     *,
     verified_tenant: str | None = None,
+    comparison_origin: str | None = None,
     review_lookup: str | None = None,
     review_io_alias: str | None = None,
     review_question: str | None = None,
@@ -130,6 +131,16 @@ def build_task_handlers(
             with span("task.retrieve", "internal", task_id=task.task_id,
                       target=_target(sub_query.entities.product_models)) as retrieve_span:
                 targets, fallback_targets = build_retrieval_requests(task.task_id, sub_query, audiences)
+                if settings.retrieval_comparison_focus_enabled and len(analysis.sub_queries) == 1:
+                    for target in targets:
+                        if target.product_scope_mode == "comparison" and target.domain == "product_catalog":
+                            target.comparison_origin = comparison_origin
+                            if (settings.crm_review_comparison_exact_enabled and settings.crm_review_semantic_key_enabled
+                                    and len(targets) == 1 and not analysis.resumed and not analysis.clarification
+                                    and not sub_query.entities.unresolved_mentions and not sub_query.unsupported_models
+                                    and not sub_query.entities.unmapped_conditions and len(target.model_filter or []) > 1
+                                    and comparison_origin):
+                                target.verified_tenant = verified_tenant
                 if verified_tenant and len(analysis.sub_queries) == 1:
                     for target in targets + fallback_targets:
                         if target.product_scope_mode != "comparison":
