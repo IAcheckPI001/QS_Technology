@@ -122,3 +122,26 @@ class CostErrorDetail(BaseModel):
 
 class CostError(BaseModel):
     detail: CostErrorDetail
+
+
+class BalanceUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    event_id: UUID
+    kind: Literal["reconcile", "topup"]
+    amount_usd: Decimal = Field(max_digits=14, decimal_places=6)
+    effective_at: AwareDatetime
+    threshold_usd: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=6)
+
+
+class CreditBalance(BaseModel):
+    as_of: AwareDatetime
+    usd_to_vnd_rate: float
+    status: Literal["unset", "ok", "low", "depleted"]
+    reconciled_at: AwareDatetime | None
+    opening: Money | None
+    topups: Money
+    spent: Money
+    estimated_balance: Money | None
+    threshold: Money | None
+    incomplete_turns: int
+    estimated_turns: int

@@ -5,7 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import Date, and_, case, cast, delete, func, or_, select, true, tuple_
+from sqlalchemy import Date, Numeric, and_, case, cast, delete, func, or_, select, text, true, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -97,6 +97,47 @@ class CostRepository:
 
     async def budget(self, scope: CostScope, start: date) -> ChatCostBudget | None:
         return await self.db.get(ChatCostBudget, (scope.tenant, start, scope.origin))
+
+    async def balance_snapshot(self, tenant: str, until: datetime):
+        return (await self.db.execute(text("""
+            select b.effective_at, b.amount_usd, b.threshold_usd,
+                (select coalesce(sum(t.amount_usd),0) from public.chat_cost_balance_entries t
+                 where t.tenant_id=b.tenant_id and t.kind='topup'
+                   and t.effective_at>b.effective_at and t.effective_at<=:until) as topups
+            from public.chat_cost_balance_entries b
+            where b.tenant_id=:tenant and b.kind='reconcile' and b.effective_at<=:until
+            order by b.effective_at desc, b.recorded_at desc limit 1
+        """), {"tenant": tenant, "until": until})).first()
+
+    async def balance_spend(self, scope: CostScope, start: datetime, until: datetime):
+        # Use stored prices. Remove known Claude charges even on mixed-model turns.
+        other = select(func.sum(cast(text("m->>'cost_usd'"), Numeric))).select_from(
+            func.jsonb_array_elements(case(
+                (func.jsonb_typeof(_usage["by_model"]) == "array", _usage["by_model"]),
+                else_=text("'[]'::jsonb"),
+            )).alias("m")
+        ).where(text("m->>'model' like 'claude-%'")).correlate(H).scalar_subquery()
+        query = _scoped(scope, func.coalesce(func.sum(func.greatest(
+            0, H.cost_usd - func.coalesce(other, 0))), 0).label("spent"), *_totals()[2:])
+        return (await self.db.execute(query.where(H.created_at > start, H.created_at <= until))).one()
+
+    async def commit_balance(self):
+        await self.db.commit()
+
+    async def lock_balance(self, tenant: str, event_id: UUID):
+        await self.db.execute(text("select pg_advisory_xact_lock(hashtextextended(:tenant, 52712))"),
+                              {"tenant": tenant})
+        return (await self.db.execute(text("""
+            select kind, amount_usd, effective_at, threshold_usd from public.chat_cost_balance_entries
+            where tenant_id=:tenant and event_id=:event_id
+        """), {"tenant": tenant, "event_id": event_id})).first()
+
+    async def add_balance_entry(self, tenant, key_id, event):
+        await self.db.execute(text("""
+            insert into public.chat_cost_balance_entries
+            (tenant_id, key_id, event_id, kind, amount_usd, effective_at, threshold_usd)
+            values (:tenant, :key_id, :event_id, :kind, :amount_usd, :effective_at, :threshold_usd)
+        """), {"tenant": tenant, "key_id": key_id, **event.model_dump()})
 
     async def set_budget(self, scope: CostScope, start: date, amount: Decimal | None, key_id: str):
         key = dict(tenant_id=scope.tenant, month_start=start, origin=scope.origin)

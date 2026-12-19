@@ -24,6 +24,7 @@ async def seed(engine, factory):
             await conn.run_sync(model.__table__.create)
         raw = await conn.get_raw_connection()
         sql = (Path(__file__).parents[2] / "sql/chat_costs.sql").read_text(encoding="utf8")
+        sql += (Path(__file__).parents[2] / "sql/chat_cost_balance.sql").read_text(encoding="utf8")
         for _ in range(2):
             await raw.driver_connection.execute(sql)
     async with factory() as db, db.begin():
@@ -71,6 +72,25 @@ def test_cost_endpoints(postgres, monkeypatch):
             own, other, test = await seed(engine, factory)
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), headers=reader,
                                          base_url="http://test"+PREFIX+"/") as client:
+                assert (await client.get("balance")).json()["status"] == "unset"
+                body = dict(kind="topup", event_id=str(uuid4()), amount_usd=5, effective_at="2024-02-01T00:00:00+07:00")
+                assert (await client.put("balance", json=body)).status_code == 403
+                async def write(**changes):
+                    return await client.put("balance", headers=manager, json={**body, **changes})
+                assert (await write()).status_code == 409
+                initial = (await write(kind="reconcile", amount_usd=105)).json()
+                assert initial["spent"]["usd"] == 102.500001
+                assert initial["status"] == "low"
+                body.update(event_id=str(uuid4()), effective_at="2024-03-02T00:00:00Z")
+                for _ in range(2):
+                    assert (await write()).json()["estimated_balance"]["usd"] == 7.499999
+                assert (await write(amount_usd=6)).status_code == 409
+                assert (await write(amount_usd=0)).status_code == 422
+                assert (await client.get("balance", headers=headers(keys, tenant_id="other"))).json()["status"] == "unset"
+                reset = await write(event_id=str(uuid4()), kind="reconcile", amount_usd=0,
+                                    effective_at="2024-03-03T00:00:00Z")
+                assert reset.json()["status"] == "depleted"
+                assert reset.json()["topups"]["usd"] == 0
                 budget = "budget?month=2024-02"
                 assert (await client.get(budget)).json()["amount"] is None
                 for _ in range(2):
