@@ -4,6 +4,8 @@
 
 Người quản lý xem chi phí, ngân sách và dự báo ngay khi mở trang. Người cần kiểm tra có thể chọn một ngày, lọc CRM hoặc Website rồi mở từng lần gọi AI. Xem [hợp đồng API](README.md) để biết phạm vi, cách tính và phản hồi lỗi.
 
+**Widget CRM DEV trên QS.** Dùng kênh crm có sẵn. Khoản chi dương dưới 0,01 USD nên hiện đến 6 số lẻ hoặc ghi <0,01 USD. Ví dụ 0,002319 USD tương đương 60,29 đ. Khi xem chi tiết số dư, giữ đủ phần lẻ để thấy thay đổi.
+
 ## Thẻ Số dư OpenAI ước tính · bổ sung v1.1
 
 Đặt ngay trên ngân sách tháng, toàn chiều rộng. Bản mẫu hình ảnh cũ chưa có thẻ này.

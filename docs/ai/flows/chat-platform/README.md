@@ -150,7 +150,7 @@ CRM_COSTS_REPORT_AFTER lọc tổng hợp, lịch sử và trace live sau mốc 
    dùng reader sửa ngân sách, tenant khác không đọc được trace. Thử PUT trên kỳ thử rồi khôi phục.
    So `total` với lịch sử cùng kỳ và nguồn, loại dữ liệu mồ côi hoặc chưa từng dùng AI.
 6. Khi cần tắt, đặt cờ về false, khởi động lại và thu hồi các khóa bằng CLI `revoke --key-id`.
-   Giữ bảng ngân sách và lịch sử. Không tự gộp schema `qs_crm_dev`, demo hay dữ liệu tenant khác.
+   Giữ bảng ngân sách và lịch sử. Ngoại lệ được QS duyệt ngày 19/12/2026 qua CRM_COSTS_INCLUDE_QS_WIDGET. Chỉ qs_technology live đọc thêm kênh crm của tenant qs_crm_dev trong schema qs_crm_dev. Dùng schema_translate_map cho từng truy vấn đọc, gộp theo thời gian và UUID. Không chuyển schema ghi ngân sách hay số dư. Không gộp demo hoặc tenant khác.
 
 ## Test
 

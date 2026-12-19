@@ -27,6 +27,7 @@ Các route hiện được include từ `backend/app/api/v1/router.py`:
 - `GET /chatbot/sessions/{session_id}/trace`: trace (cây span) của một lượt chat.
 - Báo cáo **Chi phí AI** cho backend CRM, sau `CRM_COSTS_API_ENABLED` (mặc định tắt).
   [Contract, bộ lọc, quyền, mã lỗi và ví dụ](crm-costs/README.md) · [Thiết kế CRM](crm-costs/Giao-dien.md).
+  Trên DEV, QS live tính cả widget CRM DEV trong channel=crm khi CRM_COSTS_INCLUDE_QS_WIDGET bật.
   Mốc live theo tenant áp dụng cho summary, history và trace. daily có thể rỗng hoặc bắt đầu giữa tháng.
   `GET /chatbot/costs/summary`, `GET /chatbot/costs/history`, `GET /chatbot/costs/history/{history_id}/trace`,
   `GET|PUT /chatbot/costs/budget`, `GET|PUT /chatbot/costs/balance` (live, 409 `balance_conflict`). Chỉ nhận service key CRM riêng `qs_costs_reader` hoặc

@@ -271,7 +271,8 @@ def get_cost_report(
     if not principal.tenant_id or (origin == "test" and principal.tenant_id != settings.crm_costs_test_owner):
         raise api_error(403, "cost_scope_forbidden", "Cost scope unavailable.", request_id_of(request))
     after = settings.crm_costs_report_after.get(principal.tenant_id) if origin == "live" else None
-    return CostReport(CostRepository(db), CostScope(principal.tenant_id, origin, after),
+    return CostReport(CostRepository(db), CostScope(principal.tenant_id, origin, after,
+                                                           settings.crm_costs_include_qs_widget),
                       settings.usd_to_vnd_rate, datetime.now(UTC))
 
 

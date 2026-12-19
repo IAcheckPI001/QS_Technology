@@ -68,7 +68,7 @@ curl -fsS -H "Authorization: Bearer ${AI_COST_READ_KEY}" "https://dev-ai.qstechn
 
 **Phạm vi.** Báo cáo tính lượt có sử dụng AI trong hệ thống chat QS. Mỗi lượt có thể gồm nhiều lời gọi hoặc nhiều model. Số tiền là chi phí QS tính theo đơn giá tại lúc ghi nhận, gồm cả embedding nếu có. Có thể gồm nhà cung cấp khác nếu hệ thống cấu hình thêm. Báo cáo không đọc hóa đơn, số dư tài khoản OpenAI, phí nạp tài liệu hay lệnh kiểm thử chạy ngoài luồng chat.
 
-**Cách ly.** Dữ liệu thực tế lấy từ lịch sử có phiên thuộc tenant của khóa, cùng kênh, trong schema chính. Loại phiên cũ thiếu chủ sở hữu, kho widget DEV độc lập và demo. Nguồn kiểm thử chỉ gồm lượt của Quản lý luồng trong Workspace khi tenant được cấp quyền riêng. Không gộp hai nguồn. Không gọi API Workspace nội bộ để lấy thêm dữ liệu.
+**Cách ly.** Dữ liệu thực tế lấy từ lịch sử có phiên thuộc tenant của khóa, cùng kênh, trong schema chính. Riêng QS trên DEV, báo cáo live và số dư tính cả lượt CRM từ widget CRM DEV được cấp quyền. Các lượt này dùng channel=crm, có lịch sử và trace như lượt CRM chính. Không cộng thêm ở frontend. Loại phiên thiếu chủ sở hữu và demo. Nguồn kiểm thử chỉ gồm lượt của Quản lý luồng trong Workspace khi tenant được cấp quyền riêng. Không gộp hai nguồn. Không gọi API Workspace nội bộ để lấy thêm dữ liệu.
 
 ## 2. Tham số và đơn vị
 

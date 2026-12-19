@@ -7,6 +7,11 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-19 · Chi phí widget CRM DEV của QS · loại: triển khai, kiểm chứng
+
+- QS cho phép gộp nguồn live riêng của widget CRM vào báo cáo QS và số dư. DEV 7672bd1, giữ nguyên mốc, không sao chép lịch sử. Tắt CRM_COSTS_INCLUDE_QS_WIDGET hoặc quay về a59c431 để bỏ nguồn này.
+- Đối chiếu Supabase và HTTPS qua reader. Tổng quan, ngày 19/12 và lịch sử 2 trang khớp 4 lượt, 40377 token, 0.002319 USD. Xem được 4 trace, website 0 lượt. Số dư ước tính 19.977681 USD.
+
 ## 2026-12-19 · Đặt mốc báo cáo CRM · loại: triển khai, kiểm chứng
 
 - DEV a59c431 áp mốc QS 07:33:16.843323 UTC cho báo cáo live, giữ nguyên dữ liệu và ngân sách. Lần đầu 164d132 tự khôi phục f641da4 do cấu hình tắt giải mã JSON. Đã bổ sung validator và thử trong container.

@@ -1,9 +1,10 @@
-"""Reporting reads public chat turns, never the conversation rollup or a sum of spans."""
+"""Reporting reads authorized chat turns, never the conversation rollup or a sum of spans."""
 
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
+from types import SimpleNamespace
 
 from sqlalchemy import Date, Numeric, and_, case, cast, delete, func, or_, select, text, true, tuple_
 from sqlalchemy.dialects.postgresql import insert
@@ -22,6 +23,23 @@ class CostScope:
     tenant: str
     origin: TurnOrigin
     report_after: datetime | None = None
+    include_qs_widget: bool = False
+
+
+@dataclass(frozen=True)
+class _Source(CostScope):
+    widget: bool = False
+
+    @property
+    def options(self):
+        return {"schema_translate_map": {"public": "qs_crm_dev"}} if self.widget else {}
+
+
+def _sources(scope: CostScope):
+    # Only this fixed live mapping is authorized. Never translate budget or balance writes.
+    yield _Source(scope.tenant, scope.origin, scope.report_after)
+    if scope.include_qs_widget and scope.tenant == "qs_technology" and scope.origin == "live":
+        yield _Source("qs_crm_dev", "live", scope.report_after, widget=True)
 
 
 _usage = H.retrieval_snapshot["usage"]
@@ -36,7 +54,7 @@ _trace_match = and_(ChatTrace.session_id == H.session_id, ChatTrace.history_id =
                     ChatTrace.channel == H.channel)
 
 
-def _scoped(scope: CostScope, *fields):
+def _scoped(scope: _Source, *fields):
     test = scope.origin == "test"
     query = select(*fields).select_from(H).join(ChatSession, ChatSession.id == H.session_id).where(
         ChatSession.tenant_id == (FLOW_TEST_TENANT if test else scope.tenant),
@@ -48,6 +66,8 @@ def _scoped(scope: CostScope, *fields):
             _usage["llm_calls"].astext.op("~")("^[1-9][0-9]*$"),
             _usage["embedding_tokens"].astext.op("~")("^[1-9][0-9]*$")),
     )
+    if scope.widget:
+        query = query.where(H.channel == "crm")
     return query.where(ChatSession.subject_id == FLOW_TEST_SUBJECT) if test else query
 
 
@@ -75,11 +95,27 @@ class CostRepository:
 
     async def breakdown(self, scope: CostScope, filters: ConversationFilters):
         day = cast(func.timezone("Asia/Ho_Chi_Minh", H.created_at), Date).label("day")
-        query = _filtered(scope, filters, day, H.channel, *_totals()).group_by(day, H.channel)
-        return (await self.db.execute(query)).all()
+        rows = []
+        for source in _sources(scope):
+            query = _filtered(source, filters, day, H.channel, *_totals()).group_by(day, H.channel)
+            rows.extend((await self.db.execute(query, execution_options=source.options)).all())
+        return rows
 
     async def page(self, scope: CostScope, filters: ConversationFilters,
                    before: tuple[datetime, UUID] | None, limit: int):
+        totals, items = [], []
+        for source in _sources(scope):
+            total, page = await self._source_page(source, filters, before, limit)
+            totals.append(total)
+            items.extend(page)
+        items.sort(key=lambda row: (row.created_at, row.id), reverse=True)
+        return SimpleNamespace(
+            turns=sum(t.turns for t in totals), usd=sum(t.usd for t in totals),
+            estimated_turns=sum(t.estimated_turns for t in totals),
+            incomplete_turns=sum(t.incomplete_turns for t in totals),
+        ), items[:limit + 1]
+
+    async def _source_page(self, scope: _Source, filters, before, limit):
         # One snapshot for the filtered totals and page, even when the cursor is past the last row.
         totals = _filtered(scope, filters, *_totals()).subquery()
         page = _filtered(
@@ -93,13 +129,17 @@ class CostRepository:
         query = select(totals, page).select_from(totals.outerjoin(page, true())).order_by(
             page.c.created_at.desc(), page.c.id.desc()
         )
-        rows = (await self.db.execute(query)).all()
+        rows = (await self.db.execute(query, execution_options=scope.options)).all()
         return rows[0], [row for row in rows if row.id is not None]
 
     async def trace(self, scope: CostScope, history_id: UUID) -> ChatTrace | None:
-        query = (_report(scope, ChatTrace).join(ChatTrace, _trace_match)
-                 .where(H.id == history_id).order_by(ChatTrace.created_at.desc(), ChatTrace.id.desc()).limit(1))
-        return (await self.db.execute(query)).scalar_one_or_none()
+        for source in _sources(scope):
+            query = (_report(source, ChatTrace).join(ChatTrace, _trace_match)
+                     .where(H.id == history_id).order_by(ChatTrace.created_at.desc(), ChatTrace.id.desc()).limit(1))
+            row = (await self.db.execute(query, execution_options=source.options)).scalar_one_or_none()
+            if row is not None:
+                return row
+        return None
 
     async def budget(self, scope: CostScope, start: date) -> ChatCostBudget | None:
         return await self.db.get(ChatCostBudget, (scope.tenant, start, scope.origin))
@@ -123,9 +163,16 @@ class CostRepository:
                 else_=text("'[]'::jsonb"),
             )).alias("m")
         ).where(text("m->>'model' like 'claude-%'")).correlate(H).scalar_subquery()
-        query = _scoped(scope, func.coalesce(func.sum(func.greatest(
-            0, H.cost_usd - func.coalesce(other, 0))), 0).label("spent"), *_totals()[2:])
-        return (await self.db.execute(query.where(H.created_at > start, H.created_at <= until))).one()
+        rows = []
+        for source in _sources(scope):
+            query = _scoped(source, func.coalesce(func.sum(func.greatest(
+                0, H.cost_usd - func.coalesce(other, 0))), 0).label("spent"), *_totals()[2:])
+            query = query.where(H.created_at > start, H.created_at <= until)
+            rows.append((await self.db.execute(query, execution_options=source.options)).one())
+        return SimpleNamespace(
+            spent=sum(r.spent for r in rows), estimated_turns=sum(r.estimated_turns for r in rows),
+            incomplete_turns=sum(r.incomplete_turns for r in rows),
+        )
 
     async def commit_balance(self):
         await self.db.commit()

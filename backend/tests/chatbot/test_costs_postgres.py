@@ -3,7 +3,7 @@
 import asyncio
 from datetime import datetime
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -22,6 +22,7 @@ async def seed(engine, factory):
     async with engine.begin() as conn:
         for model in (ChatHistory, ChatSession, ChatTrace):
             await conn.run_sync(model.__table__.create)
+        await conn.exec_driver_sql("CREATE SCHEMA qs_crm_dev")
         raw = await conn.get_raw_connection()
         sql = (Path(__file__).parents[2] / "sql/chat_costs.sql").read_text(encoding="utf8")
         sql += (Path(__file__).parents[2] / "sql/chat_cost_balance.sql").read_text(encoding="utf8")
@@ -57,6 +58,13 @@ async def seed(engine, factory):
         turn(100, tenant=None)
         turn(None, tokens=0, status="blocked")
         turn(0, tokens=0, usage={**ok, "llm_calls": 0})
+        await db.flush()
+        # A CRM widget turn plus an unrelated tenant. Preserve the original public turn.
+        from sqlalchemy import text
+        for table in ("chat_history", "chat_sessions", "chat_traces"):
+            await db.execute(text(f"CREATE TABLE qs_crm_dev.{table} AS SELECT * FROM public.{table}"))
+        await db.execute(text("UPDATE qs_crm_dev.chat_sessions SET tenant_id='qs_crm_dev' WHERE tenant_id='other'"))
+        await db.execute(text("UPDATE qs_crm_dev.chat_history SET cost_usd=2 WHERE id=:id"), {"id": UUID(other)})
         return own, other, test
 
 
@@ -81,6 +89,9 @@ def test_cost_endpoints(postgres, monkeypatch):
                 initial = (await write(kind="reconcile", amount_usd=105)).json()
                 assert initial["spent"]["usd"] == 102.500001
                 assert initial["status"] == "low"
+                monkeypatch.setattr(settings, "crm_costs_include_qs_widget", True)
+                assert (await client.get("balance")).json()["spent"]["usd"] == 104.500001
+                monkeypatch.setattr(settings, "crm_costs_include_qs_widget", False)
                 body.update(event_id=str(uuid4()), effective_at="2024-03-02T00:00:00Z")
                 for _ in range(2):
                     assert (await write()).json()["estimated_balance"]["usd"] == 7.499999
@@ -140,6 +151,19 @@ def test_cost_endpoints(postgres, monkeypatch):
                 assert result["total"]["turns"] == 4
                 assert (await client.get(history)).json()["total"] == result["total"]
                 assert (await client.get("summary?month=2024-01")).json()["daily"] == []
+                monkeypatch.setattr(settings, "crm_costs_include_qs_widget", True)
+                merged = (await client.get("summary?month=2024-02")).json()
+                assert merged["total"]["turns"] == 5
+                assert merged["total"]["cost"]["usd"] == 4.500001
+                assert (await client.get(f"history/{other}/trace")).status_code == 200
+                seen, params = [], {}
+                for _ in range(3):
+                    page = (await client.get(history, params={"month":"2024-02", "limit":2, **params})).json()
+                    assert page["total"] == merged["total"]
+                    seen.extend(i["history_id"] for i in page["items"])
+                    params = {"cursor": page["next_cursor"]}
+                assert len(set(seen)) == 5 and other in seen
+                assert (await client.get(history, headers=headers(keys, tenant_id="other"))).json()["total"]["turns"] == 1
                 cutoff["qs_technology"] = datetime.fromisoformat("2024-02-29T16:59:59Z")
                 assert (await client.get(history)).json()["items"] == []
                 assert (await client.get(f"history/{own}/trace")).status_code == 404
