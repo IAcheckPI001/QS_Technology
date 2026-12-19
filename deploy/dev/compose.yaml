@@ -137,6 +137,7 @@ services:
       FLOW_TEST_ENABLED: "true"
       WORKSPACE_CONVERSATION_API_ENABLED: "true"
       CRM_COSTS_API_ENABLED: "true"
+      CRM_COSTS_INCLUDE_QS_WIDGET: "true"
       CRM_COSTS_REPORT_AFTER: '{"qs_technology":"2026-12-19T07:33:16.843323Z"}'
     command: ["uvicorn","app.main:app","--host","127.0.0.1","--port","8000"]
     healthcheck:
