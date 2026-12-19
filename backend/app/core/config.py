@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -234,6 +235,16 @@ class Settings(BaseSettings):
     crm_review_token: SecretStr = Field(default=SecretStr(""), alias="CRM_REVIEW_TOKEN")
     # B2: GET /chatbot/conversations/metrics và /chatbot/conversations/{id} (chưa có xác thực, TR-16).
     workspace_conversation_api_enabled: bool = Field(default=False, alias="WORKSPACE_CONVERSATION_API_ENABLED")
+    crm_costs_api_enabled: bool = Field(default=False, alias="CRM_COSTS_API_ENABLED")
+    # Lượt thử dùng chung tenant Workspace. Chỉ một tenant báo cáo được chỉ định mới đọc được.
+    crm_costs_test_owner: str = Field(default="", alias="CRM_COSTS_TEST_OWNER", max_length=128)
+
+    @model_validator(mode="after")
+    def _cost_currency(self) -> "Settings":
+        if self.crm_costs_api_enabled and not (math.isfinite(self.usd_to_vnd_rate) and self.usd_to_vnd_rate > 0):
+            raise ValueError("CRM_COSTS_API_ENABLED requires a positive, finite USD_TO_VND_RATE")
+        return self
+
     # B6 phần đọc (2026-11-26): /workspace/documents (cây tài liệu CRM, mục lục, đoạn, link PDF). Chưa xác thực → tắt.
     workspace_documents_api_enabled: bool = Field(default=False, alias="WORKSPACE_DOCUMENTS_API_ENABLED")
     # D-016 Quản lý luồng: POST /workspace/flow-tests/{website,crm} chạy lượt thử (origin='test') bằng đúng

@@ -1,5 +1,14 @@
 dev-ai.qstechnology.me {
 	header Cache-Control "no-store"
+	@costs {
+		method GET PUT
+		path_regexp costPaths ^/chatbot/costs/(summary|history|history/[0-9A-Fa-f-]+/trace|budget)$
+	}
+	handle @costs {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up -Cookie
+		}
+	}
 	@workspace path /workspace /workspace/*
 	handle @workspace {
 		route {

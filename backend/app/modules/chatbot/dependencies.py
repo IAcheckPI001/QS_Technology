@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -21,11 +22,15 @@ from app.modules.chatbot.repositories.chat_session_repository import (
     ChatTurnLeaseRepository,
 )
 from app.modules.chatbot.repositories.conversation_repository import ConversationRepository
+from app.modules.chatbot.repositories.cost_repository import CostRepository, CostScope
 from app.modules.chatbot.repositories.history_repository import HistoryRepository
 from app.modules.chatbot.repositories.service_key_repository import ServiceKeyRepository
 from app.modules.chatbot.repositories.trace_repository import TraceRepository
 from app.modules.chatbot.schemas.default import ChannelType
-from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
+from app.modules.chatbot.schemas.security.principal import (
+    COST_MANAGER, COST_READER, PrincipalContext, RequestContext, TurnOrigin,
+)
+from app.modules.chatbot.services.cost_report import CostReport
 from app.modules.chatbot.services import (
     ChatbotService,
     ServiceAuthService,
@@ -232,11 +237,41 @@ async def get_crm_principal(
 ) -> PrincipalContext:
     """Principal của CRM backend; `acting_user_id` do router gắn từ body."""
     principal = await _authenticate_service(request, auth, authorization, ChannelType.CRM)
-    if (principal.subject_id == CALLBACK_INTEGRATION or
+    if (principal.subject_id in (CALLBACK_INTEGRATION, COST_READER, COST_MANAGER) or
             (request.headers.get("X-QS-Widget") == "staff" and principal.subject_id != WIDGET_INTEGRATION) or
             (principal.subject_id == WIDGET_INTEGRATION and not settings.crm_review_enabled)):
         raise api_error(403, "integration_forbidden", "CRM integration is not enabled for chat.", request_id_of(request))
     return principal
+
+
+async def get_cost_principal(
+    request: Request,
+    credential: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False, scheme_name="CostKey")),
+    auth: ServiceAuthService = Depends(get_service_auth_service),
+) -> PrincipalContext:
+    authorization = f"Bearer {credential.credentials}" if credential else None
+    principal = await _authenticate_service(request, auth, authorization, ChannelType.CRM)
+    if principal.subject_id not in (COST_READER, COST_MANAGER):
+        raise api_error(403, "integration_forbidden", "Cost reporting key required.", request_id_of(request))
+    return principal
+
+
+def get_cost_manager(request: Request, principal: PrincipalContext = Depends(get_cost_principal)) -> PrincipalContext:
+    if principal.subject_id != COST_MANAGER:
+        raise api_error(403, "budget_forbidden", "Budget management key required.", request_id_of(request))
+    return principal
+
+
+def get_cost_report(
+    request: Request,
+    origin: TurnOrigin = "live",
+    principal: PrincipalContext = Depends(get_cost_principal),
+    db: AsyncSession = Depends(get_chat_db_session),
+) -> CostReport:
+    if not principal.tenant_id or (origin == "test" and principal.tenant_id != settings.crm_costs_test_owner):
+        raise api_error(403, "cost_scope_forbidden", "Cost scope unavailable.", request_id_of(request))
+    return CostReport(CostRepository(db), CostScope(principal.tenant_id, origin),
+                      settings.usd_to_vnd_rate, datetime.now(UTC))
 
 
 async def get_review_callback_principal(

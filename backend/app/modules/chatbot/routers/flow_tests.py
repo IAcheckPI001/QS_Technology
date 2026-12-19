@@ -37,16 +37,14 @@ from app.modules.chatbot.routers.chat import _chat
 from app.modules.chatbot.routers.sse import error_response
 from app.modules.chatbot.schemas.channels import CRMChatIn, WebsiteChatIn
 from app.modules.chatbot.schemas.default import ChannelType
-from app.modules.chatbot.schemas.security.principal import PrincipalContext, RequestContext
+from app.modules.chatbot.schemas.security.principal import (
+    FLOW_TEST_SUBJECT, FLOW_TEST_TENANT, PrincipalContext, RequestContext,
+)
 from app.modules.chatbot.services import ChatbotService, SessionAccessService, SessionTurnLease
 from app.modules.chatbot.services.flow_test_slots import FlowTestSlots
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["workspace-flow-tests"])
-
-# Chủ phiên của mọi lượt thử: tách hẳn khỏi phiên của website backend và CRM backend thật.
-FLOW_TEST_SUBJECT = "workspace_flow_test"
-FLOW_TEST_TENANT = "workspace"
 
 _slots: FlowTestSlots | None = None
 
