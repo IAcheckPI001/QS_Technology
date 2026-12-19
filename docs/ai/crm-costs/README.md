@@ -98,14 +98,16 @@ Mỗi khối tổng `CostTotals` chứa `turns` (số lượt), `cost` (Money), 
 |---|---|
 | `month`, `origin`, `as_of`, `through_date`, `days_in_month` | Kỳ, nguồn, thời điểm lập báo cáo, ngày cuối có trong kỳ và số ngày lịch của tháng. |
 | `total` | CostTotals toàn kỳ. Kể cả lượt lỗi hoặc bị ngắt có sử dụng AI. Loại lượt không có dấu hiệu dùng AI, như bị chặn trước khi gọi. |
-| `daily[]` | Mỗi dòng gồm `date` và CostTotals, tăng dần, đủ ngày từ đầu tháng đến `through_date`, kể cả ngày 0 đồng. |
+| `daily[]` | Mỗi dòng gồm `date` và CostTotals, tăng dần, từ ngày bắt đầu báo cáo trong tháng đến `through_date`, kể cả ngày 0 đồng. |
 | `channels[]` | Mỗi dòng gồm `channel`, `share_pct` và CostTotals. Có cả CRM và Website. Khi tổng tiền bằng 0, tỷ trọng là `null`. |
 | `average_per_turn`, `average_per_day` | Money trung bình theo lượt, theo số ngày đã hiển thị kể cả hôm nay. Chưa có lượt thì trung bình mỗi lượt là `null`. |
 | `budget` | Cùng cấu trúc với GET ngân sách. |
 | `remaining`, `used_pct` | Ngân sách trừ tiền ghi nhận và phần trăm đã dùng. Âm là vượt. Tỷ lệ có thể trên 100%. Chưa đặt ngân sách thì cả hai là `null`. |
 | `forecast`, `forecast_remaining` | Tổng dự kiến cuối tháng và phần ngân sách dự kiến còn lại. Các khoản này đều là Money hoặc `null`. |
 
-**Cách dự báo.** Chỉ dự báo tháng đang diễn ra. Lấy tổng chi trước hôm nay chia cho số ngày đã kết thúc, kể cả ngày không chi, nhân với số ngày trong tháng. Dùng giá trị lớn hơn giữa kết quả đó và số tiền đã ghi nhận đến nay. Không dự báo nếu chưa có lượt từ ngày trước, ở ngày đầu tháng hoặc có lượt thiếu giá. Nếu chưa đặt ngân sách vẫn có thể có `forecast`, còn `forecast_remaining` là `null`.
+**Mốc báo cáo QS DEV.** Chỉ tính lượt live tạo sau 19/12/2026 14:33:16.843323 giờ Việt Nam trên CRM và website. Mốc cố định, không đổi khi nạp hoặc đối soát số dư. Tháng trước mốc trả daily và items rỗng, tổng 0. Trace trước mốc trả 404. Vẽ theo ngày API trả về, không tự thêm cột trước mốc.
+
+**Cách dự báo.** Chỉ dự báo tháng đang diễn ra. Lấy trung bình các ngày trọn vẹn đã kết thúc trong kỳ, kể cả ngày không chi, nhân với số ngày trọn vẹn của kỳ. Cộng riêng chi phí thực tế ngày đặt mốc. Dùng giá trị lớn hơn giữa kết quả đó và số tiền đã ghi nhận đến nay. Không dự báo nếu chưa có lượt từ ngày trước, ở ngày đầu tháng hoặc có lượt thiếu giá. Nếu chưa đặt ngân sách vẫn có thể có `forecast`, còn `forecast_remaining` là `null`.
 
 **Ví dụ kiểm thử tháng 02/2024.** Với 5 lượt, 2 lượt ước tính, 1 lượt thiếu giá, backend trả tổng đã biết 2,750001 USD. Ngân sách 2 USD cho kết quả `remaining.usd = -0.750001`, `used_pct = 137.5`. Hiển thị “Vượt ngân sách” cùng cảnh báo thiếu giá. Đây là tháng đã kết thúc nên không có dự báo.
 

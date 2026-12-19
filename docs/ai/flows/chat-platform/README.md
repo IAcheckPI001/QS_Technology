@@ -121,6 +121,8 @@ SQL áp tay (`backend/sql/`): `chat_sessions.sql`, `service_keys.sql`,
 
 ## Báo cáo chi phí cho CRM
 
+CRM_COSTS_REPORT_AFTER lọc tổng hợp, lịch sử và trace live sau mốc cố định theo tenant. Số dư dùng mốc đối soát riêng.
+
 [API](../../crm-costs/README.md) · [Bàn giao giao diện](../../crm-costs/Giao-dien.md).
 `routers/costs.py` nhận yêu cầu, `dependencies.py` kiểm tra service key, tenant và quyền,
 `services/cost_report.py` tính tiền và dự báo, `repositories/cost_repository.py` tổng hợp SQL,

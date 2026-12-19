@@ -7,6 +7,11 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-19 · Đặt mốc báo cáo CRM · loại: triển khai, kiểm chứng
+
+- DEV a59c431 áp mốc QS 07:33:16.843323 UTC cho báo cáo live, giữ nguyên dữ liệu và ngân sách. Lần đầu 164d132 tự khôi phục f641da4 do cấu hình tắt giải mã JSON. Đã bổ sung validator và thử trong container.
+- HTTPS tháng 12 trả 0 lượt, daily bắt đầu 19/12, tháng 11 rỗng. Supabase còn 53 lượt cũ. Chưa kiểm giao diện ERP.
+
 ## 2026-12-19 · Số dư OpenAI ước tính · loại: triển khai, kiểm chứng
 
 - DEV f641da4 thay api và Caddy trên nền 487722f. Supabase đã áp chat_cost_balance.sql, bật RLS. Có thể quay lại api và Caddy 487722f, giữ bảng.

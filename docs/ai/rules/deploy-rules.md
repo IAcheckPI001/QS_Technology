@@ -41,6 +41,7 @@ Riêng máy thử, [lab widget --supabase](../reports/crm_widget_embed.md) yêu 
 | Biến | Bắt buộc | Mặc định | Ghi chú |
 |---|---|---|---|
 | `CRM_COSTS_API_ENABLED` | không | `false` | [Báo cáo CRM](../crm-costs/README.md). Áp `chat_costs.sql` rồi `chat_cost_balance.sql` trước. Yêu cầu `USD_TO_VND_RATE` dương, hữu hạn (mặc định 26000). [Vận hành](../flows/chat-platform/README.md#báo-cáo-chi-phí-cho-crm) |
+| `CRM_COSTS_REPORT_AFTER` | không | {} | JSON ánh xạ tenant sang ISO 8601 có múi giờ. Chỉ lọc báo cáo live theo created_at sau mốc. DEV đặt trong compose của api. |
 | `CRM_COSTS_TEST_OWNER` | không | rỗng | Tenant duy nhất được đọc và đặt ngân sách cho nguồn thử dùng chung của Quản lý luồng. Để trống thì từ chối `origin=test`. Không cấp cho khách ngoài. |
 | `DATABASE_URL` | có | không có | Thiếu thì ứng dụng không khởi động |
 | `OPENAI_API_KEY` | có, cho chat | rỗng | Rỗng thì không tạo provider; chat trả `provider_not_configured` |

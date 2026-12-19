@@ -6,7 +6,7 @@ Cập nhật: 2026-12-19 · [Lab CSKH](../../reports/2026-12-18-service-lab/READ
 Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supabase Session Pooler IPv4 với TLS verify-full.
 
 ## Tóm tắt
-- [Chi phí AI cho CRM](../../crm-costs/README.md) đã bật trên DEV f641da4, có GET/PUT balance ước tính live, SQL đã áp Supabase. Tách reader và manager, chưa cấp nguồn thử, chờ ERP kết nối.
+- [Chi phí AI cho CRM](../../crm-costs/README.md) đã bật trên DEV a59c431 (báo cáo live sau 14:33:16.843323 ngày 19/12/2026 giờ Việt Nam), có GET/PUT balance ước tính live, SQL đã áp Supabase. Tách reader và manager, chưa cấp nguồn thử, chờ ERP kết nối.
 
 - [D-022](../../reports/2026-12-17-review-draft/ab.md) tắt mặc định. Đã kiểm SQL riêng qs_crm_dev, kiểm tra khóa ngoại, RLS và chặn rơi về public trong Docker. Đã áp SQL, bật nháp cho mọi nhân viên và chuyên gia trên CRM DEV.
 
