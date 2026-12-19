@@ -130,7 +130,9 @@ def test_cost_endpoints(postgres, monkeypatch):
                 assert (await client.get(f"history/{test}/trace?origin=test")).status_code == 200
                 assert (await client.put(budget, headers=manager, json={"amount_usd": None})).status_code == 200
                 assert (await client.get(budget)).json()["amount"] is None
-                cutoff = {"qs_technology": datetime.fromisoformat("2024-02-29T16:59:58Z")}
+                monkeypatch.setenv("CRM_COSTS_REPORT_AFTER", '{"qs_technology":"2024-02-29T16:59:58Z"}')
+                cutoff = type(settings)(_env_file=None).crm_costs_report_after
+                assert cutoff["qs_technology"] == datetime.fromisoformat("2024-02-29T16:59:58Z")
                 monkeypatch.setattr(settings, "crm_costs_report_after", cutoff)
                 result = (await client.get("summary?month=2024-02")).json()
                 assert [d["date"] for d in result["daily"]] == ["2024-02-29"]

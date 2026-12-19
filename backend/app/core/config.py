@@ -236,6 +236,11 @@ class Settings(BaseSettings):
     # B2: GET /chatbot/conversations/metrics và /chatbot/conversations/{id} (chưa có xác thực, TR-16).
     workspace_conversation_api_enabled: bool = Field(default=False, alias="WORKSPACE_CONVERSATION_API_ENABLED")
     crm_costs_report_after: dict[str, AwareDatetime] = Field(default_factory=dict, alias="CRM_COSTS_REPORT_AFTER")
+    @field_validator("crm_costs_report_after", mode="before")
+    @classmethod
+    def parse_report_cutoffs(cls, value):
+        return json.loads(value) if isinstance(value, str) else value
+
     crm_costs_api_enabled: bool = Field(default=False, alias="CRM_COSTS_API_ENABLED")
     # Lượt thử dùng chung tenant Workspace. Chỉ một tenant báo cáo được chỉ định mới đọc được.
     crm_costs_test_owner: str = Field(default="", alias="CRM_COSTS_TEST_OWNER", max_length=128)
