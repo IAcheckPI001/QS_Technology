@@ -1,11 +1,12 @@
 # Trạng thái chat-platform
-Cập nhật: 2026-12-18 · [Lab CSKH](../../reports/2026-12-18-service-lab/README.md) · P0.4 chọn lời đáp giao tiếp qua trạng thái nội bộ sau phân tích. Không đổi hợp đồng HTTP, SSE hoặc DB. CRM DEV dùng mã phản hồi xã giao nội bộ. BFF và API cùng đọc danh sách Agent bổ sung, không cấp quyền duyệt. DEV bật SSE status trên api, demo-api và crm-api, [đo A/B](../../reports/widget_status_ab_2026-12-16.md). Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF. (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.) · Widget CRM DEV dùng service key riêng và schema qs_crm_dev. Chỉ nhận user_id do CRM truyền, không xác minh phiên.
+Cập nhật: 2026-12-19 · [Lab CSKH](../../reports/2026-12-18-service-lab/README.md) · P0.4 chọn lời đáp giao tiếp qua trạng thái nội bộ sau phân tích. Không đổi hợp đồng HTTP, SSE hoặc DB. CRM DEV dùng mã phản hồi xã giao nội bộ. BFF và API cùng đọc danh sách Agent bổ sung, không cấp quyền duyệt. DEV bật SSE status trên api, demo-api và crm-api, [đo A/B](../../reports/widget_status_ab_2026-12-16.md). Dịch vụ demo dùng key riêng, API loopback và tenant qs_widget_dev. Xác thực Basic ở BFF. (D-021 phân quyền duyệt widget độc lập với quyền Agent. Đã tạo schema qs_widget_lab trên Supabase để thử localhost.) · Widget CRM DEV dùng service key riêng và schema qs_crm_dev. Chỉ nhận user_id do CRM truyền, không xác minh phiên.
 
 Ảnh chụp trạng thái hiện tại. Viết lại khi có thay đổi; lịch sử ở [LOG.md](LOG.md).
 
 Docker Compose DEV chạy API trên loopback và kiểm tra /health/db qua Supabase Session Pooler IPv4 với TLS verify-full.
 
 ## Tóm tắt
+- [Chi phí AI cho CRM](../../crm-costs/README.md) đã bật trên DEV 487722f, SQL đã áp Supabase. Tách reader và manager, chưa cấp nguồn thử, chờ ERP kết nối.
 
 - [D-022](../../reports/2026-12-17-review-draft/ab.md) tắt mặc định. Đã kiểm SQL riêng qs_crm_dev, kiểm tra khóa ngoại, RLS và chặn rơi về public trong Docker. Đã áp SQL, bật nháp cho mọi nhân viên và chuyên gia trên CRM DEV.
 

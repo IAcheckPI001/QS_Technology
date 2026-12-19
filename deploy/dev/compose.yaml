@@ -138,6 +138,7 @@ services:
       CRM_REVIEW_ENABLED: "false"
       FLOW_TEST_ENABLED: "true"
       WORKSPACE_CONVERSATION_API_ENABLED: "true"
+      CRM_COSTS_API_ENABLED: "true"
     command: ["uvicorn","app.main:app","--host","127.0.0.1","--port","8000"]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/db',timeout=3)"]

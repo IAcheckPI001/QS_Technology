@@ -15,6 +15,10 @@ from app.modules.chatbot.schemas.default import Branch, ChannelType, Identifier,
 PrincipalType = Literal["service"]
 WIDGET_INTEGRATION = "qs_crm_widget"
 CRM_DEV_TENANT = "qs_crm_dev"
+COST_READER = "qs_costs_reader"
+COST_MANAGER = "qs_costs_manager"
+FLOW_TEST_SUBJECT = "workspace_flow_test"
+FLOW_TEST_TENANT = "workspace"
 # workspace_flow_test: lượt thử của Quản lý luồng (D-016), không có service key; chỉ có khi FLOW_TEST_ENABLED.
 AuthnMethod = Literal["service_key", "workspace_flow_test"]
 # Nguồn của lượt (D-016): route chat thật luôn "live"; chỉ route gửi thử của Quản lý luồng đặt "test".

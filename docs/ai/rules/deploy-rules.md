@@ -1,6 +1,6 @@
 # Quy tắc deploy (deploy-rules)
 
-Cập nhật: 2026-12-15
+Cập nhật: 2026-12-19
 
 **Hạ tầng deploy chưa chốt** (quyết định của Toma, 2026-11-11). File này chỉ gồm quy tắc
 không phụ thuộc hạ tầng, rút từ code hiện có. Runbook theo hạ tầng (lệnh build, nơi chạy,
@@ -40,6 +40,8 @@ Riêng máy thử, [lab widget --supabase](../reports/crm_widget_embed.md) yêu 
 
 | Biến | Bắt buộc | Mặc định | Ghi chú |
 |---|---|---|---|
+| `CRM_COSTS_API_ENABLED` | không | `false` | [Báo cáo CRM](../crm-costs/README.md). Áp `chat_costs.sql` trước. Yêu cầu `USD_TO_VND_RATE` dương, hữu hạn (mặc định 26000). [Vận hành](../flows/chat-platform/README.md#báo-cáo-chi-phí-cho-crm) |
+| `CRM_COSTS_TEST_OWNER` | không | rỗng | Tenant duy nhất được đọc và đặt ngân sách cho nguồn thử dùng chung của Quản lý luồng. Để trống thì từ chối `origin=test`. Không cấp cho khách ngoài. |
 | `DATABASE_URL` | có | không có | Thiếu thì ứng dụng không khởi động |
 | `OPENAI_API_KEY` | có, cho chat | rỗng | Rỗng thì không tạo provider; chat trả `provider_not_configured` |
 | `CORS_ORIGINS` | có, trên production | localhost:5173 | Danh sách cách nhau bằng dấu phẩy |
@@ -126,6 +128,7 @@ Repo chưa có migration tool. Thứ tự cho môi trường mới:
 | 6 | `doc_chunks_v2.sql` | Nạp chunk từ luồng chunking và retrieval v2 (D-009); tạo song song `doc_chunks`, cài `unaccent` vào schema `extensions`. Đã áp 2026-11-13 (Toma, SQL editor); áp lại cùng ngày cho tham số R-2/R-4 của `match_doc_chunks_v2`. **Áp lại 2026-11-21 trước khi deploy code mới (D-014):** thêm cột `audience` (dòng đã nạp thành `public`, dòng mới mặc định `internal`) và tham số `p_audiences` (mặc định chỉ `public`); code mới gọi hàm với `p_audiences` nên chạy trước SQL sẽ lỗi. Kiểm: `select audience, count(*) from doc_chunks_v2 group by 1` |
 | 7 | `chat_conversations.sql` | Chạy code B2 (danh sách/tìm kiếm/số liệu hội thoại của QS AI Workspace). Sau khi áp: `scripts/backfill_history_flags.py` → `select public.rebuild_chat_conversations();` → chạy code → `scripts/check_conversation_summary.py`. Cần `pg_trgm`, `unaccent` trong schema `extensions`. **Sửa hoặc xoá `chat_history` bằng tay thì chạy lại `rebuild_chat_conversations()`** (bảng tóm tắt chỉ tự cập nhật khi INSERT). Rủi ro và cách giảm: FRONTEND_REQUIREMENTS 19.11 |
 | 8 | `chat_origin.sql` | Chạy code có cột `origin` trong model `ChatHistory` (D-016, lượt thử của Quản lý luồng). Thêm `chat_history.origin`, `chat_conversations.origin` (mặc định `'live'`, không cần backfill), ràng buộc `CHECK` dạng `NOT VALID` + `VALIDATE`, thay hàm `chat_conversations_apply` (bản giống hệt trong `chat_conversations.sql`, test `test_sql_origin.py`). Khoá `chat_history` chốc lát khi thêm cột: áp lúc vắng. **Code đọc cột `origin` mà chưa áp SQL thì mọi câu đọc `chat_history` lỗi, kể cả đọc lịch sử của lượt chat thật** — luôn áp SQL trước, kiểm chat vẫn ghi được, rồi mới chạy code |
+| 8a | `chat_costs.sql` | Sau 8 và các bảng phiên, khóa, trace. Trước khi bật CRM_COSTS_API_ENABLED. Tạo bảng ngân sách có RLS và index ngày trên lịch sử. Đã áp Supabase QS_knowledge 19/12/2026. |
 | 9 | `crm_reviews.sql` | Trước khi bật CRM_REVIEW_ENABLED. Đã áp lên Supabase 2026-12-16 (đã kiểm bảng, index, RLS, hàm). Áp lại được: thêm cột D-020 (`review_route`, `review_reason`, `approved_by`) cho bảng đã tạo. Backend phải có quyền bảng, sequence và hàm review_sources_valid. Cả hai bảng bật RLS, không cấp cho trình duyệt. Tắt cờ, ngừng hai worker và bỏ key widget để rollback, giữ dữ liệu |
 | 9a | `crm_review_lookups.sql` | Sau 9, đã áp cho CRM DEV 17/12/2026. Dùng giao dịch riêng, `SET LOCAL search_path = qs_crm_dev, extensions` và xác nhận `current_schema() = 'qs_crm_dev'` trước khi chạy SQL. Kiểm RLS, khóa ngoại cùng schema, quyền backend và không cấp quyền cho anon/authenticated. Khi bật cờ, widget_dev từ chối chạy nếu bảng tra cứu không thuộc schema đã chọn. |
 | riêng | `migrate_product_models_crm.sql` | Chuyển dữ liệu một lần; chạy từng bước, có bước xem trước |

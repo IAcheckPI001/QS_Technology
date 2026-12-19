@@ -7,6 +7,13 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-19 · API Chi phí AI hoạt động trên DEV · loại: triển khai, kiểm chứng
+
+- Người dùng yêu cầu triển khai, áp SQL và kiểm tra qua https://dev-ai.qstechnology.me. Supabase QS_knowledge đã áp add_chat_cost_budgets_and_history_index ngày 19/12, kiểm RLS và quyền anon/authenticated. Chỉ bật CRM_COSTS_API_ENABLED ở API chính DEV, chưa cấp dữ liệu thử.
+- Bản 487722f trên nền 10c3278, Caddy giới hạn /chatbot/costs, chỉ tạo lại api, 6 container healthy. Tại /srv/qs-technology, costs-api.rev chỉ bản api riêng, deployed.rev giữ bản đầy đủ. Khôi phục bằng compose.yaml REV=10c3278 cho api và Caddyfile 10c3278. Khóa reader và manager riêng hết hạn 19/03/2027, cấp qua kênh bảo mật.
+- Kiểm chứng: tháng 12/2026 tổng 53 lượt, 0.058393 USD khớp Supabase (3 lượt lỗi có gọi model nhưng không phát sinh tiền). HTTPS 200 tổng quan, lịch sử, trace hai kênh, ngân sách. Thử PUT kỳ trống 2099-12 rồi xóa và kiểm lại. Thiếu key 401, reader ghi 403, Workspace cũ 404. Test release 2088 đạt, 29 bỏ qua sau khi dùng CSV F86 LF đúng blob Git (lần đầu CRLF sai hash).
+- Chưa kiểm / mở tiếp: chưa có yêu cầu từ máy chủ ERP được xác nhận. CRM cấu hình khóa đọc/ghi riêng. Không đưa key lên trình duyệt.
+
 ## 2026-12-18 · CSKH và quyền báo cáo CRM DEV · loại: triển khai
 
 - CRM DEV dùng mã phản hồi xã giao nội bộ. BFF và API cùng đọc danh sách Agent bổ sung, không cấp quyền duyệt. [Vận hành](../../rules/deploy-rules.md). Kiểm bằng pytest và test BFF. Không đổi DB, HTTP hay SSE.

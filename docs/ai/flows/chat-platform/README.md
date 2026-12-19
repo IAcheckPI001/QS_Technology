@@ -119,6 +119,37 @@ SQL áp tay (`backend/sql/`): `chat_sessions.sql`, `service_keys.sql`,
 `chat_history_workspace.sql`, `chat_traces.sql`, `chat_conversations.sql`, `chat_origin.sql` (nguồn lượt
 `live`/`test`, D-016); thứ tự ở deploy-rules.md.
 
+## Báo cáo chi phí cho CRM
+
+[API](../../crm-costs/README.md) · [Bàn giao giao diện](../../crm-costs/Giao-dien.md).
+`routers/costs.py` nhận yêu cầu, `dependencies.py` kiểm tra service key, tenant và quyền,
+`services/cost_report.py` tính tiền và dự báo, `repositories/cost_repository.py` tổng hợp SQL,
+`schemas/costs.py` định nghĩa contract. Không gọi LLM. Không đổi SSE hoặc cách ghi chat.
+
+1. Trên API chính, kiểm tra `public.chat_sessions` có chủ phiên và đúng tenant, `chat_history`
+   có `origin`, `retrieval_snapshot`, `cost_usd`, đã có `service_keys` và `chat_traces`.
+   Áp [chat_costs.sql](../../../../backend/sql/chat_costs.sql) thủ công trong đợt bảo trì trước khi bật.
+   Có tạo index trên lịch sử. Bảng ngân sách bật RLS, backend phải dùng vai trò được phép đọc/ghi.
+2. Dành riêng hai ID bên dưới. Kiểm tra chưa bị hệ thống khác dùng và cùng tenant với các phiên
+   cần báo cáo. CLI tạo mới với tenant `qs_technology`. Từ `backend` chạy trong terminal bảo mật.
+
+   ```powershell
+   .\venv\Scripts\python.exe -m app.modules.chatbot.service_keys_cli create --integration-id qs_costs_reader --channel crm
+   .\venv\Scripts\python.exe -m app.modules.chatbot.service_keys_cli create --integration-id qs_costs_manager --channel crm
+   ```
+
+3. Lưu hai khóa riêng tại backend CRM. Khóa đầy đủ hiện một lần. Chỉ cấp manager khi cần sửa.
+   Hai ID dành riêng bị chặn ở chat và duyệt ngay cả khi báo cáo tắt. Không chuyển khóa qua gói UI.
+4. Trên môi trường đã duyệt, đặt `CRM_COSTS_API_ENABLED=true`, kiểm tra `USD_TO_VND_RATE`.
+   Chỉ đặt `CRM_COSTS_TEST_OWNER=qs_technology` nếu cho phép tenant này xem **toàn bộ** lượt
+   `workspace_flow_test` của tenant `workspace`. Bật `CHAT_TRACE_PERSIST` nếu cần lưu bước từ nay.
+   Không cần bật API Workspace. Khởi động lại, chỉ cho phép backend CRM gọi `/chatbot/costs/*`.
+5. Kiểm `/health/db`, GET tổng quan, lịch sử và một trace. Kiểm 401 khi thiếu khóa, 403 khi
+   dùng reader sửa ngân sách, tenant khác không đọc được trace. Thử PUT trên kỳ thử rồi khôi phục.
+   So `total` với lịch sử cùng kỳ và nguồn, loại dữ liệu mồ côi hoặc chưa từng dùng AI.
+6. Khi cần tắt, đặt cờ về false, khởi động lại và thu hồi các khóa bằng CLI `revoke --key-id`.
+   Giữ bảng ngân sách và lịch sử. Không tự gộp schema `qs_crm_dev`, demo hay dữ liệu tenant khác.
+
 ## Test
 
 ```powershell

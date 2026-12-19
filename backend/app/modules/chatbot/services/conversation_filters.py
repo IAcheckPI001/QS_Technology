@@ -162,6 +162,8 @@ def _unb64(cursor: str) -> dict:
 
 def _key(data: dict) -> tuple[datetime, UUID]:
     try:
+        if not isinstance(data["i"], str):
+            raise ValueError("Invalid cursor ID")
         moment = datetime.fromisoformat(data["t"])
         ident = UUID(data["i"])
     except (KeyError, TypeError, ValueError) as exc:
