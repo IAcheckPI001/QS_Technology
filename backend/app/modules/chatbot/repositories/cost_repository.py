@@ -21,6 +21,7 @@ from app.modules.chatbot.services.conversation_filters import ConversationFilter
 class CostScope:
     tenant: str
     origin: TurnOrigin
+    report_after: datetime | None = None
 
 
 _usage = H.retrieval_snapshot["usage"]
@@ -50,8 +51,13 @@ def _scoped(scope: CostScope, *fields):
     return query.where(ChatSession.subject_id == FLOW_TEST_SUBJECT) if test else query
 
 
+def _report(scope, *fields):
+    query = _scoped(scope, *fields)
+    return query.where(H.created_at > scope.report_after) if scope.report_after else query
+
+
 def _filtered(scope, filters: ConversationFilters, *fields):
-    query = _scoped(scope, *fields).where(H.created_at >= filters.start, H.created_at < filters.end)
+    query = _report(scope, *fields).where(H.created_at >= filters.start, H.created_at < filters.end)
     return query.where(H.channel == filters.channel) if filters.channel else query
 
 
@@ -91,7 +97,7 @@ class CostRepository:
         return rows[0], [row for row in rows if row.id is not None]
 
     async def trace(self, scope: CostScope, history_id: UUID) -> ChatTrace | None:
-        query = (_scoped(scope, ChatTrace).join(ChatTrace, _trace_match)
+        query = (_report(scope, ChatTrace).join(ChatTrace, _trace_match)
                  .where(H.id == history_id).order_by(ChatTrace.created_at.desc(), ChatTrace.id.desc()).limit(1))
         return (await self.db.execute(query)).scalar_one_or_none()
 

@@ -130,6 +130,19 @@ def test_cost_endpoints(postgres, monkeypatch):
                 assert (await client.get(f"history/{test}/trace?origin=test")).status_code == 200
                 assert (await client.put(budget, headers=manager, json={"amount_usd": None})).status_code == 200
                 assert (await client.get(budget)).json()["amount"] is None
+                cutoff = {"qs_technology": datetime.fromisoformat("2024-02-29T16:59:58Z")}
+                monkeypatch.setattr(settings, "crm_costs_report_after", cutoff)
+                result = (await client.get("summary?month=2024-02")).json()
+                assert [d["date"] for d in result["daily"]] == ["2024-02-29"]
+                assert result["average_per_day"] == result["total"]["cost"]
+                assert result["total"]["turns"] == 4
+                assert (await client.get(history)).json()["total"] == result["total"]
+                assert (await client.get("summary?month=2024-01")).json()["daily"] == []
+                cutoff["qs_technology"] = datetime.fromisoformat("2024-02-29T16:59:59Z")
+                assert (await client.get(history)).json()["items"] == []
+                assert (await client.get(f"history/{own}/trace")).status_code == 404
+                assert (await client.get(history + "&origin=test")).json()["total"]["cost"]["usd"] == 4
+                assert (await client.get("balance")).json()["status"] == "depleted"
         finally:
             await engine.dispose()
 

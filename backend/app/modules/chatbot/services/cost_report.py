@@ -140,7 +140,9 @@ class CostReport:
         total = self._totals(rows)
         spent = sum((r.usd for r in rows), Decimal(0))
         daily = []
-        for i in range(1, end.day + 1):
+        cutoff = self.scope.report_after
+        first = max(start, cutoff.astimezone(VN_TZ).date()) if cutoff else start
+        for i in range(first.day, end.day + 1) if first <= end else ():
             day = start.replace(day=i)
             daily.append(DayCost(date=day, **self._totals(by_day[day]).model_dump()))
         channels = []
@@ -151,15 +153,18 @@ class CostReport:
 
         # Dự báo chỉ từ các ngày trọn vẹn (kể cả ngày 0 đồng), không thấp hơn số đã chi.
         forecast = None
-        previous = [row for row in rows if row.day < today]
-        if end == today and today.day > 1 and previous and not total.incomplete_turns:
-            projected = sum(row.usd for row in previous) * days / (today.day - 1)
+        partial = cutoff is not None and start <= cutoff.astimezone(VN_TZ).date() <= end
+        previous = [row for row in rows if row.day < today and not (partial and row.day == first)]
+        if end == today and previous and not total.incomplete_turns:
+            rate = sum(row.usd for row in previous) / (len(daily) - 1 - int(partial))
+            opening_day = by_day[first] if partial else []
+            projected = sum(row.usd for row in opening_day) + rate * (days - first.day + 1 - int(partial))
             forecast = max(spent, projected)
         return CostSummary(
             month=month, origin=self.scope.origin, as_of=self.now, through_date=end, days_in_month=days,
             total=total, daily=daily, channels=channels, budget=self._budget(month, saved),
             average_per_turn=self.money(spent / total.turns) if total.turns else None,
-            average_per_day=self.money(spent / end.day),
+            average_per_day=self.money(spent / max(len(daily), 1)),
             remaining=self.money(amount - spent) if amount is not None else None,
             used_pct=_rounded(spent * 100 / amount) if amount is not None else None,
             forecast=self.money(forecast) if forecast is not None else None,
