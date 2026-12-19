@@ -128,7 +128,7 @@ SQL áp tay (`backend/sql/`): `chat_sessions.sql`, `service_keys.sql`,
 
 1. Trên API chính, kiểm tra `public.chat_sessions` có chủ phiên và đúng tenant, `chat_history`
    có `origin`, `retrieval_snapshot`, `cost_usd`, đã có `service_keys` và `chat_traces`.
-   Áp [chat_costs.sql](../../../../backend/sql/chat_costs.sql) thủ công trong đợt bảo trì trước khi bật.
+   Áp [chat_costs.sql](../../../../backend/sql/chat_costs.sql) rồi `chat_cost_balance.sql` (số dư ước tính từ mốc đối soát, nạp và lượt live, chống trùng theo tenant và event_id) thủ công trong đợt bảo trì trước khi bật.
    Có tạo index trên lịch sử. Bảng ngân sách bật RLS, backend phải dùng vai trò được phép đọc/ghi.
 2. Dành riêng hai ID bên dưới. Kiểm tra chưa bị hệ thống khác dùng và cùng tenant với các phiên
    cần báo cáo. CLI tạo mới với tenant `qs_technology`. Từ `backend` chạy trong terminal bảo mật.

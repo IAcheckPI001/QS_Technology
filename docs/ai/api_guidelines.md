@@ -28,7 +28,7 @@ Các route hiện được include từ `backend/app/api/v1/router.py`:
 - Báo cáo **Chi phí AI** cho backend CRM, sau `CRM_COSTS_API_ENABLED` (mặc định tắt).
   [Contract, bộ lọc, quyền, mã lỗi và ví dụ](crm-costs/README.md) · [Thiết kế CRM](crm-costs/Giao-dien.md).
   `GET /chatbot/costs/summary`, `GET /chatbot/costs/history`, `GET /chatbot/costs/history/{history_id}/trace`,
-  `GET|PUT /chatbot/costs/budget`. Chỉ nhận service key CRM riêng `qs_costs_reader` hoặc
+  `GET|PUT /chatbot/costs/budget`, `GET|PUT /chatbot/costs/balance` (live, 409 `balance_conflict`). Chỉ nhận service key CRM riêng `qs_costs_reader` hoặc
   `qs_costs_manager` (PUT chỉ manager). Hai integration này không được gọi chat và duyệt CRM.
   Dùng trace lọc theo tenant cho báo cáo, giữ các GET Workspace cũ trong mạng nội bộ.
 - `POST /ai/learning`: chỉ khi `LEARNING_API_ENABLED=true` (xem bên dưới).

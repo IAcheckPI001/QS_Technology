@@ -7,6 +7,12 @@ Mẫu mục: [../_template/LOG.md](../_template/LOG.md).
 Các mục tới 2026-11-07 (nguyên văn từ `current-state.md` và `architecture.md`, gồm Finding
 status, API gateway, service key, lease, tracing): [LOG-archive-2026-11-11.md](LOG-archive-2026-11-11.md).
 
+## 2026-12-19 · Số dư OpenAI ước tính · loại: triển khai, kiểm chứng
+
+- DEV f641da4 thay api và Caddy trên nền 487722f. Supabase đã áp chat_cost_balance.sql, bật RLS. Có thể quay lại api và Caddy 487722f, giữ bảng.
+- GET/PUT balance chỉ live. Kiểm PostgreSQL cục bộ theo tenant, mốc, nạp lặp và xung đột. HTTPS GET 200 unset, PUT reader 403 và manager 409 khi chưa nhập mốc.
+- Chờ quản trị CRM cấu hình khóa, nhập số dư và thời điểm thực tế. Không đồng bộ trực tiếp Billing.
+
 ## 2026-12-19 · API Chi phí AI hoạt động trên DEV · loại: triển khai, kiểm chứng
 
 - Người dùng yêu cầu triển khai, áp SQL và kiểm tra qua https://dev-ai.qstechnology.me. Supabase QS_knowledge đã áp add_chat_cost_budgets_and_history_index ngày 19/12, kiểm RLS và quyền anon/authenticated. Chỉ bật CRM_COSTS_API_ENABLED ở API chính DEV, chưa cấp dữ liệu thử.

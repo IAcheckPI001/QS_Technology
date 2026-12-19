@@ -4,6 +4,20 @@
 
 Người quản lý xem chi phí, ngân sách và dự báo ngay khi mở trang. Người cần kiểm tra có thể chọn một ngày, lọc CRM hoặc Website rồi mở từng lần gọi AI. Xem [hợp đồng API](README.md) để biết phạm vi, cách tính và phản hồi lỗi.
 
+## Thẻ Số dư OpenAI ước tính · bổ sung v1.1
+
+Đặt ngay trên ngân sách tháng, toàn chiều rộng. Bản mẫu hình ảnh cũ chưa có thẻ này.
+
+| Bên trái | Ở giữa | Bên phải |
+|---|---|---|
+| **28,00 USD** · Còn đủ | Mốc 20 USD + Nạp 10 USD − Đã dùng 2 USD | Ghi nhận nạp thêm · Đối soát |
+| Cập nhật 11:00 | Từ 09:00 ngày 19/12/2026 · CRM và website | Làm mới |
+
+1. Khi unset, hiện **Chưa nhập số dư** và nút **Nhập số dư ban đầu** cho người có quyền. Biểu mẫu đối soát gồm số dư USD, thời điểm kiểm tra Billing theo giờ Việt Nam và ngưỡng cảnh báo. Giữ ngưỡng hiện tại khi mở lại. Xác nhận rõ mốc mới thay mốc cũ.
+2. Biểu mẫu nạp chỉ có số tiền đã nạp và thời điểm. Khóa nút khi lưu. Dùng phản hồi PUT để cập nhật thẻ, GET khi quay lại trang hoặc sau 60 giây khi trang đang mở. Lỗi tải giữ số cũ kèm thời gian và nút thử lại. Không tự trừ trên trình duyệt.
+3. Hiện chữ **Sắp hết** màu cam khi low, **Đã hết** màu đỏ khi depleted, giữ nguyên số âm. Nếu incomplete_turns hoặc estimated_turns dương, hiện số lượt thiếu giá và ước lượng. Ghi chú thường trực “Ước tính từ lượt chat QS. Đối soát với OpenAI Billing để cập nhật.”
+4. Trên điện thoại xếp ba cột thành ba hàng. Không đổi thẻ khi lọc tháng hoặc kênh. Backend CRM kiểm quyền quản lý trước mọi PUT. Xem [hợp đồng API](README.md).
+
 ## 1. Bố cục và thao tác
 
 Giữ thanh trên và thanh bên của QS ERP. Đặt **Chi phí AI** sau **Thiết bị IoT**, biểu tượng ví, nền vàng cho mục đang chọn. Giữ nguyên tìm kiếm, tài khoản, ngôn ngữ và chế độ sáng tối của ERP. Không thêm ô tìm nội dung chat vì API này chỉ trả số liệu.

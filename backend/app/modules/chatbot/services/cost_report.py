@@ -9,13 +9,17 @@ from uuid import UUID
 
 from app.modules.chatbot.repositories.cost_repository import CostRepository, CostScope
 from app.modules.chatbot.schemas.costs import (
-    Budget, ChannelCost, CostHistory, CostStep, CostSummary, CostTotals, CostTrace, CostTurn, DayCost, Money,
+    BalanceUpdate, CreditBalance, Budget, ChannelCost, CostHistory, CostStep, CostSummary, CostTotals, CostTrace, CostTurn, DayCost, Money,
 )
 from app.modules.chatbot.schemas.history import ChatChannel
 from app.modules.chatbot.services.conversation_filters import (
     VN_TZ, ConversationQueryError, build_filters, decode_cursor, encode_cursor,
 )
 from app.modules.chatbot.services.turn_sources import usage_info
+
+
+class BalanceConflict(ValueError):
+    pass
 
 
 def month_start(month: str) -> date:
@@ -71,6 +75,49 @@ class CostReport:
             month=month, origin=self.scope.origin, usd_to_vnd_rate=float(self.rate),
             amount=self.money(row.amount_usd) if row else None, updated_at=row.updated_at if row else None,
         )
+
+    async def balance(self, event: BalanceUpdate | None = None, key_id: str | None = None) -> CreditBalance:
+        if self.scope.origin != "live":
+            raise ConversationQueryError("invalid_cost_request", "Balance requires live data.")
+        tenant = self.scope.tenant
+        if event:
+            if not key_id or event.effective_at > self.now or (
+                event.kind == "topup" and (event.amount_usd <= 0 or event.threshold_usd is not None)
+            ):
+                raise ConversationQueryError("invalid_cost_request", "Check amount, timestamp and threshold.")
+            if event.kind == "reconcile" and event.threshold_usd is None:
+                event = event.model_copy(update={"threshold_usd": Decimal(5)})
+            previous = await self.repo.lock_balance(tenant, event.event_id)
+            if previous is not None:
+                if tuple(previous) != (event.kind, event.amount_usd, event.effective_at, event.threshold_usd):
+                    raise BalanceConflict("Event ID already used with different data.")
+            else:
+                current = await self.repo.balance_snapshot(tenant, datetime.max.replace(tzinfo=VN_TZ))
+                if current is None and event.kind == "topup":
+                    raise BalanceConflict("Set the opening balance first.")
+                if current and event.effective_at <= current.effective_at:
+                    raise BalanceConflict("Choose a time after the last reconciliation.")
+                await self.repo.add_balance_entry(tenant, key_id, event)
+
+        row = await self.repo.balance_snapshot(tenant, self.now)
+        if row is None:
+            return CreditBalance(
+                as_of=self.now, usd_to_vnd_rate=float(self.rate), status="unset", reconciled_at=None,
+                opening=None, topups=self.money(Decimal(0)), spent=self.money(Decimal(0)),
+                estimated_balance=None, threshold=None, incomplete_turns=0, estimated_turns=0,
+            )
+        usage = await self.repo.balance_spend(self.scope, row.effective_at, self.now)
+        remaining = row.amount_usd + row.topups - usage.spent
+        result = CreditBalance(
+            as_of=self.now, usd_to_vnd_rate=float(self.rate), reconciled_at=row.effective_at,
+            opening=self.money(row.amount_usd), topups=self.money(row.topups), spent=self.money(usage.spent),
+            estimated_balance=self.money(remaining), threshold=self.money(row.threshold_usd),
+            status="depleted" if remaining <= 0 else "low" if remaining <= row.threshold_usd else "ok",
+            incomplete_turns=usage.incomplete_turns, estimated_turns=usage.estimated_turns,
+        )
+        if event:
+            await self.repo.commit_balance()
+        return result
 
     async def budget(self, month: str) -> Budget:
         return self._budget(month, await self.repo.budget(self.scope, month_start(month)))

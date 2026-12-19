@@ -1,15 +1,52 @@
 # QS ERP · API báo cáo chi phí AI
 
-**Bàn giao cho đội CRM · v1.0 · 19/12/2026**
+**Bàn giao cho đội CRM · v1.1 · 19/12/2026**
 
 Màn hình **Hệ thống → Chi phí AI** cho biết số tiền QS đã ghi nhận, ngân sách còn lại và chi phí của từng lượt chat. Đọc cùng [hướng dẫn thiết kế và nghiệm thu](Giao-dien.md).
 
 ## 1. Kết nối lần đầu
 
+Cấu hình trên **server CRM**, sau đó khởi động lại tiến trình đọc cấu hình. Dùng URL nguyên văn, không thêm dấu gạch chéo ngược, không dùng khóa rút gọn có dấu ba chấm.
+
+```dotenv
+AI_COST_API_URL=https://dev-ai.qstechnology.me
+AI_COST_READ_KEY=<khóa đọc đầy đủ>
+AI_COST_MANAGE_KEY=<khóa quản lý đầy đủ>
+```
+
+### Số dư OpenAI ước tính · v1.1
+
+Gọi `GET /chatbot/costs/balance` khi mở trang, độc lập với tháng và bộ lọc. Chỉ dùng live. Lần đầu HTTP 200 với `status="unset"`, `opening`, `reconciled_at`, `threshold` và `estimated_balance` đều null. Không hiển thị 0 USD thay cho null.
+
+Gửi `PUT /chatbot/costs/balance` với Bearer của AI_COST_MANAGE_KEY và Content-Type application/json. Ví dụ minh họa, thay số tiền, thời điểm và UUID trước khi dùng. Nhập lần đầu hoặc đối soát với số dư đang thấy trên trang Billing OpenAI:
+
+```json
+{"event_id":"4adc19f5-39c7-44cb-84ff-81de5b323087","kind":"reconcile","amount_usd":20,"effective_at":"2026-12-19T09:00:00+07:00","threshold_usd":5}
+```
+
+Khi đã nạp tiền trên OpenAI, ghi nhận riêng số tiền tăng thêm. Không gửi threshold_usd. Nếu số tiền đã nằm trong mốc đối soát thì không ghi thêm.
+
+```json
+{"event_id":"7bb26b27-9994-4068-b737-384be9a9ca3c","kind":"topup","amount_usd":10,"effective_at":"2026-12-19T10:00:00+07:00"}
+```
+
+GET và PUT thành công trả cùng cấu trúc. Ví dụ sau khi đã chi 2 USD:
+
+```json
+{"as_of":"2026-12-19T11:00:00+07:00","usd_to_vnd_rate":26000,"status":"ok","reconciled_at":"2026-12-19T09:00:00+07:00","opening":{"usd":20,"vnd":520000},"topups":{"usd":10,"vnd":260000},"spent":{"usd":2,"vnd":52000},"estimated_balance":{"usd":28,"vnd":728000},"threshold":{"usd":5,"vnd":130000},"incomplete_turns":0,"estimated_turns":0}
+```
+
+- Mỗi lần xác nhận tạo một UUID. Nếu mất phản hồi, gửi lại đúng ID và dữ liệu để tránh cộng hai lần. HTTP 409 `balance_conflict` khi dùng lại ID khác dữ liệu, chưa có mốc mà nạp, hoặc thời điểm mới không sau mốc gần nhất. Tải lại số dư trước khi sửa.
+- Thời điểm ISO 8601 có múi giờ, không trong tương lai. USD tối đa 8 chữ số nguyên và 6 số lẻ. Nạp phải dương. Đối soát có thể âm, ngưỡng không âm và mặc định 5 USD mỗi lần đối soát. Sai dữ liệu trả 422. Thiếu hoặc sai khóa trả 401. Dùng reader ghi trả 403 `budget_forbidden` cả với số dư. Nếu 403 `cost_scope_forbidden`, bỏ origin=test.
+- Mỗi lần đọc, backend tính lại từ mốc gần nhất, cộng tiền nạp rồi trừ chi phí theo thời điểm tạo lượt sau mốc đến as_of. Tính cả CRM và website live cùng tenant, loại khoản Claude nhận diện được trong by_model. Lượt thiếu giá có thể làm số dư cao hơn thực tế. Chi phí ngoài QS, tín dụng hết hạn, điều chỉnh và chênh lệch giá cần đối soát thủ công. Không gọi OpenAI để nạp tiền hoặc khóa chat.
+- `depleted` khi số dư ≤ 0, `low` khi còn dương và ≤ ngưỡng, còn lại `ok`. Đây là cảnh báo trên giao diện.
+
+### Báo cáo tháng
+
 **DEV đã bật ngày 19/12/2026.** Base URL là `https://dev-ai.qstechnology.me`. Giữ nguyên tiền tố `/chatbot/costs`, không thêm `/api` hoặc `/workspace`. Truy cập trang gốc không kiểm tra được quyền API. Nguồn `test` đang tắt. Ví dụ kiểm tra từ backend CRM với biến môi trường chứa khóa đọc:
 
 ```bash
-curl -fsS -H "Authorization: Bearer ${QS_COST_READER_KEY}" "https://dev-ai.qstechnology.me/chatbot/costs/summary?month=2026-12&origin=live"
+curl -fsS -H "Authorization: Bearer ${AI_COST_READ_KEY}" "https://dev-ai.qstechnology.me/chatbot/costs/summary?month=2026-12&origin=live"
 ```
 
 1. Nhận khóa dịch vụ từ người vận hành qua kênh bảo mật. Không dùng khóa OpenAI, token của nhân viên hoặc khóa gửi chat.
@@ -23,6 +60,8 @@ curl -fsS -H "Authorization: Bearer ${QS_COST_READER_KEY}" "https://dev-ai.qstec
 | Tra cứu từng lượt | `GET /history` | Đọc |
 | Xem các bước gọi AI | `GET /history/{history_id}/trace` | Đọc |
 | Xem ngân sách tháng | `GET /budget` | Đọc |
+| Số dư OpenAI ước tính | `GET /balance` | Đọc |
+| Nhập số dư, đối soát, nạp thêm | `PUT /balance` | Quản lý |
 | Đặt, thay đổi hoặc bỏ ngân sách | `PUT /budget` | Quản lý |
 
 **Xác thực.** Mỗi request gửi `Authorization: Bearer <service_key>` và `Accept: application/json`. PUT dùng thêm `Content-Type: application/json`. Khóa kênh CRM của integration `qs_costs_reader` được đọc. Khóa `qs_costs_manager` được đọc và ghi. Dùng khóa đọc cho GET, khóa quản lý riêng cho PUT. CRM phải kiểm tra quyền phía máy chủ trước khi chọn khóa, kể cả khi đã ẩn nút trên giao diện. Hai khóa phải cùng tenant. Cả hai đều bị chặn ở API chat CRM.
@@ -36,7 +75,7 @@ curl -fsS -H "Authorization: Bearer ${QS_COST_READER_KEY}" "https://dev-ai.qstec
 | Tham số query | Dùng cho | Quy ước |
 |---|---|---|
 | `month` | Tổng quan, lịch sử, ngân sách | Bắt buộc, `YYYY-MM` từ năm 2000 đến 2099. Tổng quan và lịch sử đến tháng hiện tại. Có thể lập ngân sách cho tháng sau. |
-| `origin` | Cả 5 API | `live` mặc định hoặc `test`. Gửi lại đúng nguồn khi mở trace và sửa ngân sách. |
+| `origin` | Báo cáo và ngân sách | `live` mặc định hoặc `test`. Gửi lại đúng nguồn khi mở trace và sửa ngân sách. |
 | `day` | Lịch sử | Số nguyên 1–31, phải tồn tại trong tháng và không sau hôm nay. Bỏ qua để xem toàn tháng. |
 | `channel` | Lịch sử | `crm` hoặc `website`. Bỏ tham số để xem cả hai. Không gửi `all` hoặc chuỗi rỗng. |
 | `limit` | Lịch sử | Từ 1 đến 100, mặc định 20. |

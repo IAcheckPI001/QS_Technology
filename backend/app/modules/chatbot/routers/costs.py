@@ -11,11 +11,11 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.modules.chatbot.dependencies import get_cost_manager, get_cost_report, request_id_of
 from app.modules.chatbot.routers.sse import error_response
-from app.modules.chatbot.schemas.costs import Budget, BudgetUpdate, CostError, CostHistory, CostSummary, CostTrace, Month
+from app.modules.chatbot.schemas.costs import BalanceUpdate, CreditBalance, Budget, BudgetUpdate, CostError, CostHistory, CostSummary, CostTrace, Month
 from app.modules.chatbot.schemas.history import ChatChannel
 from app.modules.chatbot.schemas.security.principal import PrincipalContext
 from app.modules.chatbot.services.conversation_filters import ConversationQueryError
-from app.modules.chatbot.services.cost_report import CostReport
+from app.modules.chatbot.services.cost_report import BalanceConflict, CostReport
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,8 @@ class CostRoute(APIRoute):
                 return error_response(request, 422, "invalid_cost_request", "Check the report parameters or budget.")
             except ConversationQueryError as error:
                 return error_response(request, 422, error.code, error.message)
+            except BalanceConflict as error:
+                return error_response(request, 409, "balance_conflict", str(error))
             except SQLAlchemyError:
                 logger.exception("Cost database unavailable (request_id=%s)", request_id_of(request))
                 return error_response(request, 503, "database_unavailable", "Cost data is temporarily unavailable.")
@@ -84,3 +86,15 @@ async def update_cost_budget(
     month: Month, body: BudgetUpdate, report: Report, manager: PrincipalContext = Depends(get_cost_manager),
 ):
     return await report.set_budget(month, body.amount_usd, manager.credential_id)
+
+
+@router.get("/balance", response_model=CreditBalance)
+async def get_balance(report: Report):
+    return await report.balance()
+
+
+@router.put("/balance", response_model=CreditBalance, responses={409: {"model": CostError}})
+async def update_balance(
+    body: BalanceUpdate, report: Report, manager: PrincipalContext = Depends(get_cost_manager),
+):
+    return await report.balance(body, manager.credential_id)
